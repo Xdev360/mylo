@@ -13,15 +13,18 @@ import type { BadgeState } from '@/lib/rewards';
 export default function BadgeWatcher({ badges, seen, onSeen, onPin }: {
   badges: BadgeState[]; seen: string[]; onSeen: (ids: string[]) => void; onPin: (id: string) => void;
 }) {
-  const b = badges.find(x => x.earned && !seen.includes(x.id));
+  // One sheet for the newest badge; closing it marks every badge earned so
+  // far as seen, so a run of them never stacks sheet after sheet.
+  const fresh = badges.filter(x => x.earned && !seen.includes(x.id));
+  const b = fresh[fresh.length - 1];
   useEffect(() => {
     if (!b) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onSeen([b.id]); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onSeen(fresh.map(x => x.id)); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [b, onSeen]);
+  }, [b, fresh, onSeen]);
   if (!b) return null;
-  const close = () => onSeen([b.id]);
+  const close = () => onSeen(fresh.map(x => x.id));
   return (
     <div className="rw-modal" role="dialog" aria-modal="true" aria-labelledby="rw-badge-title">
       <button type="button" className="scrim rw-modal-scrim" aria-label="Close" tabIndex={-1} onClick={close} />

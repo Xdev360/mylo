@@ -70,7 +70,7 @@ export default function GoalsView() {
         <header className="g-goals-head">
           <div>
             <h1 className="g-h1">Goals</h1>
-            <p className="t-body-s c-2">{open.length} active · {doneThisMonth} done this month</p>
+            <p className="t-body-s c-2">{open.filter(g => g.repeat === 'once').length} active · {open.filter(g => g.repeat !== 'once').length} systems · {doneThisMonth} done this month</p>
           </div>
           <Link href="/calendar" className="round-btn" aria-label="Calendar"><Icon name="goals/calendar-22" /></Link>
         </header>

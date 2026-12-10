@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { useHydrated, useLocal } from '@/lib/local';
 import { badgeHex, useProfile } from '@/lib/profile';
+import { useSession } from '@/lib/session';
 import { useStore, type Item } from '@/lib/store';
 import { useStreak } from '@/lib/goals';
 import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
@@ -76,7 +77,10 @@ export function GoalCard({ g }: { g: Item }) {
 
 export default function ProfileView() {
   const hydrated = useHydrated();
-  const { profile: p, signedIn, checked, save, savePhoto } = useProfile();
+  const { profile: stored, signedIn, checked, save, savePhoto } = useProfile();
+  const { name: accountName } = useSession();
+  // The account's own name stands in until a display name is set here.
+  const p = stored.name ? stored : { ...stored, name: accountName ?? '' };
   const { items } = useStore();
   const streakNow = useStreak();
   const rw = useRewards();

@@ -92,7 +92,7 @@ function Phone({ list }: { list: { room: Room; last?: Message }[] }) {
               <RoomTile room={room} className="r-chatrow-cover" />
               <span className="r-chatrow-text">
                 <span className="r-chatrow-name">{room.name}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
-                <span className="r-chatrow-last">{last ? preview(last) : room.about || `Code ${room.code}`}</span>
+                <span className="r-chatrow-last">{last ? preview(last) : room.about || 'No messages yet'}</span>
               </span>
               <span className="r-chatrow-side"><span className="t-caption c-3">{listTime(last?.at ?? room.createdAt)}</span></span>
             </Link>
@@ -131,7 +131,7 @@ function Desk({ id, list }: { id?: string; list: { room: Room; last?: Message }[
           <button key={room.id} type="button" className={`r-desk-row${room.id === id ? ' is-on' : ''}`} aria-current={room.id === id ? 'page' : undefined}
                   onClick={() => router.push(`/chats/${room.id}`)}>
             <RoomTile room={room} className="r-desk-cover" />
-            <span className="r-desk-row-text"><span className="r-desk-row-name">{room.name}</span><span className="r-desk-row-last">{last ? preview(last) : room.about || `Code ${room.code}`}</span></span>
+            <span className="r-desk-row-text"><span className="r-desk-row-name">{room.name}</span><span className="r-desk-row-last">{last ? preview(last) : room.about || 'No messages yet'}</span></span>
             <span className="r-desk-row-time">{listTime(last?.at ?? room.createdAt)}</span>
           </button>
         ))}
