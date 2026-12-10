@@ -76,7 +76,7 @@ export default function StreakView() {
 
       <Link href="/apps" className="rw-freeze">
         <Icon name="rewards/i-shield" size={24} className="rw-freeze-icon" />
-        <span><span className="t-body">0 streak freezes</span><span className="t-caption c-2 rw-block">Saves your streak on a missed day</span></span>
+        <span><span className="t-body">{r.freezes} streak {r.freezes === 1 ? 'freeze' : 'freezes'}</span><span className="t-caption c-2 rw-block">Saves your streak on a missed day</span></span>
       </Link>
 
       <Link href="/badges" className="t-title-s rw-block">Streak badges</Link>

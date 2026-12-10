@@ -3,15 +3,16 @@
 import { useCallback, useMemo } from 'react';
 import { addDays, fromIso, iso, thisWeek } from './dates';
 import { useLocal, useHydrated } from './local';
-import { streak, useStore, type Item } from './store';
-import { checkinDays, useMeta } from './goals';
+import { gate, useTester } from './apps';
+import { streakInfo, useStore, type Item } from './store';
+import { checkinDays, dayThings, useJournal, useMeta, type Entry, type Meta } from './goals';
 
 /* Rewards: levels, cards, the Sunday chest, keys, shards, eggs and pets,
    badges and the streak, from the Figma "Rewards" frames (U, L, XT, SH).
 
-   XP and levels are the server's to decide (handoff rule). There is no XP
-   server yet, so everyone is at the start: Spark, 0 XP. `useXp()` is the one
-   place that answer comes from.
+   XP and levels are the server's to decide (handoff rule). Until that server
+   exists they are worked on the device from the person's real ticks, by the
+   same rules; `useXp()` is the one place that answer comes from.
 
    Keys and the chest follow the rule the frames spell out, worked from the
    person's real ticks: a day with at least one thing ticked on Today is an
@@ -41,9 +42,80 @@ export const LEVELS: Level[] = [
 /* What reaching a level opens, where the frames say it (L1). */
 export const OPENS: Record<string, string> = { flame: 'Flame opens Games and Challenges' };
 
-/* The server's answer. Until there is one, a new account is at the start. */
+/* XP, worked on the device from what the person really did, by the rules
+   spec (section 2), until the server takes it over:
+   20 a tick, 25 more for a perfect day, 10 for a journal entry, 10 more for
+   the first tick after a missed day, never more than 120 in a day, and ticks
+   less than 60 seconds apart do not count twice. Unticking takes it back,
+   because the ledger is rebuilt from the ticks every time. */
+export const XP_TICK = 20;
+export const XP_PERFECT = 25;
+export const XP_JOURNAL = 10;
+export const XP_COMEBACK = 10;
+export const XP_DAY_CAP = 120;
+export const TICK_GAP_MS = 60_000;
+export type Gain = { id: string; label: string; day: string; xp: number; icon: string; tone: 'green' | 'blue' | 'amber' | 'red' };
+export type Ledger = { total: number; byDay: Record<string, number>; gains: Gain[] };
+
+export function xpLedger(items: Item[], all: Record<string, Meta>, journal: Record<string, Entry>): Ledger {
+  const perDay: Record<string, Gain[]> = {};
+  const push = (g: Gain) => { (perDay[g.day] ??= []).push(g); };
+  const active = new Set<string>();
+
+  // One-off things: a tick is the moment it was marked done.
+  const ticks = items.filter(i => i.done && i.doneAt && !all[i.id]?.hidden).sort((a, b) => a.doneAt!.localeCompare(b.doneAt!));
+  let last = -Infinity;
+  for (const i of ticks) {
+    const at = new Date(i.doneAt!).getTime();
+    const day = iso(new Date(i.doneAt!));
+    active.add(day);
+    if (at - last < TICK_GAP_MS) continue;
+    last = at;
+    push({ id: `t-${i.id}`, label: i.title, day, xp: XP_TICK, icon: 'rewards/i-check', tone: 'green' });
+  }
+  // Systems: one check-in a day each.
+  for (const i of items) {
+    const m = all[i.id];
+    if (!m || m.hidden) continue;
+    for (const day of m.log ?? []) {
+      active.add(day);
+      push({ id: `s-${i.id}-${day}`, label: i.title, day, xp: XP_TICK, icon: 'rewards/i-repeat', tone: 'blue' });
+    }
+  }
+  for (const day of active) {
+    const things = dayThings(items, all, day);
+    if (things.length > 0 && things.every(t => t.done)) push({ id: `p-${day}`, label: 'Perfect day', day, xp: XP_PERFECT, icon: 'rewards/i-star', tone: 'amber' });
+    const first = [...active].sort()[0];
+    if (day > first && !active.has(iso(addDays(fromIso(day), -1)))) push({ id: `c-${day}`, label: 'Back after a miss', day, xp: XP_COMEBACK, icon: 'rewards/i-streak', tone: 'red' });
+  }
+  for (const day in journal) push({ id: `j-${day}`, label: 'Journal entry', day, xp: XP_JOURNAL, icon: 'rewards/i-pencil', tone: 'blue' });
+
+  // The daily cap: anything over it is not kept.
+  const byDay: Record<string, number> = {};
+  const gains: Gain[] = [];
+  let total = 0;
+  for (const day of Object.keys(perDay).sort()) {
+    let room = XP_DAY_CAP;
+    for (const g of perDay[day]) {
+      const xp = Math.min(g.xp, room);
+      if (xp <= 0) break;
+      room -= xp;
+      gains.push({ ...g, xp });
+    }
+    byDay[day] = XP_DAY_CAP - room;
+    total += byDay[day];
+  }
+  return { total, byDay, gains: gains.reverse() };
+}
+
+export function useLedger(): Ledger {
+  const { items, ready } = useStore();
+  const { all } = useMeta();
+  const [journal] = useJournal();
+  return useMemo(() => (ready ? xpLedger(items, all, journal) : { total: 0, byDay: {}, gains: [] }), [ready, items, all, journal]);
+}
 export function useXp() {
-  return 0;
+  return useLedger().total;
 }
 export function levelOf(xp: number) {
   let i = 0;
@@ -260,6 +332,7 @@ export function useRewards() {
   const [state, setState] = useLocal<RewardsState>(KEY, EMPTY_REWARDS);
   const s: RewardsState = useMemo(() => ({ ...EMPTY_REWARDS, ...state }), [state]);
   const xp = useXp();
+  const [tester] = useTester();
   const { all } = useMeta();
   const checkins = useMemo(() => checkinDays(all), [all]);
 
@@ -267,21 +340,25 @@ export function useRewards() {
     const now = new Date();
     const days = activeDays(items, checkins);
     const week = weekOf(days, now);
-    const keys = Math.max(0, week.keysEarned - s.opened.length - s.keysSpent);
+    const levelKeys = levelOf(xp).number - 1; // one key for each level reached (spec 3)
+    const keys = Math.max(0, week.keysEarned + levelKeys - s.opened.length - s.keysSpent);
     const openedThisWeek = s.opened.find(o => o.week === week.monday) ?? null;
-    const canOpen = week.isSunday && keys >= 1 && !openedThisWeek;
+    const chestOpen = gate('chest', levelOf(xp).index, tester) === 'open'; // the chest opens at Kindle (spec 6)
+    const canOpen = chestOpen && week.isSunday && keys >= 1 && !openedThisWeek;
     const owned = CARDS.filter(c => (s.cards[c.id] ?? 0) > 0);
     const { best, reached } = runs(days);
     const doneGoals = items.filter(i => i.kind === 'goal' && i.done && i.doneAt).sort((a, b) => a.doneAt!.localeCompare(b.doneAt!));
-    const current = streak(items, checkins);
+    const { count: current, freezes, frozen } = streakInfo(items, checkins);
     const badges: BadgeState[] = BADGES.map(b => {
+      // First Win is the first tick ever (spec 7), not the first goal finished.
+      if (b.id === 'first_goal') { const first = [...days].sort()[0]; return { ...b, earned: !!first, at: first, left: first ? 0 : 1 }; }
       if (b.days) return { ...b, earned: best >= b.days, at: reached[b.days], left: Math.max(0, b.days - current) };
       if (b.goals) { const g = doneGoals[b.goals - 1]; return { ...b, earned: !!g, at: g ? iso(new Date(g.doneAt!)) : undefined, left: Math.max(0, b.goals - doneGoals.length) }; }
       return { ...b, earned: false, left: 0 };
     });
     const nestDays = s.nest ? [...days].filter(d => d >= s.nest!.since).length : 0;
-    return { now, days, week, keys, openedThisWeek, canOpen, owned, best, current, badges, nestDays, level: levelOf(xp) };
-  }, [items, s, xp, checkins]);
+    return { now, xp, days, week, keys, openedThisWeek, chestOpen, canOpen, owned, best, current, freezes, frozen, badges, nestDays, level: levelOf(xp) };
+  }, [items, s, xp, checkins, tester]);
 
   const set = setState;
 

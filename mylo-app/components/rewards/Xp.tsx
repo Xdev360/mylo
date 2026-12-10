@@ -4,19 +4,20 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import ScreenHeader from '@/components/ScreenHeader';
 import { DAY_LETTERS, LevelBadge } from './bits';
-import { levelOf, num, useXp } from '@/lib/rewards';
+import { levelOf, num, useLedger } from '@/lib/rewards';
+import { fromIso, iso, shortDate, thisWeek, todayIso } from '@/lib/dates';
 
 /* L9 · XP (877:120858): the total, the level it buys, this week by day and
-   the recent gains. All of it is the server's; with no XP server yet the
-   total is 0, the week is flat and there is nothing recent to list. */
+   the recent gains, all read from the one ledger in lib/rewards. */
 
-type Gain = { id: string; label: string; when: string; xp: number; icon: string; tone: string };
-
-export default function XpView({ week = [0, 0, 0, 0, 0, 0, 0], recent = [] }: { week?: number[]; recent?: Gain[] }) {
-  const xp = useXp();
+export default function XpView() {
+  const { total: xp, byDay, gains } = useLedger();
+  const week = thisWeek().map(d => byDay[iso(d)] ?? 0);
+  const today = todayIso();
+  const recent = gains.slice(0, 12).map(g => ({ ...g, when: g.day === today ? 'Today' : shortDate(fromIso(g.day)) }));
   const { level, next } = levelOf(xp);
   const max = Math.max(1, ...week);
-  const today = (new Date().getDay() + 6) % 7;
+  const todayIx = (new Date().getDay() + 6) % 7;
   const total = week.reduce((a, b) => a + b, 0);
   return (
     <main className="screen rw rw-g16 on-desk">
@@ -34,8 +35,8 @@ export default function XpView({ week = [0, 0, 0, 0, 0, 0, 0], recent = [] }: { 
         <div className="rw-bars">
           {week.map((v, i) => (
             <span key={i} className="rw-bar">
-              <span className="rw-bar-track"><span className={`rw-bar-fill${i === today ? ' is-today' : ''}`} style={{ height: `${(v / max) * 100}%` }} /></span>
-              <span className={`t-caption${i === today ? '' : ' c-3'}`}>{DAY_LETTERS[i]}</span>
+              <span className="rw-bar-track"><span className={`rw-bar-fill${i === todayIx ? ' is-today' : ''}`} style={{ height: `${(v / max) * 100}%` }} /></span>
+              <span className={`t-caption${i === todayIx ? '' : ' c-3'}`}>{DAY_LETTERS[i]}</span>
             </span>
           ))}
         </div>

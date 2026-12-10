@@ -8,3 +8,6 @@ export default async function Page({ params }: { params: Promise<{ skin: string 
   if (skin !== 'blush' && skin !== 'gym') notFound();
   return <SkinPreview skin={skin} />;
 }
+
+/* Any id is fine: the page is made the first time an address is asked for and kept. */
+export function generateStaticParams() { return []; }

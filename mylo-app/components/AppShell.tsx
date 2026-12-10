@@ -1,6 +1,6 @@
 'use client';
 
-import { ViewTransition } from 'react';
+import { Suspense, ViewTransition } from 'react';
 import { usePathname } from 'next/navigation';
 import NavMotion from './NavMotion';
 
@@ -11,6 +11,8 @@ import Sidebar from './Sidebar';
 import TabBar from './TabBar';
 import OfflineBanner from './system/OfflineBanner';
 import { InstallCapture } from './system/InstallGuide';
+import Keep from './system/Keep';
+import Gates from './system/Gates';
 import { TickProvider } from './goals/Tick';
 
 /* Every screen sits in here: the sidebar on a wide screen, the tab bar on a
@@ -27,6 +29,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <ViewTransition key={path}><span className="vt-tick" aria-hidden /></ViewTransition>
         <OfflineBanner />
         <InstallCapture />
+        <Keep />
+        <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">
           <Sidebar />
           <div className="app-main">{children}</div>

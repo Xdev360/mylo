@@ -1,10 +1,9 @@
+import { Suspense } from 'react';
 import '@/styles/rewards.css';
-import Download from '@/components/rewards/Download';
+import FromQuery from './FromQuery';
 
 export const metadata = { title: 'Download · Mylo' };
 
-type Q = { kind?: string; id?: string; vs?: string; moves?: string };
-export default async function Page({ searchParams }: { searchParams: Promise<Q> }) {
-  const q = await searchParams;
-  return <Download kind={q.kind ?? 'card'} id={q.id} vs={q.vs} moves={q.moves} />;
+export default function Page() {
+  return <Suspense fallback={<main className="screen" aria-busy="true" />}><FromQuery /></Suspense>;
 }

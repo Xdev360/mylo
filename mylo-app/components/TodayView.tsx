@@ -129,12 +129,21 @@ export default function TodayView() {
   const toggleThing = useToggleThing(todayIso());
   // A tick plays C3's moment: the burst on the row and the toast.
   const tick = (i: DayThing) => { toggleThing(i); if (!i.done) fire(i.id); };
-  const { session, loading, name, profile } = useSession();
+  const { likely, name, profile } = useSession();
   const d = useDay();
   const fresh = useFresh(d.mine.map(i => i.id));
   const [startedEmpty] = useState(() => d.mine.length === 0);
   const [q, setQ] = useState('');
-  if (!d.ready) return <main className="screen" aria-busy="true" />;
+  // Before the device has answered, the screen's own outline: the same boxes
+  // in the same places, so Today is there at once and nothing jumps as it fills.
+  if (!d.ready) return (
+    <main className="screen today-wait" aria-busy="true">
+      <div className="today-top"><span className="wait wait-me" /><span className="wait wait-pill" /></div>
+      <div className="today-hello"><span className="wait wait-line" style={{ width: 150 }} /><span className="wait wait-title" /><span className="wait wait-line" style={{ width: 220 }} /></div>
+      <div className="card week-card"><span className="wait wait-week" /></div>
+      <div className="card wait-card" />
+    </main>
+  );
 
   const empty = d.mine.length === 0;
   // Up next is everything but the quick to-dos, which have their own card.
@@ -172,7 +181,7 @@ export default function TodayView() {
       {/* ── Phone: C2, or O17 before anything is added ─────────────────── */}
       <main className="screen only-phone">
         <header className="today-top">
-          {!loading && !session
+          {!likely
             ? <Link href="/welcome" className="today-signin">Sign in</Link>
             : <Link href="/profile" className="today-me" aria-label="Your profile">
                 <Me photo={profile?.avatar_url ?? null} name={name} size={38} />

@@ -1,9 +1,8 @@
-import { ChatTheme } from '@/components/world/Themes';
+import { Suspense } from 'react';
+import FromQuery from './FromQuery';
 
 export const metadata = { title: 'Chat theme · Mylo' };
 
-/* A room links here with ?name=<room name> to say who else sees the theme. */
-export default async function Page({ searchParams }: { searchParams: Promise<{ name?: string }> }) {
-  const { name } = await searchParams;
-  return <ChatTheme room={name} />;
+export default function Page() {
+  return <Suspense fallback={<main className="screen" aria-busy="true" />}><FromQuery /></Suspense>;
 }

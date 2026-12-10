@@ -5,44 +5,61 @@ import { useLocal } from './local';
 /* The Apps area's saved state and rules. Every list starts empty. Levels and
    XP are the server's (handoff: "XP, levels, streaks, keys, chests and gates
    are decided on the server. The app only shows them"), so nothing here
-   counts XP or decides a level; the gates read `LEVEL` and `RELEASES`, which
-   stay at "not reached" until the server sends them. */
+   counts XP or decides a level; the gates are handed the level the rewards
+   ledger works out and read `RELEASES` for what is out. */
 
 /* ── Gates ─────────────────────────────────────────────────────────────── */
-export type Level = 'Spark' | 'Kindle' | 'Flame' | 'Blaze' | 'Beacon';
+export type Level = 'Spark' | 'Ember' | 'Kindle' | 'Flame' | 'Blaze' | 'Beacon';
 export type Release = 'launch1' | 'u1_1' | 'u1_2' | 'u1_3' | 'u2_0' | 'u2_1';
-export type Feature = 'games' | 'challenges' | 'pets' | 'scrabble' | 'rush' | 'chest' | 'vibes' | 'rewards';
+export type Feature = 'games' | 'challenges' | 'pets' | 'scrabble' | 'rush' | 'chest' | 'vibes' | 'rewards' | 'house' | 'extras';
 
-/* Handoff §1 build order: Flame opens games, Chance, challenges and dares
+/* The roadmap (rules spec 3 and 4): Launch 1 is Spark to Kindle and the
+   Sunday chest opens at Kindle; Flame opens games, challenges and dares
    (1.1); Blaze opens eggs and pets (1.2); Beacon opens Scrabble, Colour Rush
-   and the vibe feed (1.3); edit reward comes with 2.0. */
+   and the vibe feed (1.3); the house, visits, the photo studio and gifting
+   come with 2.0; widgets, themes and app icons with 2.1. */
 export const GATES: Record<Feature, { level: Level; release: Release; name: string; plural: boolean }> = {
   games: { level: 'Flame', release: 'u1_1', name: 'Games', plural: true },
   challenges: { level: 'Flame', release: 'u1_1', name: 'Challenges', plural: true },
-  chest: { level: 'Kindle', release: 'u1_2', name: 'Sunday chest', plural: false },
+  chest: { level: 'Kindle', release: 'launch1', name: 'Sunday chest', plural: false },
   pets: { level: 'Blaze', release: 'u1_2', name: 'Pets', plural: true },
   scrabble: { level: 'Beacon', release: 'u1_3', name: 'Scrabble', plural: false },
   rush: { level: 'Beacon', release: 'u1_3', name: 'Colour Rush', plural: false },
-  vibes: { level: 'Beacon', release: 'u1_3', name: 'Saved', plural: false },
-  rewards: { level: 'Kindle', release: 'u2_0', name: 'Rewards', plural: true }
+  vibes: { level: 'Beacon', release: 'u1_3', name: 'Vibe feed', plural: false },
+  rewards: { level: 'Kindle', release: 'u2_0', name: 'Rewards', plural: true },
+  house: { level: 'Spark', release: 'u2_0', name: 'Mylo\u2019s house', plural: false },
+  extras: { level: 'Spark', release: 'u2_1', name: 'Widgets and themes', plural: true }
 };
-const ORDER: Level[] = ['Spark', 'Kindle', 'Flame', 'Blaze', 'Beacon'];
+const ORDER: Level[] = ['Spark', 'Ember', 'Kindle', 'Flame', 'Blaze', 'Beacon'];
 
-/* Every release is on and nothing waits for a level: the owner wants the
-   whole app open now. To bring the handoff's gates back, set RELEASES to the
-   releases that are out and LEVEL to the level the server reports. */
-export const GATES_ON = false;
-export const LEVEL: Level | null = null;
-export const RELEASES: Release[] = ['launch1', 'u1_1', 'u1_2', 'u1_3', 'u2_0', 'u2_1'];
+/* The gates are on and follow the roadmap: only Launch 1 is out. To ship an
+   update, add its release here. A tester (see useTester) walks past every
+   gate, so the later screens can still be reviewed. */
+export const GATES_ON = true;
+export const RELEASES: Release[] = ['launch1'];
 
 export type GateState = 'open' | 'level' | 'release';
-export function gate(f: Feature): GateState {
-  if (!GATES_ON) return 'open';
+export function gate(f: Feature, levelIndex = 0, tester = false): GateState {
+  if (!GATES_ON || tester) return 'open';
   const g = GATES[f];
   if (!RELEASES.includes(g.release)) return 'release';
-  if (!LEVEL || ORDER.indexOf(LEVEL) < ORDER.indexOf(g.level)) return 'level';
+  if (levelIndex < ORDER.indexOf(g.level)) return 'level';
   return 'open';
 }
+/* Which gate a screen sits behind, by its path. */
+const PATHS: [string, Feature][] = [
+  ['/games/scrabble', 'scrabble'], ['/games/rush', 'rush'], ['/games', 'games'], ['/challenges', 'challenges'],
+  ['/chest', 'chest'], ['/eggs', 'pets'], ['/pets', 'pets'], ['/rewards/pets', 'pets'], ['/rewards/nest', 'pets'],
+  ['/feed', 'vibes'], ['/vibes', 'vibes'], ['/apps/rewards', 'rewards'],
+  ['/house', 'house'], ['/visits', 'house'], ['/photo', 'house'], ['/rewards/gift', 'house'],
+  ['/widgets', 'extras'], ['/themes', 'extras'], ['/rewards/app-icon', 'extras']
+];
+export const featureOf = (path: string): Feature | null => PATHS.find(([p]) => path === p || path.startsWith(p + '/'))?.[1] ?? null;
+
+/* Tester mode: open any page with ?tester=1 to walk past the gates on this
+   device, ?tester=0 to see what a new person sees. */
+export const TESTER_KEY = 'mylo.tester.v1';
+export const useTester = () => useLocal<boolean>(TESTER_KEY, false);
 
 /* ── Habits: identities (LX7), stacks (LX8), review (LX10) ─────────────── */
 export type Identity = { id: string; label: string; icon: string; tone: 'green' | 'blue' | 'amber' | 'red' | 'grey' };

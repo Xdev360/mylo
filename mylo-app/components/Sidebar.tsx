@@ -25,7 +25,7 @@ const read = () => document.documentElement.dataset.side === 'rail';
 
 export default function Sidebar() {
   const path = usePathname();
-  const { session, loading, name, profile } = useSession();
+  const { likely, name, profile } = useSession();
   const folded = useSyncExternalStore(subscribe, read, () => false);
   const current = NAV.find(n => n.match.some(m => path === m || path.startsWith(m + '/')))?.href ?? null;
   // The highlight slides between items as you move; it follows the fold too.
@@ -59,7 +59,7 @@ export default function Sidebar() {
         })}
       </nav>
       <span className="spacer" />
-      {!loading && !session
+      {!likely
         ? <Link href="/welcome" className="side-item side-me" title="Sign in"><Icon name="nav-me" size={20} /><span className="side-label">Sign in</span></Link>
         : <Link href="/profile" className="side-me" aria-current={path.startsWith('/profile') || path.startsWith('/settings') ? 'page' : undefined} title={name ?? 'You'}>
             {/* DT2's "Me" (943:27378): you, your name, your handle. */}

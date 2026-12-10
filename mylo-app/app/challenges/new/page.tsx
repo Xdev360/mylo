@@ -1,8 +1,8 @@
-import { NewChallenge } from '@/components/apps/Challenges';
+import { Suspense } from 'react';
+import FromQuery from './FromQuery';
 
 export const metadata = { title: 'New challenge · Mylo' };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ dare?: string; kind?: string }> }) {
-  const { dare, kind } = await searchParams;
-  return <NewChallenge dareTo={dare} dare={kind === 'dare'} />;
+export default function Page() {
+  return <Suspense fallback={<main className="screen" aria-busy="true" />}><FromQuery /></Suspense>;
 }

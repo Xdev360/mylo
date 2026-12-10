@@ -15,3 +15,6 @@ export default async function Page({ params }: { params: Promise<{ room: string 
   if (!ROOM_IDS.includes(room as RoomId)) notFound();
   return <RoomView room={room as RoomId} />;
 }
+
+/* Any id is fine: the page is made the first time an address is asked for and kept. */
+export function generateStaticParams() { return []; }

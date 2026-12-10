@@ -9,6 +9,7 @@ import { NewRoomSheet } from './YourRooms';
 import { useStore } from '@/lib/store';
 import { todayIso } from '@/lib/dates';
 import { ME, lastMessage, listTime, preview, useRooms, type Message, type Room } from '@/lib/rooms';
+import { useWarm } from '@/components/NavMotion';
 
 /* CT0 · Chats on a phone; DT5 · Rooms from 1024 up, where the list, the
    chat and the room's side panel sit side by side. Mylo's own chat is always
@@ -117,6 +118,7 @@ function Phone({ list }: { list: { room: Room; last?: Message }[] }) {
 
 function Desk({ id, list }: { id?: string; list: { room: Room; last?: Message }[] }) {
   const router = useRouter();
+  useWarm(list.map(l => `/chats/${l.room.id}`));
   const current = list.find(l => l.room.id === id)?.room;
   return (
     <main className="r-desk">

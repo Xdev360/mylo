@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
-import { gate, type Feature } from '@/lib/apps';
+import { GATES, featureOf, gate, useTester, type Feature } from '@/lib/apps';
 import { useStore } from '@/lib/store';
 import { useStreak } from '@/lib/goals';
-import { petName, useRewards } from '@/lib/rewards';
+import { LEVELS, petName, useRewards } from '@/lib/rewards';
 import { keyLine } from '@/components/rewards/Hub';
 import { FlameUnlocked, FreezeSheet, LaterSheet, LockedSheet } from './Moments';
 
@@ -39,7 +39,9 @@ export default function AppsHub() {
   const moment = params.get('moment');
   const { ready } = useStore();
   const streakNow = useStreak();
+  const lockedParam = params.get('locked') as Feature | null;
   const [locked, setLocked] = useState<Feature | null>(null);
+  const [tester] = useTester();
   const [later, setLater] = useState(false);
   const clearMoment = () => router.replace('/apps', { scroll: false });
   // Open tiles say where things stand, from the same numbers the rewards screens use.
@@ -49,6 +51,10 @@ export default function AppsHub() {
     chest: rw.canOpen ? 'Open chest' : keyLine(rw.week.toKey),
     pets: buddy ? petName(buddy) : 'Hatch an egg'
   } : {};
+
+  const lockF = locked ?? lockedParam;
+  const lockAt = lockF ? LEVELS.find(l => l.name === GATES[lockF].level)?.xp : undefined;
+  const lockXp = rw.ready && lockAt && lockAt > rw.xp ? { toGo: lockAt - rw.xp, now: rw.xp, next: lockAt } : undefined;
 
   return (
     <main className="screen on-desk ax-hub">
@@ -68,7 +74,8 @@ export default function AppsHub() {
 
       <div className="ax-grid">
         {TILES.map(t => {
-          const state = t.gate ? gate(t.gate) : 'open';
+          const f = t.gate ?? featureOf(t.href);
+          const state = f ? gate(f, rw.level.index, tester) : 'open';
           const body = (
             <>
               <img className="ax-app-icon" src={`/figma/apps/${t.icon}.svg`} alt="" width={48} height={48} />
@@ -83,7 +90,7 @@ export default function AppsHub() {
           if (state === 'open') return <Link key={t.id} href={t.href} className="ax-tile">{body}</Link>;
           return (
             <button key={t.id} type="button" className="ax-tile is-locked" aria-label={`${t.title}. ${t.sub}. Locked`}
-                    onClick={() => (state === 'level' ? setLocked(t.gate!) : setLater(true))}>{body}</button>
+                    onClick={() => (state === 'level' ? setLocked(f!) : setLater(true))}>{body}</button>
           );
         })}
       </div>
@@ -91,16 +98,18 @@ export default function AppsHub() {
       <section className="ax-place" aria-labelledby="ax-place-h">
         <h2 id="ax-place-h" className="ax-h2">Mylo&rsquo;s place</h2>
         <div className="card list ax-place-list">
-          {PLACE.map(p => (
-            <Link key={p.href} href={p.href} className="ax-row">
-              <span className="ax-row-t">{p.title}</span>
-              <Icon name="chevron-right" size={20} className="c-3" />
-            </Link>
-          ))}
+          {PLACE.map(p => {
+            const f = featureOf(p.href);
+            const state = f ? gate(f, rw.level.index, tester) : 'open';
+            const row = <><span className="ax-row-t">{p.title}</span><Icon name="chevron-right" size={20} className="c-3" /></>;
+            if (state === 'open') return <Link key={p.href} href={p.href} className="ax-row">{row}</Link>;
+            return <button key={p.href} type="button" className="ax-row" onClick={() => (state === 'level' ? setLocked(f!) : setLater(true))}>{row}</button>;
+          })}
         </div>
       </section>
 
-      <LockedSheet feature={locked} onClose={() => setLocked(null)} />
+      <LockedSheet feature={locked ?? lockedParam} onClose={() => { setLocked(null); if (lockedParam) clearMoment(); }}
+                   xp={lockXp} />
       <LaterSheet open={later || moment === 'later'} onClose={() => { setLater(false); if (moment) clearMoment(); }} />
       <FreezeSheet open={moment === 'freeze'} onClose={clearMoment} streak={ready ? streakNow : 0} />
       <FlameUnlocked open={moment === 'flame'} onClose={clearMoment} />

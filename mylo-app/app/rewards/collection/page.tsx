@@ -1,9 +1,9 @@
+import { Suspense } from 'react';
 import '@/styles/rewards.css';
-import Collection from '@/components/rewards/Collection';
+import FromQuery from './FromQuery';
 
 export const metadata = { title: 'Collection · Mylo' };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ pick?: string }> }) {
-  const { pick } = await searchParams;
-  return <Collection pick={pick === '1'} />;
+export default function Page() {
+  return <Suspense fallback={<main className="screen" aria-busy="true" />}><FromQuery /></Suspense>;
 }

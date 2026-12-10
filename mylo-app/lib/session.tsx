@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
@@ -23,6 +23,9 @@ export type Profile = {
 export type SessionState = {
   /** True until the first answer from Supabase: render nothing that depends on it. */
   loading: boolean;
+  /** Signed in, or still asking and this device was signed in last time: what to
+      draw straight away, so the corner never shows one thing and then the other. */
+  likely: boolean;
   session: Session | null;
   user: User | null;
   profile: Profile | null;
@@ -33,6 +36,13 @@ export type SessionState = {
 };
 
 const Ctx = createContext<SessionState | null>(null);
+
+/* Supabase keeps the session on the device under sb-<project>-auth-token. */
+const noSub = () => () => {};
+function hadSession() {
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) ?? ''; if (k.startsWith('sb-') && k.endsWith('-auth-token')) return true; } } catch { /* storage blocked */ }
+  return false;
+}
 
 async function loadProfile(id: string): Promise<Profile | null> {
   try {
@@ -47,6 +57,7 @@ function useSessionState(enabled: boolean): SessionState {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const uid = session?.user.id ?? null;
+  const hint = useSyncExternalStore(noSub, hadSession, () => true);
 
   useEffect(() => {
     if (!enabled) return;
@@ -87,8 +98,8 @@ function useSessionState(enabled: boolean): SessionState {
     const p = uid && profile?.id === uid ? profile : null;
     const meta = session?.user.user_metadata as { username?: string; display_name?: string } | undefined;
     const name = p?.display_name || p?.username || meta?.display_name || meta?.username || null;
-    return { loading, session, user: session?.user ?? null, profile: p, name, signOut, refreshProfile };
-  }, [loading, session, uid, profile, signOut, refreshProfile]);
+    return { loading, likely: loading ? hint : !!session, session, user: session?.user ?? null, profile: p, name, signOut, refreshProfile };
+  }, [loading, hint, session, uid, profile, signOut, refreshProfile]);
 }
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {

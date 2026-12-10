@@ -25,7 +25,7 @@ export default function Hub() {
   const r = useRewards();
   if (!r.ready) return <main className="screen" aria-busy="true" />;
   const { week, keys, canOpen, owned, state, level, openedThisWeek } = r;
-  const chestBtn = canOpen ? 'Open chest' : openedThisWeek ? 'Opened this week' : 'Opens Sunday';
+  const chestBtn = canOpen ? 'Open chest' : openedThisWeek ? 'Opened this week' : r.chestOpen ? 'Opens Sunday' : 'Opens at Kindle';
   const everEarned = week.keysEarned > 0 || state.opened.length > 0;
   const eggs = state.eggs.length + (state.nest ? 1 : 0);
   const tierName = TIERS[week.tier].name;

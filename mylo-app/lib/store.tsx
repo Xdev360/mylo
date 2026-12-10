@@ -72,12 +72,28 @@ export const onDay = (items: Item[], day: string) => items.filter(i => (i.kind =
 /* Days in a row with at least one thing done, up to today or yesterday.
    `checkins` adds the days a system was checked in (lib/goals checkinDays),
    so a day where only a routine was ticked still counts. */
-export function streak(items: Item[], checkins: Iterable<string> = []) {
+/* The streak (rules spec 5). A day counts when something was ticked. One
+   missed day a week is covered by that week's freeze (weeks run Monday to
+   Sunday); a second miss in the same week, or two missed days in a row,
+   ends it. Today not being ticked yet never counts as a miss. */
+const mondayIso = (d: Date) => iso(addDays(d, -((d.getDay() + 6) % 7)));
+export function streakInfo(items: Item[], checkins: Iterable<string> = [], now = new Date()) {
   const doneDays = new Set(items.filter(i => i.done && i.doneAt).map(i => iso(new Date(i.doneAt!))));
   for (const d of checkins) doneDays.add(d);
-  let d = new Date(); if (!doneDays.has(iso(d))) d = addDays(d, -1);
-  let n = 0; while (doneDays.has(iso(d))) { n++; d = addDays(d, -1); }
-  return n;
+  let d = new Date(now); if (!doneDays.has(iso(d))) d = addDays(d, -1);
+  let n = 0; const frozen: string[] = []; const usedWeeks = new Set<string>();
+  for (;;) {
+    if (doneDays.has(iso(d))) { n++; d = addDays(d, -1); continue; }
+    const before = addDays(d, -1); const wk = mondayIso(d);
+    // A freeze only bridges a single missed day with a ticked day on each side.
+    if (n > 0 && doneDays.has(iso(before)) && !usedWeeks.has(wk)) { usedWeeks.add(wk); frozen.push(iso(d)); d = before; continue; }
+    break;
+  }
+  const freezes = usedWeeks.has(mondayIso(now)) ? 0 : 1;
+  return { count: n, frozen, freezes };
+}
+export function streak(items: Item[], checkins: Iterable<string> = []) {
+  return streakInfo(items, checkins).count;
 }
 
 export const isToday = (day: string) => day === todayIso();

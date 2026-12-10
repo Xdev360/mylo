@@ -10,3 +10,6 @@ export default async function Page({ params }: { params: Promise<{ name: string 
   const { name } = await params;
   return <FriendView username={decodeURIComponent(name)} />;
 }
+
+/* Any id is fine: the page is made the first time an address is asked for and kept. */
+export function generateStaticParams() { return []; }

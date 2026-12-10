@@ -76,7 +76,7 @@ export default function ChestView() {
       <p className="rw-chest-inside">{back}</p>
       <span className="spacer" />
       <button type="button" className="btn-primary rw-wide" disabled={!canOpen || !!opening} onClick={open}>
-        {canOpen ? 'Open chest' : openedThisWeek ? 'Opened this week' : 'Opens Sunday'}
+        {canOpen ? 'Open chest' : openedThisWeek ? 'Opened this week' : r.chestOpen ? 'Opens Sunday' : 'Opens at Kindle'}
       </button>
       {opening && <span className={`rw-flash is-${opening}`} aria-hidden />}
     </main>

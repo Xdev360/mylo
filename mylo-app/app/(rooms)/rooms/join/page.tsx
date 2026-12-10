@@ -1,7 +1,8 @@
-import JoinRoom from '@/components/rooms/JoinRoom';
+import { Suspense } from 'react';
+import FromQuery from './FromQuery';
 
 export const metadata = { title: 'Join a room · Mylo' };
-export default async function Page({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
-  const { code } = await searchParams;
-  return <JoinRoom code={typeof code === 'string' ? code : ''} />;
+
+export default function Page() {
+  return <Suspense fallback={<main className="screen" aria-busy="true" />}><FromQuery /></Suspense>;
 }

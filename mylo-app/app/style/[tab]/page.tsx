@@ -10,3 +10,6 @@ export default async function Page({ params }: { params: Promise<{ tab: string }
   if (!TABS.includes(tab)) notFound();
   return <StyleStudio start={tab as STab} />;
 }
+
+/* Any id is fine: the page is made the first time an address is asked for and kept. */
+export function generateStaticParams() { return []; }
