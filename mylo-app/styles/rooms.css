@@ -138,7 +138,7 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-head-icon[aria-disabled="true"]{ cursor:default; opacity:.45; }
 @media (hover:hover){ a.r-head-icon:hover{ background:var(--surface); } }
 .r-thread{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; background-size:cover; background-position:center; }
-.r-thread-in{ display:flex; flex-direction:column; gap:10px; min-height:100%; justify-content:flex-end; padding:16px 16px 20px 20px; }
+.r-thread-in{ display:flex; flex-direction:column; gap:10px; min-height:100%; justify-content:flex-end; padding:16px 16px 20px; }
 .r-thread.has-wall .r-day span, .r-thread.has-wall .r-author{ background:color-mix(in srgb, var(--bg) 80%, transparent); }
 .r-day{ display:flex; justify-content:center; padding:6px 0; }
 .r-day span{ padding:8px 16px; border-radius:99px; background:var(--surface); color:var(--text-2); font-size:12px; line-height:14px; }
@@ -388,6 +388,7 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-wall img{ width:100%; height:100%; object-fit:cover; }
 .r-wall.is-on{ box-shadow:0 0 0 3px var(--ink); }
 .r-wall.is-more{ display:grid; place-items:center; color:var(--text-2); }
+.r-wall.is-default{ display:grid; place-items:center; border:1px solid var(--line); color:var(--text-2); font-size:12px; font-weight:500; line-height:14px; }
 .r-wall.is-locked{ cursor:default; }
 .r-wall-lock{ position:absolute; z-index:1; left:50%; top:50%; translate:-50% -50%; color:#0F0F12; }
 .r-wallpaper{ gap:16px; }

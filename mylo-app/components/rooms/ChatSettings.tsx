@@ -86,7 +86,9 @@ export default function ChatSettings({ id }: { id: string }) {
 
       <h3 className="r-h3">Wallpaper</h3>
       <div className="r-wallrow">
-        {firstThree.map(w => (
+        <button type="button" aria-label="Default background" aria-pressed={!room.wallpaper}
+                className={`r-wall is-default${!room.wallpaper ? ' is-on' : ''}`} onClick={() => set({ wallpaper: null })}>Default</button>
+        {firstThree.slice(0, 2).map(w => (
           <button key={w.id} type="button" aria-label={w.label} aria-pressed={room.wallpaper === w.id}
                   className={`r-wall${room.wallpaper === w.id ? ' is-on' : ''}`} onClick={() => set({ wallpaper: room.wallpaper === w.id ? null : w.id })}>
             <img src={`/figma/rooms/wall-${w.id}.svg`} alt="" />
@@ -100,12 +102,13 @@ export default function ChatSettings({ id }: { id: string }) {
         <Row icon="photo" label="Media, voice and files" value={String(media)} href={`/chats/${room.id}/media`} />
         <Row icon="pin" label="Pinned messages" value={String(pinned.length)} href={pinned.length ? `/chats/${room.id}#m-${pinned[pinned.length - 1]}` : `/chats/${room.id}`} />
         <Row icon="room" label="Members" value={String(room.members.length)} href={`/rooms/${room.id}/members`} />
+        <Row icon="room" label="Room settings" href={`/rooms/${room.id}`} />
         {caps.disappear && <Row icon="lock-24" label="Disappearing messages" value={room.disappear} onClick={() => setSheet('disappear')} />}
         <Row icon="eye" label="Read receipts" right={<Toggle label="Read receipts" on={room.readReceipts} onChange={v => set({ readReceipts: v })} />} />
       </div>
       <div className="r-rows">
         <Row icon="bell" label="Mute chat" right={<Toggle label="Mute chat" on={room.muted} onChange={v => set({ muted: v })} />} />
-        <Row icon="logout" label={`Leave ${room.name}`} danger onClick={() => setSheet('leave')} />
+        <Row icon="logout" label="Leave room" danger onClick={() => setSheet('leave')} />
         <Row icon="flag" label="Report room" danger href="/report-a-bug" />
       </div>
 

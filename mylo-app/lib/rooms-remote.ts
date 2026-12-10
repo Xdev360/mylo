@@ -94,6 +94,7 @@ let spaces = new Map<string, RoomRow>();       // my rooms (kind 'space'), not a
 let myRole = new Map<string, Role>();
 let chatOf = new Map<string, string>();        // space id → chat (group) id
 let spaceOfChat = new Map<string, string>();   // chat id → space id
+let readsOf = new Map<string, string[]>();     // space id → every chat under it I can read (see loadList)
 let membersBy = new Map<string, MemberRow[]>();
 let profiles = new Map<string, Profile>();
 let requestsBy = new Map<string, JoinRequest[]>();
@@ -308,7 +309,7 @@ function buildMessages(): Record<string, Message[]> {
 
 /* ── Loading ────────────────────────────────────────────────────────────── */
 function resetAll() {
-  spaces = new Map(); myRole = new Map(); chatOf = new Map(); spaceOfChat = new Map(); membersBy = new Map();
+  spaces = new Map(); myRole = new Map(); chatOf = new Map(); spaceOfChat = new Map(); readsOf = new Map(); membersBy = new Map();
   profiles = new Map(); requestsBy = new Map(); rows = new Map(); meta = new Map(); myReq = new Map();
   peekRows = new Map(); openedOnce = new Set(); lastRead = new Map();
   readTimer.forEach(t => clearTimeout(t)); readTimer.clear();
@@ -372,6 +373,17 @@ function mergeRows(spaceId: string, incoming: Row[]) {
   rows.set(spaceId, [...keep, ...incoming].sort(byTime));
 }
 
+/* Is this row a chat message? Bookkeeping rows (msg_kind) never are. On the
+   room itself, where the current app also keeps cards and notes, only plain
+   chat kinds count, unless the room is its own chat. */
+const TALK = ['text', 'sticker', 'cheer', 'poll'];
+function chatRow(r: Row) {
+  const p = pl(r);
+  if (p.msg_kind) return false;
+  if (spaces.has(r.room_id) && chatOf.get(r.room_id) !== r.room_id) return TALK.includes(r.kind || 'text') && !p.type;
+  return true;
+}
+
 async function loadList() {
   const g = gen;
   try {
@@ -385,23 +397,38 @@ async function loadList() {
     const mine = ((data ?? []) as unknown as M[]).map(m => ({ ...m, room: Array.isArray(m.rooms) ? m.rooms[0] : m.rooms })).filter(m => m.room?.id);
     const nextSpaces = new Map<string, RoomRow>();
     const groups = new Map<string, { row: RoomRow; archived: boolean }>();
+    const dms = new Map<string, RoomRow>();      // space id → the private chat two people have in it
     myRole = new Map();
     for (const m of mine) {
       const r = m.room!;
       if (r.kind === 'space' && !m.archived_at) { nextSpaces.set(r.id, r); myRole.set(r.id, roleOf(m.role)); }
       if (r.kind === 'group') groups.set(r.id, { row: r, archived: !!m.archived_at });
+      if (r.kind === 'dm' && r.parent_room_id && !m.archived_at) dms.set(r.parent_room_id, r);
     }
     spaces = nextSpaces;
-    chatOf = new Map(); spaceOfChat = new Map();
+    const paired = [...dms.keys()].filter(id => spaces.has(id));
+    if (paired.length) { await loadMembers(paired); if (g !== gen) return; }
+    chatOf = new Map(); spaceOfChat = new Map(); readsOf = new Map();
     for (const s of spaces.values()) {
       const kids = [...groups.values()].filter(x => x.row.id === s.group_room_id || x.row.parent_room_id === s.id);
       const pick = kids.find(x => x.row.id === s.group_room_id && !x.archived) ?? kids.find(x => !x.archived) ?? kids[0];
-      const chat = pick?.row.id ?? s.id;
+      /* The current app gives a room of two a private chat (a kind 'dm' row
+         under the room) and only uses the group chat from three people up.
+         Follow it, or two partners end up writing in different chats and
+         never see each other, and the history they already have is lost. */
+      const two = (membersBy.get(s.id) ?? []).filter(m => !m.archived_at).length <= 2;
+      const dm = two ? dms.get(s.id) : undefined;
+      const chat = dm?.id ?? pick?.row.id ?? s.id;
       chatOf.set(s.id, chat);
-      spaceOfChat.set(chat, s.id);
+      /* I write in one chat, but read every chat under the room that I belong
+         to (the group, the private one, the room itself). Whatever chat the
+         other person's app writes in, their messages still reach me. */
+      const reads = [...new Set([chat, ...kids.filter(x => !x.archived).map(x => x.row.id), ...(dm ? [dm.id] : []), s.id])];
+      readsOf.set(s.id, reads);
+      for (const id of reads) spaceOfChat.set(id, s.id);
     }
     const ids = [...spaces.keys()];
-    const chats = [...chatOf.values()];
+    const chats = [...new Set([...readsOf.values()].flat())];
     await Promise.all([
       loadMembers(ids),
       loadMeta(ids),
@@ -413,7 +440,7 @@ async function loadList() {
         const by = new Map<string, Row[]>();
         for (const r of (msgs ?? []) as Row[]) {
           const s = spaceOfChat.get(r.room_id); if (!s) continue;
-          if (pl(r).msg_kind) continue;
+          if (!chatRow(r)) continue;
           if (!by.has(s)) by.set(s, []); by.get(s)!.push(r);
         }
         for (const [s, list] of by) mergeRows(s, list);
@@ -452,13 +479,13 @@ export function openRoom(spaceId: string) {
     try {
       const chat = chatOf.get(spaceId) ?? spaceId;
       const [{ data, error }] = await Promise.all([
-        sb().from('messages').select('*').eq('room_id', chat).order('created_at', { ascending: false }).limit(PAGE),
+        sb().from('messages').select('*').in('room_id', readsOf.get(spaceId) ?? [chat]).order('created_at', { ascending: false }).limit(PAGE),
         loadMembers([spaceId]),
         myRole.get(spaceId) !== 'member' ? loadRequests(spaceId) : Promise.resolve()
       ]);
       if (error) throw error;
       if (g !== gen) return;
-      const got = ((data ?? []) as Row[]).filter(r => !pl(r).msg_kind);
+      const got = ((data ?? []) as Row[]).filter(chatRow);
       await loadProfiles(got.map(r => r.from_id));
       mergeRows(spaceId, got);
       const more = first ? (data ?? []).length === PAGE : snap.more[spaceId] ?? (data ?? []).length === PAGE;
@@ -485,11 +512,11 @@ export async function loadOlder(spaceId: string) {
   setStatus({ older: { ...snap.older, [spaceId]: true } });
   try {
     const chat = chatOf.get(spaceId) ?? spaceId;
-    const { data, error } = await sb().from('messages').select('*').eq('room_id', chat)
+    const { data, error } = await sb().from('messages').select('*').in('room_id', readsOf.get(spaceId) ?? [chat])
       .lt('created_at', oldest.created_at).order('created_at', { ascending: false }).limit(PAGE);
     if (error) throw error;
     if (g !== gen) return;
-    const got = ((data ?? []) as Row[]).filter(r => !pl(r).msg_kind);
+    const got = ((data ?? []) as Row[]).filter(chatRow);
     await loadProfiles(got.map(r => r.from_id));
     mergeRows(spaceId, got);
     emit({ older: { ...snap.older, [spaceId]: false }, more: { ...snap.more, [spaceId]: (data ?? []).length === PAGE } });
@@ -840,7 +867,7 @@ function onInsert(row: Row) {
     meta.set(row.room_id, (meta.get(row.room_id) ?? []).filter(r => !(r._pending && r.from_id === row.from_id && JSON.stringify(r.payload) === JSON.stringify(row.payload))));
     addMeta(row); emit(); return;
   }
-  if (p.msg_kind) return;
+  if (!chatRow(row)) return;
   const spaceId = spaceOfChat.get(row.room_id);
   if (!spaceId) return;
   const list = rows.get(spaceId) ?? [];
@@ -866,7 +893,7 @@ function onUpdate(row: Row) {
    votes. Rebuilt when the set of rooms changes. */
 function listen() {
   if (!uid) return;
-  const chats = [...new Set(chatOf.values())];
+  const chats = [...new Set([...readsOf.values()].flat())];
   const all = [...new Set([...chats, ...spaces.keys()])].slice(0, 100);
   const key = all.slice().sort().join(',');
   if (key === channelKey && channel) return;
