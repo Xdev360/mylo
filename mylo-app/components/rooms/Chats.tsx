@@ -1,5 +1,6 @@
 'use client';
 
+import SharedGoals from './SharedGoals';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -164,19 +165,10 @@ function Rail({ room }: { room: Room }) {
   const { items } = useStore();
   const mine = items.filter(i => i.date === todayIso() && i.kind !== 'goal');
   const done = mine.filter(i => i.done).length;
-  // What I do today with someone in this room, as DT5's cards.
-  const names = new Set(room.members.filter(m => m.id !== ME).map(m => m.name.toLowerCase()));
-  const shared = mine.filter(i => i.with && names.has(i.with.toLowerCase()));
   return (
     <aside className="r-rail" aria-label="Room">
-      <h2 className="r-rail-h">Shared today</h2>
-      {shared.length > 0 ? shared.map(i => (
-        <div key={i.id} className="r-rail-card">
-          <span className="r-rail-card-title">{i.title}</span>
-          <span className="t-caption c-2">{i.done ? 'Done' : `With ${i.with}`}</span>
-          <span className="r-rail-bar"><span style={{ width: i.done ? '100%' : '0%' }} /></span>
-        </div>
-      )) : <p className="t-caption c-3">Things you do today with someone in {room.name} show here.</p>}
+      <h2 className="r-rail-h">Goals in this room</h2>
+      <SharedGoals room={room} />
       <h2 className="r-rail-h">Members</h2>
       <ul className="r-rail-members">
         {room.members.map(m => (

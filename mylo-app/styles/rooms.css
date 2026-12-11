@@ -664,3 +664,8 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-quote-name, .r-quote-text{ display:block; max-width:100%; }
 .r-thread-empty{ display:flex; flex-direction:column; align-items:center; gap:6px; margin:auto 0 12px; padding:24px 16px; text-align:center; animation:r-rise .4s cubic-bezier(.22,1,.36,1) both; }
 .r-thread-empty .r-pill-dark{ margin-top:10px; }
+
+/* Goals the room shares (SharedGoals) */
+.r-shared{ display:flex; flex-direction:column; gap:12px; }
+.r-shared-person{ display:flex; flex-direction:column; gap:8px; }
+.r-shared.is-phone .r-rail-card{ background:var(--surface); }

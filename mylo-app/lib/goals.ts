@@ -55,7 +55,7 @@ export type Meta = {
   smaller?: { title: string; time?: string; minutes?: number; until: string };
 };
 const EMPTY_META: Record<string, Meta> = {};
-const useMetaStore = shared<Record<string, Meta>>('mylo.goals.meta.v1', EMPTY_META);
+export const useMetaStore = shared<Record<string, Meta>>('mylo.goals.meta.v1', EMPTY_META);
 
 export function useMeta() {
   const [all, setAll] = useMetaStore();

@@ -1,5 +1,6 @@
 'use client';
 
+import SharedGoals from './SharedGoals';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -75,6 +76,9 @@ export default function ChatSettings({ id }: { id: string }) {
         <h2 className="r-settings-name">{room.name}</h2>
         <p className="t-body-s c-2">{people(room)}  ·  since {since}</p>
       </section>
+
+      <h3 className="r-h3">Goals in this room</h3>
+      <SharedGoals room={room} phone />
 
       <h3 className="r-h3">Chat colour</h3>
       <div className="r-colours" role="radiogroup" aria-label="Chat colour">

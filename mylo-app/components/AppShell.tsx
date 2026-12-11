@@ -13,6 +13,7 @@ import OfflineBanner from './system/OfflineBanner';
 import { InstallCapture } from './system/InstallGuide';
 import Keep from './system/Keep';
 import Gates from './system/Gates';
+import Sync from '@/lib/sync';
 import { TickProvider } from './goals/Tick';
 
 /* Every screen sits in here: the sidebar on a wide screen, the tab bar on a
@@ -30,6 +31,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <OfflineBanner />
         <InstallCapture />
         <Keep />
+        <Sync />
         <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">
           <Sidebar />

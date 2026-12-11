@@ -22,6 +22,8 @@ type Store = {
   update: (id: string, patch: Partial<Omit<Item, 'id'>>) => void;
   remove: (id: string) => void;
   toggle: (id: string) => void;
+  /** Put the account's saved copy in place of what is here (lib/sync). */
+  replace: (items: Item[]) => void;
   captureOpen: boolean;
   openCapture: () => void;
   closeCapture: () => void;
@@ -53,6 +55,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     update: (id, patch) => setItems(all => all.map(i => i.id === id ? { ...i, ...patch } : i)),
     remove: id => setItems(all => all.filter(i => i.id !== id)),
     toggle: id => setItems(all => all.map(i => i.id === id ? { ...i, done: !i.done, doneAt: !i.done ? new Date().toISOString() : undefined } : i)),
+    replace: next => setItems(next),
     openCapture: () => setCaptureOpen(true),
     closeCapture: () => setCaptureOpen(false)
   }), [ready, items, captureOpen]);
