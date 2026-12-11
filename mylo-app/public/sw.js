@@ -2,11 +2,11 @@
    at once, on a slow connection or none.
    - Built files (/_next/static, hashed, never change): from the device first.
    - Pictures and icons (/figma, /brand, icons): from the device, refreshed behind.
-   - Screens (page loads): the saved copy at once, refreshed behind for next
-     time; with nothing saved and no connection, the offline screen.
+   - Screens (page loads): the network first, the saved copy if it is slow or
+     there is no connection, and with nothing saved the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v1';
+const V = 'mylo-v2';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 
@@ -38,10 +38,19 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.mode === 'navigate') {
-    e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {
+    // Screens: the network first, so a new version shows on the first open
+    // after an update. If it has not answered in 2.5 seconds, or there is no
+    // connection, the saved copy opens instead, and with nothing saved the
+    // offline screen.
+    e.respondWith((async () => {
+      const saved = await caches.match(req, { ignoreSearch: true });
       const fresh = fetch(req).then(res => put(PAGES, req, res));
-      if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
-      return fresh.catch(() => caches.match('/offline'));
-    }));
+      if (!saved) return fresh.catch(() => caches.match('/offline'));
+      const slow = new Promise(r => setTimeout(() => r(null), 2500));
+      const first = await Promise.race([fresh.catch(() => null), slow]);
+      if (first) return first;
+      e.waitUntil(fresh.catch(() => {}));
+      return saved;
+    })());
   }
 });
