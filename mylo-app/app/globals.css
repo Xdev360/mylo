@@ -128,7 +128,7 @@ img{ display:block; max-width:100%; }
 /* Shared pieces. */
 .card{ position:relative; background:var(--surface); border:1px solid var(--line); border-radius:22px; }
 .round-btn{
-  position:relative; display:grid; place-items:center; width:38px; height:38px; border-radius:999px;
+  position:relative; display:grid; place-items:center; width:40px; height:40px; border-radius:999px;
   background:var(--surface); border:1px solid var(--line);
 }
 .avatar{
@@ -366,7 +366,7 @@ a.day:active{ scale:.94; }
 .chip-plain{ background:var(--surface); border:1px solid var(--line); color:var(--ink); font-weight:500; transition:background-color .15s ease, scale .2s cubic-bezier(.34,1.56,.64,1); }
 .chip-plain:active{ scale:.95; }
 @media (hover:hover){ .chip-plain:hover{ background:var(--surface-2); } }
-.icon-btn{ display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); }
+.icon-btn{ display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); }
 .icon-btn[aria-disabled="true"]{ cursor:default; opacity:.6; }
 .spacer{ flex:1; }
 
@@ -488,7 +488,7 @@ a.side-me .me-av.is-initial{ font-size:15px; }
 
 /* Screens Figma draws without the tab bar. */
 body:has(.no-tabs) .tabbar{ display:none; }
-.today-signin{ display:inline-flex; align-items:center; height:38px; padding:0 16px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:15px; font-weight:600; }
+.today-signin{ display:inline-flex; align-items:center; height:40px; padding:0 16px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:15px; font-weight:600; }
 
 /* The logo is a round picture, not a mark: it sits in the column as a 32 disc. */
 .side-logo-img{ width:32px; height:32px; border-radius:50%; flex:none; }

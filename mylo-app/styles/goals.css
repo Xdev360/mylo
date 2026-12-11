@@ -174,7 +174,7 @@ body:has(.g-no-tabs) .tabbar{ display:none; }
 /* E1's boards crop Mylo from 9 left and 13 above the tile (877:110611). */
 .g-board img{ position:absolute; left:-9px; top:-13px; width:74px; height:81.77px; max-width:none; filter:drop-shadow(0 3px 8px rgba(15,15,26,.14)); }
 .g-card-text{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
-.g-more{ position:relative; z-index:2; display:grid; place-items:center; width:32px; height:32px; margin:0 -5px 0 0; align-self:center; border-radius:999px; color:var(--text-3); }
+.g-more{ position:relative; z-index:2; display:grid; place-items:center; width:40px; height:40px; margin:0 -9px 0 -4px; align-self:center; border-radius:999px; color:var(--text-3); }
 @media (hover:hover){ .g-more:hover{ background:var(--bg); color:var(--ink); } }
 .g-bar{ display:block; height:8px; border-radius:4px; background:var(--surface-2); overflow:hidden; }
 .g-bar > span{ display:block; height:100%; border-radius:4px; transition:width .5s cubic-bezier(.22,1,.36,1); }
