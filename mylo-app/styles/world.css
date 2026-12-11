@@ -75,7 +75,7 @@ button:disabled{ cursor:default; }
 }
 .w-save{ height:36px; padding:0 16px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:13px; font-weight:500; }
 .w-save:active{ scale:.96; }
-.w-save.is-raised{ position:absolute; z-index:2; top:calc(var(--w-top) + 4px); right:14px; height:33px; background:var(--primary); color:var(--on-primary); font-size:14px;
+.w-save.is-raised{ position:absolute; z-index:2; top:calc(var(--w-top) + 4px); right:14px; height:33px; background:var(--primary); color:var(--on-primary); font-size:15px;
   box-shadow:0 2px 6px rgba(0,0,0,.12), 0 8px 20px rgba(0,0,0,.18); }
 .w-switch{ position:relative; width:44px; height:26px; flex:none; border-radius:99px; background:var(--surface-2); border:1px solid var(--line); transition:background-color .2s ease; }
 .w-switch span{ position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:translate .2s cubic-bezier(.34,1.56,.64,1); }
@@ -84,7 +84,7 @@ button:disabled{ cursor:default; }
 .w-toast{
   position:fixed; z-index:40; left:50%; bottom:calc(env(safe-area-inset-bottom) + 104px); translate:-50% 12px; opacity:0; pointer-events:none;
   display:flex; align-items:center; gap:12px; padding:12px 20px 12px 16px; border-radius:999px; background:var(--primary); color:var(--on-primary);
-  font-size:14px; line-height:20px; font-weight:500; white-space:nowrap; transition:opacity .2s ease, translate .3s cubic-bezier(.22,1,.36,1);
+  font-size:15px; line-height:20px; font-weight:500; white-space:nowrap; transition:opacity .2s ease, translate .3s cubic-bezier(.22,1,.36,1);
 }
 .w-toast.is-on{ opacity:1; translate:-50% 0; }
 .w-lock-badge{ position:absolute; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#0F0F12; color:#fff; top:-2px; right:-2px; }
@@ -397,12 +397,12 @@ button:disabled{ cursor:default; }
 .w-print-shot .w-shot{ aspect-ratio:305/360; border-radius:10px; }
 .w-print.is-clean .w-shot{ border-radius:22px; }
 .w-print-text{ display:flex; flex-direction:column; gap:4px; padding:0 8px 1px; }
-.w-print-text > :last-child{ font-size:14px; line-height:17px; }
+.w-print-text > :last-child{ font-size:15px; line-height:17px; }
 /* PH4 as drawn. */
 .w-photo > .screen-header + .w-print{ margin-top:-18px; }
 .w-photo .w-print + .w-note{ margin-top:2px; padding:12px 14px; }
 .w-photo .w-note + .w-chips + .w-two{ margin-top:4px; }
-.w-print-title{ border:0; outline:none; background:none; font:inherit; font-size:22px; font-weight:600; line-height:26px; color:#0F0F12; }
+.w-print-title{ border:0; outline:none; background:none; font:inherit; font-size:20px; font-weight:600; line-height:26px; color:#0F0F12; }
 .w-print-sticker{ position:absolute; width:22%; }
 .w-print-sticker.is-a{ left:6%; top:6%; rotate:-10deg; } .w-print-sticker.is-b{ right:6%; bottom:8%; rotate:8deg; }
 .w-print-date{ position:absolute; right:12px; bottom:10px; font-size:13px; font-weight:600; color:#FFB938; font-family:ui-monospace, monospace; }
@@ -424,12 +424,12 @@ button:disabled{ cursor:default; }
 .w-wg-mylo{ position:absolute; right:-4px; bottom:6px; width:48%; }
 .w-wg-big{ font-size:24px; font-weight:600; line-height:29px; margin:4px 0 auto; }
 .w-wg-list{ gap:12px; min-height:164px; }
-.w-wg-task{ position:relative; z-index:1; display:flex; align-items:center; gap:10px; font-size:14px; text-align:left; color:#0F0F12; }
+.w-wg-task{ position:relative; z-index:1; display:flex; align-items:center; gap:10px; font-size:15px; text-align:left; color:#0F0F12; }
 .w-wg-check{ width:20px; height:20px; border-radius:50%; border:1.5px solid #A3A3AB; flex:none; }
 .w-wg-list-mylo{ position:absolute; right:12px; bottom:18px; width:29%; }
 .w-wg-room{ padding:0; }
 .w-wg-scene{ aspect-ratio:353/285; border-radius:0; }
-.w-wg-room-label{ padding:20px 16px; font-size:14px; line-height:17px; font-weight:600; }
+.w-wg-room-label{ padding:20px 16px; font-size:15px; line-height:17px; font-weight:600; }
 
 /* ── Themes ──────────────────────────────────────────────────────────── */
 .w-banner{ display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:20px; background:var(--w-tint-purple); }

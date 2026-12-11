@@ -83,7 +83,7 @@ body:has(.ai-week-limit) .tabbar{ display:none; }
 .ai-plan-actions{ display:flex; flex-wrap:wrap; gap:8px; }
 .ai-btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 24px; border-radius:22px;
-  font-size:14px; font-weight:500; line-height:17px; white-space:nowrap;
+  font-size:15px; font-weight:500; line-height:17px; white-space:nowrap;
   transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease, background-color .15s ease;
 }
 .ai-btn:active{ scale:.96; }
@@ -148,7 +148,7 @@ body:has(.ai-week-limit) .tabbar{ display:none; }
 .ai-error-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
 .ai-btn-s{
   display:inline-flex; align-items:center; justify-content:center; height:38px; padding:0 18px; border-radius:19px;
-  font-size:14px; font-weight:500; line-height:17px; transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease;
+  font-size:15px; font-weight:500; line-height:17px; transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease;
 }
 .ai-btn-s:active{ scale:.96; }
 .ai-btn-s.is-dark{ min-width:110px; background:var(--primary); color:var(--on-primary); }
@@ -218,10 +218,10 @@ button.ai-rec-cancel{ padding:2px 6px; border-radius:6px; }
 .ai-review-sub{ margin-top:7px; font-size:15px; font-weight:500; line-height:21.75px; color:var(--text-2); }
 .ai-heard{ margin-top:26px; border-radius:14px; background:var(--surface); }
 .ai-heard-head{ display:flex; align-items:center; gap:10px; width:100%; height:44px; padding:0 16px 0 14px; text-align:left; }
-.ai-heard-label{ flex:1; font-size:14px; font-weight:500; line-height:16.8px; }
+.ai-heard-label{ flex:1; font-size:15px; font-weight:500; line-height:16.8px; }
 .ai-heard-chev{ transition:rotate .2s ease; }
 .ai-heard.is-open .ai-heard-chev{ rotate:180deg; }
-.ai-heard-text{ padding:0 16px 14px 46px; font-size:14px; font-weight:500; line-height:20px; color:var(--text-2); }
+.ai-heard-text{ padding:0 16px 14px 46px; font-size:15px; font-weight:500; line-height:20px; color:var(--text-2); }
 .ai-drafts{ list-style:none; display:flex; flex-direction:column; gap:12px; margin-top:16px; }
 .ai-draft{
   display:flex; align-items:center; min-height:84px; padding-right:22px; border-radius:20px;
@@ -275,7 +275,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
 .ai-row-label{ font-size:16px; font-weight:500; line-height:19.2px; }
 .ai-row > .ai-row-label{ flex:1; }
 .ai-row-text{ flex:1; display:flex; flex-direction:column; gap:4px; }
-.ai-row-value{ font-size:14px; font-weight:500; line-height:16.8px; color:var(--text-3); }
+.ai-row-value{ font-size:15px; font-weight:500; line-height:16.8px; color:var(--text-3); }
 .ai-row-time{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
 .ai-switch{ position:relative; width:46px; height:28px; flex:none; border-radius:14px; background:var(--surface-2); transition:background-color .2s ease; }
 .ai-switch span{ position:absolute; left:3px; top:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.18); transition:translate .25s cubic-bezier(.34,1.56,.64,1), background-color .2s ease; }
@@ -373,7 +373,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   .ai-desk-title{ margin-top:4px; font-size:28px; font-weight:600; line-height:36px; letter-spacing:-.02em; }
   .ai-new{
     display:inline-flex; align-items:center; gap:8px; height:40px; margin-top:8px; padding:0 20px 0 18px; border-radius:999px;
-    background:var(--surface); font-size:14px; font-weight:600; line-height:18px; transition:background-color .15s ease, scale .2s cubic-bezier(.34,1.56,.64,1);
+    background:var(--surface); font-size:15px; font-weight:600; line-height:18px; transition:background-color .15s ease, scale .2s cubic-bezier(.34,1.56,.64,1);
   }
   .ai-new:hover{ background:var(--surface-2); }
   .ai-new:active{ scale:.96; }
@@ -389,10 +389,10 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   .ai-plan{ gap:12px; }
   .ai-plan-rows{ display:block; width:560px; max-width:100%; border-radius:16px; background:var(--surface); }
   .ai-plan-row{ display:flex; align-items:center; gap:16px; min-height:54px; padding:0 16px; }
-  .ai-plan-row-time{ width:40px; flex:none; font-size:14px; font-weight:600; line-height:18px; color:var(--text-2); }
+  .ai-plan-row-time{ width:40px; flex:none; font-size:15px; font-weight:600; line-height:18px; color:var(--text-2); }
   .ai-plan-row-title{ flex:1; min-width:0; font-size:15px; font-weight:600; line-height:19.5px; }
   .ai-plan-tag{ display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px; background:var(--bg); font-size:12px; font-weight:500; line-height:16px; white-space:nowrap; }
-  .ai-btn{ height:40px; padding:0 20px; font-size:14px; font-weight:600; line-height:18px; }
+  .ai-btn{ height:40px; padding:0 20px; font-size:15px; font-weight:600; line-height:18px; }
   .ai-btn-dark{ padding-left:18px; }
   .ai-voice{ border-radius:12px; }
   .ai-thinking-note{ padding-left:47px; }
@@ -440,7 +440,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   .ai-review .spacer{ flex:none; }
   .ai-week-limit{ padding-top:32px; }
 }
-.ai-rail-name{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; font-weight:500; line-height:18px; }
+.ai-rail-name{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:500; line-height:18px; }
 .ai-rail-when{ font-size:12px; font-weight:500; line-height:15.6px; color:var(--text-2); }
 
 /* The newest exchange arrives: your bubble rises from the composer, Mylo's
