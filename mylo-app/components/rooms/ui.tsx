@@ -115,7 +115,7 @@ export function StickerArt({ id, cell }: { id: string; cell: number }) {
   const s = sticker(id);
   const w = Math.round(s.size * cell / 120);
   return (
-    <span className="r-sticker" style={{ width: cell, height: cell }}>
+    <span className={`r-sticker is-${s.id}`} style={{ width: cell, height: cell }}>
       <img src={`/figma/rooms/sticker-${s.id}.svg`} alt={s.label} width={w} height={w} draggable={false} />
     </span>
   );

@@ -69,13 +69,18 @@ export default function PullRefresh() {
       if (!on) return;
       const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
       if (pull === 0 && dy < DEAD) {
-        if (dy < -4 || Math.abs(dx) > DEAD) on = false;
+        if (ui.style.opacity && ui.style.opacity !== '0') show(0);
+        // Pushing back up at the top folds away what a pull opened (Chats' stories).
+        const open = document.querySelector<HTMLElement>('[data-pull-reveal].is-open');
+        if (open && dy < -24 && Math.abs(dy) > Math.abs(dx)) { open.classList.remove('is-open'); on = false; return; }
+        if ((dy < -4 && !open) || Math.abs(dx) > DEAD) on = false;
         return;
       }
       if (pull === 0 && Math.abs(dx) > dy) { on = false; return; }
       if (window.scrollY > 0) { on = false; return; }
       e.preventDefault();
-      pull = Math.pow(dy - DEAD + 1, .85);
+      // Dragging back up shrinks the pull to nothing; letting go then cancels it.
+      pull = Math.max(0, Math.pow(Math.max(0, dy - DEAD) + 1, .85) - 1);
       // A screen with something folded at the top (Chats' stories) opens it first.
       const fold = document.querySelector<HTMLElement>('[data-pull-reveal]:not(.is-open)');
       if (fold && pull >= START * .7) {

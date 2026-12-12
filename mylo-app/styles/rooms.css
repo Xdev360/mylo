@@ -697,3 +697,32 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-fold.is-open .r-fold-body{ grid-template-rows:1fr; }
 .r-fold-body > div{ min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:12px; }
 .r-fold.is-open .r-fold-body > div{ overflow:visible; }
+
+/* Moving stickers: each Mylo moves the way its feeling does. */
+.r-sticker img{ transform-origin:50% 90%; animation:st-bob 2.4s ease-in-out infinite; }
+.r-sticker.is-angry img{ animation:st-shake .5s ease-in-out infinite; }
+.r-sticker.is-love img{ animation:st-beat 1.1s ease-in-out infinite; }
+.r-sticker.is-sad img, .r-sticker.is-crying img{ animation:st-droop 2.6s ease-in-out infinite; }
+.r-sticker.is-laughing img{ animation:st-laugh .7s ease-in-out infinite; }
+.r-sticker.is-vomit img, .r-sticker.is-dizzy img{ animation:st-wobble 1.4s ease-in-out infinite; }
+.r-sticker.is-shocked img, .r-sticker.is-letsgo img{ animation:st-jump 1.2s cubic-bezier(.3,0,.5,1) infinite; }
+.r-sticker.is-cool img, .r-sticker.is-wink img{ animation:st-nod 1.6s ease-in-out infinite; }
+.r-sticker.is-sleepy img{ animation:st-breathe 3.2s ease-in-out infinite; }
+.r-sticker.is-party img{ animation:st-party 1s ease-in-out infinite; }
+.r-sticker.is-proud img{ animation:st-puff 1.8s ease-in-out infinite; }
+.r-sticker.is-thinking img{ animation:st-tilt 2.4s ease-in-out infinite; }
+.r-sticker.is-hi img{ animation:st-wave 1.2s ease-in-out infinite; }
+@keyframes st-bob{ 0%,100%{ translate:0 0; } 50%{ translate:0 -4px; } }
+@keyframes st-shake{ 0%,100%{ rotate:0deg; } 25%{ rotate:-6deg; translate:-2px 0; } 75%{ rotate:6deg; translate:2px 0; } }
+@keyframes st-beat{ 0%,100%{ scale:1; } 15%{ scale:1.1; } 30%{ scale:.97; } 45%{ scale:1.07; } }
+@keyframes st-droop{ 0%,100%{ rotate:0deg; translate:0 0; } 50%{ rotate:-4deg; translate:0 3px; } }
+@keyframes st-laugh{ 0%,100%{ rotate:-5deg; translate:0 0; } 50%{ rotate:5deg; translate:0 -5px; } }
+@keyframes st-wobble{ 0%,100%{ rotate:0deg; scale:1 1; } 25%{ rotate:-8deg; scale:1.04 .96; } 75%{ rotate:8deg; scale:.96 1.04; } }
+@keyframes st-jump{ 0%,60%,100%{ translate:0 0; scale:1 1; } 20%{ translate:0 -14px; scale:.96 1.06; } 40%{ translate:0 0; scale:1.06 .94; } }
+@keyframes st-nod{ 0%,100%{ rotate:0deg; } 50%{ rotate:6deg; translate:0 -2px; } }
+@keyframes st-breathe{ 0%,100%{ scale:1 1; rotate:0deg; } 50%{ scale:1.03 .97; rotate:-3deg; } }
+@keyframes st-party{ 0%,100%{ rotate:-8deg; translate:0 0; } 50%{ rotate:8deg; translate:0 -8px; } }
+@keyframes st-puff{ 0%,100%{ scale:1; } 50%{ scale:1.08; translate:0 -3px; } }
+@keyframes st-tilt{ 0%,100%{ rotate:0deg; } 40%,60%{ rotate:-8deg; } }
+@keyframes st-wave{ 0%,100%{ rotate:0deg; } 20%{ rotate:-10deg; } 40%{ rotate:8deg; } 60%{ rotate:-6deg; } 80%{ rotate:4deg; } }
+@media (prefers-reduced-motion: reduce){ .r-sticker img{ animation:none !important; } }

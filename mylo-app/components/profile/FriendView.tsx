@@ -104,7 +104,7 @@ export default function FriendView({ username }: { username: string }) {
       <section className="pf-id">
         <h1 className="pf-name">
           <span>{name}</span>
-          {f.verified && <button type="button" onClick={() => setVerified(true)} aria-label="What verified means"><Seal /></button>}
+          {f.verified && !f.role && <button type="button" onClick={() => setVerified(true)} aria-label="What verified means"><Seal /></button>}
           <RoleTag role={f.role} />
         </h1>
         {f.name && <p className="pf-handle">@{f.username}</p>}

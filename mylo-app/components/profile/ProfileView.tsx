@@ -160,8 +160,7 @@ export default function ProfileView() {
         <section className="pf-id">
           <h1 className="pf-name">
             {p.name ? <span>{p.name}</span> : <Link href="/profile/edit" className="c-3">Add your name</Link>}
-            {seal}
-            <RoleTag role={p.role} />
+            {p.role ? <RoleTag role={p.role} /> : seal}
           </h1>
           {p.username && <p className="pf-handle">@{p.username}</p>}
           {p.bio ? <p className="t-body pf-bio">{p.bio}</p> : <Link href="/profile/edit" className="t-body c-3 pf-bio">Add a short bio</Link>}
