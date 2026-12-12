@@ -1,13 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useHydrated } from '@/lib/local';
 import { flash, go, leave } from '@/lib/system';
 import Room from './Room';
-import { useRoom } from './ProfileView';
+import { useCoverPhoto, useRoom } from './ProfileView';
 import { COVERS, sameRoom } from './room-data';
 
 /* P21 · Pick cover (879:180746). A cover is a whole room; using one puts
@@ -16,6 +16,21 @@ export default function PickCover() {
   const hydrated = useHydrated();
   const router = useRouter();
   const [room, setRoom] = useRoom();
+  const [photo, setPhoto] = useCoverPhoto();
+  const file = useRef<HTMLInputElement>(null);
+  /* Shrink the picked image to cover size so it fits in this device's storage. */
+  const pickPhoto = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f);
+      const W = 1200, H = Math.round(W * 210 / 393), k = Math.max(W / bmp.width, H / bmp.height);
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      cv.getContext('2d')!.drawImage(bmp, (W - bmp.width * k) / 2, (H - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
+      setPhoto(cv.toDataURL('image/jpeg', .82));
+      flash('Cover photo set.');
+      leave(router, '/profile');
+    } catch { flash('Could not use that image. Try another one.'); }
+  };
   const current = COVERS.find(c => !c.locked && sameRoom(c.room, room))?.id ?? null;
   const [pick, setPick] = useState<string | null>(null);
   if (!hydrated) return <main className="screen on-desk" aria-busy="true" />;
@@ -24,7 +39,13 @@ export default function PickCover() {
   return (
     <main className="screen on-desk pf-cover-pick">
       <ScreenHeader title="Profile cover" fallback="/profile/edit" />
-      <p className="t-body c-2 pf-lead">Your cover is one of your rooms. Win new walls, floors and backgrounds from chests.</p>
+      <p className="t-body c-2 pf-lead">Your cover is a photo or one of your rooms. Win new walls, floors and backgrounds from chests.</p>
+      {photo && <img className="pf-cover-now" src={photo} alt="Your cover photo" />}
+      <div className="pf-cover-photo">
+        <button type="button" className="pf-chip" onClick={() => file.current?.click()}><Icon name="profile/camera" size={18} />{photo ? 'Change photo' : 'Use a photo'}</button>
+        {photo && <button type="button" className="pf-chip" onClick={() => { setPhoto(null); flash('Photo removed. Your room is the cover again.'); }}>Remove photo</button>}
+        <input ref={file} type="file" accept="image/*" hidden onChange={e => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+      </div>
       <div className="pf-covers" role="radiogroup" aria-label="Profile cover">
         {COVERS.map(c => {
           const on = chosen === c.id;
@@ -48,7 +69,8 @@ export default function PickCover() {
       <button type="button" className="btn-primary pf-wide pf-bottom-btn" disabled={!chosen}
               onClick={() => {
                 const c = COVERS.find(x => x.id === chosen);
-                if (c && chosen !== current) {
+                if (c && (chosen !== current || photo)) {
+                  setPhoto(null);
                   setRoom(prev => ({ ...c.room, decor: c.room.decor.map(d => prev.decor.find(p => p.kind === d.kind) ?? d) }));
                   flash('Room saved. Your profile cover is updated.');
                 }

@@ -11,6 +11,8 @@ import { useStreak } from '@/lib/goals';
 import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import Skeleton from '@/components/system/Skeleton';
 import Room from './Room';
+import Mylo from '../world/Mylo';
+import { useLook } from '@/lib/world';
 import PhotoFlow from './PhotoFlow';
 import { Avatar, Seal, Tabs, useTabMotion, useToast } from './bits';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
@@ -34,6 +36,12 @@ const ORDER = TABS.map(t => t.id);
    moment, so a quick load shows nothing at all. */
 export function ProfileLoading() {
   return <main className="screen pf-loading" aria-busy="true"><Skeleton variant="profile" /></main>;
+}
+
+/* A photo used as the cover instead of the room. Kept on this device, like
+   the room. */
+export function useCoverPhoto() {
+  return useLocal<string | null>('mylo.profile.coverphoto.v1', null);
 }
 
 export function useRoom() {
@@ -86,6 +94,8 @@ export default function ProfileView() {
   const rw = useRewards();
   const xp = useXp();
   const [room] = useRoom();
+  const [look] = useLook();
+  const [cover] = useCoverPhoto();
   const [tab, setTab, pane] = useTabMotion(ORDER, 'overview');
   const [photoOpen, setPhotoOpen] = useState(false);
   const toast = useToast();
@@ -124,14 +134,22 @@ export default function ProfileView() {
     <>
       {/* ── Phone: P1, P2, P3 ─────────────────────────────────────────── */}
       <main className="screen pf-screen only-phone">
-        <Link href="/profile/room" className="pf-cover" aria-label={roomLabel}>
-          <Room room={room} H={300} F={198} mylo="cover" className="pf-cover-room" />
-        </Link>
+        {cover ? (
+          <Link href="/profile/cover" className="pf-cover" aria-label="Your cover photo. Change it."><img className="pf-cover-img" src={cover} alt="" /></Link>
+        ) : (
+          <Link href="/profile/room" className="pf-cover" aria-label={roomLabel}>
+            <Room room={room} H={210} F={150} className="pf-cover-room" />
+            <Mylo look={{ ...look, shine: false }} shadow={false} className="pf-cover-mylo" />
+          </Link>
+        )}
         <div className="pf-cover-top">
           {!signedIn ? <Link href="/signin" className="pf-chip">Sign in</Link> : <span />}
           <Link href="/settings" className="pf-round" aria-label="Settings"><Icon name="profile/settings" size={24} /></Link>
         </div>
-        <Link href="/profile/room?edit=1" className="pf-chip pf-edit-room"><Icon name="profile/pencil" size={16} />Edit room</Link>
+        <div className="pf-cover-acts">
+          <Link href="/profile/cover" className="pf-chip pf-cover-act" aria-label="Change cover"><Icon name="profile/camera" size={16} />Cover</Link>
+          {!cover && <Link href="/profile/room?edit=1" className="pf-chip pf-cover-act"><Icon name="profile/pencil" size={16} />Edit room</Link>}
+        </div>
         <div className="pf-photo">
           <button type="button" className="pf-photo-btn" onClick={() => setPhotoOpen(true)} aria-label="Change photo">
             <Avatar photo={p.photo} mylo={p.myloLook} name={p.name} size={96} className="pf-photo-ring" />

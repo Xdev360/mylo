@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import Icon from './Icon';
+import LiveMylo from './LiveMylo';
 import QuickTodo from './QuickTodo';
 import { DailyMoments } from './goals/Moments';
 import { Roll, TICK_XP, XpPill, useBurst } from './goals/Tick';
@@ -89,7 +90,7 @@ function TaskRow({ item, onTick, burst }: { item: DayThing; onTick: () => void; 
   );
 }
 
-function Hero({ left, done, total, next, desk = false }: { left: number; done: number; total: number; next?: DayThing; desk?: boolean }) {
+function Hero({ left, done, total, next, hour, day, desk = false }: { left: number; done: number; total: number; next?: DayThing; hour: number; day: number; desk?: boolean }) {
   // DT2's "Today live" (943:27497): the count stacks over its words, Mylo at
   // the right, and the two plain chips run underneath.
   if (desk) return (
@@ -100,7 +101,7 @@ function Hero({ left, done, total, next, desk = false }: { left: number; done: n
           <p className="hero-desk-count"><Roll value={left} /></p>
           <p className="hero-desk-words">{left === 1 ? 'task left' : 'tasks left'}</p>
         </div>
-        <img className="hero-mylo-desk" src="/figma/mylo-desk.svg" alt="" width={92} height={110} />
+        <LiveMylo left={left} done={done} hour={hour} day={day} />
       </div>
       <p className="hero-desk-chips">
         <span className="hero-desk-chip"><Roll value={done} /> of {total} done</span>
@@ -118,7 +119,7 @@ function Hero({ left, done, total, next, desk = false }: { left: number; done: n
           {next?.time && <span className="hero-chip t-caption"><Icon name="clock" size={16} />Next {clock(next.time, false)}</span>}
         </p>
       </div>
-      <img className="hero-mylo" src="/figma/mylo-hero.svg" alt="" width={112} height={135} />
+      <LiveMylo left={left} done={done} hour={hour} day={day} />
     </section>
   );
 }
@@ -202,7 +203,7 @@ export default function TodayView() {
         </section>
         <div className="card week-card">{week}</div>
         {empty ? <EmptyDay /> : <>
-          <div className={`today-arrive${arrive}`}><Hero left={d.left} done={d.done} total={d.mine.length} next={d.next} /></div>
+          <div className={`today-arrive${arrive}`}><Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} /></div>
           {upNext.length > 0 && <>
             <div className="section-head"><h2 className="t-title-m">Up next</h2><Link href="/calendar" className="t-body-s c-2">See all</Link></div>
             <div className="card list">
@@ -255,7 +256,7 @@ export default function TodayView() {
           </section>
           {!empty && (
             <aside className="desk-rail">
-              <Hero left={d.left} done={d.done} total={d.mine.length} next={d.next} desk />
+              <Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} desk />
             </aside>
           )}
         </div>

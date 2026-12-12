@@ -132,6 +132,12 @@ export default function Sync() {
 
   // Signing in, and coming back to the app: bring in what changed elsewhere.
   useEffect(() => { void run(true); }, [run]);
+  // Pull to refresh asks for the account again, then says when it has it.
+  useEffect(() => {
+    const pull = () => { void runRef.current(true).finally(() => window.dispatchEvent(new Event('mylo:refreshed'))); };
+    window.addEventListener('mylo:refresh', pull);
+    return () => window.removeEventListener('mylo:refresh', pull);
+  }, []);
   useEffect(() => {
     const back = () => { if (document.visibilityState === 'visible' && Date.now() - pulledAt.current > 30_000) void run(true); };
     document.addEventListener('visibilitychange', back); window.addEventListener('focus', back);
