@@ -95,6 +95,10 @@ let myRole = new Map<string, Role>();
 let chatOf = new Map<string, string>();        // space id → chat (group) id
 let spaceOfChat = new Map<string, string>();   // chat id → space id
 let readsOf = new Map<string, string[]>();     // space id → every chat under it I can read (see loadList)
+/* Private chats with one person, outside a room of two: one per person,
+   however many rooms you share. Keyed by the newest private chat row. */
+let privates = new Map<string, { peer: string; parent: string | null; row: RoomRow }>();
+const isChat = (id: string) => spaces.has(id) || privates.has(id);
 let membersBy = new Map<string, MemberRow[]>();
 let profiles = new Map<string, Profile>();
 let requestsBy = new Map<string, JoinRequest[]>();
@@ -198,8 +202,26 @@ function buildRoom(s: RoomRow): Room {
     pinned: p.pinned ?? []
   };
 }
+function buildPrivate(id: string): Room {
+  const { peer, parent, row } = privates.get(id)!;
+  const p = prefs[id] ?? {};
+  const members: Member[] = [
+    { id: ME, name: uid ? nameOf(uid) : 'You', role: 'member', joinedAt: row.created_at },
+    { id: asId(peer), name: nameOf(peer), role: 'member', joinedAt: row.created_at, username: profiles.get(peer)?.username ?? undefined }
+  ];
+  return {
+    id, name: nameOf(peer), about: '', code: '', createdAt: row.created_at,
+    cover: coverOf(id, null), members, requests: [], capacity: 2, joinPolicy: 'Ask to join', findable: false,
+    colour: p.colour ?? CHAT_COLOURS[0], wallpaper: p.wallpaper ?? null, notify: p.notify ?? 'All messages',
+    muted: !!chatpref(id, 'mute'), readReceipts: p.readReceipts ?? true, disappear: 'Off', pinned: p.pinned ?? [],
+    privateWith: asId(peer), parentId: parent ?? undefined
+  };
+}
 function buildRooms(): Room[] {
-  return [...spaces.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).map(buildRoom);
+  return [
+    ...[...spaces.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).map(buildRoom),
+    ...[...privates.keys()].map(buildPrivate)
+  ];
 }
 
 function peekRoom(p: Peek): Room {
@@ -405,16 +427,18 @@ async function loadList() {
     const nextSpaces = new Map<string, RoomRow>();
     const groups = new Map<string, { row: RoomRow; archived: boolean }>();
     const dms = new Map<string, RoomRow>();      // space id → the private chat two people have in it
+    const allDms: RoomRow[] = [];
     myRole = new Map();
     for (const m of mine) {
       const r = m.room!;
       if (r.kind === 'space' && !m.archived_at) { nextSpaces.set(r.id, r); myRole.set(r.id, roleOf(m.role)); }
       if (r.kind === 'group') groups.set(r.id, { row: r, archived: !!m.archived_at });
       if (r.kind === 'dm' && r.parent_room_id && !m.archived_at) dms.set(r.parent_room_id, r);
+      if (r.kind === 'dm' && !m.archived_at) allDms.push(r);
     }
     spaces = nextSpaces;
-    const paired = [...dms.keys()].filter(id => spaces.has(id));
-    if (paired.length) { await loadMembers(paired); if (g !== gen) return; }
+    // Members of every room first: who is in a room of two decides where private chats go.
+    if (spaces.size) { await loadMembers([...spaces.keys()]); if (g !== gen) return; }
     chatOf = new Map(); spaceOfChat = new Map(); readsOf = new Map();
     for (const s of spaces.values()) {
       const kids = [...groups.values()].filter(x => x.row.id === s.group_room_id || x.row.parent_room_id === s.id);
@@ -434,11 +458,45 @@ async function loadList() {
       readsOf.set(s.id, reads);
       for (const id of reads) spaceOfChat.set(id, s.id);
     }
+    /* Private chats. Each one belongs to the person on the other side: in a
+       room of two it is that room's chat; otherwise all my private chats
+       with that person read as one, written to the newest. Never part of a
+       group's chat. */
+    privates = new Map();
+    if (allDms.length) {
+      const { data: pm } = await sb().from('room_members').select('room_id, user_id').in('room_id', allDms.map(d => d.id));
+      if (g !== gen) return;
+      const peerOf = new Map<string, string>();
+      for (const m of (pm ?? []) as { room_id: string; user_id: string }[]) if (m.user_id !== uid) peerOf.set(m.room_id, m.user_id);
+      const pairRoom = new Map<string, string>();          // person → my room of two with them
+      for (const sp of spaces.values()) {
+        const ms = (membersBy.get(sp.id) ?? []).filter(m => !m.archived_at);
+        const other = ms.find(m => m.user_id !== uid);
+        if (ms.length === 2 && other) pairRoom.set(other.user_id, sp.id);
+      }
+      const byPeer = new Map<string, RoomRow[]>();
+      for (const d of allDms) {
+        const peer = peerOf.get(d.id); if (!peer) continue;
+        if (spaceOfChat.has(d.id)) continue;                // already read by a room of two
+        const pair = pairRoom.get(peer);
+        if (pair) { readsOf.set(pair, [...new Set([...(readsOf.get(pair) ?? []), d.id])]); spaceOfChat.set(d.id, pair); continue; }
+        if (!byPeer.has(peer)) byPeer.set(peer, []); byPeer.get(peer)!.push(d);
+      }
+      for (const [peer, list] of byPeer) {
+        list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+        const head = list[0];
+        privates.set(head.id, { peer, parent: head.parent_room_id, row: head });
+        chatOf.set(head.id, head.id); myRole.set(head.id, 'member');
+        readsOf.set(head.id, list.map(d => d.id));
+        for (const d of list) spaceOfChat.set(d.id, head.id);
+      }
+      await loadProfiles([...byPeer.keys()]);
+      if (g !== gen) return;
+    }
     const ids = [...spaces.keys()];
     const chats = [...new Set([...readsOf.values()].flat())];
     await Promise.all([
-      loadMembers(ids),
-      loadMeta(ids),
+      loadMeta([...ids, ...privates.keys()]),
       loadMyRequests(),
       (async () => {
         if (!chats.length) return;
@@ -455,7 +513,7 @@ async function loadList() {
       })()
     ]);
     if (g !== gen) return;
-    for (const id of [...rows.keys()]) if (!spaces.has(id)) rows.delete(id);
+    for (const id of [...rows.keys()]) if (!isChat(id)) rows.delete(id);
     listen();
     emit({ status: 'ready', error: null });
   } catch (e) {
@@ -477,7 +535,7 @@ async function loadMyRequests() {
 /* One room open: its members, requests (admins), and the newest page. */
 const opening = new Map<string, Promise<void>>();
 export function openRoom(spaceId: string) {
-  if (!uid || !spaces.has(spaceId)) return;
+  if (!uid || !isChat(spaceId)) return;
   if (opening.has(spaceId)) return;
   const g = gen;
   const first = snap.roomStatus[spaceId] !== 'ready';
@@ -488,7 +546,7 @@ export function openRoom(spaceId: string) {
       const [{ data, error }] = await Promise.all([
         sb().from('messages').select('*').in('room_id', readsOf.get(spaceId) ?? [chat]).order('created_at', { ascending: false }).limit(PAGE),
         loadMembers([spaceId]),
-        myRole.get(spaceId) !== 'member' ? loadRequests(spaceId) : Promise.resolve()
+        myRole.get(spaceId) !== 'member' && spaces.has(spaceId) ? loadRequests(spaceId) : Promise.resolve()
       ]);
       if (error) throw error;
       if (g !== gen) return;
@@ -870,7 +928,7 @@ function soonRefreshMembers(spaceId: string) {
 function onInsert(row: Row) {
   if (!row?.room_id) return;
   const p = pl(row);
-  if (spaces.has(row.room_id) && typeof p.msg_kind === 'string' && META.includes(p.msg_kind)) {
+  if (isChat(row.room_id) && typeof p.msg_kind === 'string' && META.includes(p.msg_kind)) {
     meta.set(row.room_id, (meta.get(row.room_id) ?? []).filter(r => !(r._pending && r.from_id === row.from_id && JSON.stringify(r.payload) === JSON.stringify(row.payload))));
     addMeta(row); emit(); return;
   }
@@ -901,7 +959,7 @@ function onUpdate(row: Row) {
 function listen() {
   if (!uid) return;
   const chats = [...new Set([...readsOf.values()].flat())];
-  const all = [...new Set([...chats, ...spaces.keys()])].slice(0, 100);
+  const all = [...new Set([...chats, ...spaces.keys(), ...privates.keys()])].slice(0, 100);
   const key = all.slice().sort().join(',');
   if (key === channelKey && channel) return;
   if (channel) { sb().removeChannel(channel); channel = null; }
@@ -943,4 +1001,18 @@ export function wire() {
     const admin = Object.keys(snap.roomStatus).filter(id => snap.roomStatus[id] === 'ready' && myRole.get(id) !== 'member' && spaces.has(id));
     if (admin.length) void Promise.all(admin.map(loadRequests)).then(() => emit(), () => {});
   }, 30000);
+}
+
+/* A private chat with someone in one of my rooms: the existing one, or a new
+   one made by the server. Answers the chat to open. */
+export async function openPrivate(spaceId: string, otherId: string): Promise<string> {
+  const other = otherId === ME ? uid! : otherId;
+  for (const [id, pv] of privates) if (asId(pv.peer) === otherId || pv.peer === other) return id;
+  const { data, error } = await sb().rpc('open_dm', { p_other_id: other, p_space_id: spaceId });
+  if (error) throw error;
+  const id = typeof data === 'string' ? data : (Array.isArray(data) ? (data[0]?.id ?? data[0]) : (data as { id?: string })?.id);
+  await loadList();
+  const key = id ? spaceOfChat.get(String(id)) ?? String(id) : '';
+  if (!key) throw new Error('Could not open the chat. Try again.');
+  return key;
 }

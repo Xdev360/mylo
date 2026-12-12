@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { ArtIcon, Avatar, RIcon, StickerArt } from './ui';
 import { ME, NAME_TONES, REACTIONS, cheer, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
@@ -37,6 +38,11 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const at = useRef<{ x: number; y: number } | null>(null);
   const pinned = room.pinned.includes(m.id);
+  // Tap a name or face in a chat to open that person's profile.
+  const handle = room.members.find(x => x.id === m.authorId)?.username;
+  const who = (node: React.ReactNode, cls: string, style?: React.CSSProperties) => handle && !mine
+    ? <Link href={`/u/${handle}`} className={cls} style={style} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{node}</Link>
+    : <span className={cls} style={style}>{node}</span>;
   const [now] = useState(() => Date.now());
   // Decided once, when the bubble first draws: later renders never replay it.
   const [born] = useState(enter);
@@ -81,8 +87,8 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   } else if (m.kind === 'text') {
     body = (
       <div className="r-bubble">
-        {!mine && !desk && <span className="r-name" style={{ color: nameTone(m.authorName) }}>{m.authorName}</span>}
-        {!mine && desk && <span className="r-name is-desk">{m.authorName}</span>}
+        {!mine && !desk && who(m.authorName, 'r-name', { color: nameTone(m.authorName) })}
+        {!mine && desk && who(m.authorName, 'r-name is-desk')}
         {quote}
         <span className="r-text">{m.text}</span>
         {meta}
@@ -175,7 +181,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   return (
     <div id={still ? undefined : `m-${m.id}`} className={`r-msg${mine ? ' is-mine' : ''}${desk ? ' is-desk' : ''}${flash ? ' is-flash' : ''}${born ? ` is-in-${born}` : ''}${m.pending ? ' is-pending' : ''}`}
          style={{ '--mine': room.colour, '--mine-ink': room.colour === 'var(--primary)' ? 'var(--on-primary)' : '#fff' } as React.CSSProperties}>
-      {desk && !mine && <Avatar name={m.authorName} size={28} />}
+      {desk && !mine && who(<Avatar name={m.authorName} size={28} />, 'r-face-link')}
       <div className="r-msg-col">
         <div ref={el} className="r-hold" {...hold}>{body}</div>
         {reactions.length > 0 && (
@@ -193,7 +199,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
             })}
           </div>
         )}
-        {bare && !mine && !desk && <span className="r-author">{m.authorName}</span>}
+        {bare && !mine && !desk && who(m.authorName, 'r-author')}
         {bare && m.kind !== 'poll' && m.kind !== 'photo' && mine && pinned && <span className="r-author"><RIcon name="pin" size={12} /></span>}
       </div>
     </div>

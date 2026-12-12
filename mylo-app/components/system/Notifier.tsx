@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ME, preview, useRooms, type Message } from '@/lib/rooms';
 import { useStore } from '@/lib/store';
 import { todayIso } from '@/lib/dates';
@@ -33,7 +33,8 @@ async function tray(title: string, body: string, url: string, tag: string) {
 }
 
 export default function Notifier() {
-  const { ready, rooms, messages } = useRooms();
+  const { ready, rooms: real, privates, messages } = useRooms();
+  const rooms = useMemo(() => [...real, ...privates], [real, privates]);
   const seen = useRef<Map<string, number> | null>(null);
   const { items } = useStore();
 

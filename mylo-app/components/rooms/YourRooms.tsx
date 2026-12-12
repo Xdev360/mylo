@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Sheet from '../Sheet';
 import { canGoBack } from '../NavMotion';
 import { Avatars, CoverArt, Gate, RIcon, morphOpen, useToast } from './ui';
+import { useLocal } from '@/lib/local';
 import { ME, errText, roomStreak, rooms, useRooms, type Message, type Room } from '@/lib/rooms';
 
 /* LB1 · Your rooms, and B3 · New room over it at /rooms/new. */
@@ -74,24 +75,34 @@ export default function YourRooms({ creating = false }: { creating?: boolean }) 
   const router = useRouter();
   const { ready, signedOut, error, retry, rooms: all, messages } = useRooms();
   const [open, setOpen] = useState(creating);
+  // The room the Rooms tab is showing; Open on another card moves you there.
+  const [current, setCurrent] = useLocal<string | null>('mylo.rooms.current.v1', null);
   if (!ready) return <Gate signedOut={signedOut} error={error} retry={retry} />;
   const mine = all.filter(r => r.members.some(m => m.id === ME));
+  const here = (mine.find(r => r.id === current) ?? mine[0])?.id;
   return (
     <main className="screen on-desk r-yours">
       <header className="r-chats-top">
-        <h1 className="r-h1">Your rooms</h1>
+        <h1 className="r-h1">Rooms</h1>
         <button type="button" className="r-pill-dark" onClick={() => setOpen(true)}>New room</button>
       </header>
       {mine.map(r => (
         <RoomCard key={r.id} room={r} list={messages[r.id] ?? []} href={`/rooms/${r.id}`}
-                  action={<Link href={`/chats/${r.id}`} className="r-pill-soft" onClick={e => { const card = e.currentTarget.closest<HTMLElement>('.r-roomcard'); if (card) morphOpen(card); }}>Open</Link>} />
+                  action={r.id === here
+                    ? <Link href="/chats" className="r-pill-soft is-here">You&rsquo;re here</Link>
+                    : <Link href="/chats" className="r-pill-soft" onClick={e => { setCurrent(r.id); const card = e.currentTarget.closest<HTMLElement>('.r-roomcard'); if (card) morphOpen(card); }}>Open</Link>} />
       ))}
+      <Link href="/rooms/join" className="r-findcard">
+        <span className="r-find-icon"><RIcon name="key" size={22} /></span>
+        <span className="r-chatrow-text"><span className="r-chatrow-name">Join with a key</span><span className="t-caption c-2">Paste the key a friend sent you</span></span>
+        <RIcon name="chev" size={22} className="c-3" />
+      </Link>
       <Link href="/rooms/find" className="r-findcard">
         <span className="r-find-icon"><RIcon name="compass" size={22} /></span>
         <span className="r-chatrow-text"><span className="r-chatrow-name">Find a room to join</span><span className="t-caption c-2">Lifters, exam crews, writers and more</span></span>
         <RIcon name="chev" size={22} className="c-3" />
       </Link>
-      {mine.length === 0 && <p className="t-body-s c-2 r-empty-note">You are not in a room yet. Make one with New room, or find one below.</p>}
+      {mine.length === 0 && <p className="t-body-s c-2 r-empty-note">You&rsquo;re not in a room. Make one with New room, or join a friend&rsquo;s with their key.</p>}
       <NewRoomSheet open={open} replace={creating} onClose={() => {
         setOpen(false);
         // Let the sheet go down, then step back to wherever New room was opened from.

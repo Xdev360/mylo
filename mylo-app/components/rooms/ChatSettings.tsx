@@ -34,7 +34,7 @@ export function LeaveSheet({ room, open, onClose }: { room: Room; open: boolean;
   async function leave() {
     if (busy) return;
     setBusy(true);
-    try { await rooms.leave(room.id); onClose(); router.replace('/chats'); }
+    try { await rooms.leave(room.id); onClose(); router.replace('/rooms'); }
     catch (e) { say(errText(e)); setBusy(false); }
   }
   return (

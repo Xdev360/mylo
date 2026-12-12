@@ -61,7 +61,9 @@ export default function FriendView({ username }: { username: string }) {
 
   const f = state.profile;
   const name = f.name || `@${f.username}`;
-  const first = (f.name || f.username).split(' ')[0];
+  // A short name for lines like "Dare Tobi": the first word, unless it is a word like "The".
+  const words = (f.name || f.username).split(' ');
+  const first = words.length > 1 && /^(the|mr|mrs|ms|dr|miss)$/i.test(words[0]) ? words.slice(0, 2).join(' ') : words[0];
   const isMe = me.username && me.username === f.username;
   const muted = mutedList.some(x => x.id === f.id);
   const blocked = blockedList.some(x => x.id === f.id);

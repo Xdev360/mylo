@@ -26,6 +26,10 @@ export type Room = {
   pinned: string[];
   /* Rooms I asked to join from a code or Find a room, waiting on the admin. */
   asked?: boolean;
+  /* A private chat with one person (their member id), not a room. */
+  privateWith?: string;
+  /* The room it was started from, if any. */
+  parentId?: string;
   /* A room I am not in, known only by its public face (Find a room, a code):
      name, picture, category and a head count. Its members are placeholders. */
   peek?: boolean;

@@ -32,7 +32,9 @@ export function useRooms() {
   const ready = hydrated && !loading && mine && s.status === 'ready';
   return {
     ready, signedOut, error: failed ? s.error ?? 'Something went wrong' : null, retry: remote.reload,
-    rooms: mine ? s.rooms : [], messages: mine ? s.messages : {}, recent: s.recent as StickerId[],
+    /* rooms: real rooms only. privates: chats with one person (see rooms-remote). */
+    rooms: mine ? s.rooms.filter(x => !x.privateWith) : [], privates: mine ? s.rooms.filter(x => x.privateWith) : [],
+    messages: mine ? s.messages : {}, recent: s.recent as StickerId[],
     snap: s
   };
 }
@@ -41,7 +43,7 @@ export function useRooms() {
 export function useRoom(id: string) {
   const r = useRooms();
   const spaceId = r.snap.spaceOf[id] ?? id;
-  const own = r.rooms.find(x => x.id === spaceId);
+  const own = r.rooms.find(x => x.id === spaceId) ?? r.privates.find(x => x.id === spaceId);
   const room = own ?? (r.ready && !r.signedOut ? r.snap.peeks[spaceId] : undefined);
   const listReady = r.ready && !r.signedOut;
   const isOwn = !!own;
@@ -84,6 +86,7 @@ export const rooms = {
   peekCode: (code: string) => remote.peekCode(code),
   ask: (id: string) => remote.requestById(id),
   leave: (id: string) => remote.leave(id),
+  openPrivate: (spaceId: string, otherId: string) => remote.openPrivate(spaceId, otherId),
   refreshRequests: (id: string) => remote.refreshRequests(id),
   /* Shared settings go to the server; the rest are this device's own. */
   async update(id: string, patch: Patch) {
