@@ -8,6 +8,7 @@ import { authMessage, blobToDataUrl, dataUrlToBlob, setNext, signInWithProvider,
 import { useStore } from '@/lib/store';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art, Notice } from '../ui';
+import GoogleButton from '../GoogleButton';
 
 /* ── O11 Save your Mylo (877:108139) ───────────────────────────────────── */
 export function AuthChoices({ next, onError, onEmail }: { next: string; onError: (m: string) => void; onEmail: () => void }) {
@@ -18,9 +19,9 @@ export function AuthChoices({ next, onError, onEmail }: { next: string; onError:
   };
   return (
     <>
-      <button type="button" className="si-auth is-google" onClick={() => oauth('google')} disabled={busy !== null} aria-busy={busy === 'google' || undefined}>
+      <GoogleButton className="si-auth is-google" next={next} disabled={busy !== null} onError={onError} onBusy={b => setBusy(b ? 'google' : null)}>
         <img src="/figma/signin/google.svg" alt="" width={20} height={20} />Continue with Google
-      </button>
+      </GoogleButton>
       <button type="button" className="si-auth is-apple" onClick={() => oauth('apple')} disabled={busy !== null} aria-busy={busy === 'apple' || undefined}>
         <Icon name="signin/i-apple" size={20} />Continue with Apple
       </button>

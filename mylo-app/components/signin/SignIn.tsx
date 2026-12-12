@@ -7,6 +7,7 @@ import { stampNav } from '@/components/NavMotion';
 import Icon from '@/components/Icon';
 import { useSession } from '@/lib/session';
 import { authMessage, resolveLoginEmail, signInWithProvider, takeNext } from '@/lib/signin';
+import GoogleButton from './GoogleButton';
 import { supabase } from '@/lib/supabase';
 import { Art, BackButton, Cta, Foot, Notice, Screen } from './ui';
 
@@ -65,7 +66,10 @@ function useSignIn() {
     try { await signInWithProvider(p, '/today'); } catch (e) { setBusy(null); setMsg({ text: authMessage(e), tone: 'error' }); }
   };
 
-  return { who, setWho, pass, setPass, busy, msg, submit, forgot, oauth };
+  const oauthError = (m: string) => setMsg({ text: m, tone: 'error' });
+  const oauthBusy = (b: boolean) => setBusy(b ? 'google' : null);
+
+  return { who, setWho, pass, setPass, busy, msg, submit, forgot, oauth, oauthError, oauthBusy };
 }
 
 export default function SignIn() {
@@ -103,9 +107,9 @@ export default function SignIn() {
         <h1 className="si-title">Welcome back</h1>
         <p className="t-body c-2 si-sub">Your Mylo missed you</p>
         <form id="si-signin-phone" className="si-signin-form" onSubmit={e => { e.preventDefault(); f.submit(); }}>
-          <button type="button" className="si-auth is-google" onClick={() => f.oauth('google')} disabled={f.busy !== null}>
+          <GoogleButton className="si-auth is-google" next="/today" disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>
             <img src="/figma/signin/google.svg" alt="" width={20} height={20} />Continue with Google
-          </button>
+          </GoogleButton>
           <button type="button" className="si-auth is-apple" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>
             <Icon name="signin/i-apple" size={20} />Continue with Apple
           </button>
@@ -137,7 +141,7 @@ export default function SignIn() {
             <Notice text={f.msg.text} tone={f.msg.tone} />
             <p className="si-or is-desk"><span>or</span></p>
             <button type="button" className="si-dbtn" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>Continue with Apple</button>
-            <button type="button" className="si-dbtn" onClick={() => f.oauth('google')} disabled={f.busy !== null}>Continue with Google</button>
+            <GoogleButton className="si-dbtn" next="/today" disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>Continue with Google</GoogleButton>
             <div className="si-qr-card">
               <span className="si-qr" aria-hidden>{QR.map(([x, y]) => <i key={`${x}-${y}`} style={{ left: x * 10 + 4, top: y * 10 + 4 }} />)}</span>
               <p>Or scan with the Mylo app on your phone to sign in.</p>

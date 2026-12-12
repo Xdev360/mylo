@@ -637,3 +637,9 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 
 /* Sign in: the button follows the fields it submits. */
 .si-cta-inline{ margin-top:8px; }
+
+/* Google's own button sits invisibly over ours and takes the tap. */
+.si-gwrap{ position:relative; display:block; width:100%; }
+.si-gwrap > button{ width:100%; }
+.si-gslot{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:.011; overflow:hidden; border-radius:999px; }
+.si-gslot > div, .si-gslot iframe{ width:100% !important; height:100% !important; transform:scale(1.4); transform-origin:center; }
