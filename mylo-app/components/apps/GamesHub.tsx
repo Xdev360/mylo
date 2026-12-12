@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useHydrated, useLocal } from '@/lib/local';
 import { GAMES, gameName, when, useResults, type GameId } from '@/lib/apps';
-import { ME, useRooms } from '@/lib/rooms';
+import { ME, firstName, useRooms } from '@/lib/rooms';
 import ChessBoard from './ChessBoard';
 import { CHESS_KEY, clockText, replay, type ChessSave } from './ChessGame';
 import PickGameSheet from './PickGameSheet';
@@ -26,7 +26,7 @@ export default function GamesHub() {
   const roomId = params.get('room');
   const theRoom = [...rooms, ...privates].find(r => r.id === roomId);
   const room = roomId ? theRoom?.name ?? params.get('name') ?? '' : null;
-  const members = theRoom ? theRoom.members.filter(m => m.id !== ME).map(m => ({ id: m.id, name: m.name.split(' ')[0] })) : [];
+  const members = theRoom ? theRoom.members.filter(m => m.id !== ME).map(m => ({ id: m.id, name: firstName(m.name) })) : [];
   const [choose, setChoose] = useState(false);
   const [busy, setBusy] = useState(false);
   const [results] = useResults();

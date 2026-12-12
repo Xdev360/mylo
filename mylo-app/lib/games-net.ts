@@ -1,6 +1,6 @@
 'use client';
 
-import { ME, gameTitle, type ChancePick, type GamePlay, type Message, type Room } from './rooms-core';
+import { ME, firstName, gameTitle, type ChancePick, type GamePlay, type Message, type Room } from './rooms-core';
 import { msgs } from './rooms';
 
 /* Games played through a chat. A game is a run of messages that share a
@@ -25,7 +25,7 @@ export function nameIn(room: Room | undefined, id: string | null) {
   if (!id) return 'Someone';
   if (id === ME) return 'You';
   const m = room?.members.find(x => x.id === id);
-  return m ? m.name.split(' ')[0] : 'Someone';
+  return m ? firstName(m.name) : 'Someone';
 }
 
 /* Which seat I hold: host, guest, a free guest seat I can take, or none. */

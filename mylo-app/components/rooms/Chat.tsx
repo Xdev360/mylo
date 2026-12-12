@@ -12,7 +12,7 @@ import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDra
 import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar } from './ui';
 import Skeleton from '../system/Skeleton';
 import StatusScreen from '../system/StatusScreen';
-import { ME, canDeleteForAll, dayLabel, errText, msgs, people, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
+import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, people, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
 import { canGoBack, goBack } from '@/components/NavMotion';
 
 /* CT1 · Room chat, with everything that happens in it (CT2 to CT17, CT21,
@@ -385,7 +385,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') }
       ]} />}
       <PickGameSheet open={sheet === 'game'} onClose={() => setSheet(null)} room={room.name} only={NET_GAMES}
-                     members={room.members.filter(x => x.id !== ME).map(x => ({ id: x.id, name: x.name.split(' ')[0] }))}
+                     members={room.members.filter(x => x.id !== ME).map(x => ({ id: x.id, name: firstName(x.name) }))}
                      onPick={(game, invite) => {
                        setSheet(null);
                        if (!isNetGame(game)) return;

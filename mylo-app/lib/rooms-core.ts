@@ -35,6 +35,13 @@ export type Room = {
   peek?: boolean;
 };
 
+/* The name to call someone by: their first word, skipping a title or "The". */
+export function firstName(name: string) {
+  const w = name.trim().split(/\s+/);
+  const skip = /^(the|mr|mrs|ms|miss|dr|prof|sir)\.?$/i;
+  return (w.find(x => !skip.test(x)) ?? w[0] ?? name) || name;
+}
+
 /* A game played in a chat. Every move is a new message carrying the whole
    game; only the newest one for a gameId is shown, as a card. */
 export type ChancePick = 'rock' | 'paper' | 'scissors';
