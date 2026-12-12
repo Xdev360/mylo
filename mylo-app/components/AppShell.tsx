@@ -15,6 +15,7 @@ import Keep from './system/Keep';
 import Gates from './system/Gates';
 import Sync from '@/lib/sync';
 import PullRefresh from './system/PullRefresh';
+import Notifier from './system/Notifier';
 import { TickProvider } from './goals/Tick';
 
 /* Every screen sits in here: the sidebar on a wide screen, the tab bar on a
@@ -34,6 +35,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Keep />
         <Sync />
         <PullRefresh />
+        <Notifier />
         <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">
           <Sidebar />

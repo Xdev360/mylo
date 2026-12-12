@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import LiveMylo from './LiveMylo';
 import QuickTodo from './QuickTodo';
@@ -13,7 +13,7 @@ import { useSession } from '@/lib/session';
 import { MyloNoticed } from './ai/Noticed';
 import { useStore } from '@/lib/store';
 import { dayThings, useMeta, useStreak, type DayThing } from '@/lib/goals';
-import { clock, dayLetter, greeting, iso, thisWeek, todayIso } from '@/lib/dates';
+import { addDays, clock, dayLetter, greeting, iso, todayIso } from '@/lib/dates';
 
 /* "Thursday, 22 October", with the comma C2 and DT2 write. */
 const longDate = (d: Date) => `${d.toLocaleDateString('en-GB', { weekday: 'long' })}, ${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' })}`;
@@ -40,7 +40,8 @@ function useDay() {
     const left = mine.filter(i => !i.done).length;
     // "Next" is the next thing still ahead today; times already gone don't count.
     const next = mine.find(i => !i.done && i.time && i.time >= hm);
-    const week = thisWeek(now).map(d => {
+    // Three weeks either side of today, for the strip you can scroll.
+    const week = Array.from({ length: 43 }, (_, i) => addDays(now, i - 21)).map(d => {
       const day = dayThings(items, all, iso(d));
       // Today always carries its dot, as O17 draws it on an empty day.
       const dot = iso(d) === today ? 'today' : !day.length ? 'empty' : day.every(i => i.done) ? 'done' : 'part';
@@ -90,6 +91,29 @@ function TaskRow({ item, onTick, burst }: { item: DayThing; onTick: () => void; 
   );
 }
 
+/* The days strip: scroll it left and right; it opens with today in the middle. */
+function WeekStrip({ days }: { days: { date: Date; today: boolean; future: boolean; dot: string }[] }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const t = el?.querySelector<HTMLElement>('.is-today');
+    if (el && t) el.scrollLeft = t.offsetLeft - (el.clientWidth - t.offsetWidth) / 2;
+  }, []);
+  return (
+    <nav ref={ref} className="week is-strip" aria-label="Days">
+      {days.map(w => (
+        <Link key={w.date.toISOString()} href={w.future ? `/plan?day=${iso(w.date)}` : `/calendar?day=${iso(w.date)}`}
+              className={`day${w.today ? ' is-today' : ''}${w.future ? ' is-future' : ''}`} aria-current={w.today ? 'date' : undefined}
+              aria-label={w.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}>
+          <span className="t-caption day-d">{dayLetter(w.date)}</span>
+          <span className="day-n">{w.date.getDate()}</span>
+          <span className={`day-dot dot-${w.dot}`} />
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 function Hero({ left, done, total, next, hour, day, desk = false }: { left: number; done: number; total: number; next?: DayThing; hour: number; day: number; desk?: boolean }) {
   // DT2's "Today live" (943:27497): the count stacks over its words, Mylo at
   // the right, and the two plain chips run underneath.
@@ -97,8 +121,7 @@ function Hero({ left, done, total, next, hour, day, desk = false }: { left: numb
     <section className="hero-card is-desk" aria-label="Today, live">
       <div className="hero-desk-top">
         <div className="hero-desk-text">
-          <p className="t-label hero-desk-label">Today · Live</p>
-          <p className="hero-desk-count"><Roll value={left} /></p>
+                    <p className="hero-desk-count"><Roll value={left} /></p>
           <p className="hero-desk-words">{left === 1 ? 'task left' : 'tasks left'}</p>
         </div>
         <LiveMylo left={left} done={done} hour={hour} day={day} />
@@ -109,15 +132,19 @@ function Hero({ left, done, total, next, hour, day, desk = false }: { left: numb
       </p>
     </section>
   );
+  const pct = total ? Math.round(done / total * 100) : 0;
   return (
-    <section className="hero-card" aria-label="Today, live">
+    <section className="hero-card" aria-label="Today">
       <div className="hero-text">
-        <p className="t-label hero-live"><span className="live-dot" />Today · Live</p>
-        <p className="hero-count"><Roll value={left} className="t-display" /><span className="t-body">{left === 1 ? 'task left' : 'tasks left'}</span></p>
-        <p className="hero-chips">
-          <span className="hero-chip t-caption"><Icon name="check-circle" size={16} /><span><Roll value={done} /> of {total} done</span></span>
-          {next?.time && <span className="hero-chip t-caption"><Icon name="clock" size={16} />Next {clock(next.time, false)}</span>}
+        <p className="hero-count">
+          {left ? <><Roll value={left} className="t-display" /><span className="hero-words">{left === 1 ? 'task left' : 'tasks left'}</span></>
+                : <span className="hero-all">All done</span>}
         </p>
+        <div className="hero-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} done`}>
+          <span className="hero-bar"><span style={{ width: `${pct}%` }} /></span>
+          <span className="hero-of"><Roll value={done} /> of {total} done</span>
+        </div>
+        {next?.time && left > 0 && <p className="hero-next"><Icon name="clock" size={16} /><span>{next.title}</span><span className="hero-next-at">{clock(next.time)}</span></p>}
       </div>
       <LiveMylo left={left} done={done} hour={hour} day={day} />
     </section>
@@ -152,7 +179,8 @@ export default function TodayView() {
   const tasks = d.mine.filter(i => i.kind !== 'todo');
   const upNext = tasks.filter(i => !i.done || i.id === burst);
   const arrive = !d.ready || !startedEmpty ? '' : ' is-arriving';
-  const line = empty ? 'Day one. Start with something small.' : d.left === 0 ? 'All done for today.' : `${d.left} left today.`;
+  // The card below already counts what's left, so the line here doesn't repeat it.
+  const line = empty ? 'Day one. Start with something small.' : d.left === 0 ? 'All done for today.' : d.done === 0 ? 'Start with the easiest one.' : 'Keep it going.';
   const listed = d.mine
     .filter(i => !q || i.title.toLowerCase().includes(q.toLowerCase()))
     // In the day's own order, so a row stays where it is when it is ticked.
@@ -160,19 +188,7 @@ export default function TodayView() {
 
   // Each day opens somewhere useful: a day to come opens its plan (N7), today
   // and the days gone open the calendar on that day (E3).
-  const week = (
-    <nav className="week" aria-label="This week">
-      {d.week.map(w => (
-        <Link key={w.date.toISOString()} href={w.future ? `/plan?day=${iso(w.date)}` : `/calendar?day=${iso(w.date)}`}
-              className={`day${w.today ? ' is-today' : ''}${w.future ? ' is-future' : ''}`} aria-current={w.today ? 'date' : undefined}
-              aria-label={w.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}>
-          <span className="t-caption day-d">{dayLetter(w.date)}</span>
-          <span className="day-n">{w.date.getDate()}</span>
-          <span className={`day-dot dot-${w.dot}`} />
-        </Link>
-      ))}
-    </nav>
-  );
+  const week = <WeekStrip days={d.week} />;
 
   return (
     <>
@@ -197,7 +213,6 @@ export default function TodayView() {
           </div>
         </header>
         <section className="today-hello">
-          <p className="t-body-s c-2">{longDate(d.now)}</p>
           <h1 className="today-greeting">{greeting(d.now)}{name ? `, ${name}` : ''}</h1>
           <p className="t-body c-2">{line}</p>
         </section>

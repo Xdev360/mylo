@@ -133,3 +133,9 @@ export async function copyText(s: string) {
     } catch { return false; }
   }
 }
+
+/* The label by the founder's and testers' names: orange for the founder. */
+export function RoleTag({ role }: { role?: 'founder' | 'tester' | null }) {
+  if (!role) return null;
+  return <span className={`pf-role is-${role}`}>{role === 'founder' ? 'Founder' : 'Tester'}</span>;
+}

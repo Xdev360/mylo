@@ -192,3 +192,16 @@ export function Row({ icon, label, sub, value, href, onClick, danger, right, til
   if (onClick) return <button type="button" className={cls} onClick={onClick}>{inner}</button>;
   return <div className={cls}>{inner}</div>;
 }
+
+/* A settings group that folds: tap its heading to open or close it. */
+export function Fold({ title, open: first = false, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(first);
+  return (
+    <section className={`r-fold${open ? ' is-open' : ''}`}>
+      <button type="button" className="r-fold-head" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span>{title}</span><RIcon name="chev" size={20} className="r-fold-chev" />
+      </button>
+      <div className="r-fold-body"><div>{children}</div></div>
+    </section>
+  );
+}

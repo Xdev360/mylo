@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocal } from './local';
+import { useSession } from './session';
 
 /* The Apps area's saved state and rules. Every list starts empty. Levels and
    XP are the server's (handoff: "XP, levels, streaks, keys, chests and gates
@@ -59,7 +60,14 @@ export const featureOf = (path: string): Feature | null => PATHS.find(([p]) => p
 /* Tester mode: open any page with ?tester=1 to walk past the gates on this
    device, ?tester=0 to see what a new person sees. */
 export const TESTER_KEY = 'mylo.tester.v1';
-export const useTester = () => useLocal<boolean>(TESTER_KEY, false);
+/* The founder's and testers' accounts are testers by default on any device;
+   ?tester=0 still turns it off there. */
+export function useTester(): [boolean, (v: boolean) => void] {
+  const [own, set] = useLocal<boolean | null>(TESTER_KEY, null);
+  const { profile } = useSession();
+  const staff = !!profile && (profile.is_admin === true || profile.badge === 'founder' || profile.badge === 'tester');
+  return [own ?? staff, set];
+}
 
 /* ── Habits: identities (LX7), stacks (LX8), review (LX10) ─────────────── */
 export type Identity = { id: string; label: string; icon: string; tone: 'green' | 'blue' | 'amber' | 'red' | 'grey' };

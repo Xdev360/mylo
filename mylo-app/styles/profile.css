@@ -503,3 +503,10 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 .pf-cover-photo{ display:flex; gap:8px; margin:4px 0 14px; }
 .pf-cover-photo .pf-chip{ height:40px; padding:0 16px 0 12px; gap:8px; font-size:15px; background:var(--surface); }
 .pf-cover-now{ display:block; width:100%; aspect-ratio:393/210; object-fit:cover; border-radius:16px; margin-bottom:12px; }
+
+.pf-role{ display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:999px; font-size:12px; font-weight:600; line-height:1; letter-spacing:.01em; vertical-align:middle; }
+.pf-role.is-founder{ background:#FFF1E6; color:#E8590C; box-shadow:inset 0 0 0 1px rgba(232,89,12,.22); }
+.pf-role.is-tester{ background:var(--surface); color:var(--text-2); }
+
+.pf-preview{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.pf-preview .pf-btn{ width:100%; }

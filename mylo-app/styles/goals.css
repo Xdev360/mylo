@@ -294,7 +294,7 @@ body:has(.g-form) .tabbar{ display:none; }
   color:var(--ink); font:inherit; font-size:16px; font-weight:500; outline:none; transition:border-color .15s ease;
 }
 .g-input::placeholder{ color:var(--text-3); }
-.g-input:focus{ border-color:var(--ink); }
+.g-input:focus{ border-color:var(--text-3); }
 .g-input-idle{ border-color:var(--text-3); }
 .g-types{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; }
 .g-type{
@@ -584,7 +584,7 @@ button.g-jtag:active{ scale:.95; }
   color:var(--ink); font:inherit; font-size:16px; font-weight:500; line-height:1.2;
 }
 .g-jinput::placeholder{ color:var(--text-3); }
-.g-jinput:focus{ box-shadow:0 0 0 1.5px var(--ink); }
+.g-jinput:focus{ box-shadow:0 0 0 1px var(--text-3); }
 .g-addphoto{
   display:flex; align-items:center; justify-content:center; gap:8px; height:52px; border-radius:16px; border:1.5px dashed var(--line);
   color:var(--text-2); font-size:15px; font-weight:500; line-height:1.2; transition:background-color .15s ease;

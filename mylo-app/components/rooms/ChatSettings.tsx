@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ScreenHeader from '../ScreenHeader';
 import Sheet from '../Sheet';
-import { Gate, RIcon, RoomBadge, Row, Toggle, useToast } from './ui';
+import { Gate, RIcon, RoomBadge, Row, Toggle, useToast, Fold } from './ui';
 import { CHAT_COLOURS, WALLPAPERS, caps, errText, people, rooms, useRoom, type Disappear, type Notify, type Room } from '@/lib/rooms';
 
 /* CT18 · Chat settings: colour, wallpaper and the chat's switches. */
@@ -80,6 +80,7 @@ export default function ChatSettings({ id }: { id: string }) {
       <h3 className="r-h3">Goals in this room</h3>
       <SharedGoals room={room} phone />
 
+      <Fold title="Look">
       <h3 className="r-h3">Chat colour</h3>
       <div className="r-colours" role="radiogroup" aria-label="Chat colour">
         {CHAT_COLOURS.map(c => (
@@ -101,6 +102,8 @@ export default function ChatSettings({ id }: { id: string }) {
         <Link href={`/chats/${room.id}/wallpaper`} className="r-wall is-more" aria-label="All wallpapers"><RIcon name="chev" size={24} /></Link>
       </div>
 
+      </Fold>
+      <Fold title="Chat and room">
       <div className="r-rows">
         <Row icon="bell" label="Notifications" value={room.notify} onClick={() => setSheet('notify')} />
         <Row icon="photo" label="Media, voice and files" value={String(media)} href={`/chats/${room.id}/media`} />
@@ -110,6 +113,7 @@ export default function ChatSettings({ id }: { id: string }) {
         {caps.disappear && <Row icon="lock-24" label="Disappearing messages" value={room.disappear} onClick={() => setSheet('disappear')} />}
         <Row icon="eye" label="Read receipts" right={<Toggle label="Read receipts" on={room.readReceipts} onChange={v => set({ readReceipts: v })} />} />
       </div>
+      </Fold>
       <div className="r-rows">
         <Row icon="bell" label="Mute chat" right={<Toggle label="Mute chat" on={room.muted} onChange={v => set({ muted: v })} />} />
         <Row icon="logout" label="Leave room" danger onClick={() => setSheet('leave')} />

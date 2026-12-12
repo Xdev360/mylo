@@ -172,7 +172,7 @@ body:has(.ai-week-limit) .tabbar{ display:none; }
   flex:1; min-width:0; display:flex; align-items:center; gap:8px; height:44px; padding:0 16px 0 14px;
   border-radius:22px; background:var(--surface); transition:box-shadow .15s ease;
 }
-.ai-field-pill:focus-within{ box-shadow:0 0 0 1.5px var(--ink); }
+.ai-field-pill:focus-within{ box-shadow:0 0 0 1px var(--text-3); }
 .ai-text{ flex:1; min-width:0; border:0; outline:none; background:none; color:var(--ink); font:inherit; font-size:15px; font-weight:500; line-height:18px; }
 .ai-text::placeholder{ color:var(--text-3); }
 .ai-text:focus-visible{ outline:none; }
@@ -259,7 +259,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   height:50px; padding:0 16px; border:0; outline:none; border-radius:16px; background:var(--surface); color:var(--ink);
   font:inherit; font-size:16px; font-weight:500;
 }
-.ai-input:focus{ box-shadow:0 0 0 1.5px var(--ink); }
+.ai-input:focus{ box-shadow:0 0 0 1px var(--text-3); }
 .ai-days{ display:flex; justify-content:space-between; gap:4px; }
 .ai-day{
   display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:22px; background:var(--surface); color:var(--text-2);
@@ -405,7 +405,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
 
   .ai-composer{ margin-top:20px; padding:0; border-top:0; background:none; }
   .ai-field-pill{ height:60px; padding:8px 8px 8px 18px; gap:10px; border-radius:16px; }
-  .ai-field-pill:focus-within{ box-shadow:0 0 0 1.5px var(--ink); }
+  .ai-field-pill:focus-within{ box-shadow:0 0 0 1px var(--text-3); }
   .ai-mic-desk,.ai-send-desk{ display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease; }
   .ai-mic-desk{ background:var(--bg); color:var(--ink); }
   .ai-send-desk{ background:var(--primary); color:var(--on-primary); }

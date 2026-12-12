@@ -669,3 +669,31 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-shared{ display:flex; flex-direction:column; gap:12px; }
 .r-shared-person{ display:flex; flex-direction:column; gap:8px; }
 .r-shared.is-phone .r-rail-card{ background:var(--surface); }
+
+.r-member-link{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; color:inherit; }
+.r-member-link .r-member-name{ flex:1; min-width:0; }
+
+/* Stories fold away until you pull down at the top of Chats. */
+.r-stories[data-pull-reveal]{ max-height:0; opacity:0; margin-block:-8px; overflow:hidden; transition:max-height .32s cubic-bezier(.22,1,.36,1), opacity .2s ease, margin .32s cubic-bezier(.22,1,.36,1); }
+.r-stories[data-pull-reveal].is-open{ max-height:120px; opacity:1; margin-block:0; overflow-x:auto; }
+@media (pointer:fine){ .r-stories[data-pull-reveal]{ max-height:none; opacity:1; margin-block:0; overflow-x:auto; } }
+
+/* Swipe to reply: the message slides right and a reply arrow shows behind it. */
+.r-slot{ position:relative; transition:transform .25s cubic-bezier(.22,1,.36,1); }
+.r-slot.is-swiping{ transition:none; }
+.r-slot::before{ content:''; position:absolute; left:-40px; top:50%; width:28px; height:28px; margin-top:-14px; border-radius:50%;
+  background:var(--surface) url(/figma/rooms/reply.svg) center/18px no-repeat; opacity:var(--sw, 0); scale:calc(.6 + var(--sw, 0) * .4); pointer-events:none; }
+/* Read faces: each person's small face under the last message they read. */
+.r-readers{ display:flex; justify-content:flex-end; gap:2px; padding:2px 16px 0; }
+.r-reader .r-avatar{ box-shadow:0 0 0 1.5px var(--bg); }
+.r-reader-more{ font-size:11px; font-weight:500; color:var(--text-3); align-self:center; margin-left:2px; }
+
+/* Folding settings groups. */
+.r-fold{ display:flex; flex-direction:column; }
+.r-fold-head{ display:flex; align-items:center; justify-content:space-between; width:100%; padding:12px 2px; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; color:var(--text-3); }
+.r-fold-chev{ transition:rotate .25s ease; rotate:90deg; }
+.r-fold.is-open .r-fold-chev{ rotate:-90deg; }
+.r-fold-body{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1); }
+.r-fold.is-open .r-fold-body{ grid-template-rows:1fr; }
+.r-fold-body > div{ min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:12px; }
+.r-fold.is-open .r-fold-body > div{ overflow:visible; }

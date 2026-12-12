@@ -234,7 +234,7 @@ a.rw-grid-cell:active,button.rw-grid-cell:active{ scale:.96; }
 .rw-radio{ display:grid; place-items:center; width:24px; height:24px; border-radius:50%; border:2px solid var(--line); color:#fff; }
 .rw-friend.is-on .rw-radio{ background:#7A5CD9; border-color:#7A5CD9; }
 .rw-note input{ width:100%; height:56px; padding:0 16px; border:0; border-radius:18px; background:var(--surface); color:var(--ink); font:inherit; font-size:15px; outline:none; }
-.rw-note input:focus{ box-shadow:0 0 0 1.5px var(--ink); }
+.rw-note input:focus{ box-shadow:0 0 0 1px var(--text-3); }
 .rw-note input::placeholder{ color:var(--text-2); }
 .rw-fine{ font-size:13px; line-height:16px; color:var(--text-3); margin-top:-6px; }
 .rw-sent{ text-align:center; }
@@ -304,7 +304,7 @@ body:has(.rw-night) .tabbar,body:has(.rw-reveal) .tabbar,body:has(.rw-levelup) .
 .rw-nest-days + .rw-basket{ margin-top:34px; }
 .rw-name-form{ display:flex; flex-direction:column; gap:16px; }
 .rw-input{ width:100%; height:56px; padding:0 16px; border:1.5px solid var(--text-3); border-radius:18px; background:var(--surface); color:var(--ink); font:inherit; font-size:17px; outline:none; }
-.rw-input:focus{ border-color:var(--ink); }
+.rw-input:focus{ border-color:var(--text-3); }
 
 .rw-reveal-close{ position:absolute; top:calc(env(safe-area-inset-top) + 16px); right:20px; z-index:3; }
 .rw-reveal-title{ margin-top:30px; font-size:28px; font-weight:600; line-height:34px; text-align:center; }
@@ -469,7 +469,7 @@ button.rw-bcell:active{ scale:.95; }
 .rw-bug-chip.is-on{ background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
 .rw-bug-field{ display:flex; flex-direction:column; gap:6px; }
 .rw-bug-field textarea{ min-height:120px; padding:14px 16px; border-radius:16px; border:1.5px solid var(--text-3); background:var(--surface); color:var(--ink); font:inherit; font-size:15px; line-height:21px; resize:vertical; outline:none; }
-.rw-bug-field textarea:focus{ border-color:var(--ink); }
+.rw-bug-field textarea:focus{ border-color:var(--text-3); }
 
 /* ── SH1 to SH4 · download ───────────────────────────────────────────── */
 .rw-dl > .rw-dl-formats{ margin-top:-4px; }

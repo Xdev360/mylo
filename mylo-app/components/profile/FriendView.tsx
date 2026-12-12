@@ -10,7 +10,7 @@ import { useHydrated, useLocal } from '@/lib/local';
 import { badgeHex, profileUrl, useFriend, useProfile } from '@/lib/profile';
 import { leave, usePeople } from '@/lib/system';
 import Room from './Room';
-import { Avatar, BareSheet, Seal, SheetRow, Tabs, copyText, useTabMotion, useToast } from './bits';
+import { Avatar, BareSheet, RoleTag, Seal, SheetRow, Tabs, copyText, useTabMotion, useToast } from './bits';
 import { ProfileLoading } from './ProfileView';
 import { DEFAULT_ROOM } from './room-data';
 
@@ -105,12 +105,16 @@ export default function FriendView({ username }: { username: string }) {
         <h1 className="pf-name">
           <span>{name}</span>
           {f.verified && <button type="button" onClick={() => setVerified(true)} aria-label="What verified means"><Seal /></button>}
+          <RoleTag role={f.role} />
         </h1>
         {f.name && <p className="pf-handle">@{f.username}</p>}
       </section>
 
       {isMe ? (
-        <div className="pf-actions"><Link href="/profile" className="pf-btn is-dark">Your profile</Link></div>
+        <div className="pf-preview">
+          <p className="t-body-s c-2">This is how other people see your profile.</p>
+          <Link href="/profile" className="pf-btn is-dark">Back to your profile</Link>
+        </div>
       ) : blocked ? (
         <div className="pf-actions"><button type="button" className="pf-btn" onClick={() => { block(false); toast.show(`${first} unblocked`); }}>Unblock</button></div>
       ) : (

@@ -28,6 +28,8 @@ function Body({ colour, shadow = true }: { colour: string; shadow?: boolean }) {
       </defs>
       {shadow && <ellipse cx="150" cy="347" rx="95" ry="11" fill="#1D1D22" fillOpacity="0.08" />}
       {/* Mylo's two arms, behind the body, in the body colour. */}
+      {/* The right arm raised, for waving: the hanging arm flipped up from the shoulder. Hidden unless a wave is on. */}
+      <g className="mylo-arm-up"><path d={ARMS[1]} transform="matrix(3 0 0 -3 0 480)" className="mylo-tint" style={{ fill: c.body, stroke: c.body }} strokeWidth=".5" /></g>
       <g transform="scale(3)">{ARMS.map((a, i) => <path key={a} d={a} className={`mylo-tint mylo-arm ${i ? 'is-r' : 'is-l'}`} style={{ fill: c.body, stroke: c.body }} strokeWidth=".5" />)}</g>
       <path d={BODY} className="mylo-tint" style={{ fill: c.body }} />
       <g clipPath={`url(#b${id})`}>

@@ -290,7 +290,7 @@ a.day:active{ scale:.94; }
 }
 .desk-search input{ flex:1; min-width:0; border:0; outline:none; background:none; color:var(--ink); font:inherit; font-size:15px; }
 .desk-search input::placeholder{ color:var(--text-3); }
-.desk-search:focus-within{ box-shadow:0 0 0 1.5px var(--ink); }
+.desk-search:focus-within{ box-shadow:0 0 0 1px var(--text-3); }
 .desk-bell{ display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--surface); }
 .desk-new{
   display:inline-flex; align-items:center; gap:8px; padding:11px 20px 11px 18px; border-radius:999px;
@@ -414,10 +414,11 @@ html:has(.sheet-root.is-open){ overflow:hidden; }
 .sheet-body{ display:flex; flex-direction:column; gap:16px; padding:16px 20px 0; }
 .smart{
   display:flex; flex-direction:column; gap:12px; padding:16px 16px 12px; border-radius:24px;
-  background:var(--surface); border:1.5px solid var(--text-2);
+  background:var(--surface); border:1px solid var(--line);
 }
+.smart:focus-within{ border-color:var(--text-3); }
 .smart-input{
-  width:calc(100% + 4px); margin:0 -2px; padding:0 2px; resize:none; border:0; outline:none; background:none; color:var(--ink);
+  width:calc(100% + 8px); margin:0 -4px; padding:0 4px; resize:none; border:0; border-radius:0; outline:none; background:none; color:var(--ink);
   font:inherit; font-size:17px; font-weight:600; line-height:1.24; letter-spacing:-.01em;
 }
 .smart-input::placeholder{ color:var(--text-3); }
@@ -670,19 +671,59 @@ body:has(.no-tabs) .tabbar{ display:none; }
 @keyframes lm-breathe{ 0%,100%{ transform:scale(1,1); } 50%{ transform:scale(1.02,.972); } }
 @keyframes lm-z{ 0%{ opacity:0; translate:-4px 6px; } 30%{ opacity:.95; } 100%{ opacity:0; translate:5px -9px; } }
 
-/* Mylo waves: its right arm swings up from the shoulder. */
-.mylo-arm{ transform-box:fill-box; }
-.mylo-arm.is-r{ transform-origin:20% 10%; transition:rotate .25s ease; }
-.pg.is-wave .mylo-arm.is-r{ animation:lm-wave .42s ease-in-out infinite alternate; }
-@keyframes lm-wave{ from{ rotate:-126deg; } to{ rotate:-152deg; } }
+/* Mylo waves: the right arm is raised and swings gently from the shoulder. */
+.mylo-arm-up{ display:none; transform-box:view-box; transform-origin:258px 246px; }
+.pg.is-wave .mylo-arm-up{ display:inline; animation:lm-wave .5s ease-in-out infinite alternate; }
+.pg.is-wave .mylo-arm.is-r{ opacity:0; }
+@keyframes lm-wave{ from{ rotate:4deg; } to{ rotate:22deg; } }
+@media (prefers-reduced-motion: reduce){ .pg.is-wave .mylo-arm-up{ animation:none; rotate:18deg; } }
 
-/* Pull to refresh (phones). */
-.ptr{ position:fixed; z-index:60; left:50%; top:calc(env(safe-area-inset-top) + 6px); width:40px; height:40px; margin-left:-20px; border-radius:50%;
-  display:grid; place-items:center; background:var(--card, #fff); color:var(--ink); box-shadow:0 4px 16px rgba(15,15,26,.14);
-  opacity:0; translate:0 -48px; pointer-events:none; }
-.ptr svg{ width:20px; height:20px; }
-.ptr.is-busy svg{ animation:ptr-spin .7s linear infinite; }
-.ptr.is-back{ transition:translate .3s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
-.app.is-pulling{ will-change:transform; }
-.app.is-settling{ transition:transform .3s cubic-bezier(.22,1,.36,1); }
-@keyframes ptr-spin{ to{ rotate:360deg; } }
+/* Pull to refresh (phones). Only the circle moves; the screen stays put,
+   and the phone's own bounce at the top is off so the two never fight. */
+html, body{ overscroll-behavior-y:none; }
+.pull-dot{ position:fixed; z-index:60; left:50%; top:calc(env(safe-area-inset-top) + 8px); width:36px; height:36px; margin-left:-18px; border-radius:50%;
+  display:grid; place-items:center; background:var(--bg); color:var(--ink); border:1px solid var(--line); box-shadow:0 2px 10px rgba(15,15,26,.08);
+  opacity:0; translate:0 -44px; pointer-events:none; }
+.pull-dot svg{ width:18px; height:18px; }
+.pull-dot.is-busy svg{ animation:pull-spin .7s linear infinite; }
+.pull-dot.is-back{ transition:translate .28s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
+@keyframes pull-spin{ to{ rotate:360deg; } }
+
+/* Days strip: scrolls sideways, seven days to a screen, today in the middle. */
+.week.is-strip{ justify-content:flex-start; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+.week.is-strip::-webkit-scrollbar{ display:none; }
+.week.is-strip .day{ flex:none; width:calc(100% / 7); scroll-snap-align:center; }
+.week.is-strip .day.is-today{ background:none; color:inherit; }
+.week.is-strip .day.is-today .day-n{ display:grid; place-items:center; }
+.week.is-strip .day{ position:relative; }
+.week.is-strip .day.is-today::before{ content:''; position:absolute; inset:0 calc(50% - 20px); border-radius:15px; background:var(--primary); z-index:-1; }
+.week.is-strip{ isolation:isolate; }
+.week.is-strip .day.is-today, .week.is-strip .day.is-today .day-d{ color:var(--on-primary); }
+
+/* Today card: the count first, then how far along, then what's next. */
+.hero-text{ gap:14px; }
+.hero-words{ font-size:17px; font-weight:500; color:var(--on-hero-2); }
+.hero-all{ font-size:34px; font-weight:600; line-height:1.1; letter-spacing:-.02em; }
+.hero-progress{ display:flex; flex-direction:column; gap:6px; max-width:180px; }
+.hero-bar{ display:block; height:6px; border-radius:3px; background:var(--hero-chip); overflow:hidden; }
+.hero-bar span{ display:block; height:100%; border-radius:3px; background:var(--green); transition:width .5s cubic-bezier(.22,1,.36,1); }
+.hero-of{ font-size:13px; font-weight:500; line-height:17px; color:var(--on-hero-2); }
+.hero-next{ display:flex; align-items:center; gap:6px; min-width:0; font-size:13px; font-weight:500; line-height:17px; color:var(--on-hero); }
+.hero-next svg, .hero-next img{ flex:none; opacity:.7; }
+.hero-next > span:first-of-type{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hero-next-at{ flex:none; color:var(--on-hero-2); }
+
+/* Nothing on the screen is selectable text, except what you type into. */
+body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+
+/* Quick to-dos: hold to edit, hold and drag to reorder. */
+.todo-items{ position:relative; }
+.todo-items .row-wrap{ transition:transform .2s cubic-bezier(.22,1,.36,1); }
+.todo-items .row-wrap.is-lifted{ position:relative; z-index:2; }
+.todo-items .row-wrap.is-lifted .todo-row{ background:var(--bg); box-shadow:0 8px 24px rgba(15,15,26,.14); border-radius:14px; scale:1.02; }
+.todo-edit{ background:var(--surface); }
+.todo-del{ flex:none; padding:6px 10px; border-radius:10px; color:var(--red, #E5484D); }
+
+/* Phones zoom into any field under 16px when it is tapped; keep fields at 16px there. */
+@media (pointer:coarse){ input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select{ font-size:max(16px, 1em) !important; } }

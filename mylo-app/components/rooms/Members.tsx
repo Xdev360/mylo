@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import ScreenHeader from '../ScreenHeader';
@@ -76,8 +77,9 @@ export default function Members({ id, invite = false }: { id: string; invite?: b
       <div className="card list r-memberlist">
         {order.map(m => (
           <div key={m.id} className="r-member">
-            <Avatar name={m.name || 'You'} size={32} me={m.id === ME} />
-            <span className="r-member-name">{label(m)}</span>
+            {m.username && m.id !== ME
+              ? <Link href={`/u/${m.username}`} className="r-member-link" aria-label={`${m.name}'s profile`}><Avatar name={m.name} size={32} /><span className="r-member-name">{label(m)}</span></Link>
+              : <><Avatar name={m.name || 'You'} size={32} me={m.id === ME} /><span className="r-member-name">{label(m)}</span></>}
             <span className={`r-role is-${m.role}`}>{ROLE[m.role]}</span>
             <button type="button" className="r-member-more" aria-label={`More for ${m.id === ME ? 'you' : m.name}`} onClick={e => setMenu({ m, el: e.currentTarget })}>
               <RIcon name="member-more" size={22} />

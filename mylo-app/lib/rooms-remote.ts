@@ -184,7 +184,7 @@ function chatpref(spaceId: string, key: string): unknown {
 
 function buildRoom(s: RoomRow): Room {
   const list = (membersBy.get(s.id) ?? []).filter(m => !m.archived_at);
-  const members: Member[] = list.map(m => ({ id: asId(m.user_id), name: nameOf(m.user_id), role: roleOf(m.role), joinedAt: m.joined_at ?? s.created_at }));
+  const members: Member[] = list.map(m => ({ id: asId(m.user_id), name: nameOf(m.user_id), role: roleOf(m.role), joinedAt: m.joined_at ?? s.created_at, username: profiles.get(m.user_id)?.username ?? undefined }));
   if (!members.some(m => m.id === ME)) members.unshift({ id: ME, name: uid ? nameOf(uid) : 'You', role: myRole.get(s.id) ?? 'member', joinedAt: s.created_at });
   const p = prefs[s.id] ?? {};
   const n = members.length;
@@ -303,6 +303,13 @@ function buildMessages(): Record<string, Message[]> {
       }
       return m;
     }).filter((m): m is Message => !!m);
+    // Each reader's face goes under the last message they had read.
+    const msgs = out[spaceId];
+    for (const [id, at] of reads) {
+      let last: Message | undefined;
+      for (const m of msgs) if (!m.pending && Date.parse(m.at) <= at) last = m;
+      if (last) (last.readers ??= []).push({ id, name: nameOf(id) });
+    }
   }
   return out;
 }

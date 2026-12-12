@@ -14,7 +14,7 @@ import Room from './Room';
 import Mylo from '../world/Mylo';
 import { useLook } from '@/lib/world';
 import PhotoFlow from './PhotoFlow';
-import { Avatar, Seal, Tabs, useTabMotion, useToast } from './bits';
+import { Avatar, Seal, Tabs, useTabMotion, useToast, RoleTag } from './bits';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
 
 /* My profile. Phone: P1 (877:114812) and its Goals tab P2 (877:115565), which
@@ -161,6 +161,7 @@ export default function ProfileView() {
           <h1 className="pf-name">
             {p.name ? <span>{p.name}</span> : <Link href="/profile/edit" className="c-3">Add your name</Link>}
             {seal}
+            <RoleTag role={p.role} />
           </h1>
           {p.username && <p className="pf-handle">@{p.username}</p>}
           {p.bio ? <p className="t-body pf-bio">{p.bio}</p> : <Link href="/profile/edit" className="t-body c-3 pf-bio">Add a short bio</Link>}
@@ -169,6 +170,7 @@ export default function ProfileView() {
         <div className="pf-actions">
           <Link href="/profile/edit" className="pf-btn"><Icon name="profile/pencil" size={22} />Edit profile</Link>
           <Link href="/profile/share" className="pf-btn"><Icon name="profile/share" size={22} />Share profile</Link>
+          {p.username && <Link href={`/u/${p.username}?preview=1`} className="pf-btn is-narrow" aria-label="Preview your profile as others see it"><Icon name="rooms/eye" size={22} /></Link>}
         </div>
 
         <Stats days={days} level={{ ...lvl.level, number: lvl.number }} xp={xp} />

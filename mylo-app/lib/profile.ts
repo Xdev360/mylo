@@ -26,6 +26,8 @@ export type Profile = {
   badge: BadgeColour;
   verified: boolean;
   premium: boolean;
+  /* The founder's and testers' accounts carry a label by their name. */
+  role?: 'founder' | 'tester' | null;
   /* What friends see, in order: card, pet and badge ids. Empty until the
      chest, the nest and the badges give the person something to pick. */
   showcase: string[];
@@ -77,7 +79,7 @@ export async function usernameTaken(u: string, myId: string | null): Promise<boo
   } catch { return null; }
 }
 
-type Row = { id: string; username?: string | null; display_name?: string | null; avatar_url?: string | null;
+type Row = { id: string; username?: string | null; display_name?: string | null; avatar_url?: string | null; badge?: string | null;
   is_verified?: boolean | null; verified?: boolean | null; is_premium?: boolean | null; premium?: boolean | null };
 
 export const fromRow = (r: Row): Partial<Profile> => ({
@@ -85,7 +87,8 @@ export const fromRow = (r: Row): Partial<Profile> => ({
   username: r.username ?? '',
   photo: r.avatar_url ?? null,
   verified: Boolean(r.is_verified ?? r.verified),
-  premium: Boolean(r.is_premium ?? r.premium)
+  premium: Boolean(r.is_premium ?? r.premium),
+  role: r.badge === 'founder' || r.badge === 'tester' ? r.badge : null
 });
 
 export function useProfile() {
@@ -174,7 +177,8 @@ export function useFriend(username: string) {
   const [state, setState] = useState<{ status: 'loading' | 'found' | 'missing'; profile?: Profile & { id: string } }>({ status: 'loading' });
   useEffect(() => {
     let live = true;
-    supabase().from('profiles').select('*').eq('username', cleanUsername(username)).maybeSingle()
+    // public_profile works for anyone with the link, signed in or not.
+    supabase().rpc('public_profile', { p_username: cleanUsername(username) }).maybeSingle()
       .then(({ data }) => {
         if (!live) return;
         if (!data) setState({ status: 'missing' });

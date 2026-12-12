@@ -7,7 +7,7 @@ import Icon from '../Icon';
 import Bubble, { type Player } from './Bubble';
 import Composer from './Composer';
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
-import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast } from './ui';
+import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar } from './ui';
 import Skeleton from '../system/Skeleton';
 import StatusScreen from '../system/StatusScreen';
 import { ME, canDeleteForAll, dayLabel, errText, msgs, people, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
@@ -73,6 +73,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const { recent } = useRooms();
   const [toast, say] = useToast();
   const [reply, setReply] = useState<string | null>(null);
+  const sw = useRef<{ id: string; x: number; y: number; dx: number; on: boolean | null; el: HTMLDivElement } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
   const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react'>(null);
@@ -282,6 +283,29 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
     </header>
   );
 
+  /* Swipe a message to the right to reply to it, as in WhatsApp. */
+  const swipe = (m: Message) => ({
+    onTouchStart: (e: React.TouchEvent<HTMLDivElement>) => {
+      if (m.pending) return;
+      const t = e.touches[0]; sw.current = { id: m.id, x: t.clientX, y: t.clientY, dx: 0, on: null, el: e.currentTarget };
+    },
+    onTouchMove: (e: React.TouchEvent<HTMLDivElement>) => {
+      const s = sw.current; if (!s || s.id !== m.id) return;
+      const t = e.touches[0]; const dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (s.on === null) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; s.on = dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.4; }
+      if (!s.on) return;
+      const was = s.dx; s.dx = Math.max(0, Math.min(84, dx * .7));
+      if (was < 56 && s.dx >= 56) navigator.vibrate?.(8);
+      s.el.style.transform = `translateX(${s.dx}px)`; s.el.style.setProperty('--sw', String(Math.min(1, s.dx / 56)));
+      s.el.classList.add('is-swiping');
+    },
+    onTouchEnd: () => {
+      const s = sw.current; sw.current = null; if (!s || !s.on) return;
+      s.el.classList.remove('is-swiping'); s.el.style.transform = ''; s.el.style.removeProperty('--sw');
+      if (s.dx >= 56) { setEditing(null); setReply(s.id); }
+    }
+  });
+
   const days = messages.map(m => dayLabel(m.at));
   return (
     <main ref={main} className={`r-chat${desk ? ' is-desk' : ''}`}>
@@ -313,7 +337,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
             const k = keys[i];
             const chip = i === 0 || days[i] !== days[i - 1] ? <div key={`d-${k}`} className={`r-day${born[k] ? ' is-in' : ''}`}><span>{days[i]}</span></div> : null;
             return [chip, (
-              <div key={k} data-k={k} className="r-slot">
+              <div key={k} data-k={k} className="r-slot" {...swipe(m)}>
               <Bubble m={m} room={room} desk={desk} flash={flash === m.id} enter={born[k]} seen={m.id === seenId}
                       quoted={quoteOf(m)}
                       player={player} onPlay={play} onSpeed={speed}
@@ -321,6 +345,12 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
                       onPhoto={(msg, img) => (msg.photo!.once ? setOnce(msg) : setViewer({ m: msg, from: img ?? null }))}
                       onVote={(msg, i) => { msgs.vote(room.id, msg.id, i).catch(oops); }}
                       onQuote={qid => { document.getElementById(`m-${qid}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); setFlash(qid); setTimeout(() => setFlash(null), 1500); }} />
+              {room.readReceipts && m.readers && m.readers.length > 0 && (
+                <div className="r-readers" aria-label={`Read by ${m.readers.map(r => r.name).join(', ')}`}>
+                  {m.readers.slice(0, 5).map(r => <span key={r.id} className="r-reader"><Avatar name={r.name} size={16} /></span>)}
+                  {m.readers.length > 5 && <span className="r-reader-more">+{m.readers.length - 5}</span>}
+                </div>
+              )}
               </div>
             )];
           })}

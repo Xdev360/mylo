@@ -8,7 +8,7 @@
 
 export const ME = 'me';
 export type Role = 'owner' | 'admin' | 'member';
-export type Member = { id: string; name: string; role: Role; joinedAt: string };
+export type Member = { id: string; name: string; role: Role; joinedAt: string; username?: string };
 export type JoinRequest = { id: string; name: string; via: 'code' | 'link'; note?: string; at: string };
 export type Cover =
   | { kind: 'colour'; colour: string }
@@ -52,6 +52,8 @@ export type Message = {
   pending?: boolean;
   /* Names of the people who have read up to this message (my messages only). */
   seenBy?: string[];
+  /* People whose last read is this message: their faces sit under it until they read further. */
+  readers?: { id: string; name: string }[];
 };
 
 /* What the server can carry today. Edits, reactions, disappearing messages,

@@ -16,9 +16,9 @@ function Code({ text }: { text: string }) {
   const cells = useMemo(() => qr(text), [text]);
   const n = cells.length, hole = Math.ceil(n * 0.26) | 1, lo = (n - hole) / 2, hi = lo + hole;
   return (
-    <svg className="sx-qr-svg" viewBox={`0 0 ${n} ${n}`} role="img" aria-label="Your friend code">
+    <svg className="sx-qr-svg" viewBox={`0 0 ${n} ${n}`} role="img" aria-label="Your friend code" shapeRendering="crispEdges">
       {cells.flatMap((row, y) => row.map((on, x) => (on && !(x >= lo && x < hi && y >= lo && y < hi))
-        ? <rect key={`${x}.${y}`} x={x + 0.06} y={y + 0.06} width={0.88} height={0.88} rx={0.18} /> : null))}
+        ? <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} /> : null))}
     </svg>
   );
 }

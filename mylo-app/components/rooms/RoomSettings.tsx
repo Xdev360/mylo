@@ -8,7 +8,7 @@ import RoomPreview from './RoomPreview';
 import { Choices, LeaveSheet, useGone } from './ChatSettings';
 import { PopMenu } from './ChatSheets';
 import { RoomCard } from './YourRooms';
-import { Avatars, CoverArt, Gate, RIcon, Row, Toggle, useToast } from './ui';
+import { Avatars, CoverArt, Gate, RIcon, Row, Toggle, useToast, Fold } from './ui';
 import { COVER_COLOURS, SCENES, adminName, caps, errText, isAdmin, isMember, roomStreak, rooms, shrinkPhoto, useRoom, wallpaper, type Cover, type Message, type Notify, type Room } from '@/lib/rooms';
 
 
@@ -160,7 +160,7 @@ export default function RoomSettings({ id }: { id: string }) {
         <span className="t-caption c-2">{room.members.length} of {room.capacity} members{streak ? `  ·  ${streak}-day room streak` : ''}</span>
       </div>
 
-      <p className="t-label c-3 r-sec">Room</p>
+      <Fold title="Room" open>
       <div className="card list r-group">
         {admin ? <>
           <Row tile="plain" icon="photo-22" label="Room picture" sub="Shows in the room and in Find a room" onClick={() => setSheet('picture')} />
@@ -172,14 +172,16 @@ export default function RoomSettings({ id }: { id: string }) {
         <Row tile="plain" icon="bell-22" label="Notifications" value={room.notify} onClick={() => setSheet('notify')} />
         {!admin && <Row tile="plain" icon="eye-22" label="What the room sees" value="Tasks only" href="/settings" />}
       </div>
+      </Fold>
 
       {admin && <>
-        <p className="t-label c-3 r-sec">Joining</p>
+        <Fold title="Joining">
         <div className="card list r-group">
           {caps.joinPolicy && <Row tile="plain" icon="user-plus" label="Who can join" value={room.joinPolicy} onClick={() => setSheet('join')} />}
           <Row tile="plain" icon="compass" label="Show in Find a room" right={<Toggle label="Show in Find a room" on={room.findable} onChange={v => set({ findable: v })} />} />
           <Row tile="plain" icon="shield" label="Join requests" value={room.requests.length ? `${room.requests.length} waiting` : 'None'} href={`/rooms/${room.id}/requests`} />
         </div>
+        </Fold>
       </>}
 
       <p className="t-label c-3 r-sec">People</p>

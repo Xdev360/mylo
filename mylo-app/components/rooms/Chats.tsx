@@ -64,7 +64,8 @@ function Phone({ list }: { list: { room: Room; last?: Message }[] }) {
           <input autoFocus type="search" placeholder="Search rooms" value={q} onChange={e => setQ(e.target.value)} />
         </label>
       )}
-      <nav className="r-stories" aria-label="Stories">
+      {/* Stories sit folded away; pull down at the top of Chats to open them, scroll down to fold them again. */}
+      <nav className="r-stories" aria-label="Stories" data-pull-reveal>
         <Link href="/feed/new" className="r-story">
           <span className="r-story-ring"><span className="r-story-add"><RIcon name="plus" size={22} /></span></span>
           <span className="t-caption">Your story</span>
