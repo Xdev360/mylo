@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import GameCard from './GameCard';
 import { ArtIcon, Avatar, RIcon, StickerArt } from './ui';
-import { ME, NAME_TONES, REACTIONS, cheer, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
+import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
 
 /* One message, every kind CT1 to CT15 draws: a text bubble (theirs on the
    left in grey, mine on the right in the chat colour), a sticker on its own,
@@ -72,7 +73,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
     <button type="button" className="r-quote" style={{ '--q': quoted.authorId === ME ? 'currentColor' : nameTone(quoted.authorName) } as React.CSSProperties}
             onClick={e => { e.stopPropagation(); onQuote?.(quoted.id); }}>
       <span className="r-quote-name">{quoted.authorId === ME ? 'You' : quoted.authorName}</span>
-      <span className="r-quote-text">{quoted.deleted ? 'Deleted message' : quoted.text ?? (quoted.kind === 'sticker' ? `${sticker(quoted.sticker!).label} sticker` : quoted.kind === 'cheer' ? cheer(quoted.cheer!).label : quoted.kind === 'poll' ? quoted.poll!.question : quoted.kind === 'voice' ? 'Voice note' : 'Photo')}</span>
+      <span className="r-quote-text">{quoted.deleted ? 'Deleted message' : quoted.text ?? (quoted.kind === 'sticker' ? `${sticker(quoted.sticker!).label} sticker` : quoted.kind === 'cheer' ? cheer(quoted.cheer!).label : quoted.kind === 'poll' ? quoted.poll!.question : quoted.kind === 'voice' ? 'Voice note' : quoted.kind === 'game' ? gameTitle(quoted.game!.game) : 'Photo')}</span>
     </button>
   );
 
@@ -148,6 +149,8 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
         {on && <button type="button" className="r-voice-speed" onClick={onSpeed}>{player!.speed}x</button>}
       </div>
     );
+  } else if (m.kind === 'game') {
+    body = <GameCard m={m} room={room} still={still} />;
   } else {
     const ph = m.photo!;
     if (ph.once) {

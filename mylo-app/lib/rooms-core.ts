@@ -35,11 +35,27 @@ export type Room = {
   peek?: boolean;
 };
 
+/* A game played in a chat. Every move is a new message carrying the whole
+   game; only the newest one for a gameId is shown, as a card. */
+export type ChancePick = 'rock' | 'paper' | 'scissors';
+export type GamePlay = {
+  game: string; gameId: string; hostId: string; guestId: string | null;
+  /* Chess: the moves so far, [from, to, promotion?]. The host plays white. */
+  line?: [number, number, string?][];
+  /* Chance: best of three; each round holds the two picks once made. */
+  rounds?: { h?: ChancePick; g?: ChancePick }[];
+  over?: { winner: string | null; how: string };
+  /* Played in the old app: shown, not playable here. */
+  legacy?: boolean;
+};
+export const gameTitle = (g: string) => ({ chess: 'Chess', chance: 'Chance', rush: 'Colour Rush', scrabble: 'Scrabble', eights: 'Crazy Eights' } as Record<string, string>)[g] ?? 'Game';
+
 export type ReactionKey = 'heart' | 'party' | 'fire' | 'star' | 'hand' | `sticker:${StickerId}`;
 export type Message = {
   id: string; roomId: string; authorId: string; authorName: string; at: string;
-  kind: 'text' | 'sticker' | 'cheer' | 'poll' | 'voice' | 'photo';
+  kind: 'text' | 'sticker' | 'cheer' | 'poll' | 'voice' | 'photo' | 'game';
   text?: string;
+  game?: GamePlay;
   sticker?: StickerId;
   cheer?: CheerId;
   poll?: { question: string; options: { id?: string; label: string; votes: string[] }[]; closesAt: string };
@@ -141,7 +157,7 @@ export function quoteText(m: Message) {
   if (m.deleted) return 'Deleted message';
   if (m.text) return m.text;
   return m.kind === 'sticker' ? `${sticker(m.sticker!).label} sticker` : m.kind === 'cheer' ? cheer(m.cheer!).label
-    : m.kind === 'poll' ? m.poll!.question : m.kind === 'voice' ? 'Voice note' : m.photo?.once ? 'View once' : 'Photo';
+    : m.kind === 'poll' ? m.poll!.question : m.kind === 'voice' ? 'Voice note' : m.kind === 'game' ? gameTitle(m.game!.game) : m.photo?.once ? 'View once' : 'Photo';
 }
 
 export const lastMessage = (list: Message[]) => [...visible(list)].reverse()[0];
@@ -151,7 +167,7 @@ export function preview(m: Message | undefined) {
   if (m.deleted) return m.authorId === ME ? 'You deleted this' : `${m.authorName} deleted this message`;
   const body = m.kind === 'text' ? m.text : m.kind === 'sticker' ? `${sticker(m.sticker!).label} sticker`
     : m.kind === 'cheer' ? cheer(m.cheer!).label : m.kind === 'poll' ? `Poll · ${m.poll!.question}`
-    : m.kind === 'voice' ? 'Voice note' : m.photo?.once ? 'View once' : 'Photo';
+    : m.kind === 'voice' ? 'Voice note' : m.kind === 'game' ? gameTitle(m.game!.game) : m.photo?.once ? 'View once' : 'Photo';
   return who + body;
 }
 /* 7:42, the way the bubbles stamp time. */

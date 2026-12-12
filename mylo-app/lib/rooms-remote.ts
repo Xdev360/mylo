@@ -3,8 +3,8 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import {
-  CHAT_COLOURS, CHEERS, ME, SCENES, STICKERS, cheer, quoteText, sticker,
-  type CheerId, type Cover, type JoinRequest, type Member, type Message, type Notify,
+  CHAT_COLOURS, CHEERS, ME, SCENES, STICKERS, cheer, gameTitle, quoteText, sticker,
+  type ChancePick, type CheerId, type GamePlay, type Cover, type JoinRequest, type Member, type Message, type Notify,
   type Role, type Room, type SceneId, type StickerId, type WallpaperId
 } from './rooms-core';
 
@@ -245,6 +245,25 @@ function buildPeeks() {
   return out;
 }
 
+const PICKS = ['rock', 'paper', 'scissors'];
+function readGame(p: Json): GamePlay {
+  const game = str(p.game);
+  const play: GamePlay = { game, gameId: str(p.gameId) || 'old', hostId: asId(str(p.host_id)), guestId: str(p.guest_id) ? asId(str(p.guest_id)) : null };
+  if (p.v !== 2) return { ...play, legacy: true };
+  if (Array.isArray(p.line)) play.line = (p.line as unknown[]).filter(Array.isArray).map(m => { const a = m as unknown[]; return [Number(a[0]), Number(a[1]), ...(typeof a[2] === 'string' ? [a[2]] : [])] as [number, number, string?]; });
+  if (Array.isArray(p.rounds)) play.rounds = (p.rounds as Json[]).map(r => ({ h: PICKS.includes(str(r?.h)) ? str(r.h) as ChancePick : undefined, g: PICKS.includes(str(r?.g)) ? str(r.g) as ChancePick : undefined }));
+  if (p.over && typeof p.over === 'object') { const o = p.over as Json; play.over = { winner: str(o.winner) ? asId(str(o.winner)) : null, how: str(o.how) }; }
+  return play;
+}
+const rawId = (id: string | null) => (id === ME ? uid : id);
+function gameWire(g: GamePlay): Json {
+  return {
+    game: g.game, gameId: g.gameId, v: 2, host_id: rawId(g.hostId), guest_id: rawId(g.guestId),
+    ...(g.line ? { line: g.line } : {}), ...(g.rounds ? { rounds: g.rounds } : {}),
+    ...(g.over ? { over: { winner: rawId(g.over.winner), how: g.over.how } } : {})
+  };
+}
+
 function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<string> }, seen: Map<string, Set<string>>): Message | null {
   const p = pl(r);
   if (p.msg_kind || p.type === 'theme_change') return null;
@@ -265,6 +284,7 @@ function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<s
     const spent = once && authorId !== ME && openedBy.includes(ME);
     return { ...base, kind: 'photo', photo: { src: spent ? '' : r._preview?.src ?? str(image.url), once, caption: str(p.caption) || undefined, openedBy } };
   }
+  if (typeof p.game === 'string' && p.game) return { ...base, kind: 'game', game: readGame(p) };
   const voice = p.voice && typeof p.voice === 'object' ? p.voice as Json : null;
   if (voice) {
     const bars = Array.isArray(voice.bars) ? (voice.bars as unknown[]).map(Number).filter(Number.isFinite) : [];
@@ -317,7 +337,11 @@ function buildMessages(): Record<string, Message[]> {
         reads.set(m.from_id, Math.max(reads.get(m.from_id) ?? 0, Date.parse(m.created_at)));
       }
     }
+    const newest = new Map<string, string>();
+    for (const r of list) { const p = pl(r); if (typeof p.game === 'string' && p.game && !p.msg_kind) newest.set(`${p.game}:${str(p.gameId)}`, r.id); }
     out[spaceId] = list.map(r => {
+      const p = pl(r);
+      if (typeof p.game === 'string' && p.game && newest.get(`${p.game}:${str(p.gameId)}`) !== r.id) return null;
       const m = toMessage(r, spaceId, del, seen);
       if (m && m.authorId === ME && !m.pending) {
         const t = Date.parse(m.at);
@@ -821,6 +845,7 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
     payload = { question: m.poll!.question, options: m.poll!.options.map((o, i) => ({ id: String.fromCharCode(97 + i), label: o.label, votes: [] })), closes_at: m.poll!.closesAt };
   } else if (m.kind === 'photo') { body = m.photo!.caption || 'Photo'; payload = { image: { url: '' }, ...(m.photo!.caption ? { caption: m.photo!.caption } : {}), ...(m.photo!.once ? { once: true } : {}) }; }
   else if (m.kind === 'voice') { body = 'Voice note'; payload = { voice: { url: '', ms: Math.round(m.voice!.seconds * 1000), bars: m.voice!.bars } }; }
+  else if (m.kind === 'game') { body = m.text || gameTitle(m.game!.game); payload = gameWire(m.game!); }
   if (reply) payload = { ...payload, reply };
 
   const temp: Row = {

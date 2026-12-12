@@ -6,6 +6,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../Icon';
 import Bubble, { type Player } from './Bubble';
 import Composer from './Composer';
+import PickGameSheet from '../apps/PickGameSheet';
+import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games-net';
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
 import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar } from './ui';
 import Skeleton from '../system/Skeleton';
@@ -76,7 +78,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const sw = useRef<{ id: string; x: number; y: number; dx: number; on: boolean | null; el: HTMLDivElement } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
-  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react'>(null);
+  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game'>(null);
   const [target, setTarget] = useState<Message | null>(null);
   const [add, setAdd] = useState<HTMLElement | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
@@ -379,8 +381,16 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Take a photo', icon: 'camera', onClick: () => camera.current?.click() },
         { label: 'Choose a photo', icon: 'photo', onClick: () => gallery.current?.click() },
         { label: 'Cheer', icon: 'party', onClick: () => { setTarget(null); setSheet('cheer'); } },
-        { label: 'Poll', icon: 'icon-vote', onClick: () => setSheet('poll') }
+        { label: 'Poll', icon: 'icon-vote', onClick: () => setSheet('poll') },
+        { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') }
       ]} />}
+      <PickGameSheet open={sheet === 'game'} onClose={() => setSheet(null)} room={room.name} only={NET_GAMES}
+                     members={room.members.filter(x => x.id !== ME).map(x => ({ id: x.id, name: x.name.split(' ')[0] }))}
+                     onPick={(game, invite) => {
+                       setSheet(null);
+                       if (!isNetGame(game)) return;
+                       startGame(room.id, game, invite).then(g => router.push(gameHref(room.id, g))).catch(oops);
+                     }} />
       {menu && <MessageMenu m={menu.m} el={menu.el} at={menu.at} room={room} onClose={() => setMenu(null)}
                             onReact={() => setMenu(null)} onAction={act} />}
       <CheerSheet open={sheet === 'cheer'} onClose={() => setSheet(null)}

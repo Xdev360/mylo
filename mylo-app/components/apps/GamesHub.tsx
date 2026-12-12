@@ -10,6 +10,8 @@ import { ME, useRooms } from '@/lib/rooms';
 import ChessBoard from './ChessBoard';
 import { CHESS_KEY, clockText, replay, type ChessSave } from './ChessGame';
 import PickGameSheet from './PickGameSheet';
+import Sheet from '@/components/Sheet';
+import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games-net';
 import { Avatar } from './ui';
 
 /* G1 · Games hub (879:114475). Starts with the four games; the "Your move"
@@ -20,11 +22,13 @@ export default function GamesHub() {
   const ready = useHydrated();
   const router = useRouter();
   const params = useSearchParams();
-  const { rooms } = useRooms();
+  const { rooms, privates } = useRooms();
   const roomId = params.get('room');
-  const theRoom = rooms.find(r => r.id === roomId);
+  const theRoom = [...rooms, ...privates].find(r => r.id === roomId);
   const room = roomId ? theRoom?.name ?? params.get('name') ?? '' : null;
-  const members = theRoom ? theRoom.members.filter(m => m.id !== ME).map(m => m.name) : [];
+  const members = theRoom ? theRoom.members.filter(m => m.id !== ME).map(m => ({ id: m.id, name: m.name.split(' ')[0] })) : [];
+  const [choose, setChoose] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [results] = useResults();
   const [chess] = useLocal<ChessSave | null>(CHESS_KEY, null);
   const [q, setQ] = useState('');
@@ -68,8 +72,10 @@ export default function GamesHub() {
         </section>
       )}
 
+      <button type="button" className="ax-btn ax-friends" onClick={() => setChoose(true)}><Icon name="apps/i-chat" size={22} />Play chess or Chance with your room</button>
+
       <section className="ax-block">
-        <h2 className="ax-h2">Start a game</h2>
+        <h2 className="ax-h2">Play Mylo</h2>
         <div className="ax-grid">
           {games.map(g => (
             <Link key={g.id} href={`/games/${g.id}`} className="ax-tile is-game">
@@ -99,8 +105,22 @@ export default function GamesHub() {
         </section>
       )}
 
-      <PickGameSheet open={room !== null} room={room ?? ''} members={members} onClose={() => router.replace('/games', { scroll: false })}
-                     onPick={(game: GameId, who) => router.push(who ? `/games/${game}?invite=${encodeURIComponent(who)}&room=${encodeURIComponent(room ?? '')}` : `/games/${game}`)} />
+      <PickGameSheet open={room !== null && !busy} room={room ?? ''} members={members} only={NET_GAMES} onClose={() => router.replace('/games', { scroll: false })}
+                     onPick={(game: GameId, who) => {
+                       if (!theRoom || !isNetGame(game)) return;
+                       setBusy(true);
+                       startGame(theRoom.id, game, who).then(g => router.replace(gameHref(theRoom.id, g))).catch(() => setBusy(false));
+                     }} />
+      <Sheet open={choose} onClose={() => setChoose(false)} title="Play with">
+        <div className="ax-menu">
+          {[...rooms, ...privates].map(r => (
+            <button key={r.id} type="button" className="ax-menu-row" onClick={() => { setChoose(false); router.replace(`/games?room=${encodeURIComponent(r.id)}`, { scroll: false }); }}>
+              <Icon name="apps/i-chat" size={22} />{r.privateWith ? r.name : `${r.name} · ${r.members.length} people`}
+            </button>
+          ))}
+          {!rooms.length && !privates.length && <p className="t-body c-2">Join a room first, then you can play with the people in it.</p>}
+        </div>
+      </Sheet>
     </main>
   );
 }

@@ -60,13 +60,13 @@ export const featureOf = (path: string): Feature | null => PATHS.find(([p]) => p
 /* Tester mode: open any page with ?tester=1 to walk past the gates on this
    device, ?tester=0 to see what a new person sees. */
 export const TESTER_KEY = 'mylo.tester.v1';
-/* The founder's and testers' accounts are testers by default on any device;
-   ?tester=0 still turns it off there. */
+/* The founder's and testers' accounts walk past every gate on any device;
+   anyone else can be made a tester on one device with ?tester=1. */
 export function useTester(): [boolean, (v: boolean) => void] {
   const [own, set] = useLocal<boolean | null>(TESTER_KEY, null);
   const { profile } = useSession();
   const staff = !!profile && (profile.is_admin === true || profile.badge === 'founder' || profile.badge === 'tester');
-  return [own ?? staff, set];
+  return [staff || own === true, set];
 }
 
 /* ── Habits: identities (LX7), stacks (LX8), review (LX10) ─────────────── */

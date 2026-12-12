@@ -717,3 +717,11 @@
 .ax-place-list > *{ animation-delay:.2s; }
 .ax-ch-card, .ax-dare-in{ animation:ax-rise .4s cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce){ .ax-grid > *, .ax-recent > *, .ax-place-list > *, .ax-ch-card, .ax-dare-in, .ax-mile, .ax-track span, .ax-mile-dot{ animation:none !important; } }
+
+/* Games with your room (NetGames.tsx). */
+.ax-friends{ margin:4px 0 8px; }
+.ax-net-status{ margin:4px 0 0; text-align:center; font-size:14px; font-weight:500; line-height:20px; color:var(--text-2); }
+.ax-net-status.is-you{ color:var(--text); font-weight:600; }
+.ax-net-over{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.ax-reveal.is-small{ margin:8px 0 0; }
+.ax-reveal.is-small .ax-hand-icon{ width:72px; height:72px; }

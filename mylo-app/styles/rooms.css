@@ -763,3 +763,21 @@ button.r-chatrow{ width:100%; text-align:left; color:inherit; }
 
 .r-rail-person{ display:flex; align-items:center; gap:10px; min-width:0; color:inherit; }
 a.r-name, a.r-author{ text-decoration:none; }
+
+/* A game in the chat (GameCard). The board copies the games' board rules,
+   since styles/apps.css is not loaded on chat screens. */
+.r-game{ display:flex; flex-direction:column; align-items:stretch; gap:12px; width:248px; max-width:100%; padding:14px; border-radius:22px; background:var(--surface); border:1px solid var(--line); box-shadow:0 6px 20px rgba(15,15,18,.06); }
+.r-game-head{ display:flex; align-items:center; gap:10px; }
+.r-game-head img{ flex:none; border-radius:10px; }
+.r-game-t{ display:flex; flex-direction:column; min-width:0; }
+.r-game-name{ font-size:15px; font-weight:600; line-height:20px; }
+.r-game-sub{ font-size:13px; font-weight:500; line-height:17px; color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.r-game .ax-board{ display:grid; grid-template-columns:repeat(8, 1fr); width:100%; aspect-ratio:1; border-radius:12px; overflow:hidden; user-select:none; }
+.r-game .ax-sq{ position:relative; display:grid; place-items:center; aspect-ratio:1; }
+.r-game .ax-sq img{ width:82%; height:82%; pointer-events:none; }
+.r-game .ax-sq.is-last::after{ content:''; position:absolute; inset:0; background:rgba(245,177,61,.32); }
+.r-game .ax-rank, .r-game .ax-file{ display:none; }
+.r-game-status{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); }
+.r-game-status.is-you{ color:var(--text); font-weight:600; }
+.r-game-btn{ display:grid; place-items:center; height:40px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:14px; font-weight:600; }
+.r-game.is-over .r-game-btn{ background:var(--surface-2); color:var(--text); }
