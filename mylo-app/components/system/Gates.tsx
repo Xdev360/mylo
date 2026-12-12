@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { featureOf, gate, useTester } from '@/lib/apps';
+import { useSession } from '@/lib/session';
 import { useRewards } from '@/lib/rewards';
 
 /* The roadmap, enforced everywhere and not only on the Apps tiles:
@@ -28,7 +29,10 @@ export default function Gates() {
   }, [flag, tester, setTester]);
 
   const feature = featureOf(path);
-  const state = r.ready && feature && flag !== '1' ? gate(feature, r.level.index, tester) : 'open';
+  // Wait for the profile: the founder's and testers' accounts skip the gates.
+  const { loading, user, profile } = useSession();
+  const settled = !loading && (!user || !!profile);
+  const state = r.ready && settled && feature && flag !== '1' ? gate(feature, r.level.index, tester) : 'open';
   useEffect(() => {
     if (state === 'release') router.replace('/apps?moment=later');
     if (state === 'level' && feature !== 'chest') router.replace(`/apps?locked=${feature}`);
