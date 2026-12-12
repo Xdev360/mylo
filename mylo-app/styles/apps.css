@@ -201,7 +201,13 @@
 .ax-tile.is-locked .ax-tile-title{ color:var(--text-2); }
 .ax-tile.is-locked .ax-tile-sub{ color:var(--text-3); }
 .ax-tile-badge{ position:absolute; right:12px; top:12px; width:30px; height:30px; filter:drop-shadow(0 2.25px 4.88px rgba(249,115,22,.28)); }
-.ax-tile-lock{ position:absolute; right:12px; bottom:14px; }
+.ax-tile-lock{ position:absolute; right:14px; top:14px; }
+/* Each app leads with its own picture: one glyph from the icon set on a tint. */
+.ax-tile-ico{ display:grid; place-items:center; width:44px; height:44px; border-radius:14px; }
+.ax-tile-ico.is-blue{ background:var(--tint-blue); color:var(--blue); }
+.ax-tile-ico.is-green{ background:var(--tint-green); color:var(--green); }
+.ax-tile-ico.is-amber{ background:var(--tint-amber); color:var(--amber); }
+.ax-tile-ico.is-red{ background:var(--tint-red); color:var(--red); }
 .ax-place{ display:flex; flex-direction:column; gap:12px; margin-top:8px; }
 .ax-place-list{ overflow:hidden; }
 .ax-row{ display:flex; align-items:center; gap:12px; min-height:52px; padding:0 16px; transition:background-color .15s ease; }

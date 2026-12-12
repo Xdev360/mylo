@@ -634,3 +634,6 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 @media (prefers-reduced-motion: reduce){
   .si-code[data-wrong], .si-digit-n, .si-result{ animation:none; }
 }
+
+/* Sign in: the button follows the fields it submits. */
+.si-cta-inline{ margin-top:8px; }

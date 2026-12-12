@@ -81,7 +81,7 @@ body:has(.g-no-tabs) .tabbar{ display:none; }
   transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease;
 }
 .g-btn-ink:active{ scale:.97; }
-.g-btn-ink:disabled{ opacity:.5; }
+.g-btn-ink:disabled, .g-btn-ink.is-off{ opacity:.5; }
 .g-btn-ink.is-soft{ background:var(--surface); color:var(--ink); }
 .g-btn-2{
   display:inline-flex; align-items:center; gap:8px; padding:11px 20px 11px 18px; border-radius:999px;

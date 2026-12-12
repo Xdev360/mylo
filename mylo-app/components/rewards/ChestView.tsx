@@ -7,7 +7,7 @@ import Icon from '@/components/Icon';
 import RwCard from './Card';
 import { BackBtn, Chest, CloseBtn, Confetti, KeyPill, Sparkles } from './bits';
 import { keyLine } from './Hub';
-import { COLLECTABLE, EGGS, SHARDS_FOR_CARD, TIERS, cardById, eggArt, useRewards, type Opened, type Tier } from '@/lib/rewards';
+import { COLLECTABLE, EGGS, SHARDS_FOR_CARD, TIERS, cardById, eggArt, useRewards, type Opened, type Tier, LEVELS } from '@/lib/rewards';
 
 /* The Sunday chest. U11 · Gold chest ready (877:123524) and XT7 · Chest
    dropped a level (877:125539) when it can open; the same screen, waiting,
@@ -26,6 +26,8 @@ const INSIDE: Record<Tier, string> = {
   gold: 'Inside: 1 card, Rare or better. 1 in 2 chance of an egg.'
 };
 
+const KINDLE_XP = LEVELS.find(l => l.name === 'Kindle')?.xp ?? 1500;
+
 export default function ChestView() {
   const r = useRewards();
   const [opening, setOpening] = useState<null | 'shake' | 'burst'>(null);
@@ -40,6 +42,7 @@ export default function ChestView() {
   const title = canOpen ? (week.dropped ? `This week: ${tier} chest` : `Your ${tier} chest is ready`) : `This week: ${tier} chest`;
   const line = week.dropped ? 'You missed last week, so it dropped one level.'
     : openedThisWeek ? 'Opened this week'
+    : !r.chestOpen ? `Opens at Kindle. ${Math.max(0, KINDLE_XP - r.xp).toLocaleString('en-GB')} XP to go.`
     : canOpen ? (week.weekNo > 1 ? `${week.count === 7 ? 'Perfect week' : `${week.count} of 7 days`}, and ${week.weekNo} weeks in a row.` : `${week.count} of 7 days.`)
     : keyLine(week.toKey);
   const back = week.dropped ? `Show up 5 days this week and ${week.tier === 'silver' ? 'Gold' : 'Silver'} is back next Sunday. Nothing you own is lost.` : INSIDE[week.tier];

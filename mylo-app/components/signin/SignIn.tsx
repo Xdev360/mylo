@@ -113,10 +113,9 @@ export default function SignIn() {
           {fields(false)}
           <button type="button" className="t-body-s c-2 si-forgot" onClick={f.forgot} disabled={f.busy !== null}>Forgot password?</button>
           <Notice text={f.msg.text} tone={f.msg.tone} />
+          <Cta type="submit" className="si-cta-inline" busy={f.busy === 'pass'}>Sign in</Cta>
         </form>
-        <Foot note="New here? Create your Mylo" noteHref="/welcome">
-          <Cta type="submit" form="si-signin-phone" busy={f.busy === 'pass'}>Sign in</Cta>
-        </Foot>
+        <Foot note="New here? Create your Mylo" noteHref="/welcome">{null}</Foot>
       </Screen>
 
       {/* ── Desktop: DT1 ───────────────────────────────────────────────── */}

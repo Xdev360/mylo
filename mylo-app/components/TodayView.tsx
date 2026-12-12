@@ -203,7 +203,6 @@ export default function TodayView() {
         <div className="card week-card">{week}</div>
         {empty ? <EmptyDay /> : <>
           <div className={`today-arrive${arrive}`}><Hero left={d.left} done={d.done} total={d.mine.length} next={d.next} /></div>
-          <QuickTodo />
           {upNext.length > 0 && <>
             <div className="section-head"><h2 className="t-title-m">Up next</h2><Link href="/calendar" className="t-body-s c-2">See all</Link></div>
             <div className="card list">
@@ -214,6 +213,7 @@ export default function TodayView() {
               ))}
             </div>
           </>}
+          <QuickTodo />
         </>}
       </main>
 

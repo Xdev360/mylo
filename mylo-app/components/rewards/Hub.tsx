@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { BackBtn, Chest, DAY_LETTERS, KeyPill, LockDot } from './bits';
 import BadgeWatcher from './BadgeWatcher';
-import { CARDS, COLLECTABLE, CHEST_HOLDS, LEGENDARY_WITHIN, RARITY, TIERS, cardArt, useRewards, type Tier, type Week } from '@/lib/rewards';
+import { CARDS, COLLECTABLE, CHEST_HOLDS, LEGENDARY_WITHIN, RARITY, TIERS, cardArt, useRewards, type Tier, type Week, LEVELS } from '@/lib/rewards';
 
 /* U1 · Rewards hub (877:123316), and XT9 · week 1 (877:123108) before the
    first chest. Desktop: DT10 (948:28133). Keys, the week and the chest come
@@ -58,7 +58,7 @@ export default function Hub() {
           <div className="rw-sunday-text">
             <p className="rw-sunday-kicker">Sunday chest</p>
             <h2 className="rw-sunday-title">{tierName} chest</h2>
-            <p className="rw-sunday-line">{chestLine(week, everEarned)}</p>
+            <p className="rw-sunday-line">{r.chestOpen ? chestLine(week, everEarned) : `Opens at Kindle. ${Math.max(0, (LEVELS.find(l => l.name === 'Kindle')?.xp ?? 1500) - r.xp).toLocaleString('en-GB')} XP to go.`}</p>
             <Link href="/chest" className="rw-sunday-btn">{chestBtn}</Link>
           </div>
         </section>

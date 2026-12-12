@@ -135,7 +135,7 @@ function Form() {
       <p className="g-help">Habits, systems and to-dos are all just goals with a repeat. One place, one list.</p>
 
       <div className="g-form-foot">
-        <button type="button" className="g-btn-ink" onClick={save} disabled={saving}>Save goal</button>
+        <button type="button" className={`g-btn-ink${title.trim() ? '' : ' is-off'}`} onClick={save} disabled={saving} aria-disabled={!title.trim() || undefined}>Save goal</button>
       </div>
 
       <Sheet open={picking} onClose={() => setPicking(false)} title="Part of a bigger goal">

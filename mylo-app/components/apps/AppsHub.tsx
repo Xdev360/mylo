@@ -15,16 +15,16 @@ import { FlameUnlocked, FreezeSheet, LaterSheet, LockedSheet } from './Moments';
    behind a level opens LX2; one whose release is not out yet opens LX6. The
    result moments that land here from elsewhere open with ?moment=flame (LX3),
    ?moment=freeze (LX4) or ?moment=later (LX6). */
-type Tile = { id: string; title: string; sub: string; open?: string; icon: string; href: string; gate?: Feature; badge?: 'flame' | 'blaze' };
+type Tile = { id: string; title: string; sub: string; open?: string; icon: string; glyph: string; tone: 'blue' | 'green' | 'amber' | 'red'; href: string; gate?: Feature; badge?: 'flame' | 'blaze' };
 const TILES: Tile[] = [
-  { id: 'focus', title: 'Focus', sub: '25 min, room muted', icon: 'app-focus', href: '/focus' },
-  { id: 'journal', title: 'Journal', sub: 'One line a night', icon: 'app-journal', href: '/journal' },
-  { id: 'chest', title: 'Sunday chest', sub: 'Opens at Kindle', icon: 'app-chest', href: '/chest', gate: 'chest' },
-  { id: 'place', title: 'Mylo’s place', sub: 'Your room and looks', icon: 'app-place', href: '/house' },
-  { id: 'games', title: 'Games', sub: 'Opens at Flame', open: 'Chess and Chance with your room', icon: 'app-games', href: '/games', gate: 'games', badge: 'flame' },
-  { id: 'challenges', title: 'Challenges', sub: 'Opens at Flame', open: 'Dare a friend, or run one together', icon: 'app-challenges', href: '/challenges', gate: 'challenges', badge: 'flame' },
-  { id: 'pets', title: 'Pets', sub: 'Opens at Blaze', icon: 'app-pets', href: '/pets', gate: 'pets', badge: 'blaze' },
-  { id: 'milestones', title: 'Milestones', sub: 'Mark the big moments', icon: 'app-milestones', href: '/milestones' }
+  { id: 'focus', title: 'Focus', sub: '25 min, room muted', icon: 'app-focus', glyph: 'goals/timer', tone: 'blue', href: '/focus' },
+  { id: 'journal', title: 'Journal', sub: 'One line a night', icon: 'app-journal', glyph: 'apps/i-book', tone: 'green', href: '/journal' },
+  { id: 'chest', title: 'Sunday chest', sub: 'Opens at Kindle', icon: 'app-chest', glyph: 'rewards/i-gift', tone: 'amber', href: '/chest', gate: 'chest' },
+  { id: 'place', title: 'Mylo’s place', sub: 'Your room and looks', icon: 'app-place', glyph: 'profile/home', tone: 'red', href: '/house' },
+  { id: 'games', title: 'Games', sub: 'Opens at Flame', open: 'Chess and Chance with your room', icon: 'app-games', glyph: 'goals/trophy', tone: 'blue', href: '/games', gate: 'games', badge: 'flame' },
+  { id: 'challenges', title: 'Challenges', sub: 'Opens at Flame', open: 'Dare a friend, or run one together', icon: 'app-challenges', glyph: 'profile/swords', tone: 'red', href: '/challenges', gate: 'challenges', badge: 'flame' },
+  { id: 'pets', title: 'Pets', sub: 'Opens at Blaze', icon: 'app-pets', glyph: 'profile/egg', tone: 'green', href: '/pets', gate: 'pets', badge: 'blaze' },
+  { id: 'milestones', title: 'Milestones', sub: 'Mark the big moments', icon: 'app-milestones', glyph: 'apps/i-flag', tone: 'amber', href: '/milestones' }
 ];
 /* The rest of Mylo's place lives with the world screens. */
 const PLACE = [
@@ -78,8 +78,7 @@ export default function AppsHub() {
           const state = f ? gate(f, rw.level.index, tester) : 'open';
           const body = (
             <>
-              <img className="ax-app-icon" src={`/figma/apps/${t.icon}.svg`} alt="" width={48} height={48} />
-              {state !== 'open' && t.badge && <img className="ax-tile-badge" src={`/figma/apps/badge-${t.badge}.svg`} alt="" width={30} height={30} />}
+              <span className={`ax-tile-ico is-${t.tone}`}><Icon name={t.glyph} size={24} /></span>
               <span className="ax-tile-text">
                 <span className="ax-tile-title">{t.title}</span>
                 <span className="ax-tile-sub">{state === 'open' ? live[t.id] ?? t.open ?? t.sub : t.sub}</span>
