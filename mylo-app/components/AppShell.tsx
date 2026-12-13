@@ -14,6 +14,7 @@ import { InstallCapture } from './system/InstallGuide';
 import Keep from './system/Keep';
 import Gates from './system/Gates';
 import Sync from '@/lib/sync';
+import SocialSync from '@/lib/social-sync';
 import PullRefresh from './system/PullRefresh';
 import Notifier from './system/Notifier';
 import { TickProvider } from './goals/Tick';
@@ -34,6 +35,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <InstallCapture />
         <Keep />
         <Sync />
+        <SocialSync />
         <PullRefresh />
         <Notifier />
         <Suspense fallback={null}><Gates /></Suspense>

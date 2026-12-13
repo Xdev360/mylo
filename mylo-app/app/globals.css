@@ -72,7 +72,7 @@ img{ display:block; max-width:100%; }
    sentence someone has to read, so it gets 15/21. The small style stays for
    one-line details beside something else. */
 p.t-body-s{ font-size:15px; line-height:21px; letter-spacing:-.005em; }
-.t-label{ font-size:11px; font-weight:600; line-height:14px; letter-spacing:.06em; text-transform:uppercase; }
+.t-label{ font-size:12px; font-weight:600; line-height:16px; letter-spacing:.06em; text-transform:uppercase; }
 .c-2{ color:var(--text-2); } .c-3{ color:var(--text-3); } .c-ink{ color:var(--ink); }
 
 /* An icon from the set, drawn as a mask so it takes the text colour. */
@@ -112,7 +112,7 @@ p.t-body-s{ font-size:15px; line-height:21px; letter-spacing:-.005em; }
 .tab{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   width:62px; height:48px; border-radius:16px; color:var(--text-3);
-  font-size:11px; font-weight:500; line-height:16px;
+  font-size:12px; font-weight:500; line-height:16px;
   transition:background-color .2s ease, color .2s ease, scale .2s cubic-bezier(.34,1.56,.64,1);
 }
 .tab[aria-current="page"]{ color:var(--ink); }
@@ -200,7 +200,7 @@ a.day:active{ scale:.94; }
 .bar::before,.bar-fill{ content:''; position:absolute; left:0; top:11px; height:10px; border-radius:5px; }
 .bar::before{ right:0; background:var(--surface-2); }
 .bar-fill{ background:var(--progress); }
-.bar-face{ position:absolute; top:2px; width:28px; height:28px; font-size:11px; line-height:14px; border:2px solid var(--surface); }
+.bar-face{ position:absolute; top:2px; width:28px; height:28px; font-size:12px; line-height:16px; border:2px solid var(--surface); }
 .progress-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .see-all{ display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
 
@@ -431,7 +431,7 @@ html:has(.sheet-root.is-open){ overflow:hidden; }
 .smart-chip{ animation:chipIn .38s cubic-bezier(.34,1.56,.64,1) both; }
 @keyframes chipIn{ from{ opacity:0; scale:.7; translate:0 4px; } }
 .smart-foot{ display:flex; align-items:center; gap:8px; color:var(--text-2); }
-.smart-note{ font-size:11px; font-weight:500; line-height:1.36; }
+.smart-note{ font-size:12px; font-weight:500; line-height:1.36; }
 .sheet-body > .t-label{ line-height:1.2; }
 .types{ display:flex; gap:8px; }
 .type{
@@ -442,7 +442,7 @@ html:has(.sheet-root.is-open){ overflow:hidden; }
 .type:active{ scale:.97; }
 .type.is-on{ border-color:var(--ink); background:var(--bg); }
 .type-label{ font-size:15px; font-weight:600; line-height:1.36; }
-.type-sub{ font-size:11px; font-weight:500; line-height:1.36; color:var(--text-3); }
+.type-sub{ font-size:12px; font-weight:500; line-height:1.36; color:var(--text-3); }
 
 /* Mylo's own soft shadow, lifted out of the drawings so Safari keeps them sharp. */
 .hero-mylo{ filter:drop-shadow(0 3px 8px rgba(15,15,26,.14)); }
@@ -727,3 +727,9 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 
 /* Phones zoom into any field under 16px when it is tapped; keep fields at 16px there. */
 @media (pointer:coarse){ input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select{ font-size:max(16px, 1em) !important; } }
+
+/* Small pills keep their drawn size but get a 44px tall place to tap. */
+:is(.ax-chip, .ai-chip, .ai-fix-apply, .r-pill-dark, .r-pill-soft, .r-pack, .r-cat, .sx-chip, .sx-chip-plain, .sx-act, .rw-chip, .g-chip, .g-sound, .g-chip-btn, .pf-chip, .si-skip){ position:relative; }
+:is(.ax-chip, .ai-chip, .ai-fix-apply, .r-pill-dark, .r-pill-soft, .r-pack, .r-cat, .sx-chip, .sx-chip-plain, .sx-act, .rw-chip, .g-chip, .g-sound, .g-chip-btn, .pf-chip, .si-skip, .pf-cover-act, .pf-change-cover, .pf-edit-room, .r-glass-pill)::after{
+  content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%);
+}

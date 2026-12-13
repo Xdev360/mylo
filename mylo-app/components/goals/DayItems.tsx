@@ -50,7 +50,7 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
               )}
             </button>
             {/* E3's TaskRow trails the XP a tick is worth; the burst pill takes its place. */}
-            {burst === key ? <XpPill on /> : <span className="g-trow-xp">{TICK_XP.replace(' XP', '')}</span>}
+            {burst === key && <XpPill on />}
           </div>
         );
       })}

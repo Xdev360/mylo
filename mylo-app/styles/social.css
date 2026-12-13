@@ -248,7 +248,7 @@ html:has(.sx-feed){ overscroll-behavior-y:contain; }
 .sx-comment-name{ font-size:13px; font-weight:600; line-height:16px; }
 .sx-comment-text{ margin-top:4px; font-size:15px; font-weight:500; line-height:20px; overflow-wrap:anywhere; }
 .sx-reply{ margin-top:6px; color:var(--text-2); font-size:12px; font-weight:600; line-height:14px; }
-.sx-comment-like{ display:flex; flex-direction:column; align-items:center; gap:2px; width:24px; padding-top:6px; color:var(--text-3); font-size:11px; line-height:13px; }
+.sx-comment-like{ display:flex; flex-direction:column; align-items:center; gap:2px; width:24px; padding-top:6px; color:var(--text-3); font-size:12px; line-height:16px; }
 .sx-comment-like.is-on{ color:var(--red); }
 .sx-composer{
   position:sticky; bottom:0; display:flex; align-items:center; gap:10px; margin:auto -20px 0;

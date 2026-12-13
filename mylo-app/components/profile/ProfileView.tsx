@@ -7,7 +7,7 @@ import { useHydrated, useLocal } from '@/lib/local';
 import { badgeHex, useProfile } from '@/lib/profile';
 import { useSession } from '@/lib/session';
 import { useStore, type Item } from '@/lib/store';
-import { useStreak } from '@/lib/goals';
+import { merge, progress, useMeta, useStreak } from '@/lib/goals';
 import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import Skeleton from '@/components/system/Skeleton';
 import Room from './Room';
@@ -69,15 +69,15 @@ export function Stats({ days, level, xp }: { days: number; level: { name: string
   );
 }
 
-export function GoalCard({ g }: { g: Item }) {
+export function GoalCard({ g, pct }: { g: Item; pct: number }) {
   const tone = g.tag ? TONE[g.tag.tone] : ['var(--surface)', 'var(--text-2)'];
   return (
     <Link href={`/goals/${g.id}`} className="pf-goal" style={{ background: tone[0] }}>
       {g.tag && <span className="pf-goal-tag t-caption"><span className="pf-dot" style={{ background: tone[1] }} />{g.tag.label}</span>}
       <span className="pf-goal-title">{g.title}</span>
       <span className="pf-goal-foot">
-        <span className="pf-goal-track"><span style={{ width: g.done ? '100%' : '0%', background: tone[1] }} /></span>
-        <span className="t-caption pf-goal-pct">{g.done ? 100 : 0}%</span>
+        <span className="pf-goal-track"><span style={{ width: `${pct}%`, background: tone[1] }} /></span>
+        <span className="t-caption pf-goal-pct">{pct}%</span>
       </span>
     </Link>
   );
@@ -99,6 +99,7 @@ export default function ProfileView() {
   const [tab, setTab, pane] = useTabMotion(ORDER, 'overview');
   const [photoOpen, setPhotoOpen] = useState(false);
   const toast = useToast();
+  const { all: metaAll } = useMeta();
   if (!hydrated || !checked) return <ProfileLoading />;
 
   const days = streakNow;
@@ -114,6 +115,8 @@ export default function ProfileView() {
   const pets = rw.state.pets;
   const lvl = rw.level;
   const goals = items.filter(i => i.kind === 'goal');
+  // Steps ticked, or the week's days done for a routine: the same number the Goals screen shows.
+  const pctOf = (g: Item) => g.done ? 100 : progress(merge(g, metaAll[g.id])).pct;
   const ticked = items.some(i => i.done);
   const hasPhoto = Boolean(p.photo) || p.myloLook;
   const steps = [
@@ -226,7 +229,7 @@ export default function ProfileView() {
           </section>
         </> : <>
           <p className="t-body-s c-2">Friends only see the goals you share. Private goals stay here.</p>
-          {goals.length > 0 && <div className="pf-goals">{goals.map(g => <GoalCard key={g.id} g={g} />)}</div>}
+          {goals.length > 0 && <div className="pf-goals">{goals.map(g => <GoalCard key={g.id} g={g} pct={pctOf(g)} />)}</div>}
           <Link href="/goals/new" className="pf-new-goal"><Icon name="profile/plus" size={24} />New goal</Link>
         </>}
         </div>
@@ -281,8 +284,8 @@ export default function ProfileView() {
           {goals.map(g => (
             <Link key={g.id} href={`/goals/${g.id}`} className="pf-goal-row">
               <span className="task-text"><span className="pf-goal-row-title">{g.title}</span><span className="t-body-s c-2">{g.tag?.label ?? 'Private'}</span></span>
-              <span className="pf-goal-row-track"><span style={{ width: g.done ? '100%' : '0%' }} /></span>
-              <span className="pf-goal-row-pct">{g.done ? 100 : 0}%</span>
+              <span className="pf-goal-row-track"><span style={{ width: `${pctOf(g)}%` }} /></span>
+              <span className="pf-goal-row-pct">{pctOf(g)}%</span>
             </Link>
           ))}
           <Link href="/goals/new" className="pf-new-goal"><Icon name="profile/plus" size={24} />New goal</Link>

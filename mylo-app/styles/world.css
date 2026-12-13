@@ -18,7 +18,7 @@
 .w-block{ display:block; }
 .w-grow{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .w-strong{ font-weight:600; }
-.w-tiny{ font-size:11px; line-height:14px; }
+.w-tiny{ font-size:12px; line-height:16px; }
 .w-amber{ color:var(--amber); } .w-red{ color:var(--red); } .w-green{ color:var(--green); }
 .w-blue{ color:var(--blue); } .w-purple{ color:var(--w-purple); } .w-pink{ color:var(--w-pink); }
 .w-wide{ width:100%; flex:none; }
@@ -528,7 +528,7 @@ button:disabled{ cursor:default; }
 .w-card-fit .w-card-art > img.w-card-fig{ position:absolute; left:20%; top:-4px; width:53%; height:auto; aspect-ratio:53/64; object-fit:contain; }
 .w-card-label{ display:flex; align-items:center; justify-content:space-between; gap:4px; padding:0 2px; font-size:12px; line-height:14px; min-height:14px; }
 .w-card-label > span:first-child{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.w-card-label > .w-tiny{ font-size:10px; line-height:12px; }
+.w-card-label > .w-tiny{ font-size:12px; line-height:16px; }
 .w-rarity{ width:8px; height:8px; border-radius:4px; flex:none; }
 .w-more{ display:inline-flex; align-items:center; gap:2px; align-self:center; }
 
@@ -625,7 +625,7 @@ a.w-shelf-item:active{ scale:.96; }
 /* Skins and face parts (Customise · SkinPanel, FacePanel). */
 .w-thumb{ position:absolute; inset:6px 6px 22px; width:calc(100% - 12px); height:calc(100% - 28px); }
 .w-skin-tile, .w-part-tile{ background:var(--surface); }
-.w-tile-name{ position:absolute; left:4px; right:4px; bottom:6px; font-size:11px; font-weight:500; line-height:14px; text-align:center; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w-tile-name{ position:absolute; left:4px; right:4px; bottom:6px; font-size:12px; font-weight:500; line-height:16px; text-align:center; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .w-tile-btn.is-on .w-tile-name{ color:var(--text); font-weight:600; }
 .w-tile-btn.is-locked .w-thumb{ opacity:.45; }
 .w-subtabs{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -2px; padding:0 2px; }

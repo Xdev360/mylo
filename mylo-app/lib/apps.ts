@@ -16,8 +16,8 @@ export type Feature = 'games' | 'challenges' | 'pets' | 'scrabble' | 'rush' | 'c
 
 /* The roadmap (rules spec 3 and 4): Launch 1 is Spark to Kindle and the
    Sunday chest opens at Kindle; Flame opens games, challenges and dares
-   (1.1); Blaze opens eggs and pets (1.2); Beacon opens Scrabble, Colour Rush
-   and the vibe feed (1.3); the house, visits, the photo studio and gifting
+   (1.1); Blaze opens eggs and pets (1.2); Beacon opens Scrabble and Colour Rush
+   (1.3); Vibe is open from Launch 1; the house, visits, the photo studio and gifting
    come with 2.0; widgets, themes and app icons with 2.1. */
 export const GATES: Record<Feature, { level: Level; release: Release; name: string; plural: boolean }> = {
   games: { level: 'Flame', release: 'u1_1', name: 'Games', plural: true },
@@ -26,7 +26,7 @@ export const GATES: Record<Feature, { level: Level; release: Release; name: stri
   pets: { level: 'Blaze', release: 'u1_2', name: 'Pets', plural: true },
   scrabble: { level: 'Beacon', release: 'u1_3', name: 'Scrabble', plural: false },
   rush: { level: 'Beacon', release: 'u1_3', name: 'Colour Rush', plural: false },
-  vibes: { level: 'Beacon', release: 'u1_3', name: 'Vibe feed', plural: false },
+  vibes: { level: 'Spark', release: 'launch1', name: 'Vibe', plural: false },
   rewards: { level: 'Kindle', release: 'u2_0', name: 'Rewards', plural: true },
   house: { level: 'Spark', release: 'u2_0', name: 'Mylo\u2019s house', plural: false },
   extras: { level: 'Spark', release: 'u2_1', name: 'Widgets and themes', plural: true }

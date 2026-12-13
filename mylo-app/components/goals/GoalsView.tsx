@@ -5,7 +5,7 @@ import { useState } from 'react';
 import Icon from '../Icon';
 import TaskSheet from './TaskSheet';
 import { useStore } from '@/lib/store';
-import { BOARD, TONE, goalsOf, nextUp, progress, rhythm, status, useMeta, type Goal } from '@/lib/goals';
+import { BOARD, TEMPLATES, TONE, goalsOf, nextUp, progress, rhythm, status, useCategories, useMeta, type Goal } from '@/lib/goals';
 import { useHydrated } from '@/lib/local';
 import { SlidePill, useSlidePill } from '../SlidePill';
 
@@ -47,6 +47,8 @@ export default function GoalsView() {
   const { all } = useMeta();
   const [tab, setTab] = useState<Tab>('active');
   const [filter, setFilter] = useState<string>('All');
+  const [cat, setCat] = useState<string>('All');
+  const cats = useCategories();
   const [sheet, setSheet] = useState<string | null>(null);
   const seg = useSlidePill<HTMLDivElement>(`${tab}|${ready}`);
   const filters = useSlidePill<HTMLDivElement>(`${filter}|${ready}`);
@@ -57,7 +59,10 @@ export default function GoalsView() {
   const done = goals.filter(g => g.done).sort((a, b) => (b.doneAt ?? '').localeCompare(a.doneAt ?? ''));
   const month = new Date().toISOString().slice(0, 7);
   const doneThisMonth = done.filter(g => g.doneAt?.startsWith(month)).length;
-  const shown = tab === 'done' ? done : open.filter(g => (tab === 'systems') === (g.repeat !== 'once'));
+  const inTab = tab === 'done' ? done : open.filter(g => (tab === 'systems') === (g.repeat !== 'once'));
+  const used = cats.list.filter(c => inTab.some(g => g.tag?.label === c.label));
+  const catNow = cat !== 'All' && used.some(c => c.label === cat) ? cat : 'All';
+  const shown = catNow === 'All' ? inTab : inTab.filter(g => g.tag?.label === catNow);
 
   const tags = Array.from(new Set(open.map(g => g.tag?.label).filter(Boolean))) as string[];
   const deskShown = filter === 'Done' ? done : filter === 'All' ? open : open.filter(g => g.tag?.label === filter);
@@ -70,7 +75,7 @@ export default function GoalsView() {
         <header className="g-goals-head">
           <div>
             <h1 className="g-h1">Goals</h1>
-            <p className="t-body-s c-2">{open.filter(g => g.repeat === 'once').length} active · {open.filter(g => g.repeat !== 'once').length} systems · {doneThisMonth} done this month</p>
+            <p className="t-body-s c-2">{open.filter(g => g.repeat === 'once').length} active · {open.filter(g => g.repeat !== 'once').length} {open.filter(g => g.repeat !== 'once').length === 1 ? 'system' : 'systems'} · {doneThisMonth} done this month</p>
           </div>
           <Link href="/calendar" className="round-btn" aria-label="Calendar"><Icon name="goals/calendar-22" /></Link>
         </header>
@@ -80,9 +85,40 @@ export default function GoalsView() {
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="g-seg-btn" onClick={() => setTab(t.id)}>{t.label}</button>
           ))}
         </div>
+        {used.length > 0 && (
+          <div className="g-cats" role="tablist" aria-label="Category">
+            {[{ label: 'All', tone: null as null | keyof typeof TONE }, ...used].map(c => (
+              <button key={c.label} type="button" role="tab" aria-selected={catNow === c.label} className={`g-cat${catNow === c.label ? ' is-on' : ''}`} onClick={() => setCat(c.label)}>
+                {c.tone && <span className="g-type-dot" style={{ background: TONE[c.tone].ink }} />}{c.label}
+                <span className="g-cat-n">{c.label === 'All' ? inTab.length : inTab.filter(g => g.tag?.label === c.label).length}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {shown.map(g => <GoalCard key={g.id} g={g} onMore={() => setSheet(g.id)} />)}
-        {shown.length === 0 && tab !== 'done' && (
-          <Link href={tab === 'systems' ? '/goals/new?repeat=daily' : '/goals/new'} className="g-empty-add">
+        {tab === 'systems' && (
+          <section className="g-sys-start" aria-labelledby="g-sys-h">
+            <div className="g-sys-head">
+              <h2 id="g-sys-h" className="t-title-s">{shown.length ? 'Add a system' : 'Start a system'}</h2>
+              <Link href="/goals/new?repeat=daily" className="g-sys-own">Make your own</Link>
+            </div>
+            {!shown.length && <p className="t-body-s c-2">A system is a routine you keep on the days you pick. Start from one of these.</p>}
+            <div className="g-sys-list card list">
+              {TEMPLATES.filter(t => !open.some(g => g.title === t.title)).slice(0, shown.length ? 4 : 8).map(t => {
+                const c = cats.list.find(x => x.label === t.tag);
+                return (
+                  <Link key={t.id} href={`/goals/new?template=${t.id}`} className="g-sys-row">
+                    <span className="g-sys-dot" style={{ background: c ? TONE[c.tone].tint : 'var(--surface-2)' }}><span style={{ background: c ? TONE[c.tone].ink : 'var(--ink)' }} /></span>
+                    <span className="g-sys-text"><span className="g-sys-title">{t.title}</span><span className="t-body-s c-2">{t.note}{t.time ? ` · ${t.time}` : ''}</span></span>
+                    <Icon name="plus-18" size={18} className="c-3" />
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+        {shown.length === 0 && tab === 'active' && (
+          <Link href="/goals/new" className="g-empty-add">
             <Icon name="plus-18" size={18} />New goal
           </Link>
         )}

@@ -17,6 +17,9 @@ import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
 import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM } from './room-data';
+import { gate, useTester } from '@/lib/apps';
+import { requestFriend, respondFriend } from '@/lib/social-sync';
+import { supabase } from '@/lib/supabase';
 
 /* A friend's profile: P4 (877:117049) and its Goals tab P5 (877:117845),
    the menu P6 (877:118162), Dare P7 (877:118995) and P27 · What verified
@@ -53,6 +56,8 @@ export default function FriendView({ username }: { username: string }) {
   const xp = useXp();
   const streak = useStreak();
   const back = () => leave(router, '/today');
+  const [tester] = useTester();
+  const [tie, setTie] = useState<'friends' | 'sent' | 'incoming' | null | undefined>(undefined);
 
   if (!hydrated || state.status === 'loading') return <ProfileLoading />;
   if (state.status === 'missing' || !state.profile) {
@@ -89,10 +94,25 @@ export default function FriendView({ username }: { username: string }) {
   }
   function block(on: boolean) {
     setBlocked(all => on ? [...all.filter(x => x.id !== f.id), entry] : all.filter(x => x.id !== f.id));
+    // The account holds the block too, so their posts, stories and profile stay hidden everywhere.
+    void supabase().rpc('set_block', { p_other: f.id, p_on: on }).then(() => window.dispatchEvent(new Event('mylo:social-refresh')));
+    if (on) setTie(null);
   }
   function removeFriend() {
     setPeople(p => ({ ...p, removed: [...new Set([...(p.removed ?? []), f.id])] }));
+    void supabase().rpc('friend_remove', { p_other: f.id }).then(() => window.dispatchEvent(new Event('mylo:social-refresh')));
+    setTie(null);
   }
+  const ties = tie === undefined ? f.tie : tie;
+  async function addFriend() {
+    if (ties === 'incoming') { await respondFriend(f.id, true); setTie('friends'); toast.show(`You and ${first} are friends`); return; }
+    const r = await requestFriend(f.username);
+    if (r === 'friends') { setTie('friends'); toast.show(`You and ${first} are friends`); }
+    else if (r === 'pending') { setTie('sent'); toast.show(`Request sent to ${first}`); }
+    else toast.show(r === 'error' ? 'Sign in to add friends' : 'Could not add right now');
+  }
+  // Dares come with Flame (update 1.1), with challenges.
+  const daresOpen = gate('challenges', rw.level.index, tester) === 'open';
   function sendDare() {
     const text = own.trim() || pick;
     setPeople(p => ({ ...p, dares: [...(p.dares ?? []), { to: f.id, text, proof, at: new Date().toISOString() }] }));
@@ -128,7 +148,7 @@ export default function FriendView({ username }: { username: string }) {
           {f.role ? <RoleTag role={f.role} /> : f.verified && <button type="button" onClick={() => setVerified(true)} aria-label="What verified means"><Seal /></button>}
         </h1>
         <p className="pf-handle">@{f.username}</p>
-        {isMe && me.bio && <p className="t-body pf-bio">{me.bio}</p>}
+        {(isMe ? me.bio : f.bio) && <p className="t-body pf-bio">{isMe ? me.bio : f.bio}</p>}
       </section>
 
       {blocked && !isMe ? (
@@ -137,8 +157,12 @@ export default function FriendView({ username }: { username: string }) {
         <div className="pf-actions is-friend">
           {isMe
             ? <button type="button" className="pf-btn is-dark" onClick={preview}><Icon name="profile/chat" size={22} />Message</button>
-            : <Link href="/chats" className="pf-btn is-dark"><Icon name="profile/chat" size={22} />Message</Link>}
-          <button type="button" className="pf-btn is-narrow" onClick={() => (isMe ? preview() : setDare(true))}><Icon name="profile/swords" size={22} />Dare</button>
+            : ties === 'friends'
+              ? <Link href="/chats" className="pf-btn is-dark"><Icon name="profile/chat" size={22} />Message</Link>
+              : <button type="button" className="pf-btn is-dark" disabled={ties === 'sent'} onClick={addFriend}>
+                  <Icon name="social/user-plus" size={22} />{ties === 'sent' ? 'Request sent' : ties === 'incoming' ? 'Accept request' : 'Add friend'}
+                </button>}
+          <button type="button" className="pf-btn is-narrow" onClick={() => (isMe ? preview() : daresOpen ? setDare(true) : toast.show('Dares open at Flame'))}><Icon name="profile/swords" size={22} />Dare</button>
         </div>
       )}
 
@@ -150,7 +174,7 @@ export default function FriendView({ username }: { username: string }) {
       {tab === 'overview' ? (nothing ? (
         <div className="pf-empty-card">
           <Mylo look={{ ...look, face: 'sleepy', eyes: null, mouth: null, outfit: null, extras: [], style: null }} size={56} shadow={false} />
-          <p className="t-body-s c-2">{isMe ? 'Nothing on show yet. Cards from your Sunday chest, badges and pets show here.' : `Cards, badges and pets ${first} shows will appear here.`}</p>
+          <p className="t-body-s c-2">{isMe ? 'Nothing on show yet. Cards from your Sunday chest, badges and pets show here.' : !f.visible ? `${first} keeps their profile for friends. Add them to see more.` : `Cards, badges and pets ${first} shows will appear here.`}</p>
         </div>
       ) : <>
         {cards.length > 0 && (

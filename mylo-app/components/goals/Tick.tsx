@@ -58,7 +58,12 @@ export function TickProvider({ children }: { children: React.ReactNode }) {
   // untick inside that wait calls it off.
   useEffect(() => {
     if (!armed || !day.length || left > 0 || moments.perfect === todayIso()) return;
-    const t = setTimeout(() => { setMoments(m => ({ ...m, perfect: todayIso() })); stampNav('push'); router.push('/plan/done'); }, SETTLE + 200);
+    const t = setTimeout(() => {
+      // Only where the day is being ticked off: never over a chat, a game or a sheet somewhere else.
+      const here = window.location.pathname;
+      if (!/^\/($|today|goals|calendar|plan(?!\/done))/.test(here)) return;
+      setMoments(m => ({ ...m, perfect: todayIso() })); stampNav('push'); router.push('/plan/done');
+    }, SETTLE + 200);
     return () => clearTimeout(t);
   }, [armed, day.length, left, moments.perfect, router, setMoments]);
 

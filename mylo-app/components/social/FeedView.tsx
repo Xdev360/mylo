@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { StoryRail } from './Stories';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PostCard from './PostCard';
@@ -119,6 +120,7 @@ export default function FeedView() {
     start.current = null;
     if (pull >= 80) {
       setRefreshing(true); setPull(130);
+      window.dispatchEvent(new Event('mylo:social-refresh')); window.dispatchEvent(new Event('mylo:stories'));
       setTimeout(() => { refreshShared(...Object.values(K), ROOMS_KEY); setRefreshing(false); setPull(0); }, 800);
     } else setPull(0);
   };
@@ -162,6 +164,7 @@ export default function FeedView() {
         <h1 className="sx-feed-title">Vibe</h1>
         <button type="button" className="sx-round" aria-label="Search" aria-expanded={searching}
                 onClick={() => { setSearching(s => !s); if (searching) setQ(''); }}><SIcon name="search" /></button>
+        <Link href="/friends" className="sx-round" aria-label="Friends and requests"><SIcon name="fr-user-plus" /></Link>
         <Link href="/feed/new" className="sx-round is-dark" aria-label="New post"><SIcon name="plus" /></Link>
       </header>
 
@@ -179,6 +182,8 @@ export default function FeedView() {
           <input autoFocus type="search" placeholder="Search posts" value={q} onChange={e => setQ(e.target.value)} />
         </label>
       )}
+
+      <StoryRail className="sx-stories" />
 
       <div className="sx-tabs is-slide" role="tablist" aria-label="Feed" style={{ '--i': TABS.indexOf(tab), '--n': TABS.length } as React.CSSProperties}>
         {TABS.map(t => <button key={t} type="button" role="tab" aria-selected={t === tab} className="sx-tab" onClick={() => pick(t)}>{t}</button>)}

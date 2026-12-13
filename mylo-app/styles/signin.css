@@ -132,7 +132,7 @@ button.si-chip:active{ scale:.95; }
 .si-welcome .si-foot{ margin-top:0; }
 .si-sticky{
   position:absolute; z-index:0; width:118px; height:96px; padding:16px 12px 12px; border-radius:4px;
-  color:#3A3226; font-size:20px; font-weight:400; line-height:22px;
+  color:#3A3226; font-size:20px; font-weight:600; line-height:22px;
   animation:si-note-in .55s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(var(--i) * 70ms + 60ms);
 }
 @keyframes si-note-in{ from{ opacity:0; translate:0 -12px; } }
@@ -238,7 +238,7 @@ button.si-chip:active{ scale:.95; }
 }
 .si-vibe.is-on{ scale:1; opacity:1; z-index:1; }
 .si-vibe-mylo{ position:absolute; top:-59px; left:50%; translate:-50% 0; }
-.si-vibe-tag{ padding:3px 12px; border-radius:999px; background:#FFFFFF; color:#0F0F12; font-size:11px; font-weight:600; line-height:14px; letter-spacing:.06em; }
+.si-vibe-tag{ padding:3px 12px; border-radius:999px; background:#FFFFFF; color:#0F0F12; font-size:12px; font-weight:600; line-height:16px; letter-spacing:.06em; }
 .si-vibe-line{ text-align:center; font-size:16px; font-weight:600; line-height:22px; letter-spacing:-.01em; }
 .si-vibe-name{ display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:28px; }
 .si-name-big{ font-size:24px; font-weight:600; line-height:32px; letter-spacing:-.02em; }
@@ -384,7 +384,7 @@ button.si-chip:active{ scale:.95; }
 .si-push.is-small{ width:calc(100% - 33px); padding:12px; border-radius:20.68px; opacity:.5; }
 .si-push.is-small .si-push-icon{ width:36px; height:36px; border-radius:9.4px; }
 .si-push.is-small .si-push-top{ font-size:12px; line-height:16.92px; }
-.si-push.is-small .si-push-now{ font-size:11px; line-height:15px; }
+.si-push.is-small .si-push-now{ font-size:12px; line-height:15px; }
 .si-push.is-small .si-push-body{ font-size:12px; line-height:16.92px; }
 
 /* ── O14 Bring your people ──────────────────────────────────────────────── */
@@ -545,14 +545,14 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-bubble{ padding:10px 14px; border-radius:20px 20px 20px 6px; background:var(--surface-2); font-size:15px; line-height:21px; }
 .si-reset-form{ display:flex; flex-direction:column; gap:16px; margin-top:36px; }
 .si-input{ display:flex; flex-direction:column; gap:8px; }
-.si-input > span{ font-size:11px; line-height:15px; color:var(--text-3); }
+.si-input > span{ font-size:12px; line-height:15px; color:var(--text-3); }
 .si-input input{
   height:52px; padding:0 16px; border-radius:16px; background:var(--surface); border:1px solid var(--line);
   color:var(--ink); font:inherit; font-size:15px; line-height:21px; outline:none; transition:border-color .15s ease;
 }
 .si-input input:focus{ border:1.5px solid var(--text-3); padding:0 15.5px; }
 .si-input input::placeholder{ color:var(--text-3); }
-.si-rule{ display:flex; align-items:center; gap:8px; font-size:11px; line-height:15px; color:var(--text-2); }
+.si-rule{ display:flex; align-items:center; gap:8px; font-size:12px; line-height:15px; color:var(--text-2); }
 .si-rule .icon{ color:var(--ink); transition:color .2s ease; }
 .si-rule.is-ok .icon{ color:var(--green); }
 

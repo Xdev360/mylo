@@ -94,12 +94,15 @@ export default function SettingsHome({ logout = false }: { logout?: boolean }) {
       <main className="screen sys-screen only-phone">
         <ScreenHeader title="Settings" fallback="/profile" />
         {meCard}
-        <SectionLabel>Account</SectionLabel>
-        <Group>
-          <Row icon="system/mail" label="Email" href={acct('/settings/email')} value={shortEmail(user?.email) || undefined} />
-          <Row icon="system/key" label="Password" href={acct('/settings/password')} />
-          <Row icon="system/phone" label="Phone number" href={acct('/settings/phone')} />
-        </Group>
+        {/* Signed out, the account rows have nothing to change: the me card above says Sign in. */}
+        {(!ready || user) && <>
+          <SectionLabel>Account</SectionLabel>
+          <Group>
+            <Row icon="system/mail" label="Email" href={acct('/settings/email')} value={shortEmail(user?.email) || undefined} />
+            <Row icon="system/key" label="Password" href={acct('/settings/password')} />
+            <Row icon="system/phone" label="Phone number" href={acct('/settings/phone')} />
+          </Group>
+        </>}
         <SectionLabel>Preferences</SectionLabel>
         <Group>
           <Row icon="system/bell" label="Notifications" href="/settings/notifications" />
@@ -118,11 +121,12 @@ export default function SettingsHome({ logout = false }: { logout?: boolean }) {
           <Row icon="system/help" label="Help and feedback" href="/settings/help" />
           <Row icon="system/mylo" label="About Mylo" href="/settings/about" />
         </Group>
-        <Group>
-          {/* Signed out there is nothing to log out of; the me card above says Sign in. */}
-          {(!ready || user) && <Row icon="system/logout" label="Log out" danger onClick={askLogout} />}
-          <Row icon="system/trash" label="Delete account" danger href="/settings/delete" />
-        </Group>
+        {(!ready || user) && (
+          <Group>
+            <Row icon="system/logout" label="Log out" danger onClick={askLogout} />
+            <Row icon="system/trash" label="Delete account" danger href="/settings/delete" />
+          </Group>
+        )}
         <p className="sys-foot">Mylo {VERSION}</p>
       </main>
 

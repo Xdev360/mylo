@@ -1,0 +1,46 @@
+/* Stories: the rail (Chats, Vibe), the viewer and Add to your story. */
+.st-rail{ display:flex; gap:16px; overflow-x:auto; padding:4px 20px 8px; margin:0 -20px; scrollbar-width:none; }
+.st-rail::-webkit-scrollbar{ display:none; }
+.st-item{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; flex:none; width:68px; background:none; border:0; padding:0; color:inherit; text-decoration:none; font:inherit; cursor:pointer; }
+.st-ring{ display:grid; place-items:center; width:64px; height:64px; border-radius:999px; padding:3px; background:conic-gradient(from 200deg, var(--amber), var(--red), var(--blue), var(--amber)); border:0; cursor:pointer; }
+.st-ring > *{ outline:3px solid var(--bg); }
+.st-ring.is-seen{ background:var(--line); }
+.st-ring.is-add{ background:var(--surface); border:1px solid var(--line); color:var(--ink); }
+.st-ring.is-add > *{ outline:0; }
+.st-plus{ position:absolute; top:44px; left:46px; display:grid; place-items:center; width:22px; height:22px; border-radius:999px; background:var(--primary); color:var(--on-primary); outline:2px solid var(--bg); }
+.st-name{ font-size:12px; font-weight:500; color:var(--text-2); max-width:68px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.st-view{ position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; gap:12px; padding:max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background:var(--bg); }
+@media (min-width: 720px){ .st-view{ padding-inline:calc(50vw - 220px); } }
+.st-bars{ display:flex; gap:4px; }
+.st-bar{ flex:1; height:3px; border-radius:2px; background:var(--line); overflow:hidden; }
+.st-bar > span{ display:block; height:100%; background:var(--ink); transform-origin:left; }
+.st-head{ display:flex; align-items:center; gap:10px; }
+.st-head-text{ flex:1; display:flex; flex-direction:column; min-width:0; }
+.st-head-name{ font-size:15px; font-weight:600; }
+.st-head-time{ font-size:12px; font-weight:500; color:var(--text-2); }
+.st-stage{ position:relative; flex:1; min-height:0; border-radius:24px; overflow:hidden; display:grid; place-items:center; padding:28px; box-shadow:0 8px 32px rgba(20,24,40,.08); user-select:none; }
+.st-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.st-caption{ position:absolute; left:16px; right:16px; bottom:16px; margin:0; padding:10px 14px; border-radius:16px; background:var(--surface); color:var(--ink); font-size:15px; font-weight:500; line-height:1.4; }
+.st-text{ margin:0; font-size:24px; font-weight:600; line-height:1.3; text-align:center; overflow-wrap:anywhere; }
+.st-post{ position:relative; z-index:2; display:flex; flex-direction:column; gap:8px; width:100%; max-width:320px; padding:16px; border-radius:20px; text-decoration:none; box-shadow:0 6px 24px rgba(20,24,40,.10); }
+.st-post-photo{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; }
+.st-post-text{ margin:0; font-size:17px; font-weight:500; line-height:1.4; }
+.st-post-by{ margin:0; font-size:13px; font-weight:500; color:var(--text-2); }
+.st-post-from{ font-size:12px; font-weight:500; color:var(--text-3); }
+.st-tap{ position:absolute; top:0; bottom:0; z-index:1; width:35%; background:none; border:0; cursor:pointer; }
+.st-tap.is-prev{ left:0; } .st-tap.is-next{ right:0; width:65%; }
+.st-foot{ display:flex; align-items:center; justify-content:center; gap:16px; min-height:48px; }
+.st-stat{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500; color:var(--text-2); }
+.st-del{ margin-left:auto; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--red); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.st-like{ display:grid; place-items:center; width:48px; height:48px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; }
+.st-like.is-on{ color:var(--red); }
+
+.st-new .sx-tabs{ margin-bottom:4px; }
+.st-new-card{ display:grid; place-items:center; width:100%; aspect-ratio:3/4; max-height:56vh; border-radius:24px; border:0; padding:24px; overflow:hidden; box-shadow:0 8px 32px rgba(20,24,40,.06); }
+.st-new-card.is-photo{ background:var(--surface-2); color:var(--text-2); cursor:pointer; padding:0; }
+.st-new-card.is-photo img{ width:100%; height:100%; object-fit:cover; }
+.st-new-empty{ display:flex; flex-direction:column; align-items:center; gap:8px; font-size:15px; font-weight:500; }
+.st-new-input{ width:100%; }
+.st-new-input textarea{ width:100%; border:0; background:none; resize:none; text-align:center; font:inherit; font-size:24px; font-weight:600; line-height:1.3; color:inherit; outline:none; }
+.st-new-input textarea::placeholder{ color:inherit; opacity:.45; }

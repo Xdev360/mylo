@@ -5,7 +5,10 @@ import { useRef, useState } from 'react';
 import ScreenHeader from '@/components/ScreenHeader';
 import ReportBlockSheet from './ReportBlockSheet';
 import { SIcon, useToast } from './ui';
-import { firstName, tintFor, useFriends, type Person } from '@/lib/social';
+import { firstName, tintFor, useFriends, useShared, type Person } from '@/lib/social';
+import { REQ_KEY, respondFriend, type Request } from '@/lib/social-sync';
+
+const NO_REQ: Request[] = [];
 import { useHydrated } from '@/lib/local';
 
 /* FR1 · Friends: the people you have added, a heart to cheer each one, and
@@ -13,6 +16,9 @@ import { useHydrated } from '@/lib/local';
 export default function FriendsView() {
   const hydrated = useHydrated();
   const [friends, setFriends] = useFriends();
+  const [requests] = useShared<Request[]>(REQ_KEY, NO_REQ);
+  const incoming = requests.filter(r => r.incoming);
+  const outgoing = requests.filter(r => !r.incoming);
   const [who, setWho] = useState<Person | null>(null);
   const [toastNode, toast] = useToast();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,6 +37,21 @@ export default function FriendsView() {
       <ScreenHeader title="Friends" fallback="/feed"
         actions={<Link href="/friends/add" className="back-btn" aria-label="Add a friend"><SIcon name="fr-user-plus" size={20} /></Link>} />
       {hydrated && <>
+        {incoming.length > 0 && <>
+          <h2 className="t-title-s">Requests · {incoming.length}</h2>
+          <ul className="sx-friend-list">
+            {incoming.map(r => (
+              <li key={r.id} className="sx-friend">
+                <span className="sx-friend-link">
+                  <span className="sx-friend-art" style={{ background: tintFor(r.handle) }}><img src="/figma/social/mylo-qr.svg" alt="" /></span>
+                  <span className="sx-friend-text"><span className="t-title-s">{r.name}</span><span className="t-caption c-2">@{r.handle}</span></span>
+                </span>
+                <button type="button" className="sx-pill" onClick={async () => { await respondFriend(r.id, true); toast(`You and ${firstName(r.name)} are friends`); }}>Accept</button>
+                <button type="button" className="sx-round" aria-label={`Decline ${firstName(r.name)}`} onClick={() => respondFriend(r.id, false)}><SIcon name="close" size={20} /></button>
+              </li>
+            ))}
+          </ul>
+        </>}
         <h2 className="t-title-s">Your friends · {friends.length}</h2>
         {friends.length === 0 ? (
           <section className="sx-friends-empty">
@@ -56,6 +77,20 @@ export default function FriendsView() {
             ))}
           </ul>
         )}
+        {outgoing.length > 0 && <>
+          <h2 className="t-title-s">Waiting on · {outgoing.length}</h2>
+          <ul className="sx-friend-list">
+            {outgoing.map(r => (
+              <li key={r.id} className="sx-friend">
+                <span className="sx-friend-link">
+                  <span className="sx-friend-art" style={{ background: tintFor(r.handle) }}><img src="/figma/social/mylo-qr.svg" alt="" /></span>
+                  <span className="sx-friend-text"><span className="t-title-s">{r.name}</span><span className="t-caption c-2">@{r.handle} · request sent</span></span>
+                </span>
+                <button type="button" className="sx-round" aria-label="Cancel request" onClick={() => respondFriend(r.id, false)}><SIcon name="close" size={20} /></button>
+              </li>
+            ))}
+          </ul>
+        </>}
       </>}
       <ReportBlockSheet person={who} open={!!who} onClose={() => setWho(null)} onBlocked={p => toast(`${firstName(p.name)} is blocked`)} />
       {toastNode}

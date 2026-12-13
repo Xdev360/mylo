@@ -4,7 +4,7 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 /* Type helpers the frames use beyond the shared scale. */
-.ax-11{ font-size:11px; line-height:14px; }
+.ax-11{ font-size:12px; line-height:16px; }
 .ax-12{ font-size:12px; line-height:16px; }
 .ax-13{ font-size:13px; line-height:16px; }
 .ax-14{ font-size:15px; line-height:18px; }
@@ -307,8 +307,8 @@
 .ax-board{ display:grid; grid-template-columns:repeat(8, 1fr); width:100%; aspect-ratio:1; border-radius:14px; overflow:hidden; user-select:none; }
 .ax-sq{ position:relative; display:grid; place-items:center; aspect-ratio:1; padding:0; }
 .ax-sq img{ width:82%; height:82%; pointer-events:none; transition:scale .15s ease; }
-.ax-rank{ position:absolute; left:3px; top:1px; font-size:9px; line-height:12px; opacity:.6; }
-.ax-file{ position:absolute; right:3px; bottom:1px; font-size:9px; line-height:12px; opacity:.6; }
+.ax-rank{ position:absolute; left:3px; top:1px; font-size:11px; font-weight:600; line-height:12px; opacity:.7; }
+.ax-file{ position:absolute; right:3px; bottom:1px; font-size:11px; font-weight:600; line-height:12px; opacity:.7; }
 .ax-sq.is-last::after{ content:''; position:absolute; inset:0; background:rgba(245,177,61,.32); }
 .ax-sq.is-sel::after{ content:''; position:absolute; inset:0; background:rgba(62,123,250,.28); }
 .ax-sq.is-sel img{ scale:1.08; }
@@ -399,7 +399,7 @@
   border:1px solid #E1E1E6; box-shadow:0 2px 3px rgba(0,0,0,.08); font-size:20px; font-weight:600;
   transition:translate .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease;
 }
-.ax-rtile span{ position:absolute; right:4px; bottom:2px; font-size:9px; font-weight:500; color:#8E8E93; }
+.ax-rtile span{ position:absolute; right:4px; bottom:2px; font-size:11px; font-weight:500; color:#8E8E93; }
 .ax-rtile.is-sel{ translate:0 -6px; border-color:#0F0F12; box-shadow:0 0 0 1px #0F0F12, 0 6px 10px rgba(0,0,0,.12); }
 .ax-rtile.is-used{ opacity:.25; }
 .ax-rtile:disabled:not(.is-used){ cursor:default; }

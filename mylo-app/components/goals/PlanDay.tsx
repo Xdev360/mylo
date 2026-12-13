@@ -42,7 +42,6 @@ function Plan() {
       <section className="g-plan-head">
         <p className="t-label c-3">{[d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }), rel].filter(Boolean).join(' · ')}</p>
         <h1 className="sheet-title">Plan {name}.</h1>
-        {things.length === 0 && <p className="g-meta13">Nothing yet. Add what matters.</p>}
       </section>
       <nav ref={strip} className="g-pweek slide-track" aria-label="Days">
         <SlidePill />
@@ -60,16 +59,15 @@ function Plan() {
         })}
       </nav>
       <section className="card g-plan-card">
-        <h2 className="g-h15">Set goals for {name}</h2>
-        <p className="g-meta13">Tap Today to come back.</p>
+        <h2 className="g-h15">What should {name} hold?</h2>
+        <p className="g-meta13">Add a goal for the day or a quick to-do. Your systems show up on their own.</p>
         <div className="g-chips">
           <Link href={`/goals/new?date=${day}`} className="g-chip-btn is-primary"><Icon name="plus-18" size={18} />Add goal</Link>
-          <Link href="/today" className="g-chip-btn">Back to Today</Link>
+          <button type="button" className="g-chip-btn" onClick={() => setQuick(true)}>Quick to-do</button>
         </div>
       </section>
       <p className="t-label c-3">Already on {name} · {things.length}</p>
       <DayItems day={day} things={things} />
-      <button type="button" className="chip chip-plain g-self-start" onClick={() => setQuick(true)}>Add a quick to-do</button>
       <QuickTodoSheet open={quick} onClose={() => setQuick(false)} day={day} />
     </main>
   );

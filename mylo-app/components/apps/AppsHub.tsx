@@ -18,9 +18,9 @@ import { FlameUnlocked, FreezeSheet, LaterSheet, LockedSheet } from './Moments';
 type Tile = { id: string; title: string; sub: string; open?: string; icon: string; glyph: string; tone: 'blue' | 'green' | 'amber' | 'red'; href: string; gate?: Feature; badge?: 'flame' | 'blaze' };
 const TILES: Tile[] = [
   { id: 'focus', title: 'Focus', sub: '25 min, room muted', icon: 'app-focus', glyph: 'goals/timer', tone: 'blue', href: '/focus' },
+  { id: 'vibe', title: 'Vibe', sub: 'Post, like, add to story', icon: 'app-vibe', glyph: 'apps/i-heart', tone: 'red', href: '/feed' },
   { id: 'journal', title: 'Journal', sub: 'One line a night', icon: 'app-journal', glyph: 'apps/i-book', tone: 'green', href: '/journal' },
   { id: 'chest', title: 'Sunday chest', sub: 'Opens at Kindle', icon: 'app-chest', glyph: 'rewards/i-gift', tone: 'amber', href: '/chest', gate: 'chest' },
-  { id: 'place', title: 'Mylo’s place', sub: 'Your room and looks', icon: 'app-place', glyph: 'profile/home', tone: 'red', href: '/house' },
   { id: 'games', title: 'Games', sub: 'Opens at Flame', open: 'Chess and Chance with your room', icon: 'app-games', glyph: 'goals/trophy', tone: 'blue', href: '/games', gate: 'games', badge: 'flame' },
   { id: 'challenges', title: 'Challenges', sub: 'Opens at Flame', open: 'Dare a friend, or run one together', icon: 'app-challenges', glyph: 'profile/swords', tone: 'red', href: '/challenges', gate: 'challenges', badge: 'flame' },
   { id: 'pets', title: 'Pets', sub: 'Opens at Blaze', icon: 'app-pets', glyph: 'profile/egg', tone: 'green', href: '/pets', gate: 'pets', badge: 'blaze' },

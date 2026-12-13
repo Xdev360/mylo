@@ -204,6 +204,43 @@ export const TYPES: Tag[] = [
   { label: 'Health', tone: 'green' }, { label: 'Mind', tone: 'amber' },
   { label: 'Work', tone: 'blue' }, { label: 'Money', tone: 'red' }
 ];
+/* Categories: the four Mylo starts with, plus any you make (name and colour).
+   Kept on the device and on the account (app_state.prefs, see lib/social-sync). */
+export const CATEGORIES_KEY = 'mylo.goals.categories.v1';
+export const useCategoryStore = shared<Tag[]>(CATEGORIES_KEY, TYPES);
+export function useCategories() {
+  const [list, setList] = useCategoryStore();
+  const add = useCallback((t: Tag) => {
+    const label = t.label.trim().slice(0, 18);
+    if (!label) return null;
+    const tag = { label: label[0].toUpperCase() + label.slice(1), tone: t.tone };
+    setList(l => l.some(x => x.label.toLowerCase() === tag.label.toLowerCase()) ? l : [...l, tag]);
+    return tag;
+  }, [setList]);
+  const remove = useCallback((label: string) => setList(l => l.filter(x => x.label !== label)), [setList]);
+  return { list: list.length ? list : TYPES, add, remove, set: setList };
+}
+
+/* Systems to start from: the routine, how often, and a sensible time. */
+export type Template = { id: string; title: string; repeat: Repeat; days: number[]; time?: string; tag: string; note: string };
+export const TEMPLATES: Template[] = [
+  { id: 'morning', title: 'Morning routine', repeat: 'daily', days: [], time: '07:00', tag: 'Health', note: 'Water, stretch, plan the day' },
+  { id: 'gym', title: 'Gym', repeat: 'days', days: [0, 2, 4], time: '18:00', tag: 'Health', note: 'Mon, Wed, Fri' },
+  { id: 'walk', title: 'Walk 8,000 steps', repeat: 'daily', days: [], tag: 'Health', note: 'Every day' },
+  { id: 'water', title: 'Drink 2 litres of water', repeat: 'daily', days: [], tag: 'Health', note: 'Every day' },
+  { id: 'read', title: 'Read 20 pages', repeat: 'daily', days: [], time: '21:00', tag: 'Mind', note: 'Every night' },
+  { id: 'journal', title: 'Write one line in my journal', repeat: 'daily', days: [], time: '22:00', tag: 'Mind', note: 'Before bed' },
+  { id: 'sleep', title: 'In bed by 11', repeat: 'daily', days: [], time: '23:00', tag: 'Health', note: 'Every night' },
+  { id: 'deep', title: 'Two hours of deep work', repeat: 'days', days: [0, 1, 2, 3, 4], time: '09:00', tag: 'Work', note: 'Weekdays' },
+  { id: 'inbox', title: 'Clear my inbox', repeat: 'days', days: [0, 1, 2, 3, 4], time: '16:30', tag: 'Work', note: 'Weekdays' },
+  { id: 'learn', title: 'Learn something new for 30 min', repeat: 'days', days: [1, 3, 5], tag: 'Mind', note: 'Tue, Thu, Sat' },
+  { id: 'spend', title: 'Log what I spent', repeat: 'daily', days: [], time: '21:30', tag: 'Money', note: 'Every night' },
+  { id: 'save', title: 'Move money to savings', repeat: 'days', days: [4], tag: 'Money', note: 'Every Friday' },
+  { id: 'review', title: 'Weekly review', repeat: 'days', days: [6], time: '18:00', tag: 'Work', note: 'Every Sunday' },
+  { id: 'call', title: 'Call family', repeat: 'days', days: [5], tag: 'Mind', note: 'Every Saturday' }
+];
+export const templateOf = (id: string | null) => TEMPLATES.find(t => t.id === id);
+
 export const BOARD: Record<Tone, string> = {
   green: '/figma/goals/board-gym.svg', amber: '/figma/goals/board-reading.svg',
   blue: '/figma/goals/board-shipping.svg', red: '/figma/goals/board-shipping.svg'

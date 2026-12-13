@@ -102,8 +102,8 @@ function Timer() {
         <h1 className="g-h17">Focus</h1>
         <button type="button" className="icon-btn" aria-label={muted ? 'Sound on' : 'Sound off'} aria-pressed={!muted} onClick={() => setMuted(m => !m)}><Icon name="goals/music" size={19} /></button>
       </header>
-      <p className="t-label g-focus-label">{['Focus', g?.tag?.label].filter(Boolean).join(' · ')}</p>
-      <p className="g-h28 g-center">{g?.title ?? 'Focus'}</p>
+      {g?.tag && <p className="t-label g-focus-label">{g.tag.label}</p>}
+      <p className="g-h28 g-center">{g?.title ?? 'Free focus'}</p>
       <div className="g-timer" role="timer" aria-label={`${mmss(left)} left`}>
         <svg viewBox="0 0 280 280" width="280" height="280" aria-hidden>
           <circle cx="140" cy="140" r={R} className="g-timer-track" />

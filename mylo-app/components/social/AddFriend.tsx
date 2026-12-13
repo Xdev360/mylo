@@ -5,7 +5,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Sheet from '@/components/Sheet';
 import { qr } from './qr';
 import { Avatar, SIcon, useToast } from './ui';
-import { cleanHandle, inviteUrl, shareLink, useBlocked, useFriends, useMe } from '@/lib/social';
+import { cleanHandle, inviteUrl, shareLink, useBlocked, useFriends, useMe, useShared } from '@/lib/social';
+import { REQ_KEY, requestFriend, type Request } from '@/lib/social-sync';
+
+const NO_REQ: Request[] = [];
 import { useHydrated } from '@/lib/local';
 import { canGoBack, goBack } from '@/components/NavMotion';
 
@@ -76,14 +79,23 @@ export default function AddFriend() {
   const [scan, setScan] = useState(false);
   const [toastNode, toast] = useToast();
   const handle = cleanHandle(q);
+  const [requests] = useShared<Request[]>(REQ_KEY, NO_REQ);
+  const [busy, setBusy] = useState(false);
   const already = friends.some(f => f.handle === handle);
+  const sent = requests.some(r => r.handle === handle && !r.incoming);
   const self = handle === me.handle;
 
-  const add = () => {
-    if (!handle || already || self) return;
-    setFriends(f => [...f, { handle, name: handle, addedAt: Date.now() }]);
+  const add = async () => {
+    if (!handle || already || sent || self || busy) return;
     if (blocked.includes(handle)) setBlocked(b => b.filter(h => h !== handle));
-    toast(`@${handle} added`, { href: '/friends', action: 'View' });
+    setBusy(true);
+    const r = await requestFriend(handle);
+    setBusy(false);
+    if (r === 'missing') toast(`No one on Mylo is called @${handle}`);
+    else if (r === 'friends') toast(`You and @${handle} are friends`, { href: '/friends', action: 'View' });
+    else if (r === 'pending') toast(`Request sent to @${handle}`);
+    else if (r === 'blocked') toast('You can not add this person');
+    else if (r === 'error') toast('Sign in to add friends');
   };
 
   return (
@@ -103,7 +115,7 @@ export default function AddFriend() {
         <div className="sx-result">
           <Avatar name={handle} size={40} />
           <span className="sx-result-text t-title-s">@{handle}</span>
-          <button type="button" className="sx-pill" aria-checked={already} role="switch" disabled={already || self} onClick={add}>{self ? 'You' : already ? 'Added' : 'Add'}</button>
+          <button type="button" className="sx-pill" aria-checked={already || sent} role="switch" disabled={already || sent || self || busy} onClick={add}>{self ? 'You' : already ? 'Friends' : sent ? 'Sent' : busy ? 'Adding' : 'Add'}</button>
         </div>
       )}
 

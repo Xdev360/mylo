@@ -13,7 +13,9 @@ import { useRewards } from '@/lib/rewards';
    - reaching a new level opens the level screen, where L2 shows once;
    - ?tester=1 on any page walks past the gates on this device, ?tester=0
      puts them back. */
-const QUIET = ['/welcome', '/signin', '/onboarding', '/age', '/level', '/plan', '/focus', '/reset', '/offline'];
+/* The level-up moment waits for a calm screen: never over a chat, a game,
+   the feed, a story or a form. It shows the next time one of these is open. */
+const CALM = ['/', '/today', '/goals', '/calendar', '/journal', '/apps', '/profile', '/rewards'];
 
 export default function Gates() {
   const path = usePathname();
@@ -38,7 +40,7 @@ export default function Gates() {
     if (state === 'level' && feature !== 'chest') router.replace(`/apps?locked=${feature}`);
   }, [state, feature, router]);
 
-  const levelUp = r.ready && r.level.number > r.state.lastLevel && !QUIET.some(q => path === q || path.startsWith(q + '/'));
+  const levelUp = r.ready && r.level.number > r.state.lastLevel && CALM.includes(path);
   useEffect(() => {
     if (!levelUp) return;
     const t = setTimeout(() => router.push('/level'), 1800); // let the tick moment finish first

@@ -2,6 +2,7 @@
 
 import SharedGoals from './SharedGoals';
 import Link from 'next/link';
+import { StoryRail } from '@/components/social/Stories';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import Chat from './Chat';
@@ -97,12 +98,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
         </div>
       </header>
       {/* Stories sit folded away; pull down at the top to open them, push up to fold them again. */}
-      <nav className="r-stories" aria-label="Stories" data-pull-reveal>
-        <Link href="/feed/new" className="r-story">
-          <span className="r-story-ring"><span className="r-story-add"><RIcon name="plus" size={22} /></span></span>
-          <span className="t-caption">Your story</span>
-        </Link>
-      </nav>
+      <div className="r-stories"><StoryRail /></div>
       <div className="r-seg" role="tablist" aria-label="Room" style={{ '--i': ['Chat', 'Goals', 'People'].indexOf(tab), '--n': 3 } as React.CSSProperties}>
         {(['Chat', 'Goals', 'People'] as const).map(t => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => setTab(t)}>{t}</button>

@@ -1,5 +1,7 @@
 'use client';
 
+import { addStory, postToStory } from '@/lib/stories';
+import { msgs } from '@/lib/rooms';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import Sheet from '@/components/Sheet';
@@ -72,27 +74,33 @@ function WhoReacted({ post, open, onClose }: { post: Post | null; open: boolean;
 
 function ShareSheet({ post, open, onClose, toast }: { post: Post | null; open: boolean; onClose: () => void; toast: (t: string) => void }) {
   const router = useRouter();
-  const [friends] = useFriends();
   const rooms = useRooms();
   const [saved, setSaved] = useSaved();
   const [sent, setSent] = useSent();
   if (!post) return <Sheet open={open} onClose={onClose} title="Share" labelId="sx-share"><span /></Sheet>;
   const isSaved = saved.includes(post.id);
-  const targets = [...friends.map(f => ({ id: `f:${f.handle}`, name: f.name, room: false })), ...rooms.map(r => ({ id: `r:${r.id}`, name: r.name, room: true }))];
+  // Sending goes to a room's chat, where the post's link opens it.
+  const targets = rooms.map(r => ({ id: `r:${r.id}`, room: r.id, name: r.name }));
   const sentKey = (id: string) => `${post.id}>${id}`;
   return (
     <Sheet open={open} onClose={onClose} title="Share" labelId="sx-share">
       {targets.length > 0 && (
         <section className="sx-share-to">
-          <p className="t-body-s c-2">Send to a friend</p>
+          <p className="t-body-s c-2">Send to a room</p>
           <div className="sx-share-row">
             {targets.map(t => {
               const on = sent.includes(sentKey(t.id));
               return (
                 <button key={t.id} type="button" className="sx-share-who" aria-pressed={on}
-                        onClick={() => setSent(s => on ? s.filter(x => x !== sentKey(t.id)) : [...s, sentKey(t.id)])}>
+                        onClick={async () => {
+                          if (on) return;
+                          try {
+                            await msgs.send(t.room, { kind: 'text', text: `${post.text ? post.text.slice(0, 80) + ' ' : ''}${postUrl(post.id)}` });
+                            setSent(s => [...s, sentKey(t.id)]); toast(`Sent to ${t.name}`);
+                          } catch { toast('Could not send. Try again.'); }
+                        }}>
                   <span className="sx-share-av">
-                    <Avatar name={t.name} size={52} me={t.room} />
+                    <Avatar name={t.name} size={52} me />
                     {on && <span className="sx-sent"><SIcon name="check" size={12} /></span>}
                   </span>
                   <span className="t-caption sx-share-name">{t.name}</span>
@@ -103,6 +111,8 @@ function ShareSheet({ post, open, onClose, toast }: { post: Post | null; open: b
         </section>
       )}
       <div className="sx-rows">
+        <ActionRow icon="layers" label="Add to your story" sub="Your friends see it for a day" chevron
+                   onClick={async () => { onClose(); const ok = await addStory('post', postToStory(post)); toast(ok ? 'Added to your story' : 'Sign in to add to your story'); }} />
         <ActionRow icon="chat" label="Send in chat" sub="Goes to your room chat" chevron onClick={() => { onClose(); router.push('/chats'); }} />
         <ActionRow icon="download" label="Download" sub="Story, post or status. Pick a background." chevron onClick={() => { onClose(); router.push(`/feed/${post.id}/download`); }} />
         <ActionRow icon="star" label={isSaved ? 'Saved to Saved vibes' : 'Save to Saved vibes'} sub="Only you see your saves" chevron

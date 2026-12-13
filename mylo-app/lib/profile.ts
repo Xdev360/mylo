@@ -82,6 +82,7 @@ export async function usernameTaken(u: string, myId: string | null): Promise<boo
 }
 
 type Row = { id: string; username?: string | null; display_name?: string | null; avatar_url?: string | null; badge?: string | null;
+  bio?: string | null; visibility?: string | null;
   is_verified?: boolean | null; verified?: boolean | null; is_premium?: boolean | null; premium?: boolean | null };
 
 export const fromRow = (r: Row): Partial<Profile> => ({
@@ -90,8 +91,13 @@ export const fromRow = (r: Row): Partial<Profile> => ({
   photo: r.avatar_url ?? null,
   verified: Boolean(r.is_verified ?? r.verified),
   premium: Boolean(r.is_premium ?? r.premium),
-  role: r.badge === 'founder' || r.badge === 'tester' ? r.badge : null
+  role: r.badge === 'founder' || r.badge === 'tester' ? r.badge : null,
+  ...(r.bio != null ? { bio: r.bio } : {}),
+  ...(r.visibility ? { visibility: VIS_FROM[r.visibility] ?? 'friends' } : {})
 });
+/* What friends see is kept on the account, so the server can hold to it. */
+const VIS_TO: Record<Visibility, string> = { everyone: 'anyone', friends: 'friends', me: 'nobody' };
+const VIS_FROM: Record<string, Visibility> = { anyone: 'everyone', friends: 'friends', rooms: 'friends', nobody: 'me' };
 
 export function useProfile() {
   const [local, setLocal] = useLocal<Profile>('mylo.profile.v1', EMPTY_PROFILE);
@@ -132,6 +138,8 @@ export function useProfile() {
         if (u) row.username = u;
       }
       if (patch.photo !== undefined) row.avatar_url = patch.photo;
+      if (patch.bio !== undefined) row.bio = patch.bio.trim().slice(0, 160) || null;
+      if (patch.visibility !== undefined) row.visibility = VIS_TO[patch.visibility];
       if (Object.keys(row).length) {
         const { error } = await sb.from('profiles').update(row).eq('id', userId);
         if (error) throw new Error(error.code === '23505' ? 'That username is taken' : error.message);
@@ -139,7 +147,9 @@ export function useProfile() {
           ...(r ?? {}),
           ...('display_name' in row ? { name: row.display_name ?? '' } : {}),
           ...('username' in row ? { username: row.username ?? '' } : {}),
-          ...('avatar_url' in row ? { photo: row.avatar_url } : {})
+          ...('avatar_url' in row ? { photo: row.avatar_url } : {}),
+          ...('bio' in row ? { bio: row.bio ?? '' } : {}),
+          ...(patch.visibility !== undefined ? { visibility: patch.visibility } : {})
         }));
         // The sidebar and every other screen reading the session see it too.
         refreshProfile().catch(() => {});
@@ -175,8 +185,9 @@ export function useProfile() {
 
 /* A friend, read by username. Only what the profiles row holds; the rest of
    their profile arrives with the social tables. */
+export type FriendTie = 'friends' | 'sent' | 'incoming' | null;
 export function useFriend(username: string) {
-  const [state, setState] = useState<{ status: 'loading' | 'found' | 'missing'; profile?: Profile & { id: string; look?: Partial<Look> | null } }>({ status: 'loading' });
+  const [state, setState] = useState<{ status: 'loading' | 'found' | 'missing'; profile?: Profile & { id: string; look?: Partial<Look> | null; visible: boolean; tie: FriendTie } }>({ status: 'loading' });
   useEffect(() => {
     let live = true;
     // public_profile works for anyone with the link, signed in or not.
@@ -184,7 +195,10 @@ export function useFriend(username: string) {
       .then(({ data }) => {
         if (!live) return;
         if (!data) setState({ status: 'missing' });
-        else setState({ status: 'found', profile: { ...EMPTY_PROFILE, ...fromRow(data as Row), id: (data as Row).id, look: (data as { look?: Partial<Look> | null }).look ?? null } });
+        else {
+          const d = data as Row & { look?: Partial<Look> | null; visible?: boolean | null; friend?: FriendTie };
+          setState({ status: 'found', profile: { ...EMPTY_PROFILE, ...fromRow(d), id: d.id, look: d.look ?? null, visible: d.visible !== false, tie: d.friend ?? null } });
+        }
       }, () => { if (live) setState({ status: 'missing' }); });
     return () => { live = false; };
   }, [username]);

@@ -23,13 +23,25 @@ function emit(key: string) { subs.get(key)?.forEach(f => f()); }
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', e => { if (e.key && cache.has(e.key)) { cache.delete(e.key); emit(e.key); } });
 }
-/* Writes the value; false when the device has no room left for it. */
-export function writeShared<T>(key: string, next: T | ((prev: T) => T), initial: T): boolean {
+/* The account side listens here: posts, friends and blocks made on this
+   device are sent on (lib/social-sync). Copies that arrive from the account
+   are written with `quiet`, so they are not sent back. */
+type Hook = (prev: unknown, next: unknown) => void;
+const hooks = new Map<string, Hook>();
+export function onSharedWrite(key: string, fn: Hook | null) { if (fn) hooks.set(key, fn); else hooks.delete(key); }
+
+/* Writes the value; false when the device has no room left for it. A post
+   with photos may not fit on the device: once the account has it, the device
+   copy is only a cache, so it is kept in memory alone. */
+export function writeShared<T>(key: string, next: T | ((prev: T) => T), initial: T, quiet = false): boolean {
   const prev = read(key, initial);
   const v = typeof next === 'function' ? (next as (p: T) => T)(prev) : next;
   let ok = true;
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { ok = false; }
-  if (ok) { cache.set(key, v); emit(key); }
+  try { localStorage.setItem(key, JSON.stringify(v)); } catch { ok = hooks.has(key); }
+  if (ok) {
+    cache.set(key, v); emit(key);
+    if (!quiet) { try { hooks.get(key)?.(prev, v); } catch { /* the device copy still stands */ } }
+  }
   return ok;
 }
 /* Drops the cached copies so the next read comes from storage (pull to refresh). */
@@ -103,10 +115,19 @@ export const useSeen = () => useShared<Seen>(K.seen, SEEN);
 const ME_FALLBACK: Person = { name: 'You', handle: 'you' };
 let meRaw: string | null = null;
 let meCache: Person = ME_FALLBACK;
+/* Once signed in, the account's username is who you are everywhere: posts,
+   reactions and comments are matched to it on the account. */
+let accountMe: Person | null = null;
+const meSubs = new Set<() => void>();
+export function setAccountMe(p: Person | null) {
+  if (accountMe?.handle === p?.handle && accountMe?.name === p?.name) return;
+  accountMe = p; meRaw = undefined as unknown as null; meSubs.forEach(f => f());
+}
 function readMe(): Person {
   let raw: string | null = null;
   try { raw = localStorage.getItem('mylo.profile.v1'); } catch { /* blocked */ }
   if (raw === meRaw) return meCache;
+  if (accountMe) { meRaw = raw; meCache = accountMe; return meCache; }
   meRaw = raw;
   try {
     const v = JSON.parse(raw ?? 'null');
@@ -116,9 +137,9 @@ function readMe(): Person {
   } catch { meCache = ME_FALLBACK; }
   return meCache;
 }
-const noSub = () => () => {};
+const meSub = (f: () => void) => { meSubs.add(f); return () => { meSubs.delete(f); }; };
 export function useMe(): Person {
-  return useSyncExternalStore(noSub, readMe, () => ME_FALLBACK);
+  return useSyncExternalStore(meSub, readMe, () => ME_FALLBACK);
 }
 export const isMe = (p: Person, me: Person) => p.handle === me.handle;
 

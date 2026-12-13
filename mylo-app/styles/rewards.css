@@ -144,7 +144,7 @@ a.rw-tile:active,button.rw-tile:active{ scale:.97; }
 :root[data-theme="dark"] .rw-desk-card.is-epic{ background:#221A36; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rw-desk-card.is-epic{ background:#221A36; } }
 .rw-desk-card-name{ font-size:13px; font-weight:600; line-height:17px; }
-.rw-desk-card-r{ font-size:11px; line-height:14px; color:var(--text-2); }
+.rw-desk-card-r{ font-size:12px; line-height:16px; color:var(--text-2); }
 .rw-desk-card.is-not{ justify-content:center; align-self:start; min-height:95px; background:var(--surface-2); }
 .rw-desk-card.is-not .rw-desk-card-r{ font-size:13px; }
 
@@ -175,8 +175,8 @@ a.rw-tile:active,button.rw-tile:active{ scale:.97; }
 .rw-locked-blob{ width:56%; aspect-ratio:60/66; margin-top:23%; border-radius:50%; background:var(--text-3); }
 .rw-locked-lock{ position:absolute; top:24.2%; left:50%; translate:-50% 0; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#fff; }
 .rw-locked-src{ position:absolute; left:6px; right:6px; bottom:6px; display:flex; flex-direction:column; gap:2px; min-height:44px; padding:8px; border-radius:10px; background:#fff; }
-.rw-locked-label{ font-size:11px; font-weight:600; line-height:13px; }
-.rw-locked-text{ font-size:10px; line-height:12px; color:#6B6B73; }
+.rw-locked-label{ font-size:12px; font-weight:600; line-height:16px; }
+.rw-locked-text{ font-size:12px; line-height:16px; color:#6B6B73; }
 
 /* ── U2 / XT6 · collection ─────────────────────────────────────────────── */
 .rw-coll .rw-pane > .rw-chips-r{ margin-top:-5px; }
@@ -462,7 +462,7 @@ button.rw-bcell:active{ scale:.95; }
 /* ── L6 · report a bug ───────────────────────────────────────────────── */
 /* L6 draws the sheet 700 tall, from 152 down, over Settings. */
 .sheet:has(.rw-bug-field){ min-height:min(700px, calc(100dvh - 40px)); }
-.rw-bug-label{ font-size:11px; line-height:15px; color:var(--text-3); }
+.rw-bug-label{ font-size:12px; line-height:15px; color:var(--text-3); }
 .rw-bug-label[role="alert"]{ color:var(--red); }
 .rw-bug-chips{ display:flex; flex-wrap:wrap; gap:8px; }
 .rw-bug-chip{ height:34px; padding:0 14px; border-radius:99px; background:var(--surface); border:1px solid var(--line); color:var(--text-2); font-size:13px; font-weight:600; }
