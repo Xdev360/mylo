@@ -8,8 +8,8 @@ import type { Note } from '@/components/profile/Notifications';
 
 /* Notifications while Mylo is open or sitting in the background: a new
    message in one of your rooms (unless the room is muted or you are looking
-   at it) and a task whose time has come. Each goes into the Notifications
-   list, and to the phone's notification tray when you allowed notifications.
+   at it) goes to the phone's tray; a task whose time has come goes there and
+   into the Notifications list.
    With push on (lib/push.ts) the server sends them to the tray instead, also
    when the app is fully closed. */
 const NOTES = 'mylo.profile.notifications.v1';
@@ -34,7 +34,17 @@ async function tray(title: string, body: string, url: string, tag: string) {
   try { new Notification(title, opts); } catch { /* not allowed here */ }
 }
 
+/* Chat lines saved there by older versions are cleared out once. */
+function dropOldMessages() {
+  try {
+    const list = JSON.parse(localStorage.getItem(NOTES) || '[]') as Note[];
+    const keep = list.filter(n => !n.id.startsWith('msg-'));
+    if (keep.length !== list.length) localStorage.setItem(NOTES, JSON.stringify(keep));
+  } catch { /* storage blocked */ }
+}
+
 export default function Notifier() {
+  useEffect(() => { dropOldMessages(); }, []);
   const { ready, rooms: real, privates, messages } = useRooms();
   const rooms = useMemo(() => [...real, ...privates], [real, privates]);
   const seen = useRef<Map<string, number> | null>(null);
@@ -56,7 +66,8 @@ export default function Notifier() {
       const m = fresh[fresh.length - 1];
       const url = `/chats/${room.id}`;
       const body = `${m.authorName}: ${preview(m)}`;
-      addNote({ id: `msg-${m.id}`, title: room.name, sub: body, at: m.at, href: url, icon: 'chat', tone: 'blue' });
+      // Messages go to the phone's tray only; the Notifications list is for
+      // friends, dares and rewards, not every chat line.
       void tray(room.name, fresh.length > 1 ? `${fresh.length} new messages` : body, url, `room-${room.id}`);
     }
   }, [ready, rooms, messages]);

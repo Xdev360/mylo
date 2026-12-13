@@ -538,3 +538,23 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 .pf-ask-btn.is-ink{ background:var(--ink); color:var(--bg); border-color:var(--ink); font-weight:600; }
 .pf-ask-btn:disabled{ opacity:.55; }
 .pf-asks ~ .pf-notes-empty, .pf-asks + .empty-day{ display:none; }
+
+/* Notifications, tidied: grouped rows on a soft card, one title line, the
+   time on the right, tinted icons in their own colour. */
+.pf-notes-h{ margin:20px 4px 8px; font-size:13px; font-weight:500; color:var(--text-2); }
+.pf-note-group{ display:flex; flex-direction:column; padding:4px 14px; border-radius:20px; background:var(--bg); border:1px solid var(--line); box-shadow:0 6px 20px rgba(15,15,20,.05); }
+.pf-note-group > .pf-note + .pf-note, .pf-note-group > .pf-ask + .pf-ask, .pf-note-group > .pf-ask + .pf-note{ border-top:1px solid var(--line); }
+.pf-note{ gap:12px; padding:13px 0; border-radius:0; }
+.pf-note-icon{ width:42px; height:42px; }
+.pf-note-icon.is-blue{ background:var(--tint-blue); color:var(--blue); }
+.pf-note-icon.is-green{ background:var(--tint-green); color:var(--green); }
+.pf-note-icon.is-amber{ background:var(--tint-amber); color:var(--amber); }
+.pf-note-icon.is-red{ background:var(--tint-red); color:var(--red); }
+.pf-note-title{ font-size:15px; font-weight:500; line-height:20px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-note.is-new .pf-note-title{ font-weight:600; }
+.pf-note-sub{ font-size:13px; line-height:18px; color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-note-side{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:none; align-self:flex-start; padding-top:3px; }
+.pf-note-time{ font-size:12px; line-height:14px; color:var(--text-3); }
+.pf-ask{ padding:13px 0; gap:12px; }
+.pf-asks{ margin-bottom:0; }
+.pf-notes-list .pf-note-group{ margin-bottom:6px; }

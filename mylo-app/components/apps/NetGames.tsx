@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useResults } from '@/lib/apps';
-import { chancePick, chanceScore, gameHref, latest, nameIn, roundWinner, seatOf, send, start, type NetGame } from '@/lib/games-net';
+import { chancePick, chanceScore, fromSeats, gameHref, latest, nameIn, roundWinner, seatOf, send, start, toSeats, type NetGame } from '@/lib/games-net';
+import { ScrabblePlay, type Save as ScrabbleSave } from './ScrabbleGame';
+import { RushPlay, type Save as RushSave } from './RushGame';
 import { ME, errText, gameTitle, useRoom, type ChancePick, type GamePlay, type Room } from '@/lib/rooms';
 import * as C from './chess';
 import ChessBoard from './ChessBoard';
@@ -24,7 +26,7 @@ export default function NetGameScreen({ game, roomId, gameId }: { game: NetGame;
   if (!ready || (!msg && status !== 'ready')) return <main className="screen on-desk" aria-busy="true" />;
   if (!room || !msg?.game) return <Gone title={gameTitle(game)} back={room ? back : '/games'} text="This game is not in this chat any more." />;
   const props = { g: msg.game, room, roomId, pending: !!msg.pending, back };
-  return game === 'chess' ? <ChessNet {...props} /> : <ChanceNet {...props} />;
+  return game === 'chess' ? <ChessNet {...props} /> : game === 'chance' ? <ChanceNet {...props} /> : game === 'scrabble' ? <ScrabbleNet {...props} /> : <RushNet {...props} />;
 }
 
 type P = { g: GamePlay; room: Room; roomId: string; pending: boolean; back: string };
@@ -230,4 +232,65 @@ function ChanceNet({ g, room, roomId, pending, back }: P) {
       {toast}
     </main>
   );
+}
+
+/* ── Scrabble and Colour Rush between two people ────────────────────────────
+   The table travels in the game message with seats h (host) and g (guest);
+   each screen turns it round so "you" is always the person holding it. A
+   free guest seat is taken by whoever plays first in it. */
+function useTable<T>(g: GamePlay, room: Room, roomId: string) {
+  const router = useRouter();
+  const [toast, showToast] = useToast();
+  const seat = seatOf(g);
+  const me: 'h' | 'g' = seat === 'host' || seat === null ? 'h' : 'g';
+  const watching = seat === null;
+  const vs = seat === 'host' ? (g.guestId ? nameIn(room, g.guestId) : 'Open seat') : nameIn(room, g.hostId);
+  const local = useMemo(() => fromSeats<T>((g.state ?? {}) as Record<string, unknown>, me), [g.state, me]);
+  const latestRef = useRef(local);
+  useEffect(() => { latestRef.current = local; }, [local]);
+  const other = seat === 'host' ? g.guestId : g.hostId;
+  const push = (next: T, text: string, over?: GamePlay['over']) => {
+    latestRef.current = next;
+    const play: GamePlay = { ...g, guestId: seat === 'open' ? ME : g.guestId, state: toSeats(next as Record<string, unknown>, me), ...(over ? { over } : {}) };
+    send(roomId, play, text).catch(err => showToast(errText(err)));
+  };
+  const rematch = (seat === 'host' || seat === 'guest')
+    ? () => { start(roomId, g.game as NetGame, other).then(n => router.replace(gameHref(roomId, n))).catch(err => showToast(errText(err))); }
+    : undefined;
+  return { local, latestRef, push, vs, watching, rematch, toast, other };
+}
+
+function ScrabbleNet({ g, room, roomId, back }: P) {
+  const t = useTable<ScrabbleSave>(g, room, roomId);
+  useSaveResult(g, room);
+  const setSave = (s: ScrabbleSave) => {
+    const prev = t.latestRef.current;
+    if (s.over) {
+      const winner = s.scores.you === s.scores.mylo ? null : s.scores.you > s.scores.mylo ? ME : t.other;
+      t.push(s, `Scrabble · ${s.scores.you} to ${s.scores.mylo}`, { winner, how: `${Math.max(s.scores.you, s.scores.mylo)} to ${Math.min(s.scores.you, s.scores.mylo)}` });
+    } else {
+      const played = s.last && s.last !== prev.last && s.last.who === 'you' ? `${s.last.word} for ${s.last.score}` : s.passes > prev.passes ? 'passed' : 'played';
+      t.push(s, `Scrabble · ${played}`);
+    }
+  };
+  return <>
+    <ScrabblePlay key={g.gameId} save={t.local} setSave={setSave} net={{ vs: t.vs, watching: t.watching, back, onRematch: t.rematch }} />
+    {t.toast}
+  </>;
+}
+
+function RushNet({ g, room, roomId, back }: P) {
+  const t = useTable<RushSave>(g, room, roomId);
+  useSaveResult(g, room);
+  const setSave = (u: RushSave | ((p: RushSave) => RushSave)) => {
+    const s = typeof u === 'function' ? u(t.latestRef.current) : u;
+    if (s === t.latestRef.current) return;
+    const done = s.wins.you >= 2 || s.wins.mylo >= 2;
+    const text = s.winner ? `Colour Rush · round ${s.round} done` : `Colour Rush · round ${s.round}`;
+    t.push(s, text, done ? { winner: s.wins.you >= 2 ? ME : t.other, how: `${Math.max(s.wins.you, s.wins.mylo)} rounds to ${Math.min(s.wins.you, s.wins.mylo)}` } : undefined);
+  };
+  return <>
+    <RushPlay key={`${g.gameId}-${t.local.round}`} save={t.local} setSave={setSave} net={{ vs: t.vs, watching: t.watching, back, onRematch: t.rematch }} />
+    {t.toast}
+  </>;
 }

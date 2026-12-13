@@ -17,6 +17,8 @@ import { Name, VibePick } from './steps/Vibe';
 import { Rhythm } from './steps/Rhythm';
 import { Badge, Goal } from './steps/Goal';
 import { Done, Nudges, People, Photo, Save } from './steps/Finish';
+import { Username } from './steps/Username';
+import { LookStep } from './steps/Look';
 
 /* ── O3 to O15 as one flow ──────────────────────────────────────────────────
    app/onboarding/layout.tsx keeps this mounted while the address moves from
@@ -67,7 +69,7 @@ export function useFoot(cfg: FootCfg) {
 
 const VIEWS: Record<Step, (p: StepProps) => React.ReactNode> = {
   want: Want, time: Time, who: Who, age: Age, vibe: VibePick, name: Name, rhythm: Rhythm,
-  goal: Goal, badge: Badge, save: Save, photo: Photo, nudges: Nudges, people: People, done: Done
+  goal: Goal, badge: Badge, save: Save, username: Username, look: LookStep, photo: Photo, nudges: Nudges, people: People, done: Done
 };
 /* Steps whose screen draws its own backdrop or spacing. */
 const STEP_CLASS: Partial<Record<Step, string>> = { badge: 'si-badge-screen', save: 'si-save', done: 'si-done' };
@@ -164,7 +166,7 @@ export default function OnboardingFlow() {
   const skipSave = hydrated && !loading && signedIn && cur === 'save';
   useEffect(() => {
     if (mustAge) { jump.current = true; stampStep(); router.replace(stepPath('age')); }
-    else if (skipSave) { jump.current = true; stampStep(); router.replace(stepPath('photo')); }
+    else if (skipSave) { jump.current = true; stampStep(); router.replace(stepPath('username')); }
   }, [mustAge, skipSave, router]);
 
   // Warm the next screen so Continue never waits on the network.

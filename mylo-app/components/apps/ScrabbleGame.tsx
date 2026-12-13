@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import Sheet from '@/components/Sheet';
 import { useHydrated, useLocal } from '@/lib/local';
@@ -14,13 +14,12 @@ import { Avatar, Head, useToast } from './ui';
    Mylo. Tap a rack tile, then a square; tap a tile you put down to take it
    back. Play word checks and scores it. The last word played drops onto
    the board tile by tile, and a score that changes counts up with a bump. */
-type Who = 'you' | 'mylo';
-type Save = {
+export type Who = 'you' | 'mylo';
+export type Save = {
   id: string; board: S.Cell[]; bag: S.Tile[]; racks: Record<Who, S.Tile[]>; scores: Record<Who, number>;
   turn: Who; passes: number; over?: boolean; last?: { who: Who; word: string; score: number; cells?: number[] };
 };
-const VS = 'Mylo';
-function fresh(): Save {
+export function fresh(): Save {
   const bag = S.newBag();
   const you = bag.splice(0, 7), mylo = bag.splice(0, 7);
   return { id: uid(), board: Array(S.SIZE * S.SIZE).fill(null), bag, racks: { you, mylo }, scores: { you: 0, mylo: 0 }, turn: 'you', passes: 0 };
@@ -64,7 +63,10 @@ export default function ScrabbleGame() {
   return <ScrabblePlay key={save.id} save={save} setSave={setSave} />;
 }
 
-function ScrabblePlay({ save, setSave }: { save: Save; setSave: (s: Save) => void }) {
+/* `net` is a game with a person in a room (NetGames.tsx): no Mylo moves, the
+   other side's name is theirs, and the round ends in the chat, not here. */
+export function ScrabblePlay({ save, setSave, net }: { save: Save; setSave: (s: Save) => void; net?: { vs: string; watching?: boolean; back: string; onRematch?: () => void } }) {
+  const VS = net?.vs ?? 'Mylo';
   const [, setResults] = useResults();
   const [toast, showToast] = useToast();
   const [dict, setDict] = useState<{ list: string[]; set: Set<string> } | null>(null);
@@ -74,13 +76,14 @@ function ScrabblePlay({ save, setSave }: { save: Save; setSave: (s: Save) => voi
   const [blankFor, setBlankFor] = useState<number | null>(null);
   const [swap, setSwap] = useState<number[] | null>(null);
   const [menu, setMenu] = useState(false);
+  const [overSeen, setOverSeen] = useState(false);
 
   useEffect(() => { let on = true; loadWords().then(d => { if (on) setDict(d); }); return () => { on = false; }; }, []);
 
   const rack = save.racks.you;
   const rackOrder = order.length === rack.length ? order : rack.map((_, i) => i);
   const used = new Set(placed.map(p => p.r));
-  const yourTurn = save.turn === 'you' && !save.over;
+  const yourTurn = save.turn === 'you' && !save.over && !net?.watching;
   const view = useMemo(() => {
     const b = save.board.slice();
     for (const p of placed) b[p.idx] = { letter: p.letter, blank: rack[p.r].blank };
@@ -89,12 +92,21 @@ function ScrabblePlay({ save, setSave }: { save: Save; setSave: (s: Save) => voi
 
   const finish = (s: Save) => {
     setSave(s);
-    if (s.over) setResults(r => r.some(x => x.id === s.id) ? r : [{ id: s.id, game: 'scrabble', vs: VS, outcome: s.scores.you > s.scores.mylo ? 'won' : s.scores.you < s.scores.mylo ? 'lost' : 'draw', at: new Date().toISOString(), how: `${s.scores.you} to ${s.scores.mylo}` }, ...r]);
+    if (s.over && !net) setResults(r => r.some(x => x.id === s.id) ? r : [{ id: s.id, game: 'scrabble', vs: VS, outcome: s.scores.you > s.scores.mylo ? 'won' : s.scores.you < s.scores.mylo ? 'lost' : 'draw', at: new Date().toISOString(), how: `${s.scores.you} to ${s.scores.mylo}` }, ...r]);
   };
+
+  // In a room: say what the other player just did.
+  const lastKey = save.last ? `${save.last.who}:${save.last.word}:${save.last.cells?.join(',')}` : '';
+  const seenLast = useRef(lastKey);
+  useEffect(() => {
+    if (!net || lastKey === seenLast.current) return;
+    seenLast.current = lastKey;
+    if (save.last?.who === 'mylo') showToast(`${VS} played ${save.last.word} for ${save.last.score}`);
+  }, [net, lastKey, save.last, VS, showToast]);
 
   // Mylo's turn.
   useEffect(() => {
-    if (save.turn !== 'mylo' || save.over || !dict) return;
+    if (net || save.turn !== 'mylo' || save.over || !dict) return;
     const t = setTimeout(() => {
       const found = S.findMove(save.board, save.racks.mylo, dict.list, dict.set);
       let next: Save;
@@ -167,7 +179,7 @@ function ScrabblePlay({ save, setSave }: { save: Save; setSave: (s: Save) => voi
   const dropped = save.last?.cells ?? [];
   return (
     <main className="screen on-desk ax-no-tabs no-tabs ax-game ax-scrabble">
-      <Head title="Scrabble · 2 players" fallback="/games" right={<button type="button" className="ax-more" aria-label="More" onClick={() => setMenu(true)}><Icon name="apps/i-more" size={22} /></button>} />
+      <Head title={net ? `Scrabble · you vs ${VS}` : 'Scrabble · 2 players'} fallback={net?.back ?? '/games'} right={<button type="button" className="ax-more" aria-label="More" onClick={() => setMenu(true)}><Icon name="apps/i-more" size={22} /></button>} />
       <div className="ax-scores">
         {(['you', 'mylo'] as Who[]).map(w => (
           <div key={w} className={`ax-score-p${save.turn === w && !save.over ? ' is-turn' : ''}`}>
@@ -224,14 +236,14 @@ function ScrabblePlay({ save, setSave }: { save: Save; setSave: (s: Save) => voi
       <Sheet open={menu} onClose={() => setMenu(false)} title="Scrabble · 2 players" sub={`${save.bag.length} ${save.bag.length === 1 ? 'tile' : 'tiles'} in the bag`}>
         <div className="ax-menu">
           <button type="button" className="ax-menu-row" disabled={!yourTurn} onClick={pass}><Icon name="chevron-right" size={22} />Pass</button>
-          <button type="button" className="ax-menu-row" onClick={() => { setMenu(false); setSave(fresh()); }}><Icon name="apps/i-repeat" size={22} />Start again</button>
-          <Link href="/games" className="ax-menu-row"><Icon name="apps/i-more" size={22} />All games</Link>
+          {!net && <button type="button" className="ax-menu-row" onClick={() => { setMenu(false); setSave(fresh()); }}><Icon name="apps/i-repeat" size={22} />Start again</button>}
+          <Link href={net?.back ?? '/games'} className="ax-menu-row"><Icon name={net ? 'apps/i-chat' : 'apps/i-more'} size={22} />{net ? 'Back to chat' : 'All games'}</Link>
         </div>
       </Sheet>
-      <Sheet open={!!save.over} onClose={() => setSave(fresh())}
-             title={lead === 'you' ? `You beat ${VS}` : lead === 'mylo' ? `${VS} won` : 'Even match'} sub={`You ${save.scores.you}, ${VS} ${save.scores.mylo}.`}>
-        <button type="button" className="ax-btn" onClick={() => setSave(fresh())}><Icon name="apps/i-repeat" size={22} />Rematch</button>
-        <Link href="/games" className="ax-btn ax-btn-soft">All games</Link>
+      <Sheet open={!!save.over && !overSeen} onClose={() => (net ? setOverSeen(true) : setSave(fresh()))}
+             title={net?.watching ? 'Game over' : lead === 'you' ? `You beat ${VS}` : lead === 'mylo' ? `${VS} won` : 'Even match'} sub={`You ${save.scores.you}, ${VS} ${save.scores.mylo}.`}>
+        {(!net || net.onRematch) && <button type="button" className="ax-btn" onClick={() => (net ? net.onRematch?.() : setSave(fresh()))}><Icon name="apps/i-repeat" size={22} />Rematch</button>}
+        <Link href={net?.back ?? '/games'} className="ax-btn ax-btn-soft">{net ? 'Back to chat' : 'All games'}</Link>
       </Sheet>
     </main>
   );

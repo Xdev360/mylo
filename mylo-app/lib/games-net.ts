@@ -4,12 +4,14 @@ import { supabase } from './supabase';
 import { myId } from './rooms-remote';
 import { ME, firstName, gameTitle, type ChancePick, type GamePlay, type Message, type Room } from './rooms-core';
 import { msgs } from './rooms';
+import { fresh as newScrabble } from '@/components/apps/ScrabbleGame';
+import { deal as newRush } from '@/components/apps/RushGame';
 
 /* Games played through a chat. A game is a run of messages that share a
    gameId; each move sends the whole game again, and the chat shows only the
-   newest one as a card. Chess and Chance are played between people here;
-   the other games are still played against Mylo. */
-export const NET_GAMES = ['chess', 'chance'] as const;
+   newest one as a card. Chess, Chance, Scrabble and Colour Rush are all
+   played between people here. */
+export const NET_GAMES = ['chess', 'chance', 'scrabble', 'rush'] as const;
 export type NetGame = typeof NET_GAMES[number];
 export const isNetGame = (g: string): g is NetGame => (NET_GAMES as readonly string[]).includes(g);
 
@@ -38,8 +40,38 @@ export function seatOf(g: GamePlay): 'host' | 'guest' | 'open' | null {
   return null;
 }
 
+/* A table seen from one seat ('you' and 'mylo' in the game screens) turned
+   into seats h and g for the wire, and back. */
+type Local = Record<string, unknown>;
+const SEATED = ['racks', 'scores', 'hands', 'wins'];
+export function toSeats(s: Local, me: 'h' | 'g'): Record<string, unknown> {
+  const them = me === 'h' ? 'g' : 'h';
+  const flip = (w: unknown) => (w === 'you' ? me : w === 'mylo' ? them : w);
+  const out: Local = { ...s };
+  for (const k of SEATED) if (s[k] && typeof s[k] === 'object') { const r = s[k] as Local; out[k] = { [me]: r.you, [them]: r.mylo }; }
+  if ('turn' in s) out.turn = flip(s.turn);
+  if ('winner' in s) out.winner = flip(s.winner);
+  if (s.last && typeof s.last === 'object') out.last = { ...(s.last as Local), who: flip((s.last as Local).who) };
+  return out;
+}
+export function fromSeats<T>(st: Record<string, unknown>, me: 'h' | 'g'): T {
+  const them = me === 'h' ? 'g' : 'h';
+  const flip = (w: unknown) => (w === me ? 'you' : w === them ? 'mylo' : w);
+  const out: Local = { ...st };
+  for (const k of SEATED) if (st[k] && typeof st[k] === 'object') { const r = st[k] as Local; out[k] = { you: r[me], mylo: r[them] }; }
+  if ('turn' in st) out.turn = flip(st.turn);
+  if ('winner' in st) out.winner = flip(st.winner);
+  if (st.last && typeof st.last === 'object') out.last = { ...(st.last as Local), who: flip((st.last as Local).who) };
+  return out as T;
+}
+
 export async function start(roomId: string, game: NetGame, guestId: string | null) {
-  const play: GamePlay = { game, gameId: gid(), hostId: ME, guestId, ...(game === 'chess' ? { line: [] } : { rounds: [{}] }) };
+  const id = gid();
+  const init = game === 'chess' ? { line: [] as [number, number, string?][] }
+    : game === 'chance' ? { rounds: [{}] }
+    : game === 'scrabble' ? { state: toSeats({ ...newScrabble(), id }, 'h') }
+    : { state: toSeats({ ...newRush(1, { you: 0, mylo: 0 }, id), turn: 'you' }, 'h') };
+  const play: GamePlay = { game, gameId: id, hostId: ME, guestId, ...init };
   await msgs.send(roomId, { kind: 'game', game: play, text: `${gameTitle(game)} · new game` });
   return play;
 }

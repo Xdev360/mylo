@@ -253,6 +253,7 @@ function readGame(p: Json): GamePlay {
   if (p.v !== 2) return { ...play, legacy: true };
   if (Array.isArray(p.line)) play.line = (p.line as unknown[]).filter(Array.isArray).map(m => { const a = m as unknown[]; return [Number(a[0]), Number(a[1]), ...(typeof a[2] === 'string' ? [a[2]] : [])] as [number, number, string?]; });
   if (Array.isArray(p.rounds)) play.rounds = (p.rounds as Json[]).map(r => ({ h: PICKS.includes(str(r?.h)) ? str(r.h) as ChancePick : undefined, g: PICKS.includes(str(r?.g)) ? str(r.g) as ChancePick : undefined, ...(r?.hs ? { hs: true } : {}), ...(r?.gs ? { gs: true } : {}) }));
+  if (p.state && typeof p.state === 'object' && !Array.isArray(p.state)) play.state = p.state as Record<string, unknown>;
   if (p.over && typeof p.over === 'object') { const o = p.over as Json; play.over = { winner: str(o.winner) ? asId(str(o.winner)) : null, how: str(o.how) }; }
   return play;
 }
@@ -260,7 +261,7 @@ const rawId = (id: string | null) => (id === ME ? uid : id);
 function gameWire(g: GamePlay): Json {
   return {
     game: g.game, gameId: g.gameId, v: 2, host_id: rawId(g.hostId), guest_id: rawId(g.guestId),
-    ...(g.line ? { line: g.line } : {}), ...(g.rounds ? { rounds: g.rounds } : {}),
+    ...(g.line ? { line: g.line } : {}), ...(g.rounds ? { rounds: g.rounds } : {}), ...(g.state ? { state: g.state as Json } : {}),
     ...(g.over ? { over: { winner: rawId(g.over.winner), how: g.over.how } } : {})
   };
 }

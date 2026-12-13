@@ -459,3 +459,32 @@ function CardBody({ id }: { id: string }) {
     </>
   );
 }
+
+/* The look editor without a page around it: Mylo on its stage, then colour,
+   face, outfit and extras. Used by onboarding right after sign-up. */
+type LTab = 'colour' | 'face' | 'outfit' | 'extras';
+const L_TABS: { id: LTab; label: string }[] = [
+  { id: 'colour', label: 'Colour' }, { id: 'face', label: 'Face' }, { id: 'outfit', label: 'Outfit' }, { id: 'extras', label: 'Extras' }
+];
+export function LookEditor({ draft, setDraft }: { draft: Look; setDraft: (f: (l: Look) => Look) => void }) {
+  const [tab, setTab] = useState<LTab>('colour');
+  const stage = useRef<HTMLDivElement>(null);
+  const slide = useSlideDir(L_TABS.map(t => t.id), tab, 'w');
+  const set: SetDraft = f => { setDraft(f); bump(stage.current?.querySelector('.w-stage-mylo')); };
+  return (
+    <div className="w-look-editor">
+      <div ref={stage} className="w-stage is-plain">
+        <button type="button" className="w-shuffle" aria-label="Shuffle" onClick={() => set(l => shuffleLook(l))}><Icon name={wi('shuffle')} size={18} /></button>
+        <span className="w-stage-floor" />
+        <Mylo look={draft} className="w-stage-mylo" shadow={false} label={draft.name} />
+      </div>
+      <Tabs tabs={L_TABS} value={tab} onChange={setTab} className="w-mtabs" dir={slide} label="Your Mylo" />
+      <div key={tab} className={`w-pane ${slide}`} role="tabpanel">
+        {tab === 'colour' && <ColourPanel look={draft} set={set} />}
+        {tab === 'face' && <FacePanel look={draft} set={set} />}
+        {tab === 'outfit' && <WearPanel look={draft} set={set} kind="outfit" />}
+        {tab === 'extras' && <WearPanel look={draft} set={set} kind="extras" />}
+      </div>
+    </div>
+  );
+}

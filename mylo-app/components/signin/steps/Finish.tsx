@@ -35,7 +35,7 @@ export function AuthChoices({ next, onError, onEmail }: { next: string; onError:
 
 export function Save({ ob, leave }: StepProps) {
   const [error, setError] = useState('');
-  const next = stepPath('photo');
+  const next = stepPath('username');
   useFoot({ hidden: true });
   return (
     <>

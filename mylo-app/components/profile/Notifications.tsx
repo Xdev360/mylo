@@ -23,13 +23,13 @@ function Asks() {
   const act = async (id: string, fn: () => Promise<unknown>) => { setBusy(id); try { await fn(); } catch { /* the list refreshes either way */ } finally { setBusy(null); } };
   return (
     <section className="pf-asks" aria-label="Waiting on you">
-      <h2 className="t-body-s c-2 pf-notes-h">Waiting on you</h2>
+      <h2 className="pf-notes-h">Waiting on you</h2><div className="pf-note-group">
       {incoming.map(r => (
         <div key={r.id} className="pf-ask">
-          <span className="pf-note-icon" style={{ background: 'var(--tint-blue)' }}><Icon name="profile/chat" size={22} /></span>
+          <span className="pf-note-icon is-blue"><Icon name="profile/chat" size={22} /></span>
           <span className="pf-note-text">
-            <Link href={`/u/${r.handle}`} className="t-body">{r.name} wants to be friends</Link>
-            <span className="t-body-s c-2">@{r.handle} · {ago(new Date(r.at).toISOString())}</span>
+            <Link href={`/u/${r.handle}`} className="pf-note-title">{r.name} wants to be friends</Link>
+            <span className="pf-note-sub">@{r.handle} · {ago(new Date(r.at).toISOString())}</span>
           </span>
           <span className="pf-ask-btns">
             <button type="button" className="pf-ask-btn" disabled={busy === r.id} onClick={() => act(r.id, () => respondFriend(r.id, false))}>Decline</button>
@@ -41,10 +41,10 @@ function Asks() {
         const id = d.id.replace(/^dare:/, '');
         return (
           <div key={d.id} className="pf-ask">
-            <span className="pf-note-icon" style={{ background: 'var(--tint-amber)' }}><Icon name="profile/swords" size={22} /></span>
+            <span className="pf-note-icon is-amber"><Icon name="profile/swords" size={22} /></span>
             <span className="pf-note-text">
-              <Link href={`/challenges/${encodeURIComponent(d.id)}`} className="t-body">{d.from} dared you</Link>
-              <span className="t-body-s c-2">{d.title}</span>
+              <Link href={`/challenges/${encodeURIComponent(d.id)}`} className="pf-note-title">{d.from} dared you</Link>
+              <span className="pf-note-sub">{d.title}</span>
             </span>
             <span className="pf-ask-btns">
               <button type="button" className="pf-ask-btn" disabled={busy === d.id} onClick={() => act(d.id, () => respondDare(id, 'decline'))}>Pass</button>
@@ -53,6 +53,7 @@ function Asks() {
           </div>
         );
       })}
+      </div>
     </section>
   );
 }
@@ -65,7 +66,6 @@ export type Note = {
   icon: 'gift' | 'streak' | 'layers' | 'bolt' | 'swords' | 'chat'; tone?: 'green' | 'blue' | 'amber' | 'red';
 };
 
-const TINT = { green: 'var(--tint-green)', blue: 'var(--tint-blue)', amber: 'var(--tint-amber)', red: 'var(--tint-red)' } as const;
 
 function ago(iso: string) {
   const d = new Date(iso), now = new Date();
@@ -100,7 +100,7 @@ export default function Notifications() {
     return () => clearTimeout(t);
   }, [hydrated, setSeenAt]);
   if (!hydrated) return <main className="screen" aria-busy="true" />;
-  const notes: Note[] = [...kept, ...activity.map(a => ({ ...a, read: !!shownSeen && a.at <= shownSeen }))];
+  const notes: Note[] = [...kept.filter(n => !n.id.startsWith('msg-')), ...activity.map(a => ({ ...a, read: !!shownSeen && a.at <= shownSeen }))];
 
   const sorted = [...notes].sort((a, b) => b.at.localeCompare(a.at));
   const fresh = sorted.filter(n => !n.read);
@@ -111,15 +111,17 @@ export default function Notifications() {
 
   const row = (n: Note, desk = false) => {
     const body = <>
-      <span className="pf-note-icon" style={{ background: TINT[n.tone ?? 'blue'] }}><Icon name={`profile/${n.icon}`} size={desk ? 20 : 24} /></span>
-      <span className="pf-note-text"><span className={desk ? 'pf-note-title' : 't-body'}>{n.title}</span>
-        <span className="t-body-s c-2">{[n.sub, desk ? null : ago(n.at)].filter(Boolean).join(' · ')}</span></span>
-      {desk && <span className="t-caption c-3">{new Date(n.at).toDateString() === today ? time(n.at) : ago(n.at)}</span>}
-      {!n.read && <span className={desk ? 'pf-note-dot is-ink' : 'pf-note-dot'} aria-label="New" />}
+      <span className={`pf-note-icon is-${n.tone ?? 'blue'}`}><Icon name={`profile/${n.icon}`} size={22} /></span>
+      <span className="pf-note-text"><span className="pf-note-title">{n.title}</span>
+        {n.sub && <span className="pf-note-sub">{n.sub}</span>}</span>
+      <span className="pf-note-side">
+        <span className="pf-note-time">{new Date(n.at).toDateString() === today ? time(n.at) : ago(n.at)}</span>
+        {!n.read && <span className={desk ? 'pf-note-dot is-ink' : 'pf-note-dot'} aria-label="New" />}
+      </span>
     </>;
     return n.href
-      ? <Link key={n.id} href={n.href} className={`pf-note${desk && !n.read ? ' is-new' : ''}`} onClick={() => open(n.id)}>{body}</Link>
-      : <button key={n.id} type="button" className={`pf-note${desk && !n.read ? ' is-new' : ''}`} onClick={() => open(n.id)}>{body}</button>;
+      ? <Link key={n.id} href={n.href} className={`pf-note${!n.read ? ' is-new' : ''}`} onClick={() => open(n.id)}>{body}</Link>
+      : <button key={n.id} type="button" className={`pf-note${!n.read ? ' is-new' : ''}`} onClick={() => open(n.id)}>{body}</button>;
   };
 
   return (
@@ -130,8 +132,8 @@ export default function Notifications() {
                       actions={notes.length ? <Link href="/settings" className="icon-btn pf-icon-40" aria-label="Settings"><Icon name="profile/settings" size={22} /></Link> : undefined} />
         <Asks />
         {notes.length === 0 ? <Empty /> : <>
-          {fresh.length > 0 && <section><h2 className="t-body-s c-2 pf-notes-h">New</h2>{fresh.map(n => row(n))}</section>}
-          {earlier.length > 0 && <section><h2 className="t-body-s c-2 pf-notes-h">Earlier</h2>{earlier.map(n => row(n))}</section>}
+          {fresh.length > 0 && <section><h2 className="pf-notes-h">New</h2><div className="pf-note-group">{fresh.map(n => row(n))}</div></section>}
+          {earlier.length > 0 && <section><h2 className="pf-notes-h">Earlier</h2><div className="pf-note-group">{earlier.map(n => row(n))}</div></section>}
         </>}
       </main>
 
@@ -154,11 +156,11 @@ export default function Notifications() {
             <Asks />
             {notes.length === 0 ? <div className="empty-day is-big"><Empty /></div> : <>
               {sorted.filter(n => new Date(n.at).toDateString() === today).length > 0 && <h2 className="t-label c-2">Today</h2>}
-              {sorted.filter(n => new Date(n.at).toDateString() === today).map(n => row(n, true))}
+              {sorted.some(n => new Date(n.at).toDateString() === today) && <div className="pf-note-group">{sorted.filter(n => new Date(n.at).toDateString() === today).map(n => row(n, true))}</div>}
               {sorted.filter(n => new Date(n.at).toDateString() !== today && new Date(n.at).getTime() > weekAgo).length > 0 && <h2 className="t-label c-2">This week</h2>}
-              {sorted.filter(n => new Date(n.at).toDateString() !== today && new Date(n.at).getTime() > weekAgo).map(n => row(n, true))}
+              {sorted.some(n => new Date(n.at).toDateString() !== today && new Date(n.at).getTime() > weekAgo) && <div className="pf-note-group">{sorted.filter(n => new Date(n.at).toDateString() !== today && new Date(n.at).getTime() > weekAgo).map(n => row(n, true))}</div>}
               {sorted.filter(n => new Date(n.at).getTime() <= weekAgo).length > 0 && <h2 className="t-label c-2">Earlier</h2>}
-              {sorted.filter(n => new Date(n.at).getTime() <= weekAgo).map(n => row(n, true))}
+              {sorted.some(n => new Date(n.at).getTime() <= weekAgo) && <div className="pf-note-group">{sorted.filter(n => new Date(n.at).getTime() <= weekAgo).map(n => row(n, true))}</div>}
             </>}
           </div>
           <aside className="pf-ping">

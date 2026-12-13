@@ -53,6 +53,8 @@ export type GamePlay = {
   /* hs / gs: that seat has locked a pick in, kept sealed on the server until both have. */
   rounds?: { h?: ChancePick; g?: ChancePick; hs?: boolean; gs?: boolean }[];
   over?: { winner: string | null; how: string };
+  /* Scrabble and Colour Rush: the whole table, seats as h (host) and g (guest). */
+  state?: Record<string, unknown>;
   /* Played in the old app: shown, not playable here. */
   legacy?: boolean;
 };

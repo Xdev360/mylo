@@ -645,3 +645,20 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-gslot > div, .si-gslot iframe{ width:100% !important; height:100% !important; transform:scale(1.4); transform-origin:center; }
 .si-agecheck{ display:flex; flex-direction:column; }
 .si-agecheck-yes{ align-self:flex-start; margin-top:28px; padding:10px 0; font-size:15px; font-weight:500; color:var(--text-2); text-decoration:underline; text-underline-offset:3px; }
+
+/* Username and look, right after sign-up. */
+.si-uname{ display:flex; flex-direction:column; gap:12px; margin-top:28px; }
+.si-uname-row{ display:flex; align-items:center; gap:2px; }
+.si-uname-at{ font-size:15px; line-height:21px; color:var(--text-3); }
+.si-uname-ok{ color:var(--green); flex:none; }
+.si-field.is-bad{ border-color:var(--red); }
+.si-field.is-good{ border-color:var(--green); }
+.si-uname-hint{ margin:-2px 4px 0; font-size:13px; line-height:18px; color:var(--text-3); }
+.si-uname-hint.is-bad{ color:var(--red); }
+.si-uname-hint.is-good{ color:var(--green); }
+.si-setup{ padding-bottom:140px; }
+.w-look-editor{ display:flex; flex-direction:column; gap:12px; margin-top:20px; }
+.w-stage.is-plain{ background:var(--surface); }
+.w-look-editor .w-stage{ height:240px; }
+.w-look-editor .w-stage-mylo{ width:150px; top:26px; }
+.w-look-editor .w-stage-floor{ top:196px; width:140px; }

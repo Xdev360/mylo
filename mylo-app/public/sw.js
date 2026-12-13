@@ -6,7 +6,7 @@
      the saved copy only when there is no connection, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v4';
+const V = 'mylo-v5';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 
@@ -30,6 +30,9 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => put(STATIC, req, res))));
     return;
   }
+  // Icons drawn as masks are left to the browser's own cache: going through
+  // the worker on every repaint made them blink on phones.
+  if (/^\/figma\/.*\.svg$/.test(url.pathname)) return;
   if (/^\/(figma|brand)\//.test(url.pathname) || /\.(png|webp|svg|ico|woff2)$/.test(url.pathname)) {
     e.respondWith(caches.match(req).then(hit => {
       const fresh = fetch(req, { cache: 'no-cache' }).then(res => put(ART, req, res)).catch(() => hit);

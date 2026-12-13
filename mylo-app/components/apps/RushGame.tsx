@@ -17,19 +17,18 @@ import { Avatar, Head, useToast } from './ui';
    Mylo's seat) onto the pile, a drawn card comes off the deck, and the fan
    closes up around the gap. */
 type Colour = 'red' | 'blue' | 'yellow' | 'white';
-type Card = { id: string; colour: Colour; n: number };
-type Who = 'you' | 'mylo';
-type Save = {
+export type Card = { id: string; colour: Colour; n: number };
+export type Who = 'you' | 'mylo';
+export type Save = {
   id: string; round: number; deck: Card[]; pile: Card[]; hands: Record<Who, Card[]>;
   turn: Who; drew: boolean; rushed: boolean; wins: Record<Who, number>; winner?: Who;
 };
 const COLOURS: Colour[] = ['red', 'blue', 'yellow', 'white'];
 const HEX: Record<Colour, string> = { red: '#FF5A5F', blue: '#5AA9D6', yellow: '#FFB547', white: '#E5E5E8' };
-const VS = 'Mylo';
 const TURN = 15;
 
 function shuffle<T>(a: T[]) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
-function deal(round: number, wins: Record<Who, number>, id = uid()): Save {
+export function deal(round: number, wins: Record<Who, number>, id = uid()): Save {
   const deck = shuffle(COLOURS.flatMap(colour => [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9].map(n => ({ id: uid(), colour, n }))));
   const you = deck.splice(0, 7), mylo = deck.splice(0, 7), pile = deck.splice(0, 1);
   return { id, round, deck, pile, hands: { you, mylo }, turn: round % 2 ? 'you' : 'mylo', drew: false, rushed: false, wins };
@@ -66,27 +65,34 @@ export default function RushGame() {
   return <RushPlay key={save.id} save={save} setSave={setSave} />;
 }
 
-function RushPlay({ save, setSave }: { save: Save; setSave: (s: Save | ((p: Save) => Save)) => void }) {
+/* `net` is a game with a person in a room (NetGames.tsx): no Mylo moves, a
+   longer turn, and the first to two rounds takes the game. */
+export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save | ((p: Save) => Save)) => void; net?: { vs: string; watching?: boolean; back: string; onRematch?: () => void } }) {
+  const VS = net?.vs ?? 'Mylo';
   const [, setResults] = useResults();
   const [toast, showToast] = useToast();
-  const [left, setLeft] = useState(TURN);
+  const [left, setLeft] = useState(net ? 45 : TURN);
   const [menu, setMenu] = useState(false);
+  const [roundSeen, setRoundSeen] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setRoundSeen(false), 0); return () => clearTimeout(t); }, [save.round]);
   const top = save.pile[save.pile.length - 1];
   const mine = save.hands.you;
-  const yourTurn = save.turn === 'you' && !save.winner;
+  const yourTurn = save.turn === 'you' && !save.winner && !net?.watching;
+  const turnSecs = net ? 45 : TURN;
+  const matchOver = !!net && (save.wins.you >= 2 || save.wins.mylo >= 2);
 
   const log = useCallback((s: Save) => {
-    if (s.winner) setResults(r => (r.some(x => x.id === s.id) ? r : [{ id: s.id, game: 'rush', vs: VS, outcome: s.winner === 'you' ? 'won' : 'lost', at: new Date().toISOString(), how: `Round ${s.round}` }, ...r]));
-  }, [setResults]);
+    if (s.winner && !net) setResults(r => (r.some(x => x.id === s.id) ? r : [{ id: s.id, game: 'rush', vs: VS, outcome: s.winner === 'you' ? 'won' : 'lost', at: new Date().toISOString(), how: `Round ${s.round}` }, ...r]));
+  }, [setResults, net, VS]);
   const commit = useCallback((s: Save) => { setSave(s); log(s); }, [setSave, log]);
 
   // Your turn's clock; at nought you draw (if you haven't) and the turn passes.
   useEffect(() => {
     if (!yourTurn) return;
     const started = Date.now();
-    const id = setInterval(() => setLeft(Math.max(0, TURN - Math.floor((Date.now() - started) / 1000))), 250);
-    return () => { clearInterval(id); setLeft(TURN); };
-  }, [yourTurn, save.round]);
+    const id = setInterval(() => setLeft(Math.max(0, turnSecs - Math.floor((Date.now() - started) / 1000))), 250);
+    return () => { clearInterval(id); setLeft(turnSecs); };
+  }, [yourTurn, save.round, turnSecs]);
   useEffect(() => {
     if (!yourTurn || left > 0) return;
     const t = setTimeout(() => commit(end(save.drew ? save : draw(save, 'you'))), 0);
@@ -95,7 +101,7 @@ function RushPlay({ save, setSave }: { save: Save; setSave: (s: Save | ((p: Save
 
   // Mylo's turn.
   useEffect(() => {
-    if (save.turn !== 'mylo' || save.winner) return;
+    if (net || save.turn !== 'mylo' || save.winner) return;
     const t = setTimeout(() => {
       let cur = save;
       const t0 = cur.pile[cur.pile.length - 1];
@@ -111,7 +117,7 @@ function RushPlay({ save, setSave }: { save: Save; setSave: (s: Save | ((p: Save
       commit(playCard(cur, 'mylo', card).next);
     }, 1100);
     return () => clearTimeout(t);
-  }, [save, commit]);
+  }, [save, commit, net]);
 
   // Where things fly from and to.
   const deckRef = useRef<HTMLImageElement>(null);
@@ -162,7 +168,7 @@ function RushPlay({ save, setSave }: { save: Save; setSave: (s: Save | ((p: Save
   const width = spread * (mine.length - 1) + 84;
   return (
     <main className="screen on-desk ax-no-tabs no-tabs ax-game ax-rush">
-      <Head title={`Colour Rush · round ${save.round}`} fallback="/games"
+      <Head title={net ? `Colour Rush · you vs ${VS} · round ${save.round}` : `Colour Rush · round ${save.round}`} fallback={net?.back ?? '/games'}
             right={<button type="button" className="ax-more is-soft" aria-label="More" onClick={() => setMenu(true)}><Icon name="apps/i-more" size={22} /></button>} />
       <div className="ax-rush-players">
         <div ref={seatRef} className={`ax-rush-player${save.turn === 'mylo' && !save.winner ? ' is-turn' : ''}`}>
@@ -201,15 +207,17 @@ function RushPlay({ save, setSave }: { save: Save; setSave: (s: Save | ((p: Save
                 disabled={!yourTurn || mine.length !== 2 || save.rushed}>Rush!</button>
       </div>
       {toast}
-      <Sheet open={!!save.winner} onClose={() => setSave(deal(save.round + 1, save.wins))}
-             title={save.winner === 'you' ? `You take round ${save.round}` : `${VS} takes round ${save.round}`} sub={`You ${save.wins.you}, ${VS} ${save.wins.mylo}.`}>
+      <Sheet open={!!save.winner && !roundSeen} onClose={() => (net ? setRoundSeen(true) : setSave(deal(save.round + 1, save.wins)))}
+             title={matchOver ? (save.wins.you >= 2 ? `You beat ${VS}` : `${VS} won`) : save.winner === 'you' ? `You take round ${save.round}` : `${VS} takes round ${save.round}`} sub={`You ${save.wins.you}, ${VS} ${save.wins.mylo}.${net && !matchOver ? ' First to two rounds wins.' : ''}`}>
         {save.winner && <img className="ax-sticker ax-round-sticker" src={save.winner === 'you' ? '/figma/apps/mylo-laugh.svg' : '/figma/apps/mylo-sad.svg'} alt="" width={124} height={124} />}
-        <button type="button" className="ax-btn" onClick={() => setSave(deal(save.round + 1, save.wins))}>Next round</button>
+        {matchOver
+          ? <>{net?.onRematch && <button type="button" className="ax-btn" onClick={net.onRematch}>Rematch</button>}<Link href={net!.back} className="ax-btn ax-btn-soft">Back to chat</Link></>
+          : (!net?.watching && <button type="button" className="ax-btn" onClick={() => setSave(deal(save.round + 1, save.wins))}>Next round</button>)}
       </Sheet>
       <Sheet open={menu} onClose={() => setMenu(false)} title="Colour Rush">
         <div className="ax-menu">
-          <button type="button" className="ax-menu-row" onClick={() => { setMenu(false); setSave(deal(1, { you: 0, mylo: 0 })); }}><Icon name="apps/i-repeat" size={22} />Start again</button>
-          <Link href="/games" className="ax-menu-row"><Icon name="apps/i-more" size={22} />All games</Link>
+          {!net && <button type="button" className="ax-menu-row" onClick={() => { setMenu(false); setSave(deal(1, { you: 0, mylo: 0 })); }}><Icon name="apps/i-repeat" size={22} />Start again</button>}
+          <Link href={net?.back ?? '/games'} className="ax-menu-row"><Icon name={net ? 'apps/i-chat' : 'apps/i-more'} size={22} />{net ? 'Back to chat' : 'All games'}</Link>
         </div>
       </Sheet>
     </main>

@@ -130,12 +130,12 @@ export function useProfile() {
   const save = useCallback(async (patch: Partial<Profile>) => {
     if (userId) {
       const sb = supabase();
-      const row: Record<string, string | null> = {};
+      const row: Record<string, string | boolean | null> = {};
       if (patch.name !== undefined) row.display_name = patch.name.trim().slice(0, 40) || null;
       if (patch.username !== undefined) {
         const u = cleanUsername(patch.username);
         if (u && !USERNAME.test(u)) throw new Error(USERNAME_RULE);
-        if (u) row.username = u;
+        if (u) { row.username = u; row.username_set = true; }
       }
       if (patch.photo !== undefined) row.avatar_url = patch.photo;
       if (patch.bio !== undefined) row.bio = patch.bio.trim().slice(0, 160) || null;
@@ -145,10 +145,10 @@ export function useProfile() {
         if (error) throw new Error(error.code === '23505' ? 'That username is taken' : error.message);
         setRemote(r => ({
           ...(r ?? {}),
-          ...('display_name' in row ? { name: row.display_name ?? '' } : {}),
-          ...('username' in row ? { username: row.username ?? '' } : {}),
-          ...('avatar_url' in row ? { photo: row.avatar_url } : {}),
-          ...('bio' in row ? { bio: row.bio ?? '' } : {}),
+          ...('display_name' in row ? { name: String(row.display_name ?? '') } : {}),
+          ...('username' in row ? { username: String(row.username ?? '') } : {}),
+          ...('avatar_url' in row ? { photo: (row.avatar_url as string | null) } : {}),
+          ...('bio' in row ? { bio: String(row.bio ?? '') } : {}),
           ...(patch.visibility !== undefined ? { visibility: patch.visibility } : {})
         }));
         // The sidebar and every other screen reading the session see it too.
