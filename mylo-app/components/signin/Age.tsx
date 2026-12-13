@@ -27,8 +27,10 @@ const MID = 110;          // the band's centre in the 220 high wheel
 const TAU = 325;          // how quickly a flick slows (ms), iOS-like
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-function Wheel({ items, value, onChange, label, className, align = 'center' }: {
+function Wheel({ items, value, onChange, label, className, align = 'center', loop = true }: {
   items: string[]; value: number; onChange: (i: number) => void; label: string; className: string; align?: 'left' | 'center';
+  /* Years do not loop: after this year comes nothing, not a year a hundred back. */
+  loop?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // The list being drawn; it lags `items` while the wheel walks off a day
@@ -57,6 +59,7 @@ function Wheel({ items, value, onChange, label, className, align = 'center' }: {
 
   const animateTo = useCallback((target: number, tau = 120) => {
     stop();
+    if (!loop) target = Math.max(0, Math.min(shownRef.current.length - 1, target));
     // Where it will land is known now, so the screen hears it now: Continue
     // pressed while a flick is still slowing reads the row it slows to.
     const list = shownRef.current;
@@ -72,7 +75,7 @@ function Wheel({ items, value, onChange, label, className, align = 'center' }: {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setPos(target); settleRef.current(); return; }
     a.raf = requestAnimationFrame(frame);
     anim.current = a;
-  }, [setPos]);
+  }, [setPos, loop]);
 
   /* Once still: swap in a new list if one is waiting, follow the value the
      screen asks for, or report the row it came to rest on. */
@@ -104,8 +107,9 @@ function Wheel({ items, value, onChange, label, className, align = 'center' }: {
     if (c === value) return;
     let d = mod(value - c, list.length);
     if (d > list.length / 2) d -= list.length;
+    if (!loop) d = value - at;
     animateTo(at + d, 120);
-  }, [items, value, settle, animateTo]);
+  }, [items, value, settle, animateTo, loop]);
 
   useEffect(() => () => { stop(); window.clearTimeout(wheelIdle.current); }, []);
 
@@ -116,13 +120,15 @@ function Wheel({ items, value, onChange, label, className, align = 'center' }: {
       e.preventDefault();
       stop();
       const rows = e.deltaMode === 1 ? e.deltaY : e.deltaMode === 2 ? e.deltaY * 5 : e.deltaY / ROW;
-      setPos(posRef.current + rows);
+      let np = posRef.current + rows;
+      if (!loop) np = Math.max(-0.4, Math.min(shownRef.current.length - 0.6, np));
+      setPos(np);
       window.clearTimeout(wheelIdle.current);
       wheelIdle.current = window.setTimeout(() => animateTo(Math.round(posRef.current), 90), 120);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [setPos, animateTo]);
+  }, [setPos, animateTo, loop]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -134,7 +140,12 @@ function Wheel({ items, value, onChange, label, className, align = 'center' }: {
     const d = drag.current; if (!d || d.id !== e.pointerId) return;
     const dy = e.clientY - d.y0;
     if (Math.abs(dy) > 4) d.moved = true;
-    const p = d.p0 - dy / ROW;
+    let p = d.p0 - dy / ROW;
+    if (!loop) {
+      // Past either end it moves a third as far, then springs back.
+      const last = shownRef.current.length - 1;
+      if (p < 0) p *= 0.35; else if (p > last) p = last + (p - last) * 0.35;
+    }
     setPos(p);
     d.samples.push({ t: e.timeStamp, p });
     if (d.samples.length > 12) d.samples.shift();
@@ -165,7 +176,7 @@ function Wheel({ items, value, onChange, label, className, align = 'center' }: {
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const list = shownRef.current;
     const at = Math.round(anim.current ? anim.current.to : posRef.current);
-    const jump = (i: number) => { let d = mod(i - mod(at, list.length), list.length); if (d > list.length / 2) d -= list.length; animateTo(at + d, 110); };
+    const jump = (i: number) => { let d = mod(i - mod(at, list.length), list.length); if (d > list.length / 2) d -= list.length; if (!loop) d = i - at; animateTo(at + d, 110); };
     const keys: Record<string, () => void> = {
       ArrowDown: () => step(1), ArrowUp: () => step(-1), PageDown: () => step(5), PageUp: () => step(-5),
       Home: () => jump(0), End: () => jump(list.length - 1)
@@ -184,6 +195,7 @@ function Wheel({ items, value, onChange, label, className, align = 'center' }: {
   const base = Math.floor(pos);
   const rows = [];
   for (let i = base - 3; i <= base + 3; i++) {
+    if (!loop && (i < 0 || i >= n)) continue;
     const d = Math.abs(i - pos);
     // As drawn: the row in the band full ink 17/600, one away 60%, two away 35%.
     const ink = Math.max(0, 1 - d);
@@ -232,18 +244,39 @@ export default function Age({ ob, update, next, leave }: StepProps) {
   const dayAt = Math.min(day, daysIn - 1);
   useEffect(() => { draft = { month, day: dayAt, year }; }, [month, dayAt, year]);
 
+  /* An under-13 date is asked about once before sign-up stops, since a
+     flick of the year wheel can land on one by mistake. */
+  const [checking, setChecking] = useState<{ date: Date; future: boolean } | null>(null);
+  const block = () => {
+    // Nothing typed so far stays on the device.
+    blockUnder13(); draft = null; update({ ...EMPTY_ONBOARDING, at: 'age' }); setChecking(null); setStopped(true);
+  };
   const go = () => {
     const birth = new Date(y, month, dayAt + 1);
-    if (ageOn(birth) < MIN_AGE) {
-      // Nothing typed so far stays on the device.
-      blockUnder13(); draft = null; update({ ...EMPTY_ONBOARDING, at: 'age' }); setStopped(true); return;
-    }
+    if (birth.getTime() > Date.now()) { setChecking({ date: birth, future: true }); return; }
+    if (ageOn(birth) < MIN_AGE) { setChecking({ date: birth, future: false }); return; }
     update({ birthday: iso(birth) });
     next();
   };
   useFoot(stopped
     ? { label: 'Close', size: 's', tone: 'soft', onClick: () => leave('/welcome', 'tab') }
+    : checking ? { label: 'Change my birthday', size: 's', onClick: () => setChecking(null) }
     : { label: 'Continue', size: 's', onClick: go });
+
+  if (checking) {
+    const future = checking.future;
+    const said = checking.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const age = Math.max(0, ageOn(checking.date));
+    return (
+      <div className="si-agecheck">
+        <h1 className="si-title-l si-age-title">Is this right?</h1>
+        <p className="si-age-sub">{future
+          ? <>You picked {said}, which has not happened yet. Change it to your real birthday.</>
+          : <>You picked {said}. That makes you {age}. Mylo is for people 13 and up, so if this is right, sign-up stops here for 24 hours.</>}</p>
+        {!future && <button type="button" className="si-agecheck-yes" onClick={block}>Yes, that is my birthday</button>}
+      </div>
+    );
+  }
 
   if (stopped) return (
     <div className="si-under">
@@ -262,7 +295,7 @@ export default function Age({ ob, update, next, leave }: StepProps) {
         <span className="si-wheel-band" aria-hidden />
         <Wheel items={MONTHS} value={month} onChange={setMonth} label="Month" className="is-month" align="left" />
         <Wheel items={days} value={dayAt} onChange={setDay} label="Day" className="is-day" />
-        <Wheel items={years} value={year} onChange={setYear} label="Year" className="is-year" />
+        <Wheel items={years} value={year} onChange={setYear} label="Year" className="is-year" loop={false} />
       </div>
     </>
   );

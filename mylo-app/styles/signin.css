@@ -643,3 +643,5 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-gwrap > button{ width:100%; }
 .si-gslot{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:.011; overflow:hidden; border-radius:999px; }
 .si-gslot > div, .si-gslot iframe{ width:100% !important; height:100% !important; transform:scale(1.4); transform-origin:center; }
+.si-agecheck{ display:flex; flex-direction:column; }
+.si-agecheck-yes{ align-self:flex-start; margin-top:28px; padding:10px 0; font-size:15px; font-weight:500; color:var(--text-2); text-decoration:underline; text-underline-offset:3px; }
