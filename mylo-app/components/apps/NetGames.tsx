@@ -170,14 +170,19 @@ function ChanceNet({ g, room, roomId, pending, back }: P) {
   const rounds = g.rounds ?? [{}];
   const cur = rounds[rounds.length - 1] ?? {};
   const prev = g.over ? cur : rounds.length > 1 ? rounds[rounds.length - 2] : null;
-  const myPick = seat === 'host' ? cur.h : seat === 'guest' ? cur.g : undefined;
-  const canPick = !g.over && !pending && seat !== null && !myPick;
-  const lock = () => {
+  const myPick = seat === 'host' ? (cur.h || cur.hs) : seat === 'guest' ? (cur.g || cur.gs) : undefined;
+  const [busy, setBusy] = useState(false);
+  const canPick = !g.over && !pending && !busy && seat !== null && !myPick;
+  const lock = async () => {
     if (!pick || !canPick) return;
-    const next = chancePick(g, pick);
-    setPick(null);
-    const text = next.over ? `Chance · ${next.over.how}` : 'Chance · pick made';
-    send(roomId, next, text).catch(err => showToast(errText(err)));
+    setBusy(true);
+    try {
+      const next = await chancePick(g, pick);
+      setPick(null);
+      const text = next.over ? `Chance · ${next.over.how}` : 'Chance · pick made';
+      await send(roomId, next, text);
+    } catch (err) { showToast(errText(err)); }
+    finally { setBusy(false); }
   };
   const name = (side: 'h' | 'g') => (side === 'h' ? host : guest);
   const w = prev ? roundWinner(prev) : null;

@@ -89,6 +89,7 @@ let snap: Snapshot = EMPTY;
 const listeners = new Set<() => void>();
 
 let uid: string | null = null;
+export const myId = () => uid;
 let gen = 0;                                   // bumps on every sign-in change; stale answers are dropped
 let spaces = new Map<string, RoomRow>();       // my rooms (kind 'space'), not archived
 let myRole = new Map<string, Role>();
@@ -251,7 +252,7 @@ function readGame(p: Json): GamePlay {
   const play: GamePlay = { game, gameId: str(p.gameId) || 'old', hostId: asId(str(p.host_id)), guestId: str(p.guest_id) ? asId(str(p.guest_id)) : null };
   if (p.v !== 2) return { ...play, legacy: true };
   if (Array.isArray(p.line)) play.line = (p.line as unknown[]).filter(Array.isArray).map(m => { const a = m as unknown[]; return [Number(a[0]), Number(a[1]), ...(typeof a[2] === 'string' ? [a[2]] : [])] as [number, number, string?]; });
-  if (Array.isArray(p.rounds)) play.rounds = (p.rounds as Json[]).map(r => ({ h: PICKS.includes(str(r?.h)) ? str(r.h) as ChancePick : undefined, g: PICKS.includes(str(r?.g)) ? str(r.g) as ChancePick : undefined }));
+  if (Array.isArray(p.rounds)) play.rounds = (p.rounds as Json[]).map(r => ({ h: PICKS.includes(str(r?.h)) ? str(r.h) as ChancePick : undefined, g: PICKS.includes(str(r?.g)) ? str(r.g) as ChancePick : undefined, ...(r?.hs ? { hs: true } : {}), ...(r?.gs ? { gs: true } : {}) }));
   if (p.over && typeof p.over === 'object') { const o = p.over as Json; play.over = { winner: str(o.winner) ? asId(str(o.winner)) : null, how: str(o.how) }; }
   return play;
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { supabase } from './supabase';
+import { myId } from './rooms-remote';
 import { ME, firstName, gameTitle, type ChancePick, type GamePlay, type Message, type Room } from './rooms-core';
 import { msgs } from './rooms';
 
@@ -59,14 +61,29 @@ export function chanceScore(g: GamePlay) {
 export const roundWinner = (r: { h?: ChancePick; g?: ChancePick }) =>
   !r.h || !r.g ? null : BEATS[r.h] === r.g ? 'h' : BEATS[r.g] === r.h ? 'g' : 'even';
 
-/* Play a pick for my seat; returns the next game. */
-export function chancePick(g: GamePlay, pick: ChancePick): GamePlay {
+/* Play a pick for my seat. The pick itself goes to chance_picks, which only
+   its owner can read; the game card just says the seat has locked in. Once
+   both seats have, chance_reveal hands back both picks and the round is
+   scored and shown. Nobody can see the other pick early, or change theirs. */
+export async function chancePick(g: GamePlay, pick: ChancePick): Promise<GamePlay> {
   const seat = seatOf(g);
   const rounds = [...(g.rounds ?? [{}])];
-  const cur = { ...(rounds[rounds.length - 1] ?? {}) };
+  const n = rounds.length - 1;
+  const cur = { ...(rounds[n] ?? {}) };
   const guestId = seat === 'open' ? ME : g.guestId;
-  if (seat === 'host') cur.h = pick; else cur.g = pick;
-  rounds[rounds.length - 1] = cur;
+  const sb = supabase();
+  const { error } = await sb.from('chance_picks').insert({ game_id: g.gameId, round: n, pick });
+  if (error && error.code !== '23505') throw error;
+  if (seat === 'host') cur.hs = true; else cur.gs = true;
+  if (cur.hs && cur.gs) {
+    const { data } = await sb.rpc('chance_reveal', { p_game: g.gameId, p_round: n });
+    const rows = (data ?? []) as { user_id: string; pick: ChancePick }[];
+    const hostRaw = g.hostId === ME ? myId() : g.hostId;
+    const h = rows.find(r => r.user_id === hostRaw)?.pick;
+    const gp = rows.find(r => r.user_id !== hostRaw)?.pick;
+    if (h && gp) { cur.h = h; cur.g = gp; }
+  }
+  rounds[n] = cur;
   const next: GamePlay = { ...g, guestId, rounds };
   if (cur.h && cur.g) {
     const s = chanceScore(next);

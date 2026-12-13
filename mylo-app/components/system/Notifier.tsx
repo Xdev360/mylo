@@ -10,8 +10,8 @@ import type { Note } from '@/components/profile/Notifications';
    message in one of your rooms (unless the room is muted or you are looking
    at it) and a task whose time has come. Each goes into the Notifications
    list, and to the phone's notification tray when you allowed notifications.
-   When the app is fully closed nothing can arrive yet: that needs push from
-   the server. */
+   With push on (lib/push.ts) the server sends them to the tray instead, also
+   when the app is fully closed. */
 const NOTES = 'mylo.profile.notifications.v1';
 
 function addNote(n: Note) {
@@ -24,6 +24,8 @@ function addNote(n: Note) {
 
 async function tray(title: string, body: string, url: string, tag: string) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  // With push on, the server sends these to the tray (even when Mylo is closed); the list here still fills.
+  try { if (localStorage.getItem('mylo.push.on') === '1') return; } catch { /* blocked */ }
   const opts = { body, tag, icon: '/icon-192.png', badge: '/favicon-48.png', data: { url } };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();

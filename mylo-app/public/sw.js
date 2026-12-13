@@ -55,6 +55,20 @@ self.addEventListener('fetch', e => {
   }
 });
 
+// Push from the server (lib/push.ts): shown when Mylo is not open on screen.
+// When it is open, the app tells you itself, so the tray stays quiet.
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch { m = { title: 'Mylo', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    if (list.some(c => c.visibilityState === 'visible' && c.focused)) return;
+    return self.registration.showNotification(m.title || 'Mylo', {
+      body: m.body || '', tag: m.tag || undefined, renotify: !!m.tag,
+      icon: '/icon-192.png', badge: '/favicon-48.png', data: { url: m.url || '/today' }
+    });
+  }));
+});
+
 // A tap on one of Mylo's notifications opens the screen it is about.
 self.addEventListener('notificationclick', e => {
   e.notification.close();

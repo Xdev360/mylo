@@ -1,5 +1,6 @@
 'use client';
 
+import { enablePush } from '@/lib/push';
 import '@/styles/system.css';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -224,6 +225,7 @@ export function NotificationsBody() {
           <Row icon="system/bell" label="Turn on notifications" sub="Small reminders at the times you pick." onClick={() => setPrimer(true)} chevron />
         </Group>
       )}
+      {state === 'granted' && <PushStatus />}
       <SectionLabel>Reminders</SectionLabel>
       <Group>
         <Row label="Task reminders" sub="At the task time or anchor" toggle={{ on: r.task, onChange: flip('task') }} />
@@ -232,8 +234,25 @@ export function NotificationsBody() {
         <Row label="Friend activity" sub="When someone ticks a shared task" toggle={{ on: r.friends, onChange: flip('friends') }} />
       </Group>
       <PermissionPrimer kind="notifications" open={primer} onClose={() => setPrimer(false)}
-                        onResult={res => setPerm(res.state === 'granted' ? 'granted' : res.state === 'denied' ? 'denied' : null)} />
+                        onResult={res => { setPerm(res.state === 'granted' ? 'granted' : res.state === 'denied' ? 'denied' : null); if (res.state === 'granted') void enablePush(r); }} />
     </>
+  );
+}
+
+/* Whether this phone gets notifications when Mylo is closed. */
+function PushStatus() {
+  const [prefs] = usePrefs();
+  const [st, setSt] = useState<string>('checking');
+  useEffect(() => { void enablePush(prefs.reminders).then(setSt).catch(() => setSt('off')); }, [prefs.reminders]);
+  const sub = st === 'on' ? 'Messages, friend requests, likes and reminders reach this phone, even with Mylo closed.'
+    : st === 'unsupported' ? 'This browser only notifies while Mylo is open. On iPhone, add Mylo to your Home Screen first.'
+    : st === 'signed-out' ? 'Sign in so notifications can reach this phone.'
+    : st === 'checking' ? 'Checking this phone' : 'Not set up on this phone yet.';
+  return (
+    <Group>
+      <Row icon="system/bell" label={st === 'on' ? 'On for this phone' : 'Phone notifications'} sub={sub}
+           onClick={st === 'off' ? () => { void enablePush(prefs.reminders).then(setSt); } : undefined} />
+    </Group>
   );
 }
 

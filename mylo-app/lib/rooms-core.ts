@@ -50,7 +50,8 @@ export type GamePlay = {
   /* Chess: the moves so far, [from, to, promotion?]. The host plays white. */
   line?: [number, number, string?][];
   /* Chance: best of three; each round holds the two picks once made. */
-  rounds?: { h?: ChancePick; g?: ChancePick }[];
+  /* hs / gs: that seat has locked a pick in, kept sealed on the server until both have. */
+  rounds?: { h?: ChancePick; g?: ChancePick; hs?: boolean; gs?: boolean }[];
   over?: { winner: string | null; how: string };
   /* Played in the old app: shown, not playable here. */
   legacy?: boolean;

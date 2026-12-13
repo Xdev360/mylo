@@ -1,92 +1,114 @@
-/* Mylo — Web Push sender.
+// Mylo push: sends Web Push notifications to people's phones (RFC 8291 + VAPID).
+//
+//   { action: 'init' }   makes the VAPID key pair once and keeps it in
+//                        push_config (no app user can read that table);
+//                        answers the public key only.
+//   { action: 'send', secret, users, title, body, url, tag }
+//                        called by the database (push_send); the secret is the
+//                        hook secret the database made, checked here.
+//
+// The function reads the table with the service role key Supabase gives every
+// edge function; it is never written down anywhere.
 
-   The browser half of push lives in sw.js and js/app.js: the app subscribes and
-   parks the subscription as a `push` space-meta row. Delivering to a CLOSED app
-   needs somebody holding the VAPID private key to sign the request, which is
-   what this does.
+const URL_ = Deno.env.get('SUPABASE_URL')!;
+const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization, apikey', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 
-   Deploy:
-     npx web-push generate-vapid-keys
-     npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:you@example.com
-     npx supabase functions deploy push
-   Then put the PUBLIC key into js/config.js as `vapidPublicKey`. Until that key
-   is set the app simply does not subscribe, so nothing here is load-bearing for
-   notifications that fire while Mylo is open.
+const enc = new TextEncoder();
+const b64u = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+const cat = (...a: Uint8Array[]) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
 
-   POST { to: <user id>, title, body, url?, tag? }
-*/
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "jsr:@supabase/supabase-js@2";
-import webpush from "npm:web-push@3.6.7";
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-const PUB = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
-const PRIV = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
-const SUBJ = Deno.env.get("VAPID_SUBJECT") ?? "mailto:hello@staymylo.com";
-
-if (PUB && PRIV) webpush.setVapidDetails(SUBJ, PUB, PRIV);
-
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (!PUB || !PRIV) {
-    return json({ error: "VAPID keys are not set on this project" }, 500);
-  }
-
-  let payload: { to?: string; title?: string; body?: string; url?: string; tag?: string };
-  try {
-    payload = await req.json();
-  } catch {
-    return json({ error: "expected JSON" }, 400);
-  }
-  const { to, title, body = "", url = "/", tag } = payload;
-  if (!to || !title) return json({ error: "to and title are required" }, 400);
-
-  const db = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  );
-
-  // Subscriptions are append-only rows, so the newest one per endpoint wins and
-  // the same device re-subscribing does not get pushed to twice.
-  const { data, error } = await db
-    .from("messages")
-    .select("payload, created_at")
-    .eq("from_id", to)
-    .order("created_at", { ascending: false })
-    .limit(400);
-  if (error) return json({ error: error.message }, 500);
-
-  const seen = new Set<string>();
-  const subs = (data ?? [])
-    .map((r) => r.payload as Record<string, string>)
-    .filter((p) => p?.msg_kind === "push" && p?.mtype === "sub" && p?.endpoint)
-    .filter((p) => (seen.has(p.endpoint) ? false : (seen.add(p.endpoint), true)));
-
-  if (!subs.length) return json({ sent: 0, note: "no subscriptions for this user" });
-
-  const note = JSON.stringify({ title, body, url, tag });
-  const results = await Promise.allSettled(
-    subs.map((p) =>
-      webpush.sendNotification(
-        { endpoint: p.endpoint, keys: { p256dh: p.p256dh, auth: p.auth } },
-        note,
-      )
-    ),
-  );
-
-  const sent = results.filter((r) => r.status === "fulfilled").length;
-  // 404/410 means the browser threw the subscription away; nothing to clean up
-  // here because the table is append-only — the newest row still wins.
-  return json({ sent, tried: subs.length });
-});
-
-function json(b: unknown, status = 200) {
-  return new Response(JSON.stringify(b), {
-    status,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
+async function db(path: string, init: RequestInit = {}) {
+  const r = await fetch(`${URL_}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers ?? {}) } });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.status === 204 ? null : r.json();
 }
+type Config = { vapid_public: string | null; vapid_private: JsonWebKey | null; hook_secret: string };
+const config = async () => ((await db('push_config?id=eq.1&select=vapid_public,vapid_private,hook_secret')) as Config[])[0];
+
+async function ensureKeys(c: Config) {
+  if (c.vapid_public && c.vapid_private) return c;
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as CryptoKeyPair;
+  const pub = b64u(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const priv = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  await db('push_config?id=eq.1&vapid_public=is.null', { method: 'PATCH', body: JSON.stringify({ vapid_public: pub, vapid_private: priv }), headers: { Prefer: 'return=minimal' } });
+  return await config();
+}
+
+async function vapidHeader(endpoint: string, c: Config) {
+  const aud = new URL(endpoint).origin;
+  const head = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const body = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'mailto:hello@staymylo.com' })));
+  const key = await crypto.subtle.importKey('jwk', c.vapid_private!, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(`${head}.${body}`));
+  return `vapid t=${head}.${body}.${b64u(sig)}, k=${c.vapid_public}`;
+}
+
+async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: number) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, bytes * 8));
+}
+
+// RFC 8291: the message, encrypted for this one browser (aes128gcm).
+async function encrypt(payload: Uint8Array, p256dh: string, auth: string) {
+  const ua = unb64u(p256dh); const secret = unb64u(auth);
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) as CryptoKeyPair;
+  const as = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(secret, shared, cat(enc.encode('WebPush: info\0'), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, cat(payload, new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]);
+  return cat(salt, rs, new Uint8Array([as.length]), as, ct);
+}
+
+Deno.serve(async req => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  try {
+    const msg = await req.json();
+    let c = await config();
+    if (msg.action === 'init') {
+      c = await ensureKeys(c);
+      return Response.json({ publicKey: c.vapid_public }, { headers: CORS });
+    }
+    if (msg.action !== 'send') return new Response('unknown action', { status: 400, headers: CORS });
+    if (!msg.secret || msg.secret !== c.hook_secret) return new Response('no', { status: 403, headers: CORS });
+    c = await ensureKeys(c);
+    const users = (msg.users as string[]).filter(u => /^[0-9a-f-]{36}$/i.test(u));
+    if (!users.length) return Response.json({ sent: 0 });
+    const all = await db(`push_subscriptions?user_id=in.(${users.join(',')})&select=endpoint,p256dh,auth,tz,prefs`) as { endpoint: string; p256dh: string; auth: string; tz: string; prefs: Record<string, boolean> }[];
+    // Each phone's choices: task reminders and quiet hours 22:00 to 07:00.
+    const tag = String(msg.tag ?? '');
+    const subs = all.filter(s => {
+      const p = s.prefs ?? {};
+      if (tag.startsWith('task-') && p.task === false) return false;
+      if (p.quiet !== false) {
+        const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: s.tz || 'Africa/Lagos' }).format(new Date()));
+        if (h >= 22 || h < 7) return false;
+      }
+      return true;
+    });
+    const payload = enc.encode(JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag }));
+    let sent = 0;
+    await Promise.all(subs.map(async s => {
+      try {
+        const r = await fetch(s.endpoint, {
+          method: 'POST',
+          headers: { Authorization: await vapidHeader(s.endpoint, c), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'normal' },
+          body: await encrypt(payload, s.p256dh, s.auth)
+        });
+        if (r.status === 404 || r.status === 410) await db(`push_subscriptions?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: 'DELETE' });
+        else if (r.ok) sent++;
+      } catch { /* one phone failing does not stop the others */ }
+    }));
+    return Response.json({ sent });
+  } catch (e) {
+    return new Response(String(e), { status: 500, headers: CORS });
+  }
+});

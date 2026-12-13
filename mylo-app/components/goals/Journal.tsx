@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Icon from '../Icon';
 import { stampNav } from '../NavMotion';
-import { SlidePill, useSlidePill } from '../SlidePill';
 import ScreenHeader from '../ScreenHeader';
 import Sheet from '../Sheet';
 import { Confetti } from './Moments';
@@ -35,7 +34,10 @@ function shrink(file: File): Promise<string> {
   });
 }
 
-/* ── J1 · How was today ─────────────────────────────────────────────────── */
+/* ── J3 · How was today (new entry) ──────────────────────────────────────
+   Figma "J3 · New entry" (Journal + Milestones, Dec 2026): the five Mylos as
+   tiles, what made it that way, one line, a photo, then save. ?mood= arrives
+   from the Tonight card on the journal home. */
 export function JournalForm() {
   const ready = useHydrated();
   return ready ? <Gate><Form /></Gate> : <main className="screen on-desk" aria-busy="true" />;
@@ -46,55 +48,60 @@ function Form() {
   const [journal, setJournal] = useJournal();
   const day = q.get('day') && q.get('day')! <= todayIso() ? q.get('day')! : todayIso();
   const was = journal[day];
-  const [mood, setMood] = useState<Mood | undefined>(was?.mood);
+  const pre = MOODS.find(m => m.id === q.get('mood'))?.id;
+  const [mood, setMood] = useState<Mood | undefined>(pre ?? was?.mood);
   const [tags, setTags] = useState<string[]>(was?.tags ?? []);
   const [line, setLine] = useState(was?.line ?? '');
   const [photo, setPhoto] = useState(was?.photo);
-  const [err, setErr] = useState(false);
+  const [err, setErr] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const d = fromIso(day);
   const now = new Date();
   const stamp = day === todayIso() ? `${weekdayName(d)}, ${now.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase()}` : longDay(d);
+  const allTags = [...JOURNAL_TAGS, ...tags.filter(t => !JOURNAL_TAGS.includes(t))];
 
   function save() {
+    if (!mood) { setErr('Pick how today felt first.'); return; }
     const entry: Entry = { mood, tags, line: line.trim(), photo, at: new Date().toISOString() };
-    try { setJournal(j => ({ ...j, [day]: entry })); } catch { setErr(true); return; }
+    try { setJournal(j => ({ ...j, [day]: entry })); } catch { setErr('This device has no room left for that photo. Try without it.'); return; }
     router.push(was ? `/journal?day=${day}` : '/journal/saved');
   }
 
   return (
-    <main className="screen on-desk g-jform">
-      <ScreenHeader fallback="/journal" />
-      <div className="g-jform-head">
-        <p className="t-body-s c-2 g-600">{stamp}</p>
-        <h1 className="g-h28">How was today?</h1>
-      </div>
-      <div className="g-moods5" role="radiogroup" aria-label="How was today?">
+    <main className="screen on-desk jx-form g-no-tabs">
+      <header className="jx-head">
+        <button type="button" className="jx-round" aria-label="Close" onClick={() => (window.history.length > 1 ? router.back() : router.push('/journal'))}><Icon name="close" size={20} /></button>
+        <span className="jx-stamp">{stamp}</span>
+        <span className="jx-round is-ghost" aria-hidden />
+      </header>
+      <h1 className="jx-h1">{day === todayIso() ? 'How was today?' : `How was ${weekdayName(d)}?`}</h1>
+      <div className="jx-moods" role="radiogroup" aria-label="How was today?">
         {MOODS.map(m => (
-          <button key={m.id} type="button" role="radio" aria-checked={mood === m.id} className="g-mood5" onClick={() => setMood(m.id)}>
-            <img src={sticker(m.id)} alt="" width={60} height={60} /><span>{m.label}</span>
+          <button key={m.id} type="button" role="radio" aria-checked={mood === m.id} className={`jx-mood is-${m.id}`} onClick={() => { setMood(m.id); setErr(''); }}>
+            <span className="jx-mood-tile"><img src={sticker(m.id)} alt="" width={46} height={55} /></span>
+            <span className="jx-mood-l">{m.label}</span>
           </button>
         ))}
       </div>
-      <h2 className="g-h15">What made it that way?</h2>
-      <div className="g-wrap">
-        {JOURNAL_TAGS.map(t => (
-          <button key={t} type="button" className="g-jtag" aria-pressed={tags.includes(t)} onClick={() => setTags(x => x.includes(t) ? x.filter(y => y !== t) : [...x, t])}>{t}</button>
+      <h2 className="jx-h2">What made it that way?</h2>
+      <div className="jx-tags">
+        {allTags.map(t => (
+          <button key={t} type="button" className="jx-tag" aria-pressed={tags.includes(t)} onClick={() => setTags(x => x.includes(t) ? x.filter(y => y !== t) : [...x, t])}>{t}</button>
         ))}
       </div>
-      <label className="g-h15" htmlFor="g-jline1">One line about it</label>
-      <textarea id="g-jline1" className="g-jinput" rows={3} value={line} onChange={e => setLine(e.target.value)} placeholder="Beat my 5k time and Tobi bought lunch." />
+      <label className="jx-h2" htmlFor="jx-line">One line about it</label>
+      <textarea id="jx-line" className="jx-input" rows={4} maxLength={500} value={line} onChange={e => setLine(e.target.value)} placeholder="What happened, in your own words" />
       {photo ? (
-        <div className="g-jphoto-wrap">
-          <img className="g-jphoto" src={photo} alt="Your photo for the day" />
-          <button type="button" className="icon-btn g-jphoto-x" aria-label="Remove photo" onClick={() => setPhoto(undefined)}><Icon name="close" size={19} /></button>
+        <div className="jx-photo-wrap">
+          <img className="jx-photo" src={photo} alt="Your photo for the day" />
+          <button type="button" className="jx-round jx-photo-x" aria-label="Remove photo" onClick={() => setPhoto(undefined)}><Icon name="close" size={18} /></button>
         </div>
       ) : (
-        <button type="button" className="g-addphoto" onClick={() => file.current?.click()}><Icon name="goals/camera" size={24} />Add a photo</button>
+        <button type="button" className="jx-addphoto" onClick={() => file.current?.click()}><Icon name="goals/camera" size={20} />Add a photo</button>
       )}
       <input ref={file} type="file" accept="image/*" hidden onChange={async e => { const f = e.target.files?.[0]; if (f) setPhoto(await shrink(f)); e.target.value = ''; }} />
-      {err && <p className="t-body-s" style={{ color: 'var(--red)' }}>Couldn’t save on this device.</p>}
-      <button type="button" className="g-btn-ink" onClick={save}>Save today</button>
+      {err && <p className="jx-err" role="alert">{err}</p>}
+      <button type="button" className="jx-btn is-dark jx-save" onClick={save}>{was ? 'Save changes' : day === todayIso() ? 'Save tonight' : 'Save'}</button>
     </main>
   );
 }
@@ -143,33 +150,142 @@ export function JournalSaved() {
   );
 }
 
-/* ── J3 · Journal entry ─────────────────────────────────────────────────── */
+/* ── J1 · Journal home and J2 · Journal entry ───────────────────────────
+   Figma "J1 · Journal" and "J2 · Journal entry". Home: nights in a row and
+   entries written, tonight's check-in (tap a Mylo to start), the month with
+   each night's Mylo, and the latest entries. ?day=<date> opens that entry. */
+const TINT: Record<Mood, string> = { rough: 'var(--tint-red)', tired: 'var(--tint-blue)', okay: 'var(--tint-amber)', good: 'var(--tint-green)', great: 'var(--tint-green)' };
+const FELT: Record<Mood, string> = { rough: 'You had a rough day', tired: 'You felt tired', okay: 'You felt okay', good: 'You felt good', great: 'You felt great' };
+const timeOf = (at: string) => new Date(at).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+
 export function JournalView() {
   const ready = useHydrated();
-  return ready ? <Gate><Entries /></Gate> : <main className="screen on-desk" aria-busy="true" />;
-}
-function Entries() {
   const q = useSearchParams();
+  if (!ready) return <main className="screen on-desk" aria-busy="true" />;
+  return <Gate>{q.get('day') ? <EntryView day={q.get('day')!} /> : <Home />}</Gate>;
+}
+
+function Home() {
+  const router = useRouter();
+  const [journal] = useJournal();
+  const [lock, setLock] = useLock();
+  const [lockMenu, setLockMenu] = useState(false);
+  const [locking, setLocking] = useState(false);
+  const today = todayIso();
+  const [month, setMonth] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
+  const days = Object.keys(journal).sort().reverse();
+  const n = nightsInRow(journal);
+  const tonight = journal[today];
+  const thisMonth = new Date().getFullYear() === month.getFullYear() && new Date().getMonth() === month.getMonth();
+  const lead = (month.getDay() + 6) % 7;
+  const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const cells = [...Array.from({ length: lead }, () => null), ...Array.from({ length: count }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))];
+  const monthName = month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const loggedInMonth = cells.filter(c => c && journal[iso(c)]).length;
+
+  return (
+    <main className="screen on-desk jx-home g-journal">
+      <header className="jx-head">
+        <button type="button" className="jx-round" aria-label="Back" onClick={() => (window.history.length > 1 ? router.back() : router.push('/apps'))}><Icon name="chevron-right" size={20} className="flip" /></button>
+        <span className="jx-title"><span className="jx-h1 is-24">Journal</span><span className="jx-sub">Only you can see it</span></span>
+        <button type="button" className="jx-round" aria-label={lock.on ? 'Journal lock is on' : 'Lock journal'} onClick={() => setLockMenu(true)}><Icon name="system/lock" size={20} /></button>
+      </header>
+
+      <section className="jx-stats" aria-label="Your journal so far">
+        <div className="jx-stat"><span className="jx-stat-ico is-amber"><Icon name="flame" size={20} /></span><span><span className="jx-stat-n">{n}</span><span className="jx-stat-l">{n === 1 ? 'night in a row' : 'nights in a row'}</span></span></div>
+        <div className="jx-stat"><span className="jx-stat-ico is-blue"><Icon name="apps/i-book" size={20} /></span><span><span className="jx-stat-n">{days.length}</span><span className="jx-stat-l">{days.length === 1 ? 'entry written' : 'entries written'}</span></span></div>
+      </section>
+
+      {tonight ? (
+        <Link href={`/journal?day=${today}`} className="jx-tonight is-done">
+          <span className="jx-tonight-face" style={{ background: tonight.mood ? TINT[tonight.mood] : 'var(--surface)' }}>{tonight.mood && <img src={sticker(tonight.mood)} alt="" width={44} height={53} />}</span>
+          <span className="jx-tonight-text"><span className="jx-sub">Tonight</span><span className="jx-h3">{tonight.line || (tonight.mood ? FELT[tonight.mood] : 'Saved')}</span></span>
+          <Icon name="chevron-right" size={20} className="c-3" />
+        </Link>
+      ) : (
+        <section className="jx-tonight" aria-labelledby="jx-tonight-h">
+          <span className="jx-sub">{longDay(new Date())}</span>
+          <h2 id="jx-tonight-h" className="jx-h2 is-20">How was today?</h2>
+          <div className="jx-quick" role="group" aria-label="Pick how today felt">
+            {MOODS.map(m => (
+              <Link key={m.id} href={`/journal/new?mood=${m.id}`} className="jx-quick-m"><img src={sticker(m.id)} alt="" width={46} height={55} /><span>{m.label}</span></Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="jx-month" aria-label={monthName}>
+        <div className="jx-month-head">
+          <span className="jx-h3">{monthName}</span>
+          <button type="button" className="jx-round is-white is-36" aria-label="Previous month" onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))}><Icon name="chevron-right" size={18} className="flip" /></button>
+          <button type="button" className="jx-round is-white is-36" aria-label="Next month" disabled={thisMonth} onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))}><Icon name="chevron-right" size={18} /></button>
+        </div>
+        <div className="jx-week">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}</div>
+        <div className="jx-days">
+          {cells.map((c, i) => {
+            if (!c) return <span key={`e${i}`} className="jx-day is-empty" />;
+            const k = iso(c); const e = journal[k];
+            const future = k > today;
+            const label = `${longDay(c)}${e?.mood ? `, ${e.mood}` : ''}`;
+            const inner = <><span className={`jx-disc${e ? ' is-on' : ''}${k === today && !e ? ' is-today' : ''}`} style={e?.mood ? { background: TINT[e.mood] } : undefined}>
+              {e?.mood ? <img src={sticker(e.mood)} alt="" width={28} height={34} /> : k === today ? <Icon name="plus-18" size={16} /> : null}
+            </span><span className={`jx-dn${k === today ? ' is-today' : ''}`}>{c.getDate()}</span></>;
+            if (future) return <span key={k} className="jx-day is-future" aria-hidden>{inner}</span>;
+            return <Link key={k} href={e ? `/journal?day=${k}` : `/journal/new?day=${k}`} className="jx-day" aria-label={label}>{inner}</Link>;
+          })}
+        </div>
+        <p className="jx-month-foot">{loggedInMonth ? `${loggedInMonth} ${loggedInMonth === 1 ? 'night' : 'nights'} written this month` : 'Nothing written this month yet'}</p>
+      </section>
+
+      {days.length > 0 && <>
+        <h2 className="jx-h2">Recent</h2>
+        <div className="jx-list">
+          {days.slice(0, 20).map(k => {
+            const e = journal[k];
+            return (
+              <Link key={k} href={`/journal?day=${k}`} className="jx-entry">
+                <span className="jx-entry-face" style={{ background: e.mood ? TINT[e.mood] : 'var(--surface)' }}>{e.mood && <img src={sticker(e.mood)} alt="" width={40} height={48} />}</span>
+                <span className="jx-entry-text">
+                  <span className="jx-h3 is-15">{longDay(fromIso(k))}</span>
+                  {e.line ? <span className="jx-entry-line">{e.line}</span> : <span className="jx-entry-line">{e.mood ? FELT[e.mood] : 'No words that night'}</span>}
+                  {e.tags.length > 0 && <span className="jx-entry-tags">{e.tags.slice(0, 3).map(t => <span key={t} className="jx-chip">{t}</span>)}</span>}
+                </span>
+                {e.photo && <img className="jx-entry-photo" src={e.photo} alt="" />}
+              </Link>
+            );
+          })}
+        </div>
+      </>}
+
+      <Sheet open={lockMenu} onClose={() => setLockMenu(false)} title="Journal lock" sub={lock.on ? 'Your journal asks for Face ID or your passcode.' : 'Lock it with a passcode, and Face ID where your phone has it.'}>
+        <div className="g-steps">
+          {lock.on
+            ? <button type="button" className="g-step t-body" onClick={() => { setLock({ on: false }); setLockMenu(false); }}>Turn the lock off</button>
+            : <button type="button" className="g-step t-body" onClick={() => { setLockMenu(false); setLocking(true); }}>Lock journal</button>}
+        </div>
+      </Sheet>
+      <LockSetup open={locking} onClose={() => setLocking(false)} />
+    </main>
+  );
+}
+
+function EntryView({ day }: { day: string }) {
   const router = useRouter();
   const [journal, setJournal] = useJournal();
-  const [lock, setLock] = useLock();
   const [menu, setMenu] = useState(false);
-  const [locking, setLocking] = useState(false);
   const [copied, setCopied] = useState(false);
-  const empty = Object.keys(journal).length === 0;
-  useEffect(() => { if (empty) router.replace('/journal/new'); }, [empty, router]);
-  const strip = useSlidePill<HTMLElement>(q.get('day'));
-  if (empty) return <main className="screen on-desk" aria-busy="true" />;
-
-  const today = todayIso();
-  const day = q.get('day') ?? (journal[today] ? today : Object.keys(journal).sort().pop()!);
   const d = fromIso(day);
   const e = journal[day];
-  const mood = e?.mood ? MOODS.find(m => m.id === e.mood) : undefined;
+  const keys = Object.keys(journal).sort();
+  const i = keys.indexOf(day);
+  const prev = i > 0 ? keys[i - 1] : null;
+  const next = i >= 0 && i < keys.length - 1 ? keys[i + 1] : null;
+  const n = nightsInRow(journal);
+  const go = (k: string) => { stampNav('none'); router.replace(`/journal?day=${k}`); };
 
   async function share() {
     if (!e) return;
-    const text = [longDay(d), mood?.label, e.line].filter(Boolean).join(' · ');
+    const text = [longDay(d), e.mood ? FELT[e.mood] : null, e.line].filter(Boolean).join(' · ');
     try {
       if (navigator.share) await navigator.share({ title: 'Mylo', text });
       else { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }
@@ -177,50 +293,48 @@ function Entries() {
   }
 
   return (
-    <main className="screen on-desk g-journal g-no-tabs">
-      <ScreenHeader title="Journal" fallback="/today" actions={
-        <button type="button" className="back-btn" aria-label="More" onClick={() => setMenu(true)}><Icon name="goals/more" size={19} /></button>
-      } />
-      <nav ref={strip} className="g-jstrip slide-track" aria-label="This week">
-        <SlidePill />
-        {weekOf(d).map((w, i) => {
-          const k = iso(w); const x = journal[k];
-          return (
-            <button key={k} type="button" className="g-jstrip-day" aria-pressed={k === day} disabled={k > today} onClick={() => { stampNav('none'); router.replace(`/journal?day=${k}`); }}>
-              <span>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]}</span>
-              {x?.mood ? <img src={sticker(x.mood)} alt={x.mood} width={34} height={34} /> : <i className="g-jstrip-dot" />}
-            </button>
-          );
-        })}
-      </nav>
-      <h1 className="g-h22">{longDay(d)}</h1>
+    <main className="screen on-desk jx-entryview g-journal g-no-tabs">
+      <header className="jx-head">
+        <button type="button" className="jx-round" aria-label="Back to journal" onClick={() => { stampNav('pop'); router.push('/journal'); }}><Icon name="chevron-right" size={20} className="flip" /></button>
+        <span className="jx-h3 is-15">{longDay(d)}</span>
+        <button type="button" className="jx-round" aria-label="More" disabled={!e} onClick={() => setMenu(true)}><Icon name="goals/more" size={19} /></button>
+      </header>
       {e ? <>
-        {(mood || e.tags.length > 0) && (
-          <div className="g-wrap">
-            {mood && <span className="g-jtag is-mood">{mood.label}</span>}
-            {e.tags.map(t => <span key={t} className="g-jtag">{t}</span>)}
-          </div>
+        <section className="jx-hero">
+          {e.mood && <img src={sticker(e.mood)} alt="" width={132} height={158} />}
+          <h1 className="jx-h1">{e.mood ? FELT[e.mood] : 'Your night'}</h1>
+          <p className="jx-sub">{timeOf(e.at)}{day === todayIso() && n > 1 ? ` · ${n} nights in a row` : ''}</p>
+        </section>
+        {(e.line || e.tags.length > 0) && (
+          <section className="jx-card">
+            {e.line && <p className="jx-text">{e.line}</p>}
+            {e.tags.length > 0 && <div className="jx-tags is-static">{e.tags.map(t => <span key={t} className="jx-tag">{t}</span>)}</div>}
+          </section>
         )}
-        {e.line && <p className="g-jtext">{e.line}</p>}
-        {e.photo && <img className="g-jphoto" src={e.photo} alt="Photo from the day" />}
-        <p className="t-caption c-3 g-center">Only you can see your journal.</p>
-        <div className="g-jbtns">
-          <Link href={`/journal/new?day=${day}`} className="g-btn-ink is-soft">Edit</Link>
-          <button type="button" className="g-btn-ink" onClick={share}>{copied ? 'Copied' : 'Share as card'}</button>
+        {e.photo && <img className="jx-photo" src={e.photo} alt="Photo from the day" />}
+        <p className="jx-private"><Icon name="system/lock" size={14} />Only you can see your journal</p>
+        <div className="jx-btns">
+          <Link href={`/journal/new?day=${day}`} className="jx-btn"><Icon name="goals/pencil" size={18} />Edit</Link>
+          <button type="button" className="jx-btn is-dark" onClick={share}><Icon name="social/share" size={18} />{copied ? 'Copied' : 'Share'}</button>
         </div>
+        {(prev || next) && (
+          <nav className="jx-pager" aria-label="Other nights">
+            <button type="button" className="jx-pager-b" disabled={!prev} onClick={() => prev && go(prev)}><Icon name="chevron-right" size={18} className="flip" />{prev ? longDay(fromIso(prev)).split(' ').slice(0, 2).join(' ') : ''}</button>
+            <button type="button" className="jx-pager-b" disabled={!next} onClick={() => next && go(next)}>{next ? longDay(fromIso(next)).split(' ').slice(0, 2).join(' ') : ''}<Icon name="chevron-right" size={18} /></button>
+          </nav>
+        )}
       </> : (
-        <Link href={`/journal/new?day=${day}`} className="g-btn-ink">How was today?</Link>
+        <section className="jx-hero">
+          <img src={sticker('okay')} alt="" width={110} height={132} />
+          <h1 className="jx-h1">Nothing written</h1>
+          <Link href={`/journal/new?day=${day}`} className="jx-btn is-dark">Write about {weekdayName(d)}</Link>
+        </section>
       )}
-
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Journal">
+      <Sheet open={menu} onClose={() => setMenu(false)} title="This entry">
         <div className="g-steps">
-          {lock.on
-            ? <button type="button" className="g-step t-body" onClick={() => { setLock({ on: false }); setMenu(false); }}>Unlock journal</button>
-            : <button type="button" className="g-step t-body" onClick={() => { setMenu(false); setLocking(true); }}>Lock journal</button>}
-          {e && <button type="button" className="g-step t-body" style={{ color: 'var(--red)' }} onClick={() => { setJournal(j => { const n = { ...j }; delete n[day]; return n; }); setMenu(false); }}>Delete entry</button>}
+          <button type="button" className="g-step t-body" style={{ color: 'var(--red)' }} onClick={() => { setJournal(j => { const x = { ...j }; delete x[day]; return x; }); setMenu(false); router.replace('/journal'); }}>Delete entry</button>
         </div>
       </Sheet>
-      <LockSetup open={locking} onClose={() => setLocking(false)} />
     </main>
   );
 }
