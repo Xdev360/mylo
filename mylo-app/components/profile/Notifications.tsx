@@ -4,7 +4,8 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useHydrated, useLocal } from '@/lib/local';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useActivity } from '@/lib/activity';
 import { useShared } from '@/lib/social';
 import { REQ_KEY, respondFriend, type Request } from '@/lib/social-sync';
 import { useDares, respondDare } from '@/lib/dares';
@@ -88,8 +89,18 @@ function Empty() {
 
 export default function Notifications() {
   const hydrated = useHydrated();
-  const [notes, setNotes] = useLocal<Note[]>('mylo.profile.notifications.v1', []);
+  const [kept, setNotes] = useLocal<Note[]>('mylo.profile.notifications.v1', []);
+  const activity = useActivity();
+  /* Account activity counts as new until you have looked at this page. */
+  const [seenAt, setSeenAt] = useLocal<string>('mylo.notes.seen.v1', '');
+  const [shownSeen] = useState(seenAt);
+  useEffect(() => {
+    if (!hydrated) return;
+    const t = setTimeout(() => setSeenAt(new Date().toISOString()), 1500);
+    return () => clearTimeout(t);
+  }, [hydrated, setSeenAt]);
   if (!hydrated) return <main className="screen" aria-busy="true" />;
+  const notes: Note[] = [...kept, ...activity.map(a => ({ ...a, read: !!shownSeen && a.at <= shownSeen }))];
 
   const sorted = [...notes].sort((a, b) => b.at.localeCompare(a.at));
   const fresh = sorted.filter(n => !n.read);

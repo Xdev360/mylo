@@ -1,0 +1,87 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { supabase } from './supabase';
+import { useSession } from './session';
+import { useDares } from './dares';
+
+/* What happened on your account lately, read from the server so it is the
+   same on every phone: friends, dares, and reactions or comments on your
+   Vibe posts. Shown in Notifications next to what this device keeps. */
+export type Activity = {
+  id: string; title: string; sub?: string; at: string; href?: string;
+  icon: 'gift' | 'streak' | 'layers' | 'bolt' | 'swords' | 'chat'; tone?: 'green' | 'blue' | 'amber' | 'red';
+};
+type Prof = { id: string; username: string | null; display_name: string | null };
+type FriendRow = Prof & { status: string; incoming: boolean; since: string };
+const nameOf = (p?: Prof | null) => p?.display_name?.trim() || p?.username || 'Someone';
+const WEEKS = 3;
+
+export function useActivity(): Activity[] {
+  const { user } = useSession();
+  const uid = user?.id ?? null;
+  const { dares } = useDares();
+  const [server, setServer] = useState<Activity[]>([]);
+
+  useEffect(() => {
+    if (!uid) return;
+    let live = true;
+    const load = async () => {
+      const sb = supabase();
+      const since = new Date(Date.now() - WEEKS * 7 * 864e5).toISOString();
+      const [{ data: friends }, { data: posts }] = await Promise.all([
+        sb.rpc('my_friends'),
+        sb.from('vibe_posts').select('id,text,kind').eq('author', uid).gte('created_at', new Date(Date.now() - 60 * 864e5).toISOString()).limit(100)
+      ]);
+      const ids = ((posts ?? []) as { id: string }[]).map(p => p.id);
+      const [{ data: reacts }, { data: comments }] = ids.length
+        ? await Promise.all([
+          sb.from('vibe_reactions').select('post_id,user_id,created_at').in('post_id', ids).neq('user_id', uid).gte('created_at', since),
+          sb.from('vibe_comments').select('id,post_id,author,text,created_at').in('post_id', ids).neq('author', uid).gte('created_at', since)
+        ])
+        : [{ data: [] }, { data: [] }];
+      const who = [...new Set([...((reacts ?? []) as { user_id: string }[]).map(r => r.user_id), ...((comments ?? []) as { author: string }[]).map(c => c.author)])];
+      const { data: people } = who.length ? await sb.rpc('people', { p_ids: who }) : { data: [] };
+      if (!live) return;
+      const byId = new Map(((people ?? []) as Prof[]).map(p => [p.id, p]));
+      const out: Activity[] = [];
+      for (const f of (friends ?? []) as FriendRow[]) {
+        const n = nameOf(f), href = f.username ? `/u/${f.username}` : undefined;
+        if (f.status === 'accepted') out.push({ id: `fr:${f.id}`, title: `You and ${n} are friends`, sub: 'Message them from Rooms, People', at: f.since, href, icon: 'chat', tone: 'green' });
+        else if (!f.incoming) out.push({ id: `fs:${f.id}`, title: `Friend request sent to ${n}`, sub: 'Waiting for them to accept', at: f.since, href, icon: 'chat', tone: 'blue' });
+      }
+      for (const r of (reacts ?? []) as { post_id: string; user_id: string; created_at: string }[]) {
+        out.push({ id: `rx:${r.post_id}:${r.user_id}`, title: `${nameOf(byId.get(r.user_id))} reacted to your post`, at: r.created_at, href: '/vibes', icon: 'bolt', tone: 'amber' });
+      }
+      for (const c of (comments ?? []) as { id: string; author: string; text: string; created_at: string }[]) {
+        out.push({ id: `cm:${c.id}`, title: `${nameOf(byId.get(c.author))} commented on your post`, sub: c.text.slice(0, 80), at: c.created_at, href: '/vibes', icon: 'chat', tone: 'blue' });
+      }
+      setServer(out);
+    };
+    void load();
+    const again = () => void load();
+    window.addEventListener('mylo:social-refresh', again);
+    const vis = () => { if (document.visibilityState === 'visible') void load(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { live = false; window.removeEventListener('mylo:social-refresh', again); document.removeEventListener('visibilitychange', vis); };
+  }, [uid]);
+
+  const dareNotes: Activity[] = dares.flatMap((d): Activity[] => {
+    const other = d.from ?? d.people[0] ?? 'Someone';
+    const href = `/challenges/${encodeURIComponent(d.id)}`;
+    const at = d.doneAt ?? d.startedAt ?? d.createdAt ?? new Date().toISOString();
+    if (d.from) {
+      if (d.status === 'offered') return [];                      // shown under Waiting on you
+      if (d.status === 'active') return [{ id: `${d.id}:a`, title: `Dare from ${other} is on`, sub: d.title, at, href, icon: 'swords' as const, tone: 'amber' as const }];
+      if (d.status === 'done') return [{ id: `${d.id}:d`, title: `You finished ${other}'s dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'green' as const }];
+      return [];
+    }
+    if (d.status === 'offered') return [{ id: `${d.id}:o`, title: `You dared ${other}`, sub: `${d.title} · waiting for them`, at, href, icon: 'swords' as const, tone: 'blue' as const }];
+    if (d.status === 'active') return [{ id: `${d.id}:a`, title: `${other} took your dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'amber' as const }];
+    if (d.status === 'done') return [{ id: `${d.id}:d`, title: `${other} did your dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'green' as const }];
+    if (d.status === 'declined') return [{ id: `${d.id}:x`, title: `${other} passed on your dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'red' as const }];
+    return [];
+  });
+
+  return uid ? [...server, ...dareNotes] : [];
+}
