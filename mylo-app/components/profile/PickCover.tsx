@@ -1,4 +1,5 @@
 'use client';
+import { useTester } from '@/lib/apps';
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -15,6 +16,7 @@ import { COVERS, sameRoom } from './room-data';
 export default function PickCover() {
   const hydrated = useHydrated();
   const router = useRouter();
+  const [tester] = useTester();
   const [room, setRoom] = useRoom();
   const [photo, setPhoto] = useCoverPhoto();
   const file = useRef<HTMLInputElement>(null);
@@ -31,7 +33,7 @@ export default function PickCover() {
       leave(router, '/profile');
     } catch { flash('Could not use that image. Try another one.'); }
   };
-  const current = COVERS.find(c => !c.locked && sameRoom(c.room, room))?.id ?? null;
+  const current = COVERS.find(c => (tester || !c.locked) && sameRoom(c.room, room))?.id ?? null;
   const [pick, setPick] = useState<string | null>(null);
   if (!hydrated) return <main className="screen on-desk" aria-busy="true" />;
   const chosen = pick ?? current;
@@ -50,15 +52,15 @@ export default function PickCover() {
         {COVERS.map(c => {
           const on = chosen === c.id;
           return (
-            <button key={c.id} type="button" role="radio" aria-checked={on} aria-disabled={Boolean(c.locked)}
-                    className={`pf-cover-opt${on ? ' is-on' : ''}${c.locked ? ' is-locked' : ''}`}
-                    onClick={() => { if (c.locked) go(router, '/chest'); else setPick(c.id); }}>
+            <button key={c.id} type="button" role="radio" aria-checked={on} aria-disabled={Boolean(c.locked) && !tester}
+                    className={`pf-cover-opt${on ? ' is-on' : ''}${c.locked && !tester ? ' is-locked' : ''}`}
+                    onClick={() => { if (c.locked && !tester) go(router, '/chest'); else setPick(c.id); }}>
               <span className="pf-cover-thumb">
                 <Room room={c.room} H={298} F={198} />
-                {c.locked && <><span className="pf-veil" /><span className="pf-lock is-big"><Icon name="profile/lock" size={16} /></span></>}
+                {c.locked && !tester && <><span className="pf-veil" /><span className="pf-lock is-big"><Icon name="profile/lock" size={16} /></span></>}
                 {on && <span className="pf-opt-check is-big"><Icon name="check" size={16} /></span>}
               </span>
-              <span className={c.locked ? 'pf-opt-from is-big' : 't-body pf-cover-label'}>{c.locked ?? c.label}</span>
+              <span className={c.locked && !tester ? 'pf-opt-from is-big' : 't-body pf-cover-label'}>{c.locked && !tester ? c.locked : c.label}</span>
             </button>
           );
         })}

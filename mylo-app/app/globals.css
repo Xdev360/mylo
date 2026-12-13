@@ -24,7 +24,7 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme]){
     --bg:#161618; --surface:#1F1F23; --surface-2:#2A2A2F; --line:#313137;
     --ink:#F5F5F7; --text-2:#A3A3AC; --text-3:#6C6C75;
     --green:#4CC38A; --amber:#F5B13D; --red:#FF7B6B; --blue:#6E9BFF;
@@ -35,6 +35,26 @@
     --glass-shade:transparent; --scrim:rgba(5,5,5,.76); --hero-card:#26262B; --hero-chip:rgba(255,255,255,.08); --hero-desk-chip:#34343A; --hero-card-line:#313137;
     --live:#30D158; --check-line:#4A4A52;
   }
+}
+:root[data-theme="blush"]{
+  --bg:#FFFAFB; --surface:#FDF0F4; --surface-2:#FAE3EA; --line:#F5DCE4;
+  --primary:#C2255C; --on-primary:#FFFFFF; --tab-on:#FAE3EA; --progress:#E64980;
+  --hero:#C2255C; --hero-card:#C2255C; --check-line:#E9B9C9;
+}
+:root[data-theme="gym"]{
+  --surface:#F6F5F3; --surface-2:#ECEAE6; --line:#E8E5E0;
+  --primary:#E8590C; --on-primary:#FFFFFF; --tab-on:#FDE7D9; --progress:#FD7E14;
+  --hero:#1F1A17; --hero-card:#1F1A17;
+}
+:root[data-theme="study"]{
+  --bg:#FFFDF8; --surface:#F7F3EA; --surface-2:#EFE9DC; --line:#ECE5D6;
+  --primary:#364FC7; --on-primary:#FFFFFF; --tab-on:#E7EBFB; --progress:#5C7CFA;
+  --hero:#1E2A5A; --hero-card:#1E2A5A;
+}
+:root[data-theme="ocean"]{
+  --bg:#FAFDFE; --surface:#EDF6FA; --surface-2:#DDEEF5; --line:#D8EAF2;
+  --primary:#0B7285; --on-primary:#FFFFFF; --tab-on:#D5ECF3; --progress:#15AABF;
+  --hero:#0B3D4A; --hero-card:#0B3D4A;
 }
 :root[data-theme="dark"]{
   --bg:#161618; --surface:#1F1F23; --surface-2:#2A2A2F; --line:#313137;

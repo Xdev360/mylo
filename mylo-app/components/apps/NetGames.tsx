@@ -23,7 +23,12 @@ export default function NetGameScreen({ game, roomId, gameId }: { game: NetGame;
   const msg = latest(all, gameId);
   const back = `/chats/${roomId}`;
   if (signedOut) return <Gone title={gameTitle(game)} back="/games" text="Sign in to play with your room." />;
-  if (!ready || (!msg && status !== 'ready')) return <main className="screen on-desk" aria-busy="true" />;
+  if (!ready || (!msg && status !== 'ready')) return (
+    <main className="screen on-desk ax-no-tabs no-tabs ax-game" aria-busy="true">
+      <Head title={gameTitle(game)} fallback={back} />
+      <div className="ax-net-wait"><span className="ax-net-wait-board" /><span className="ax-net-wait-line" /><span className="ax-net-wait-line is-short" /></div>
+    </main>
+  );
   if (!room || !msg?.game) return <Gone title={gameTitle(game)} back={room ? back : '/games'} text="This game is not in this chat any more." />;
   const props = { g: msg.game, room, roomId, pending: !!msg.pending, back };
   return game === 'chess' ? <ChessNet {...props} /> : game === 'chance' ? <ChanceNet {...props} /> : game === 'scrabble' ? <ScrabbleNet {...props} /> : <RushNet {...props} />;

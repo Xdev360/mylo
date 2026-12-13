@@ -159,10 +159,11 @@ export function shuffleLook(look: Look): Look {
 
 /* ── App theme (T3) ────────────────────────────────────────────────────── */
 
-export type ThemeChoice = 'system' | 'light' | 'dark';
+export const STAMPED = ['light', 'dark', 'blush', 'gym', 'study', 'ocean'] as const;
+export type ThemeChoice = 'system' | typeof STAMPED[number];
 export function stampTheme(t: ThemeChoice) {
   const root = document.documentElement;
-  if (t === 'light' || t === 'dark') root.dataset.theme = t;
+  if ((STAMPED as readonly string[]).includes(t)) root.dataset.theme = t;
   else delete root.dataset.theme;
 }
 export function useTheme() {
@@ -176,7 +177,7 @@ export function useStampedTheme() {
   useEffect(() => {
     try {
       const t = JSON.parse(localStorage.getItem(KEYS.theme) ?? 'null');
-      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      if ((STAMPED as readonly string[]).includes(t)) document.documentElement.dataset.theme = t;
     } catch { /* storage blocked */ }
   }, []);
 }

@@ -1,4 +1,5 @@
 'use client';
+import { TONE as GOAL_TONE } from '@/lib/goals';
 
 import Link from 'next/link';
 import { useState } from 'react';
@@ -27,7 +28,7 @@ export const LOCKED_BADGES = [
   { id: 'streak_3', name: '3 Day Streak', art: 'badge-streak-3-locked' },
   { id: 'streak_7', name: 'Queen of Showing Up', art: 'badge-streak-7-locked' }
 ];
-const TONE = { blue: ['var(--tint-blue)', 'var(--blue)'], green: ['var(--tint-green)', 'var(--green)'], amber: ['var(--tint-amber)', 'var(--amber)'], red: ['var(--tint-red)', 'var(--red)'] } as const;
+const TONE = Object.fromEntries(Object.entries(GOAL_TONE).map(([k, v]) => [k, [v.tint, v.ink] as const])) as Record<keyof typeof GOAL_TONE, readonly [string, string]>;
 
 const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'goals', label: 'Goals' }] as const;
 const ORDER = TABS.map(t => t.id);

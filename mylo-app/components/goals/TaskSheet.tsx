@@ -45,12 +45,17 @@ export function useMarkDone() {
   return (g: Goal) => {
     const today = todayIso();
     const was = g.repeat === 'once' ? g.done : g.log.includes(today);
+    // Something planned for a later day cannot be marked done before it comes.
+    if (!was && g.repeat === 'once' && g.date > today) return false;
+    if (!was && g.repeat !== 'once' && g.date > today) return false;
     if (g.repeat === 'once') toggle(g.id);
     else patch(g.id, m => ({ log: was ? (m.log ?? []).filter(d => d !== today) : [...(m.log ?? []), today] }));
     if (!was) celebrate({ sub: g.with ? `${g.with} sees it too` : undefined, href: g.room ? '/rooms' : undefined });
     return !was;
   };
 }
+
+const shortDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 export default function TaskSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { items } = useStore();
@@ -104,8 +109,8 @@ export default function TaskSheet({ id, onClose }: { id: string | null; onClose:
         </label>
         {hist && <p className="g-hist"><Icon name="goals/history" size={18} />{hist}</p>}
         <div className="g-actions">
-          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} onClick={() => mark(g)}>
-            <Icon name="goals/check-bold-16" size={20} />{isDone ? 'Done' : 'Mark done'}
+          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} disabled={!isDone && g.date > todayIso()} onClick={() => mark(g)}>
+            <Icon name="goals/check-bold-16" size={20} />{isDone ? 'Done' : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}
           </button>
           <button type="button" className="g-icon-44" aria-label="Focus" onClick={() => router.push(`/focus?id=${g.id}`)}><Icon name="goals/timer" size={20} /></button>
           <button type="button" className="g-icon-44" aria-label="Edit" onClick={() => router.push(`/goals/new?edit=${g.id}`)}><Icon name="goals/pencil" size={20} /></button>

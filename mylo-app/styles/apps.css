@@ -728,3 +728,10 @@
 .ax-reveal.is-small{ margin:8px 0 0; }
 .ax-reveal.is-small .ax-hand-icon{ width:72px; height:72px; }
 .ax-place-list > .ax-row + .ax-row{ border-top:1px solid var(--line); }
+/* While a room's game loads: the board's place, softly pulsing. */
+.ax-net-wait{ display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:24px; }
+.ax-net-wait-board{ width:min(100%, 360px); aspect-ratio:1; border-radius:20px; background:var(--surface); animation:ax-wait 1.2s ease-in-out infinite alternate; }
+.ax-net-wait-line{ width:60%; height:14px; border-radius:7px; background:var(--surface); animation:ax-wait 1.2s ease-in-out infinite alternate; }
+.ax-net-wait-line.is-short{ width:36%; }
+@keyframes ax-wait{ from{ opacity:.55; } to{ opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .ax-net-wait-board, .ax-net-wait-line{ animation:none; } }

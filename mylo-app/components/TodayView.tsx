@@ -1,4 +1,5 @@
 'use client';
+import { TONE as GOAL_TONE } from '@/lib/goals';
 import { useShared } from '@/lib/social';
 import { REQ_KEY, type Request } from '@/lib/social-sync';
 import { useDares } from '@/lib/dares';
@@ -25,7 +26,7 @@ const longDate = (d: Date) => `${d.toLocaleDateString('en-GB', { weekday: 'long'
    O17 (877:108446) before that. On a wide screen: DT2 (943:27301), with the
    same empty state in its list column. Everything shown is the person's own:
    no room yet means no room progress, and levels wait for the server. */
-const TONE = { blue: ['var(--tint-blue)', 'var(--blue)'], green: ['var(--tint-green)', 'var(--green)'], amber: ['var(--tint-amber)', 'var(--amber)'], red: ['var(--tint-red)', 'var(--red)'] } as const;
+const TONE = Object.fromEntries(Object.entries(GOAL_TONE).map(([k, v]) => [k, [v.tint, v.ink] as const])) as Record<keyof typeof GOAL_TONE, readonly [string, string]>;
 const STARTERS = ['10 min walk', 'Read 5 pages', 'Drink water'];
 
 /* The day, counted once for both layouts: everything on it (tasks, to-dos,

@@ -527,3 +527,22 @@ body:has(.sx-editor){ background:#0B0B0E; }
   .sx-tabs.is-slide::before, .sx-seg.is-slide::before{ transition:none; }
   .sx-list, .sx-qgrid, .sx-slot, .sx-slot-in, .sx-posting, .sx-heart .icon, .sx-qtile-heart .icon, .sx-react{ animation:none !important; }
 }
+
+/* Vibe tabs, each with its own start: For you shares any kind, Quotes asks
+   for a line, Friends finds and messages people. */
+.sx-compose{ display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:22px; background:var(--bg); border:1px solid var(--line); box-shadow:0 6px 20px rgba(15,15,20,.05); }
+.sx-compose-top{ display:flex; align-items:center; gap:12px; }
+.sx-compose-text{ flex:1; height:42px; display:flex; align-items:center; padding:0 14px; border-radius:999px; background:var(--surface); color:var(--text-3); font-size:15px; }
+.sx-compose-kinds{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.sx-kind{ display:flex; align-items:center; justify-content:center; gap:6px; height:40px; border-radius:14px; background:var(--surface); color:var(--ink); font-size:14px; font-weight:500; }
+.sx-quote-prompt{ display:flex; align-items:center; gap:14px; padding:16px; border-radius:22px; background:var(--tint-amber); color:var(--ink); }
+.sx-quote-prompt > span{ display:flex; flex-direction:column; gap:2px; }
+.sx-quote-prompt-h{ font-size:15px; font-weight:600; line-height:20px; }
+.sx-quote-prompt-s{ font-size:13px; line-height:18px; color:var(--text-2); }
+.sx-compose ~ .sx-empty .sx-empty-mylo, .sx-quote-prompt ~ .sx-empty .sx-empty-mylo, .r-friends ~ .sx-empty .sx-empty-mylo{ width:84px; height:auto; }
+.sx-matches{ display:flex; flex-direction:column; }
+.sx-matches .sx-result + .sx-result{ border-top:1px solid var(--line); }
+.sx-result-text{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.sx-result-text > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sx-matches{ margin-top:-8px; border:1px solid var(--line); border-radius:16px; padding:0 12px; }
+.sx-matches .sx-result{ margin-top:0; border:0; border-radius:0; padding:10px 0; }

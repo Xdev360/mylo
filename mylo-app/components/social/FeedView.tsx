@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { StoryRail } from './Stories';
+import FriendsCard from '@/components/rooms/FriendsCard';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PostCard from './PostCard';
@@ -31,10 +32,7 @@ function EmptyFeed({ tab, any }: { tab: Tab; any: boolean }) {
           : friends ? 'Posts from your friends show here. Add a few to get started.'
           : 'Your friends have not posted yet. Add a few, or be the first one.'}
       </p>
-      {!quotes && <Link href="/friends/add" className="btn-primary sx-empty-btn"><SIcon name="user-plus" />Find friends</Link>}
-      {quotes
-        ? <Link href="/feed/new?kind=quote" className="btn-primary sx-empty-btn"><SIcon name="quote" />Share a quote</Link>
-        : <Link href="/feed/new" className="sx-btn-soft sx-empty-btn"><SIcon name="pencil" />Write a thought</Link>}
+      {!quotes && !friends && <Link href="/friends/add" className="btn-primary sx-empty-btn"><SIcon name="user-plus" />Find friends</Link>}
     </section>
   );
 }
@@ -192,22 +190,34 @@ export default function FeedView() {
       {!hydrated ? null : <>
         {posting && <Posting post={posting} onDone={postingDone} leaving={landed === posting.id} />}
 
+        {tab === 'For you' && (
+          <div className="sx-compose">
+            <div className="sx-compose-top">
+              <Avatar name={me.name} size={36} me />
+              <Link href="/feed/new" className="sx-compose-text">Share something with your friends</Link>
+            </div>
+            <div className="sx-compose-kinds">
+              <Link href="/feed/new" className="sx-kind"><SIcon name="pencil" size={18} />Thought</Link>
+              <Link href="/feed/new?kind=quote" className="sx-kind"><SIcon name="quote" size={18} />Quote</Link>
+              <Link href="/feed/new?kind=photo" className="sx-kind"><SIcon name="photo" size={18} />Photo</Link>
+            </div>
+          </div>
+        )}
+
+        {tab === 'Quotes' && (
+          <Link href="/feed/new?kind=quote" className="sx-quote-prompt">
+            <SIcon name="quote" size={22} />
+            <span><span className="sx-quote-prompt-h">Share a line that stuck with you</span><span className="sx-quote-prompt-s">It shows as a card your friends can save</span></span>
+          </Link>
+        )}
+
+        {tab === 'Friends' && <FriendsCard />}
+
         {tab === 'Thoughts' && (
           <div className="sx-prompt">
             <Avatar name={me.name} size={32} me />
             <Link href="/feed/new" className="sx-prompt-text">What is on your mind?</Link>
             <Link href="/feed/new?kind=photo" className="sx-prompt-photo" aria-label="New photo post"><SIcon name="photo" size={24} /></Link>
-          </div>
-        )}
-
-        {tab === 'Friends' && friends.length > 0 && (
-          <div className="sx-friends-row" aria-label="Your friends">
-            {friends.map(f => (
-              <Link key={f.handle} href={`/u/${f.handle}`} className="sx-friend-dot">
-                <Avatar name={f.name} size={52} className={f.loved ? 'has-ring' : ''} />
-                <span className="t-caption c-2">{f.name}</span>
-              </Link>
-            ))}
           </div>
         )}
 

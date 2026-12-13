@@ -3,7 +3,6 @@
 import SharedGoals from './SharedGoals';
 import FriendsCard from './FriendsCard';
 import Link from 'next/link';
-import { StoryRail } from '@/components/social/Stories';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import Chat from './Chat';
@@ -99,8 +98,6 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
           <Link href={`/rooms/${room.id}`} className="round-btn" aria-label="Room settings"><RIcon name="settings" size={22} /></Link>
         </div>
       </header>
-      {/* Stories sit folded away; pull down at the top to open them, push up to fold them again. */}
-      <div className="r-stories"><StoryRail /></div>
       <div className="r-seg" role="tablist" aria-label="Room" style={{ '--i': ['Chat', 'Goals', 'People'].indexOf(tab), '--n': 3 } as React.CSSProperties}>
         {(['Chat', 'Goals', 'People'] as const).map(t => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => setTab(t)}>{t}</button>

@@ -12,7 +12,8 @@ import { useLocal } from '@/lib/local';
 import { onDay, useStore } from '@/lib/store';
 import { useStreak } from '@/lib/goals';
 import { dayLetter, greeting, iso, longDate, thisWeek, todayIso } from '@/lib/dates';
-import { KEYS, useLook, usePhoneIsDark, useTheme } from '@/lib/world';
+import { KEYS, useLook, usePhoneIsDark, useTheme, type ThemeChoice } from '@/lib/world';
+import { useTester } from '@/lib/apps';
 
 /* ── T3 App theme (879:192869) ─────────────────────────────────────────────
    Classic and Dark really switch the app: the choice is kept and stamped as
@@ -36,13 +37,15 @@ function AppThemeBody() {
   const phoneDark = usePhoneIsDark();
   const shown = theme === 'system' ? (phoneDark ? 'dark' : 'light') : theme;
   const [pick, setPick] = useState<string>(shown);
+  const [tester] = useTester();
   const t = APP_THEMES.find(x => x.id === pick) ?? APP_THEMES[0];
-  const locked = 'locked' in t ? t.locked : null;
+  // Testers can wear every theme now; everyone else unlocks them by level.
+  const locked = !tester && 'locked' in t ? t.locked : null;
   const inUse = !locked && theme !== 'system' && theme === t.id;
   const act = () => {
     if (locked) { if ('preview' in t) router.push(t.preview); return; }
     // The whole app changes colour as one fade rather than a snap.
-    morph(() => setTheme(t.id as 'light' | 'dark'));
+    morph(() => setTheme(t.id as ThemeChoice));
   };
   return (
     <>
@@ -59,7 +62,7 @@ function AppThemeBody() {
         {APP_THEMES.map(x => (
           <button key={x.id} type="button" role="radio" aria-checked={pick === x.id} className={`w-theme${pick === x.id ? ' is-on' : ''}`} onClick={() => setPick(x.id)}>
             <span className="w-theme-art"><img src={`/figma/world/theme/app-${x.art}.svg`} alt="" /></span>
-            <span className="w-theme-label"><span className="t-body">{x.label}</span>{'locked' in x && <Icon name={wi('crown')} size={18} className="w-purple" />}</span>
+            <span className="w-theme-label"><span className="t-body">{x.label}</span>{'locked' in x && !tester && <Icon name={wi('crown')} size={18} className="w-purple" />}</span>
           </button>
         ))}
       </div>

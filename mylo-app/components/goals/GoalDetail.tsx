@@ -51,6 +51,8 @@ function Ring({ done, total }: { done: number; total: number }) {
   );
 }
 
+const shortDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
 export default function GoalDetail() {
   const { id } = useParams<{ id: string }>();
   const ready = useHydrated();
@@ -137,8 +139,8 @@ export default function GoalDetail() {
           </div>
         </>}
         <div className="g-actions">
-          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} onClick={() => mark(g)}>
-            <Icon name={isDone ? 'goals/check-bold-16' : 'plus-20'} size={20} />{isDone ? 'Done' : 'Mark done'}
+          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} disabled={!isDone && g.date > todayIso()} onClick={() => mark(g)}>
+            <Icon name={isDone ? 'goals/check-bold-16' : 'plus-20'} size={20} />{isDone ? 'Done' : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}
           </button>
           <button type="button" className="g-icon-44" aria-label="Remind me" aria-pressed={!!g.remind} onClick={() => patch(g.id, { remind: !g.remind })}><Icon name="bell" size={20} /></button>
         </div>
@@ -158,7 +160,7 @@ export default function GoalDetail() {
           <Link href={`/goals/new?edit=${g.id}`} className="g-btn-2"><Icon name="goals/pencil-fill" size={18} />Edit</Link>
           {g.repeat === 'once'
             ? <button type="button" className="desk-new" onClick={() => addRef.current?.focus()}><Icon name="plus-18" size={18} />Add task</button>
-            : <button type="button" className="desk-new" aria-pressed={isDone} onClick={() => mark(g)}><Icon name={isDone ? 'check-14' : 'plus-18'} size={18} />{isDone ? 'Done' : 'Mark done'}</button>}
+            : <button type="button" className="desk-new" aria-pressed={isDone} disabled={!isDone && g.date > todayIso()} onClick={() => mark(g)}><Icon name={isDone ? 'check-14' : 'plus-18'} size={18} />{isDone ? 'Done' : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}</button>}
         </header>
         <div className="g-body">
           <div className="g-main">

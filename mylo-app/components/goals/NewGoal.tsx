@@ -17,7 +17,7 @@ import { SlidePill, useSlidePill } from '../SlidePill';
    ?repeat=daily opens on System, ?template=<id> fills one in, ?edit=<id>
    opens a goal filled in. Categories are yours to add to. */
 const SYSTEM_REPEATS: { id: Repeat; label: string }[] = [{ id: 'daily', label: 'Every day' }, { id: 'days', label: 'Some days' }];
-const TONES: Tone[] = ['green', 'amber', 'blue', 'red'];
+const TONES: Tone[] = ['green', 'amber', 'blue', 'red', 'purple', 'pink', 'teal', 'orange', 'grey'];
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 

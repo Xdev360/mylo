@@ -6,6 +6,7 @@ import TaskSheet from './TaskSheet';
 import { Check, TICK_XP, XpPill, useBurst, useCelebrate } from './Tick';
 import { useStore } from '@/lib/store';
 import { dayThings, useMeta, type DayThing } from '@/lib/goals';
+import { todayIso } from '@/lib/dates';
 
 /* What is on a day lives in lib/goals (dayThings), so Today, the calendar,
    the moments and N7 all count the same things. One row each, as the
@@ -26,6 +27,9 @@ export function useToggleThing(day: string) {
 
 export default function DayItems({ day, things }: { day: string; things: DayThing[] }) {
   const tick = useToggleThing(day);
+  // A day that has not come yet can be planned, not ticked.
+  const later = day > todayIso();
+  const [note, setNote] = useState(false);
   const [burst, fire] = useBurst();
   const [open, setOpen] = useState<string | null>(null);
   return (
@@ -35,8 +39,9 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
         const key = `${t.id}:${day}`;
         return (
           <div key={key} className={`g-trow${t.done ? ' is-done' : ''}${burst === key ? ' is-burst' : ''}`}>
-            <button type="button" className="g-trow-check" aria-pressed={t.done} aria-label={`${t.done ? 'Undo' : 'Tick'} ${t.title}`}
-                    onClick={() => { tick(t); if (!t.done) fire(key); }}>
+            <button type="button" className={`g-trow-check${later && !t.done ? ' is-later' : ''}`} aria-pressed={t.done} aria-disabled={later && !t.done || undefined}
+                    aria-label={later && !t.done ? `${t.title}, opens on the day` : `${t.done ? 'Undo' : 'Tick'} ${t.title}`}
+                    onClick={() => { if (later && !t.done) { setNote(true); setTimeout(() => setNote(false), 2200); return; } tick(t); if (!t.done) fire(key); }}>
               <Check done={t.done} burst={burst === key} size={28} />
             </button>
             <button type="button" className="g-trow-body" onClick={() => setOpen(t.id)}>
@@ -54,6 +59,7 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
           </div>
         );
       })}
+      {note && <p className="g-later-note" role="status">You can tick this on the day</p>}
       <TaskSheet id={open} onClose={() => setOpen(null)} />
     </>
   );

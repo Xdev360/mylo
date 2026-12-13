@@ -3,7 +3,7 @@ import { addDays, iso, todayIso } from './dates';
 /* "Gym tomorrow at 7pm with Tobi for an hour" → the details D1 shows as
    chips. Mylo AI will do this on the server; until then this reads the plain
    cases on the device, and anything it cannot read stays in the title. */
-export type Tone = 'blue' | 'green' | 'amber' | 'red';
+export type Tone = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'pink' | 'teal' | 'orange' | 'grey';
 export type Parsed = { title: string; date: string; time?: string; minutes?: number; with?: string; tag?: { label: string; tone: Tone } };
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];

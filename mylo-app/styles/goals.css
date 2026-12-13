@@ -316,7 +316,7 @@ body:has(.g-form) .tabbar{ display:none; }
 .g-tpl-dot{ width:8px; height:8px; border-radius:50%; margin-bottom:4px; }
 .g-tpl-title{ font-size:15px; font-weight:600; line-height:1.25; color:var(--ink); }
 .g-tpl-note{ font-size:13px; font-weight:500; line-height:1.3; color:var(--text-2); }
-.g-tones{ display:flex; gap:12px; }
+.g-tones{ display:flex; flex-wrap:wrap; gap:12px; }
 .g-tone{ display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:2px solid transparent; }
 .g-tone > span{ width:16px; height:16px; border-radius:50%; background:currentColor; }
 .g-tone[aria-checked="true"]{ border-color:var(--ink); }
@@ -843,3 +843,5 @@ span.jx-tag{ min-height:32px; cursor:default; }
 .mx-input{ width:100%; height:52px; padding:0 16px; border-radius:16px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-size:16px; font-weight:500; outline:none; }
 .mx-input:focus{ border-color:var(--text-3); }
 .mx-del{ color:var(--red); }
+.g-trow-check.is-later{ opacity:.4; }
+.g-later-note{ margin:6px 0 0; font-size:13px; line-height:18px; color:var(--text-2); text-align:center; }

@@ -2,6 +2,8 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePeopleSearch } from '@/lib/people-search';
 import Sheet from '@/components/Sheet';
 import { qr } from './qr';
 import { Avatar, SIcon, useToast } from './ui';
@@ -73,7 +75,7 @@ export default function AddFriend() {
   const params = useSearchParams();
   const hydrated = useHydrated();
   const me = useMe();
-  const [friends, setFriends] = useFriends();
+  const [friends] = useFriends();
   const [blocked, setBlocked] = useBlocked();
   const [q, setQ] = useState(() => cleanHandle(params.get('u') ?? ''));
   const [scan, setScan] = useState(false);
@@ -85,6 +87,18 @@ export default function AddFriend() {
   const sent = requests.some(r => r.handle === handle && !r.incoming);
   const self = handle === me.handle;
 
+  const matches = usePeopleSearch(handle);
+  const [added, setAdded] = useState<string[]>([]);
+  const addHandle = async (h: string) => {
+    if (busy) return;
+    setBusy(true);
+    const r = await requestFriend(h);
+    setBusy(false);
+    if (r === 'pending') { setAdded(a => [...a, h]); toast(`Request sent to @${h}`); }
+    else if (r === 'friends') toast(`You and @${h} are friends`, { href: '/friends', action: 'View' });
+    else if (r === 'blocked') toast('You can not add this person');
+    else if (r === 'error') toast('Sign in to add friends');
+  };
   const add = async () => {
     if (!handle || already || sent || self || busy) return;
     if (blocked.includes(handle)) setBlocked(b => b.filter(h => h !== handle));
@@ -111,11 +125,27 @@ export default function AddFriend() {
         <label className="sr-only" htmlFor="sx-user">Search by username</label>
         <input id="sx-user" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
       </form>
-      {hydrated && handle && (
+      {hydrated && handle && matches && matches.length > 0 && (
+        <div className="sx-matches">
+          {matches.map(m => {
+            const isFriend = m.tie === 'friends' || friends.some(f => f.handle === m.username);
+            const isSent = m.tie === 'sent' || requests.some(r => r.handle === m.username && !r.incoming) || added.includes(m.username);
+            return (
+              <div key={m.id} className="sx-result">
+                <Avatar name={m.name} size={40} />
+                <Link href={`/u/${m.username}`} className="sx-result-text"><span className="t-title-s">{m.name}</span><span className="t-caption c-2">@{m.username}</span></Link>
+                <button type="button" className="sx-pill" aria-checked={isFriend || isSent} role="switch" disabled={isFriend || isSent || busy}
+                        onClick={() => addHandle(m.username)}>{isFriend ? 'Friends' : isSent ? 'Sent' : m.tie === 'incoming' ? 'Accept' : 'Add'}</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {hydrated && handle && matches && matches.length === 0 && (
         <div className="sx-result">
           <Avatar name={handle} size={40} />
           <span className="sx-result-text t-title-s">@{handle}</span>
-          <button type="button" className="sx-pill" aria-checked={already || sent} role="switch" disabled={already || sent || self || busy} onClick={add}>{self ? 'You' : already ? 'Friends' : sent ? 'Sent' : busy ? 'Adding' : 'Add'}</button>
+          <button type="button" className="sx-pill" aria-checked={already || sent} role="switch" disabled={already || sent || self || busy} onClick={add}>{self ? 'You' : already ? 'Friends' : sent ? 'Sent' : busy ? 'Adding' : 'Try'}</button>
         </div>
       )}
 

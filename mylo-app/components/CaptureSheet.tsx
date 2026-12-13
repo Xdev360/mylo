@@ -115,8 +115,13 @@ export default function CaptureSheet() {
               <button key={t.kind} type="button" role="radio" aria-checked={kind === t.kind}
                       className={`type${kind === t.kind ? ' is-on' : ''}`}
                       onClick={() => {
-                        // A goal has its own screen (D3) with steps and repeats.
-                        if (t.kind === 'goal') { closeCapture(); stampNav('push'); router.push(`/goals/new${text.trim() ? `?title=${encodeURIComponent(p.title)}` : ''}`); return; }
+                        // A goal and a system each have their own screen: steps, repeats, templates, categories.
+                        if (t.kind === 'goal' || t.kind === 'system') {
+                          const qs = new URLSearchParams();
+                          if (t.kind === 'system') qs.set('repeat', 'daily');
+                          if (text.trim()) qs.set('title', p.title);
+                          closeCapture(); stampNav('push'); router.push(`/goals/new${qs.toString() ? `?${qs}` : ''}`); return;
+                        }
                         setKind(k => k === t.kind ? 'task' : t.kind);
                       }}>
                 <Icon name={t.icon} />

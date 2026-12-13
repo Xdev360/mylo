@@ -3,12 +3,14 @@
 import Icon from '@/components/Icon';
 import { BackBtn } from './bits';
 import { APP_ICONS, LEVELS, useRewards } from '@/lib/rewards';
+import { useTester } from '@/lib/apps';
 
 /* XT2 · App icon (797:91013): pick how Mylo looks on the home screen; new
    ones unlock with levels. The choice is kept; the installed icon follows it
    once the app can set its own icon (a PWA's icon comes from its manifest). */
 export default function AppIconView() {
   const r = useRewards();
+  const [tester] = useTester();
   if (!r.ready) return <main className="screen" aria-busy="true" />;
   const lvl = r.level.index;
   return (
@@ -20,9 +22,9 @@ export default function AppIconView() {
       </div>
       <div className="rw-icons" role="radiogroup" aria-label="App icon">
         {APP_ICONS.map(ic => {
-          const open = lvl >= ic.level;
+          const open = tester || lvl >= ic.level;
           const on = r.state.appIcon === ic.id;
-          const sub = ic.level === 0 ? 'Default' : open ? `Unlocked at ${LEVELS[ic.level].name}` : `Unlocks at ${LEVELS[ic.level].name}`;
+          const sub = ic.level === 0 ? 'Default' : tester && lvl < ic.level ? 'Open for testers' : open ? `Unlocked at ${LEVELS[ic.level].name}` : `Unlocks at ${LEVELS[ic.level].name}`;
           return (
             <button key={ic.id} type="button" role="radio" aria-checked={on} disabled={!open}
                     className={`rw-icon-opt${on ? ' is-on' : ''}`} onClick={() => r.setAppIcon(ic.id)}>

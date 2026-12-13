@@ -198,7 +198,12 @@ export const TONE = {
   green: { tint: 'var(--tint-green)', ink: 'var(--green)' },
   amber: { tint: 'var(--tint-amber)', ink: 'var(--amber)' },
   blue: { tint: 'var(--tint-blue)', ink: 'var(--blue)' },
-  red: { tint: 'var(--tint-red)', ink: 'var(--red)' }
+  red: { tint: 'var(--tint-red)', ink: 'var(--red)' },
+  purple: { tint: 'color-mix(in srgb, #7C5CFA 14%, var(--bg))', ink: '#7C5CFA' },
+  pink: { tint: 'color-mix(in srgb, #E64980 14%, var(--bg))', ink: '#E64980' },
+  teal: { tint: 'color-mix(in srgb, #12A594 14%, var(--bg))', ink: '#12A594' },
+  orange: { tint: 'color-mix(in srgb, #F76707 14%, var(--bg))', ink: '#F76707' },
+  grey: { tint: 'var(--surface-2)', ink: 'var(--text-2)' }
 } as const;
 export const TYPES: Tag[] = [
   { label: 'Health', tone: 'green' }, { label: 'Mind', tone: 'amber' },
@@ -243,7 +248,9 @@ export const templateOf = (id: string | null) => TEMPLATES.find(t => t.id === id
 
 export const BOARD: Record<Tone, string> = {
   green: '/figma/goals/board-gym.svg', amber: '/figma/goals/board-reading.svg',
-  blue: '/figma/goals/board-shipping.svg', red: '/figma/goals/board-shipping.svg'
+  blue: '/figma/goals/board-shipping.svg', red: '/figma/goals/board-shipping.svg',
+  purple: '/figma/goals/board-reading.svg', pink: '/figma/goals/board-reading.svg', teal: '/figma/goals/board-gym.svg',
+  orange: '/figma/goals/board-gym.svg', grey: '/figma/goals/board-shipping.svg'
 };
 
 export const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Math.random()).slice(2));

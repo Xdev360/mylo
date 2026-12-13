@@ -1,4 +1,5 @@
 'use client';
+import { useTester } from '@/lib/apps';
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -108,6 +109,7 @@ type Gesture = {
 };
 
 function Editor({ initial, onCancel, onSave }: { initial: RoomState; onCancel: () => void; onSave: (r: RoomState) => void }) {
+  const [tester] = useTester();
   const [draft, setDraftState] = useState<RoomState>(() => readDraft<RoomState>(ROOM_DRAFT) ?? initial);
   const [cat, setCat] = useState<Category>('walls');
   const [sel, setSel] = useState<string | null>(null);
@@ -236,7 +238,7 @@ function Editor({ initial, onCancel, onSave }: { initial: RoomState; onCancel: (
   }
 
   function choose(o: Option) {
-    if (o.locked) { setLocked(o); return; }
+    if (o.locked && !tester) { setLocked(o); return; }
     if (cat === 'decor') {
       const kind = o.id as DecorKind;
       /* A new piece arrives selected, ready to place (P18). */
@@ -300,13 +302,13 @@ function Editor({ initial, onCancel, onSave }: { initial: RoomState; onCancel: (
             {C.options.map(o => {
               const on = isOn(o);
               return (
-                <button key={o.id} type="button" className={`pf-opt${on ? ' is-on' : ''}${o.locked ? ' is-locked' : ''}`} aria-pressed={o.locked ? undefined : on} onClick={() => choose(o)}>
+                <button key={o.id} type="button" className={`pf-opt${on ? ' is-on' : ''}${o.locked && !tester ? ' is-locked' : ''}`} aria-pressed={o.locked && !tester ? undefined : on} onClick={() => choose(o)}>
                   <span className="pf-opt-thumb">
                     <Room room={preview(o)} H={TH} F={TF} layers={layersFor(cat, o.id as DecorKind)} />
-                    {o.locked && <><span className="pf-veil" /><span className="pf-lock"><Icon name="profile/lock" size={14} /></span></>}
+                    {o.locked && !tester && <><span className="pf-veil" /><span className="pf-lock"><Icon name="profile/lock" size={14} /></span></>}
                     <span className="pf-opt-check" aria-hidden><Icon name="check" size={14} /></span>
                   </span>
-                  <span className={o.locked ? 'pf-opt-from' : 'pf-opt-label'}>{o.locked ? o.locked.from : o.label}</span>
+                  <span className={o.locked && !tester ? 'pf-opt-from' : 'pf-opt-label'}>{o.locked && !tester ? o.locked.from : o.label}</span>
                 </button>
               );
             })}
