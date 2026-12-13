@@ -167,7 +167,7 @@ function Form({ initial, me }: { initial: Profile; me: ReturnType<typeof useProf
 
       <PhotoFlow open={photoOpen} onClose={() => setPhotoOpen(false)} hasPhoto={Boolean(p.photo) || p.myloLook}
                  onPhoto={async blob => { try { await savePhoto(blob); await save({ myloLook: false }); toast.show('Photo updated'); } catch (x) { toast.show(x instanceof Error ? x.message : 'Could not save that photo'); throw x; } }}
-                 onMylo={async () => { try { if (p.photo) await savePhoto(null); await save({ myloLook: true }); toast.show('Photo updated'); } catch { toast.show('Could not save that photo'); } }}
+                 onMylo={async () => { try { await save({ photo: 'mylo', myloLook: true }); toast.show('Photo updated'); } catch { toast.show('Could not save that photo'); } }}
                  onRemove={async () => { try { await save({ myloLook: false }); await savePhoto(null); toast.show('Photo removed'); } catch { toast.show('Could not remove that photo'); } }} />
       <Confirm open={discard} title="Discard your changes?" body="Your profile stays as it was." confirmLabel="Discard" cancelLabel="Keep editing"
                onCancel={() => setDiscard(false)} onConfirm={() => { writeDraft(DRAFT, null); setDiscard(false); out(); }} />

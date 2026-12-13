@@ -187,7 +187,7 @@ export function useProfile() {
    their profile arrives with the social tables. */
 export type FriendTie = 'friends' | 'sent' | 'incoming' | null;
 export function useFriend(username: string) {
-  const [state, setState] = useState<{ status: 'loading' | 'found' | 'missing'; profile?: Profile & { id: string; look?: Partial<Look> | null; visible: boolean; tie: FriendTie } }>({ status: 'loading' });
+  const [state, setState] = useState<{ status: 'loading' | 'found' | 'missing'; profile?: Profile & { id: string; look?: Partial<Look> | null; visible: boolean; tie: FriendTie; cover?: { room?: unknown; photo?: string | null } | null } }>({ status: 'loading' });
   useEffect(() => {
     let live = true;
     // public_profile works for anyone with the link, signed in or not.
@@ -196,8 +196,8 @@ export function useFriend(username: string) {
         if (!live) return;
         if (!data) setState({ status: 'missing' });
         else {
-          const d = data as Row & { look?: Partial<Look> | null; visible?: boolean | null; friend?: FriendTie };
-          setState({ status: 'found', profile: { ...EMPTY_PROFILE, ...fromRow(d), id: d.id, look: d.look ?? null, visible: d.visible !== false, tie: d.friend ?? null } });
+          const d = data as Row & { look?: Partial<Look> | null; visible?: boolean | null; friend?: FriendTie; cover?: { room?: unknown; photo?: string | null } | null };
+          setState({ status: 'found', profile: { ...EMPTY_PROFILE, ...fromRow(d), id: d.id, look: d.look ?? null, visible: d.visible !== false, tie: d.friend ?? null, cover: d.cover ?? null } });
         }
       }, () => { if (live) setState({ status: 'missing' }); });
     return () => { live = false; };

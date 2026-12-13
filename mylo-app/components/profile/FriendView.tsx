@@ -11,12 +11,12 @@ import { badgeHex, profileUrl, useFriend, useProfile } from '@/lib/profile';
 import { leave, usePeople } from '@/lib/system';
 import Room from './Room';
 import { Avatar, BareSheet, RoleTag, Seal, SheetRow, Tabs, copyText, useTabMotion, useToast } from './bits';
-import { ProfileLoading, Stats, useRoom } from './ProfileView';
+import { ProfileLoading, Stats, useCoverPhoto, useRoom } from './ProfileView';
 import Mylo from '../world/Mylo';
 import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
 import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import { useStreak } from '@/lib/goals';
-import { DEFAULT_ROOM } from './room-data';
+import { DEFAULT_ROOM, type RoomState } from './room-data';
 import { gate, useTester } from '@/lib/apps';
 import { requestFriend, respondFriend } from '@/lib/social-sync';
 import { sendDare as sendDareTo } from '@/lib/dares';
@@ -52,6 +52,7 @@ export default function FriendView({ username }: { username: string }) {
   const [proof, setProof] = useState(true);
   const toast = useToast();
   const [myRoom] = useRoom();
+  const [myCover] = useCoverPhoto();
   const [myLook] = useLook();
   const rw = useRewards();
   const xp = useXp();
@@ -122,6 +123,9 @@ export default function FriendView({ username }: { username: string }) {
   }
 
   const look: Look = { ...DEFAULT_LOOK, ...(isMe ? myLook : f.look ?? {}), shine: false };
+  // Their cover, as they set it on their own profile: a photo, or their room.
+  const coverPhoto = isMe ? myCover : f.cover?.photo ?? null;
+  const theirRoom: RoomState = f.cover?.room && typeof f.cover.room === 'object' ? { ...DEFAULT_ROOM, ...(f.cover.room as Partial<RoomState>) } : DEFAULT_ROOM;
   // In the preview, what friends see is your own room, look, cards, badges and pets.
   const cards = isMe ? rw.owned.slice(0, 5) : [];
   const badges = isMe ? rw.badges.filter(b => b.earned) : [];
@@ -131,16 +135,20 @@ export default function FriendView({ username }: { username: string }) {
 
   return (
     <main className={`screen pf-screen on-desk pf-friend${isMe ? ' is-preview' : ''}`}>
-      <div className="pf-cover" aria-hidden>
-        <Room room={isMe ? myRoom : DEFAULT_ROOM} H={210} F={150} className="pf-cover-room" />
-        <Mylo look={look} shadow={false} className="pf-cover-mylo" />
-      </div>
+      {coverPhoto ? (
+        <div className="pf-cover" aria-hidden><img className="pf-cover-img" src={coverPhoto} alt="" /></div>
+      ) : (
+        <div className="pf-cover" aria-hidden>
+          <Room room={isMe ? myRoom : theirRoom} H={210} F={150} className="pf-cover-room" />
+          <Mylo look={look} shadow={false} className="pf-cover-mylo" />
+        </div>
+      )}
       <div className="pf-cover-top">
         <button type="button" className="back-btn" aria-label="Back" onClick={back}><Icon name="chevron-right" size={20} className="flip" /></button>
         {!isMe && <button type="button" className="pf-round" aria-label={`${first}, more`} onClick={() => setMenu(true)}><Icon name="profile/more" size={24} /></button>}
       </div>
       <div className="pf-photo">
-        <Avatar photo={f.photo} name={name} size={96} mode="initial" className="pf-photo-ring" />
+        <Avatar photo={f.photo} look={f.look} name={name} size={96} mode="initial" className="pf-photo-ring" />
       </div>
 
       <section className="pf-id">

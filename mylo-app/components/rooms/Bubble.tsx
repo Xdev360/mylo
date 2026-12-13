@@ -184,7 +184,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   return (
     <div id={still ? undefined : `m-${m.id}`} className={`r-msg${mine ? ' is-mine' : ''}${desk ? ' is-desk' : ''}${flash ? ' is-flash' : ''}${born ? ` is-in-${born}` : ''}${m.pending ? ' is-pending' : ''}`}
          style={{ '--mine': room.colour, '--mine-ink': room.colour === 'var(--primary)' ? 'var(--on-primary)' : '#fff' } as React.CSSProperties}>
-      {desk && !mine && who(<Avatar name={m.authorName} size={28} />, 'r-face-link')}
+      {!mine && (desk || room.members.length > 2) && who(<Avatar name={m.authorName} size={28} id={m.authorId} />, 'r-face-link')}
       <div className="r-msg-col">
         <div ref={el} className="r-hold" {...hold}>{body}</div>
         {reactions.length > 0 && (

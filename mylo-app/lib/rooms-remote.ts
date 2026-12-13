@@ -43,7 +43,7 @@ type RoomRow = {
   discoverable?: boolean | null; blurb?: string | null; category?: string | null; open_slots?: number | null;
 };
 type MemberRow = { room_id: string; user_id: string; role: string | null; joined_at: string | null; archived_at: string | null };
-type Profile = { id: string; username?: string | null; display_name?: string | null; character?: string | null };
+type Profile = { id: string; username?: string | null; display_name?: string | null; character?: string | null; avatar_url?: string | null; look?: Record<string, unknown> | null };
 type Peek = { id: string; title?: string | null; blurb?: string | null; category?: string | null; avatar_url?: string | null; member_count?: number | null; faces?: string[] | null; open_slots?: number | null; created_at?: string | null; code?: string };
 type Prefs = { colour?: string; wallpaper?: WallpaperId | null; notify?: Notify; readReceipts?: boolean; pinned?: string[] };
 
@@ -141,6 +141,11 @@ const pl = (r: { payload?: unknown } | null | undefined): Json => {
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const asId = (id: string) => (id === uid ? ME : id);
 const toId = (id: string) => (id === ME ? uid ?? id : id);
+/* Someone's picture: their photo, 'mylo' for their Mylo look, or nothing. */
+export function faceOf(id: string): { photo: string | null; look: Record<string, unknown> | null } {
+  const p = profiles.get(id === ME ? uid ?? '' : id);
+  return { photo: p?.avatar_url ?? null, look: p?.look ?? null };
+}
 const nameOf = (id: string) => { const p = profiles.get(id); return p?.display_name || p?.username || 'Someone'; };
 const roleOf = (r: string | null | undefined): Role => (r === 'owner' || r === 'admin' ? r : 'member');
 const byTime = (a: { created_at: string }, b: { created_at: string }) => Date.parse(a.created_at) - Date.parse(b.created_at);
@@ -388,7 +393,7 @@ export function reload() { if (uid) { setStatus({ status: 'loading', error: null
 async function loadProfiles(ids: string[]) {
   const need = [...new Set(ids)].filter(id => id && !profiles.has(id));
   if (!need.length) return;
-  const { data } = await sb().from('profiles').select('id, username, display_name, character').in('id', need);
+  const { data } = await sb().from('profiles').select('id, username, display_name, character, avatar_url, look').in('id', need);
   for (const p of (data ?? []) as Profile[]) profiles.set(p.id, p);
 }
 

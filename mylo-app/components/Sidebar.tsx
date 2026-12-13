@@ -1,4 +1,6 @@
 'use client';
+import MyloFace from './world/MyloFace';
+import { useLook } from '@/lib/world';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -77,6 +79,8 @@ export default function Sidebar() {
    on navy; the Mylo picture until there is a name. */
 export function Me({ photo, name, size }: { photo: string | null; name: string | null; size: number }) {
   const initial = (name?.trim()[0] ?? '').toUpperCase();
+  const [look] = useLook();
+  if (photo === 'mylo') return <span className="me-av is-mylo" style={{ width: size, height: size }}><MyloFace look={look} /></span>;
   if (photo) return <img className="me-av" src={photo} alt="" width={size} height={size} />;
   if (!initial) return <img className="me-av" src="/brand/mylo-logo-96.webp" alt="" width={size} height={size} />;
   return <span className="me-av is-initial" style={{ width: size, height: size }}>{initial}</span>;

@@ -277,7 +277,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         <Icon name="chevron-right" size={20} className="flip" />
       </button>
       <Link href={`/chats/${room.id}/settings`} className="r-chat-title">
-        <RoomBadge room={room} />
+        {room.privateWith ? <Avatar name={room.name} size={40} id={room.privateWith} /> : <RoomBadge room={room} />}
         <span className="r-chat-text"><span className="r-chat-name">{room.name}</span><span className="r-chat-sub">{people(room)}</span></span>
       </Link>
       <button type="button" className="r-head-icon" aria-label="Call" aria-disabled="true" title="Calls come later"><RIcon name="phone" size={24} /></button>

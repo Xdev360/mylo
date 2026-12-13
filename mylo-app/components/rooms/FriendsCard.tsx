@@ -79,7 +79,7 @@ export default function FriendsCard() {
       {found === 'none' && <p className="t-caption c-3 r-friend-note">No one matches @{cleanUsername(q)}</p>}
       {list.map(f => (
         <div key={f.id} className="r-friend-row">
-          <Avatar name={f.name} size={40} />
+          <Avatar name={f.name} size={40} id={f.id} />
           <Link href={`/u/${f.username}`} className="r-friend-text"><span className="r-chatrow-name">{f.name}</span><span className="r-chatrow-last">@{f.username}</span></Link>
           {f.tie === 'friends'
             ? <button type="button" className="r-pill is-ink" onClick={() => message(f.id)} disabled={busy === f.id}><RIcon name="chat-20" size={16} />Message</button>
@@ -94,7 +94,7 @@ export default function FriendsCard() {
         <h3 className="t-caption c-2 r-friends-sub">Asked to be your friend</h3>
         {incoming.map(r => (
           <div key={r.id} className="r-friend-row">
-            <Avatar name={r.name} size={40} />
+            <Avatar name={r.name} size={40} id={r.id} />
             <Link href={`/u/${r.handle}`} className="r-friend-text"><span className="r-chatrow-name">{r.name}</span><span className="r-chatrow-last">@{r.handle}</span></Link>
             <button type="button" className="r-pill is-quiet" onClick={() => answer(r.id, false)} disabled={busy === r.id}>Decline</button>
             <button type="button" className="r-pill is-ink" onClick={() => answer(r.id, true)} disabled={busy === r.id}>Accept</button>
@@ -106,7 +106,7 @@ export default function FriendsCard() {
         <h3 className="t-caption c-2 r-friends-sub">Message a friend privately</h3>
         {friends.map(fr => (
           <div key={fr.handle} className="r-friend-row">
-            <Avatar name={fr.name} size={40} />
+            <Avatar name={fr.name} size={40} id={fr.id} />
             <Link href={`/u/${fr.handle}`} className="r-friend-text"><span className="r-chatrow-name">{fr.name}</span><span className="r-chatrow-last">@{fr.handle}</span></Link>
             {fr.id && <button type="button" className="r-pill is-ink" onClick={() => message(fr.id!)} disabled={busy === fr.id}><RIcon name="chat-20" size={16} />Message</button>}
           </div>

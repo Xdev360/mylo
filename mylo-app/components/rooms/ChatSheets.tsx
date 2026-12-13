@@ -301,7 +301,7 @@ export function OnceViewer({ m, onClose }: { m: Message; onClose: () => void }) 
   return (
     <div ref={root} className="r-full r-once-view" role="dialog" aria-modal="true" aria-label="View once photo">
       <header className="r-viewer-top">
-        <Avatar name={m.authorName} size={40} ring />
+        <Avatar name={m.authorName} size={40} ring id={m.authorId} />
         <span className="r-viewer-who"><span className="r-viewer-name">{m.authorName}</span><span className="r-viewer-sub">View once  ·  just now</span></span>
         <button type="button" className="r-viewer-btn" aria-label="Close" onClick={() => leave(onClose)}><RIcon name="close-np" size={20} /></button>
       </header>
@@ -390,7 +390,7 @@ export function ImageViewer({ m, from, onClose, onCheer, onReply }: { m: Message
       <div ref={bg} className="r-viewer-bg" style={dy ? { opacity: Math.max(0.2, 1 - dy / 400) } : undefined} />
       <header className="r-viewer-top">
         <button type="button" className="r-viewer-btn" aria-label="Close" onClick={close}><img src="/figma/rooms/v-close.svg" alt="" width={19} height={19} /></button>
-        <Avatar name={m.authorName} size={36} me={m.authorId === ME} ring />
+        <Avatar name={m.authorName} size={36} me={m.authorId === ME} ring id={m.authorId} />
         <span className="r-viewer-who"><span className="r-viewer-name">{m.authorId === ME ? 'You' : m.authorName}</span><span className="r-viewer-sub">{[when, m.photo?.caption].filter(Boolean).join(' · ')}</span></span>
         <a className="r-viewer-btn" aria-label="Download" href={m.photo!.src} download={`mylo-${m.id}.jpg`}><img src="/figma/rooms/v-download.svg" alt="" width={19} height={19} /></a>
       </header>

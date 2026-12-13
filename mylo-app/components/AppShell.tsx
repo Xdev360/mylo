@@ -19,6 +19,7 @@ import { PushKeeper } from '@/lib/push';
 import PullRefresh from './system/PullRefresh';
 import Notifier from './system/Notifier';
 import UsernameGate from './system/UsernameGate';
+import CoverSync from './system/CoverSync';
 import { TickProvider } from './goals/Tick';
 
 /* Every screen sits in here: the sidebar on a wide screen, the tab bar on a
@@ -42,6 +43,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <PullRefresh />
         <Notifier />
         <UsernameGate />
+        <CoverSync />
         <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">
           <Sidebar />

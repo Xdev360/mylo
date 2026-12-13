@@ -755,3 +755,7 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 }
 .bell-btn{ position:relative; }
 .bell-dot{ position:absolute; top:7px; right:8px; width:9px; height:9px; border-radius:50%; background:var(--red); box-shadow:0 0 0 2px var(--bg); }
+
+/* A Mylo used as a profile picture (components/world/MyloFace.tsx). */
+.mylo-face-pic{ position:absolute; inset:0; display:block; overflow:hidden; border-radius:inherit; background-size:cover; background-position:center; }
+.mylo-face-pic-mylo{ position:absolute; width:104%; left:-2%; top:-24%; }

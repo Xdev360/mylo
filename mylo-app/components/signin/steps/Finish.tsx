@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
 import { authMessage, blobToDataUrl, dataUrlToBlob, setNext, signInWithProvider, squareJpeg, stepPath, uploadAvatar, useProvider } from '@/lib/signin';
 import { useStore } from '@/lib/store';
 import { useFoot, type StepProps } from '../OnboardingFlow';
@@ -78,7 +79,7 @@ export function Photo({ ob, update, next }: StepProps) {
   };
   useFoot({
     label: 'Continue', busy, onClick: () => finish(photo),
-    note: `Or use ${ob.myloName} as your photo`, onNote: () => { update({ photo: 'mylo' }); finish(null); }
+    note: `Or use ${ob.myloName} as your photo`, onNote: () => { update({ photo: 'mylo' }); if (user) void supabase().from('profiles').update({ avatar_url: 'mylo' }).eq('id', user.id); finish(null); }
   });
 
   return (

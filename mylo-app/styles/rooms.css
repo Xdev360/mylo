@@ -835,3 +835,5 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-game-result.is-won .r-game-result-h{ color:#B7791F; }
 .r-game-result.is-lost .r-game-result-h{ color:var(--red); }
 .r-game-result-s{ font-size:12px; line-height:16px; color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.r-avatar.has-face{ position:relative; overflow:hidden; background:var(--surface-2); }
+.r-avatar.has-face > img{ width:100%; height:100%; object-fit:cover; }

@@ -51,7 +51,7 @@ async function drawCard(svg: SVGSVGElement, p: Profile, meta: string, link: stri
   ctx.beginPath(); ctx.arc(ax + ar, ay + ar, ar + 3, 0, Math.PI * 2); ctx.fillStyle = dark ? '#1F1F23' : '#FFFFFF'; ctx.fill();
   ctx.save(); ctx.beginPath(); ctx.arc(ax + ar, ay + ar, ar, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = dark ? '#2A2A2F' : '#EDEDF0'; ctx.fillRect(ax, ay, ar * 2, ar * 2);
-  const src = p.photo ?? (p.myloLook ? '/figma/profile/mylo-plain.svg' : null);
+  const src = p.photo && p.photo !== 'mylo' ? p.photo : (p.myloLook || p.photo === 'mylo' ? '/figma/profile/mylo-plain.svg' : null);
   if (src) {
     try {
       const im = await loadImg(src);

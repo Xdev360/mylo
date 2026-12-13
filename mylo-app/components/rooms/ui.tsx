@@ -1,4 +1,7 @@
 'use client';
+import MyloFace from '@/components/world/MyloFace';
+import { faceOf } from '@/lib/rooms-remote';
+import type { Look } from '@/lib/world';
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -6,7 +9,7 @@ import Icon from '../Icon';
 import Skeleton from '../system/Skeleton';
 import StatusScreen from '../system/StatusScreen';
 import { setNext } from '@/lib/signin';
-import { COVER_COLOURS, initial, sticker, tone, type Cover, type Member, type Room } from '@/lib/rooms';
+import { COVER_COLOURS, ME, initial, sticker, tone, type Cover, type Member, type Room } from '@/lib/rooms';
 
 /* Small pieces every rooms screen shares. */
 
@@ -18,8 +21,15 @@ export const ArtIcon = ({ name, size = 22 }: { name: string; size?: number }) =>
   <img src={`/figma/rooms/${name}.svg`} alt="" width={size} height={size} className="r-art-icon" />;
 
 /* A face we only know is there (a room seen from outside): a plain disc, not a "?". */
-export function Avatar({ name, size = 32, colour, ring = false, me = false }: { name: string; size?: number; colour?: string; ring?: boolean; me?: boolean }) {
+export function Avatar({ name, size = 32, colour, ring = false, me = false, id }: { name: string; size?: number; colour?: string; ring?: boolean; me?: boolean; id?: string }) {
   const blank = !name.trim();
+  // With an id: the person's own picture, a photo or their Mylo, when they set one.
+  const face = id || me ? faceOf(id ?? ME) : null;
+  if (face?.photo) return (
+    <span className={`avatar r-avatar has-face${ring ? ' is-ring' : ''}`} style={{ width: size, height: size }}>
+      {face.photo === 'mylo' ? <MyloFace look={face.look as Partial<Look> | null} /> : <img src={face.photo} alt="" />}
+    </span>
+  );
   return (
     <span className={`avatar r-avatar${ring ? ' is-ring' : ''}${blank ? ' is-blank' : ''}`}
           style={{ width: size, height: size, background: blank ? undefined : colour ?? (me ? '#2B3150' : tone(name)), fontSize: Math.round(size * 0.38) }}>
@@ -53,7 +63,7 @@ export function morphBack(roomId: string, chat: HTMLElement | null) {
 export function Avatars({ members, size = 24 }: { members: Member[]; size?: number }) {
   return (
     <span className="r-avatars">
-      {members.slice(0, 4).map(m => <Avatar key={m.id} name={m.name} size={size} me={m.id === 'me'} ring />)}
+      {members.slice(0, 4).map(m => <Avatar key={m.id} name={m.name} size={size} me={m.id === 'me'} ring id={m.id} />)}
     </span>
   );
 }

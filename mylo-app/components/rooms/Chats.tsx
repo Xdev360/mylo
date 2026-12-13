@@ -126,7 +126,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
           {room.members.length > 2 && others.map(m => {
             const pv = people.find(p => p.room.privateWith === m.id);
             const body = <>
-              <Avatar name={m.name} size={48} />
+              <Avatar name={m.name} size={48} id={m.id} />
               <span className="r-chatrow-text">
                 <span className="r-chatrow-name">{m.name}</span>
                 <span className="r-chatrow-last">{pv?.last ? preview(pv.last) : 'Private chat · say hi'}</span>
@@ -141,7 +141,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
           {/* Private chats with friends who are not in this room. */}
           {people.filter(p => p.room.privateWith && !room.members.some(m => m.id === p.room.privateWith)).map(({ room: pr, last: pl }) => (
             <Link key={pr.id} href={`/chats/${pr.id}`} className="r-chatrow">
-              <Avatar name={pr.name} size={48} />
+              <Avatar name={pr.name} size={48} id={pr.privateWith} />
               <span className="r-chatrow-text">
                 <span className="r-chatrow-name">{pr.name}</span>
                 <span className="r-chatrow-last">{pl ? preview(pl) : 'Private chat · say hi'}</span>
@@ -180,7 +180,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
           <h2 className="t-caption c-2 r-people-h">In this room · {room.members.length}</h2>
           <div className="card list">
             {room.members.map(m => {
-              const inner = <><Avatar name={m.name || 'You'} size={40} me={m.id === ME} /><span className="r-chatrow-text"><span className="r-chatrow-name">{m.id === ME ? 'You' : m.name}</span><span className="r-chatrow-last">{m.role === 'owner' ? 'Admin · made this room' : m.role === 'admin' ? 'Admin' : 'Member'}</span></span></>;
+              const inner = <><Avatar name={m.name || 'You'} size={40} me={m.id === ME} id={m.id} /><span className="r-chatrow-text"><span className="r-chatrow-name">{m.id === ME ? 'You' : m.name}</span><span className="r-chatrow-last">{m.role === 'owner' ? 'Admin · made this room' : m.role === 'admin' ? 'Admin' : 'Member'}</span></span></>;
               return m.username && m.id !== ME
                 ? <Link key={m.id} href={`/u/${m.username}`} className="r-chatrow">{inner}</Link>
                 : <div key={m.id} className="r-chatrow">{inner}</div>;
@@ -282,8 +282,8 @@ function Rail({ room }: { room: Room }) {
         {room.members.map(m => (
           <li key={m.id}>
             {m.username && m.id !== ME
-              ? <Link href={`/u/${m.username}`} className="r-rail-person"><Avatar name={m.name} size={28} /><span className="r-rail-name">{m.name}</span></Link>
-              : <><Avatar name={m.id === ME ? 'You' : m.name} size={28} me={m.id === ME} /><span className="r-rail-name">{m.id === ME ? 'You' : m.name}</span></>}
+              ? <Link href={`/u/${m.username}`} className="r-rail-person"><Avatar name={m.name} size={28} id={m.id} /><span className="r-rail-name">{m.name}</span></Link>
+              : <><Avatar name={m.id === ME ? 'You' : m.name} size={28} me={m.id === ME} id={m.id} /><span className="r-rail-name">{m.id === ME ? 'You' : m.name}</span></>}
             {m.id === ME && mine.length > 0 && <span className="r-rail-count">{done} of {mine.length}</span>}
           </li>
         ))}

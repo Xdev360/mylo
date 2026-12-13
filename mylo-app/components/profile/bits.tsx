@@ -1,4 +1,6 @@
 'use client';
+import MyloFace from '@/components/world/MyloFace';
+import { useLook, type Look } from '@/lib/world';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -9,16 +11,20 @@ import { useFlash } from '@/lib/system';
 
 /* The profile photo. With no photo: the person icon, as P3 draws it, or the
    initial on navy where the desktop and badge frames draw that. */
-export function Avatar({ photo, name, size, mode = 'icon', mylo = false, className = '' }: {
-  photo: string | null; name: string; size: number; mode?: 'icon' | 'initial'; mylo?: boolean; className?: string;
+/* `photo` 'mylo' (or `mylo` with no photo) shows the Mylo look, cropped on
+   the face: someone else's when `look` is given, else your own. */
+export function Avatar({ photo, name, size, mode = 'icon', mylo = false, look, className = '' }: {
+  photo: string | null; name: string; size: number; mode?: 'icon' | 'initial'; mylo?: boolean; look?: Partial<Look> | null; className?: string;
 }) {
   const initial = (name.trim()[0] ?? '').toUpperCase();
+  const [mine] = useLook();
+  const asMylo = photo === 'mylo' || (!photo && mylo);
   return (
-    <span className={`pf-avatar ${photo ? 'has-photo' : mylo ? 'is-mylo' : mode === 'initial' && initial ? 'is-initial' : 'is-empty'} ${className}`}
+    <span className={`pf-avatar ${asMylo ? 'is-mylo' : photo ? 'has-photo' : mode === 'initial' && initial ? 'is-initial' : 'is-empty'} ${className}`}
           style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}>
-      {photo
-        ? <img src={photo} alt="" />
-        : mylo ? <img src="/figma/profile/mylo-plain.svg" alt="" className="pf-avatar-mylo" />
+      {asMylo
+        ? <MyloFace look={look ?? mine} />
+        : photo ? <img src={photo} alt="" />
         : mode === 'initial' && initial ? initial : <Icon name="profile/user" size={Math.round(size * 0.42)} />}
     </span>
   );
