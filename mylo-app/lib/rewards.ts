@@ -344,7 +344,8 @@ export function useRewards() {
     const keys = Math.max(0, week.keysEarned + levelKeys - s.opened.length - s.keysSpent);
     const openedThisWeek = s.opened.find(o => o.week === week.monday) ?? null;
     const chestOpen = gate('chest', levelOf(xp).index, tester) === 'open'; // the chest opens at Kindle (spec 6)
-    const canOpen = chestOpen && week.isSunday && keys >= 1 && !openedThisWeek;
+    // Testers can open it any day without a key, to try it.
+    const canOpen = tester ? !openedThisWeek : chestOpen && week.isSunday && keys >= 1 && !openedThisWeek;
     const owned = CARDS.filter(c => (s.cards[c.id] ?? 0) > 0);
     const { best, reached } = runs(days);
     const doneGoals = items.filter(i => i.kind === 'goal' && i.done && i.doneAt).sort((a, b) => a.doneAt!.localeCompare(b.doneAt!));

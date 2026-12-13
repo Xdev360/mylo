@@ -21,17 +21,18 @@ type SetDraft = (f: (l: Look) => Look) => void;
 /* ── The panels both customisers share ─────────────────────────────────── */
 
 function ColourPanel({ look, set }: { look: Look; set: SetDraft }) {
+  const [tester] = useTester();
   const cur = COLOURS.find(c => c.id === look.colour) ?? COLOURS[0];
   return (
     <div className="w-panel">
       <div className="w-panel-head"><h2 className="t-title-s">Body colour</h2><span className="t-body-s c-2">{look.skin ? `${skinOf(look.skin)?.label} skin on` : cur.label}</span></div>
       <div className="w-swatches" role="radiogroup" aria-label="Body colour">
         {COLOURS.map(c => (
-          <button key={c.id} type="button" role="radio" aria-checked={look.colour === c.id} aria-disabled={c.locked || undefined}
-                  className={`w-swatch${look.colour === c.id ? ' is-on' : ''}${c.locked ? ' is-locked' : ''}`}
-                  onClick={() => !c.locked && set(l => ({ ...l, colour: c.id, skin: null, style: null }))}>
+          <button key={c.id} type="button" role="radio" aria-checked={look.colour === c.id} aria-disabled={(!tester && c.locked) || undefined}
+                  className={`w-swatch${look.colour === c.id ? ' is-on' : ''}${(!tester && c.locked) ? ' is-locked' : ''}`}
+                  onClick={() => !(!tester && c.locked) && set(l => ({ ...l, colour: c.id, skin: null, style: null }))}>
             <span className="w-swatch-ring"><span className="w-swatch-dot" style={{ background: `linear-gradient(180deg, ${c.body}, ${c.shade})` }} />
-              {c.locked && <span className="w-lock-badge"><Icon name={wi('lock')} size={12} /></span>}</span>
+              {(!tester && c.locked) && <span className="w-lock-badge"><Icon name={wi('lock')} size={12} /></span>}</span>
             <span className="t-caption">{c.label}</span>
           </button>
         ))}
@@ -155,6 +156,7 @@ function FacePanel({ look, set }: { look: Look; set: SetDraft }) {
 }
 
 function WearPanel({ look, set, kind }: { look: Look; set: SetDraft; kind: 'outfit' | 'extras' }) {
+  const [tester] = useTester();
   const list = kind === 'outfit' ? OUTFITS : EXTRAS;
   const on = (id: string | null) => (kind === 'outfit' ? look.outfit === id : id !== null && look.extras.includes(id));
   const pick = (id: string | null) => set(l => kind === 'outfit'
@@ -170,12 +172,12 @@ function WearPanel({ look, set, kind }: { look: Look; set: SetDraft; kind: 'outf
           const piece: Look = { ...look, face: 'smile', shine: false, style: null, outfit: kind === 'outfit' ? id : null, extras: kind === 'extras' && id ? [id] : [] };
           return (
             <button key={id ?? 'none'} type="button" role={kind === 'outfit' ? 'radio' : 'checkbox'} aria-checked={sel}
-                    aria-label={p?.label ?? 'Nothing on'} aria-disabled={p?.locked || undefined}
-                    className={`w-tile-btn w-wear-tile${sel ? ' is-on' : ''}${p?.locked ? ' is-locked' : ''}`}
-                    onClick={() => !p?.locked && pick(id)}>
+                    aria-label={p?.label ?? 'Nothing on'} aria-disabled={(!tester && p?.locked) || undefined}
+                    className={`w-tile-btn w-wear-tile${sel ? ' is-on' : ''}${(!tester && p?.locked) ? ' is-locked' : ''}`}
+                    onClick={() => !(!tester && p?.locked) && pick(id)}>
               {sel && <span className="w-tile-disc" />}
               <Mylo look={piece} className="w-wear-mylo" />
-              {p?.locked && <span className="w-lock-badge is-corner"><Icon name={wi('lock')} size={12} /></span>}
+              {(!tester && p?.locked) && <span className="w-lock-badge is-corner"><Icon name={wi('lock')} size={12} /></span>}
             </button>
           );
         })}
@@ -287,6 +289,7 @@ export function StyleStudio({ start = 'background' }: { start?: STab }) {
   return <WorldPage className="w-studio"><StudioBody start={start} /></WorldPage>;
 }
 function StudioBody({ start }: { start: STab }) {
+  const [tester] = useTester();
   const back = useBack('/apps');
   const [saved, setSaved] = useLook();
   const [draft, setDraft] = useState<Look>(saved);
@@ -297,8 +300,8 @@ function StudioBody({ start }: { start: STab }) {
   const slide = useSlideDir(S_TABS.map(t => t.id), tab, 'w');
   const set: SetDraft = f => { setDraft(f); bump(hero.current?.querySelector('.w-hero-mylo')); };
   const bd = BACKDROPS.find(b => b.id === draft.backdrop) ?? BACKDROPS[1];
-  const owned = BACKDROPS.filter(b => !b.from);
-  const ownedStyles = STYLES.filter(s => !s.from);
+  const owned = BACKDROPS.filter(b => tester || !b.from);
+  const ownedStyles = STYLES.filter(s => tester || !s.from);
   return (
     <>
       <div ref={hero} className="w-hero" style={{ backgroundImage: `url(/figma/world/bg/${bd.hero ?? bd.id}.svg)` }}>
@@ -321,7 +324,7 @@ function StudioBody({ start }: { start: STab }) {
               <p className="t-caption c-3">{owned.length} of {BACKDROPS.length} owned. Your background also shows behind Mylo in chats and stories.</p></div>
             <div className="w-cards">
               {BACKDROPS.map(b => {
-                const on = draft.backdrop === b.id, locked = !!b.from;
+                const on = draft.backdrop === b.id, locked = !tester && !!b.from;
                 return (
                   <button key={b.id} type="button" className={`w-card${on ? ' is-on' : ''}${locked ? ' is-locked' : ''}`} aria-pressed={on} aria-disabled={locked || undefined}
                           aria-label={locked ? `${b.label}, ${b.from}` : b.label} onClick={() => !locked && set(l => ({ ...l, backdrop: b.id }))}>
@@ -341,7 +344,7 @@ function StudioBody({ start }: { start: STab }) {
               <p className="t-caption c-3">{ownedStyles.length} of {STYLES.length} owned. Locked cards say where they come from.</p></div>
             <div className="w-cards">
               {STYLES.map(s => {
-                const on = draft.style === s.id, locked = !!s.from;
+                const on = draft.style === s.id, locked = !tester && !!s.from;
                 return (
                   <button key={s.id} type="button" className={`w-card w-card-fit${on ? ' is-on' : ''}${locked ? ' is-locked' : ''}`} aria-pressed={on} aria-disabled={locked || undefined}
                           aria-label={locked ? `${s.label}, ${s.from}` : s.label} onClick={() => !locked && set(l => ({ ...l, style: l.style === s.id ? null : s.id }))}>
@@ -370,14 +373,15 @@ export function Collection() {
   return <WorldPage className="w-collection" tabs><CollectionBody /></WorldPage>;
 }
 function CollectionBody() {
+  const [tester] = useTester();
   const [tab, setTab] = useState<CTab>('backgrounds');
   const slide = useSlideDir(C_TABS.map(t => t.id), tab, 'w');
   const r = useRewards();
   const eggs = [...(r.state.nest ? [r.state.nest] : []), ...r.state.eggs];
   const shelves = tab === 'backgrounds'
-    ? TIERS.map(t => ({ t, list: BACKDROPS.filter(b => b.rarity === t).map(b => ({ id: b.id, label: b.label, locked: !!b.from, src: `/figma/world/bg/${b.id}.svg`, href: `/style/card/${b.id}` })) }))
+    ? TIERS.map(t => ({ t, list: BACKDROPS.filter(b => b.rarity === t).map(b => ({ id: b.id, label: b.label, locked: !tester && !!b.from, src: `/figma/world/bg/${b.id}.svg`, href: `/style/card/${b.id}` })) }))
     : tab === 'outfits'
-      ? TIERS.map(t => ({ t, list: STYLES.filter(s => s.rarity === t).map(s => ({ id: s.id, label: s.label, locked: !!s.from, src: `/figma/world/style/${s.art}.svg`, href: '/style/outfit' })) }))
+      ? TIERS.map(t => ({ t, list: STYLES.filter(s => s.rarity === t).map(s => ({ id: s.id, label: s.label, locked: !tester && !!s.from, src: `/figma/world/style/${s.art}.svg`, href: '/style/outfit' })) }))
       : [];
   return (
     <>
@@ -429,7 +433,8 @@ function CardBody({ id }: { id: string }) {
   const router = useRouter();
   const back = useBack('/style/collection');
   const [, setLook] = useLook();
-  const b = BACKDROPS.find(x => x.id === id && !x.from);
+  const [tester] = useTester();
+  const b = BACKDROPS.find(x => x.id === id && (tester || !x.from));
   const once = useRef(false);
   useEffect(() => { if (!b && !once.current) { once.current = true; router.replace('/style/collection'); } }, [b, router]);
   if (!b) return null;
