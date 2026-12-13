@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Sheet from '@/components/Sheet';
 import { usePresence } from '@/lib/system';
 import { SheetRow } from './bits';
@@ -19,14 +20,19 @@ export default function PhotoFlow({ open, onClose, hasPhoto, onPhoto, onMylo, on
   const { mounted, shown } = usePresence(cropOpen, 260);
   const [err, setErr] = useState('');
 
-  function pick(e: React.ChangeEvent<HTMLInputElement>) {
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
-    if (!f.type.startsWith('image/')) { setErr('That file is not a photo'); return; }
+    if (f.type && !f.type.startsWith('image/')) { setErr('That file is not a photo'); return; }
+    setErr('');
+    /* Phone photos can be huge or in a format the page cannot draw (HEIC).
+       Turn them into a small JPEG first, so the crop always opens. */
+    const small = await shrink(f);
+    if (!small) { setErr('Could not open that photo. Try a JPG or PNG.'); return; }
     onClose();
     if (src) URL.revokeObjectURL(src);
-    setSrc(URL.createObjectURL(f));
+    setSrc(URL.createObjectURL(small));
     setCropOpen(true);
   }
   /* The crop screen fades away first, then lets go of the picture. */
@@ -49,11 +55,37 @@ export default function PhotoFlow({ open, onClose, hasPhoto, onPhoto, onMylo, on
         </div>
         {err && <p className="t-body-s pf-danger pf-photo-err" role="alert">{err}</p>}
       </Sheet>
-      <input ref={camera} type="file" accept="image/*" capture="user" hidden onChange={pick} />
-      <input ref={library} type="file" accept="image/*" hidden onChange={pick} />
-      {mounted && src && <Crop src={src} shown={shown} onCancel={closeCrop} onDone={async blob => { await onPhoto(blob); closeCrop(); }} />}
+      <input ref={camera} type="file" accept="image/*,.heic,.heif" capture="user" hidden onChange={pick} />
+      <input ref={library} type="file" accept="image/*,.heic,.heif" hidden onChange={pick} />
+      {mounted && src && createPortal(<Crop src={src} shown={shown} onCancel={closeCrop} onDone={async blob => { await onPhoto(blob); closeCrop(); }} />, document.body)}
     </>
   );
+}
+
+/* A picked file, redrawn as a JPEG no bigger than 1600px on its long side,
+   the right way up. null when the browser cannot read it. */
+async function shrink(f: File): Promise<Blob | null> {
+  const MAXSIDE = 1600;
+  let src: CanvasImageSource | null = null, w = 0, h = 0, url = '';
+  try {
+    const bm = await createImageBitmap(f, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+    src = bm; w = bm.width; h = bm.height;
+  } catch {
+    try {
+      url = URL.createObjectURL(f);
+      const im = new Image();
+      await new Promise<void>((res, rej) => { im.onload = () => res(); im.onerror = () => rej(new Error('bad')); im.src = url; });
+      src = im; w = im.naturalWidth; h = im.naturalHeight;
+    } catch { if (url) URL.revokeObjectURL(url); return null; }
+  }
+  if (!src || !w || !h) return null;
+  const k = Math.min(1, MAXSIDE / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext('2d'); if (!ctx) return null;
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  if (url) URL.revokeObjectURL(url);
+  if ('close' in src) (src as ImageBitmap).close();
+  return new Promise(r => c.toBlob(b => r(b), 'image/jpeg', 0.92));
 }
 
 type View = { z: number; x: number; y: number };
@@ -82,6 +114,11 @@ function Crop({ src, shown, onCancel, onDone }: { src: string; shown: boolean; o
     ro.observe(el); setSize(el.clientWidth);
     return () => ro.disconnect();
   }, []);
+  /* A picture already decoded before React listened for its load. */
+  useEffect(() => {
+    const im = img.current;
+    if (im?.complete && im.naturalWidth) { const n = { w: im.naturalWidth, h: im.naturalHeight }; Promise.resolve().then(() => setNat(c => c ?? n)); }
+  }, [src]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
     window.addEventListener('keydown', onKey);

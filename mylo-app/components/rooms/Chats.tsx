@@ -1,6 +1,7 @@
 'use client';
 
 import SharedGoals from './SharedGoals';
+import FriendsCard from './FriendsCard';
 import Link from 'next/link';
 import { StoryRail } from '@/components/social/Stories';
 import { useRouter } from 'next/navigation';
@@ -77,6 +78,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
           <Link href="/rooms/join" className="r-homelink"><RIcon name="key" size={20} /><span>Join with a key</span></Link>
           <Link href="/rooms/find" className="r-homelink"><RIcon name="search" size={20} /><span>Find a room to join</span></Link>
         </div>
+        <FriendsCard />
       </section>
       <NewRoomSheet open={creating} onClose={() => setCreating(false)} />
     </main>
@@ -139,6 +141,17 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
               : <button key={m.id} type="button" className="r-chatrow" disabled={opening === m.id} aria-busy={opening === m.id || undefined}
                         onClick={async () => { setOpening(m.id); try { const id = await rooms.openPrivate(room.id, m.id); router.push(`/chats/${id}`); } catch { setOpening(null); } }}>{body}</button>;
           })}
+          {/* Private chats with friends who are not in this room. */}
+          {people.filter(p => p.room.privateWith && !room.members.some(m => m.id === p.room.privateWith)).map(({ room: pr, last: pl }) => (
+            <Link key={pr.id} href={`/chats/${pr.id}`} className="r-chatrow">
+              <Avatar name={pr.name} size={48} />
+              <span className="r-chatrow-text">
+                <span className="r-chatrow-name">{pr.name}</span>
+                <span className="r-chatrow-last">{pl ? preview(pl) : 'Private chat · say hi'}</span>
+              </span>
+              <span className="r-chatrow-side"><span className="t-caption c-3">{pl ? listTime(pl.at) : ''}</span></span>
+            </Link>
+          ))}
         </div>
       )}
 
@@ -158,13 +171,16 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
       {tab === 'People' && (
         <section className="r-people" aria-label="People in this room">
           <div className="card r-keycard">
-            <span className="t-caption c-2">Room key · share it to let people in</span>
-            <div className="r-keyrow">
-              <span className="r-key">{room.code}</span>
-              <button type="button" className="r-btn-soft is-small" onClick={async () => { try { await navigator.clipboard.writeText(room.code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {} }}>{copied ? 'Copied' : 'Copy'}</button>
-              <button type="button" className="btn-primary is-small" onClick={() => { const text = `Join my room ${room.name} on Mylo with the key ${room.code}: https://app.staymylo.com/rooms/join?code=${room.code}`; if (navigator.share) navigator.share({ text }).catch(() => {}); else navigator.clipboard?.writeText(text); }}>Share</button>
+            <span className="t-caption c-2">Room key</span>
+            <span className="r-key">{room.code}</span>
+            <span className="t-caption c-3">Share it to let people into {room.name}</span>
+            <div className="r-keyacts">
+              <button type="button" className="r-pill is-quiet is-big" onClick={async () => { try { await navigator.clipboard.writeText(room.code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {} }}><RIcon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy key'}</button>
+              <button type="button" className="r-pill is-ink is-big" onClick={() => { const text = `Join my room ${room.name} on Mylo with the key ${room.code}: https://app.staymylo.com/rooms/join?code=${room.code}`; if (navigator.share) navigator.share({ text }).catch(() => {}); else navigator.clipboard?.writeText(text); }}><RIcon name="share" size={18} />Share</button>
             </div>
           </div>
+          <FriendsCard />
+          <h2 className="t-caption c-2 r-people-h">In this room · {room.members.length}</h2>
           <div className="card list">
             {room.members.map(m => {
               const inner = <><Avatar name={m.name || 'You'} size={40} me={m.id === ME} /><span className="r-chatrow-text"><span className="r-chatrow-name">{m.id === ME ? 'You' : m.name}</span><span className="r-chatrow-last">{m.role === 'owner' ? 'Admin · made this room' : m.role === 'admin' ? 'Admin' : 'Member'}</span></span></>;

@@ -530,3 +530,11 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 .pf-preview-text{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; color:var(--text-2); }
 .pf-preview-done{ display:grid; place-items:center; height:40px; padding:0 20px; border-radius:99px; background:var(--primary); color:var(--on-primary); font-size:14px; font-weight:600; }
 @media (min-width:1024px){ .pf-preview-bar{ left:50%; right:auto; width:420px; translate:-50% 0; } }
+.pf-asks{ margin-bottom:8px; }
+.pf-ask{ display:flex; align-items:center; gap:12px; padding:12px 0; }
+.pf-ask .pf-note-text a{ color:inherit; }
+.pf-ask-btns{ display:flex; gap:6px; flex:none; }
+.pf-ask-btn{ height:34px; padding:0 12px; border-radius:99px; font-size:14px; font-weight:500; background:var(--surface-2); border:1px solid var(--line); color:var(--ink); }
+.pf-ask-btn.is-ink{ background:var(--ink); color:var(--bg); border-color:var(--ink); font-weight:600; }
+.pf-ask-btn:disabled{ opacity:.55; }
+.pf-asks ~ .pf-notes-empty, .pf-asks + .empty-day{ display:none; }

@@ -733,3 +733,5 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 :is(.ax-chip, .ai-chip, .ai-fix-apply, .r-pill-dark, .r-pill-soft, .r-pack, .r-cat, .sx-chip, .sx-chip-plain, .sx-act, .rw-chip, .g-chip, .g-sound, .g-chip-btn, .pf-chip, .si-skip, .pf-cover-act, .pf-change-cover, .pf-edit-room, .r-glass-pill)::after{
   content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%);
 }
+.bell-btn{ position:relative; }
+.bell-dot{ position:absolute; top:7px; right:8px; width:9px; height:9px; border-radius:50%; background:var(--red); box-shadow:0 0 0 2px var(--bg); }

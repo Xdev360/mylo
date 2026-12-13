@@ -1031,7 +1031,7 @@ export function wire() {
 
 /* A private chat with someone in one of my rooms: the existing one, or a new
    one made by the server. Answers the chat to open. */
-export async function openPrivate(spaceId: string, otherId: string): Promise<string> {
+export async function openPrivate(spaceId: string | null, otherId: string): Promise<string> {
   const other = otherId === ME ? uid! : otherId;
   for (const [id, pv] of privates) if (asId(pv.peer) === otherId || pv.peer === other) return id;
   const { data, error } = await sb().rpc('open_dm', { p_other_id: other, p_space_id: spaceId });

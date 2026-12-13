@@ -4,6 +4,57 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useHydrated, useLocal } from '@/lib/local';
+import { useState } from 'react';
+import { useShared } from '@/lib/social';
+import { REQ_KEY, respondFriend, type Request } from '@/lib/social-sync';
+import { useDares, respondDare } from '@/lib/dares';
+
+/* What needs an answer from you: friend requests and dares sent your way.
+   They sit above everything else until you answer them. */
+const NO_REQS: Request[] = [];
+function Asks() {
+  const [reqs] = useShared<Request[]>(REQ_KEY, NO_REQS);
+  const { dares } = useDares();
+  const [busy, setBusy] = useState<string | null>(null);
+  const incoming = reqs.filter(r => r.incoming);
+  const offered = dares.filter(d => d.status === 'offered' && d.from);
+  if (!incoming.length && !offered.length) return null;
+  const act = async (id: string, fn: () => Promise<unknown>) => { setBusy(id); try { await fn(); } catch { /* the list refreshes either way */ } finally { setBusy(null); } };
+  return (
+    <section className="pf-asks" aria-label="Waiting on you">
+      <h2 className="t-body-s c-2 pf-notes-h">Waiting on you</h2>
+      {incoming.map(r => (
+        <div key={r.id} className="pf-ask">
+          <span className="pf-note-icon" style={{ background: 'var(--tint-blue)' }}><Icon name="profile/chat" size={22} /></span>
+          <span className="pf-note-text">
+            <Link href={`/u/${r.handle}`} className="t-body">{r.name} wants to be friends</Link>
+            <span className="t-body-s c-2">@{r.handle} · {ago(new Date(r.at).toISOString())}</span>
+          </span>
+          <span className="pf-ask-btns">
+            <button type="button" className="pf-ask-btn" disabled={busy === r.id} onClick={() => act(r.id, () => respondFriend(r.id, false))}>Decline</button>
+            <button type="button" className="pf-ask-btn is-ink" disabled={busy === r.id} onClick={() => act(r.id, () => respondFriend(r.id, true))}>Accept</button>
+          </span>
+        </div>
+      ))}
+      {offered.map(d => {
+        const id = d.id.replace(/^dare:/, '');
+        return (
+          <div key={d.id} className="pf-ask">
+            <span className="pf-note-icon" style={{ background: 'var(--tint-amber)' }}><Icon name="profile/swords" size={22} /></span>
+            <span className="pf-note-text">
+              <Link href={`/challenges/${encodeURIComponent(d.id)}`} className="t-body">{d.from} dared you</Link>
+              <span className="t-body-s c-2">{d.title}</span>
+            </span>
+            <span className="pf-ask-btns">
+              <button type="button" className="pf-ask-btn" disabled={busy === d.id} onClick={() => act(d.id, () => respondDare(id, 'decline'))}>Pass</button>
+              <button type="button" className="pf-ask-btn is-ink" disabled={busy === d.id} onClick={() => act(d.id, () => respondDare(id, 'accept'))}>Accept</button>
+            </span>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
 
 /* N1 · Notifications (877:125598), N2 · empty (877:125651) and DT9
    (948:27991). An account starts with none: rewards, dares and friends put
@@ -66,6 +117,7 @@ export default function Notifications() {
       <main className="screen pf-notes only-phone">
         <ScreenHeader title="Notifications" fallback="/today"
                       actions={notes.length ? <Link href="/settings" className="icon-btn pf-icon-40" aria-label="Settings"><Icon name="profile/settings" size={22} /></Link> : undefined} />
+        <Asks />
         {notes.length === 0 ? <Empty /> : <>
           {fresh.length > 0 && <section><h2 className="t-body-s c-2 pf-notes-h">New</h2>{fresh.map(n => row(n))}</section>}
           {earlier.length > 0 && <section><h2 className="t-body-s c-2 pf-notes-h">Earlier</h2>{earlier.map(n => row(n))}</section>}
@@ -88,6 +140,7 @@ export default function Notifications() {
         </header>
         <div className="pf-notes-cols">
           <div className="pf-notes-list">
+            <Asks />
             {notes.length === 0 ? <div className="empty-day is-big"><Empty /></div> : <>
               {sorted.filter(n => new Date(n.at).toDateString() === today).length > 0 && <h2 className="t-label c-2">Today</h2>}
               {sorted.filter(n => new Date(n.at).toDateString() === today).map(n => row(n, true))}

@@ -86,7 +86,7 @@ export const rooms = {
   peekCode: (code: string) => remote.peekCode(code),
   ask: (id: string) => remote.requestById(id),
   leave: (id: string) => remote.leave(id),
-  openPrivate: (spaceId: string, otherId: string) => remote.openPrivate(spaceId, otherId),
+  openPrivate: (spaceId: string | null, otherId: string) => remote.openPrivate(spaceId, otherId),
   refreshRequests: (id: string) => remote.refreshRequests(id),
   /* Shared settings go to the server; the rest are this device's own. */
   async update(id: string, patch: Patch) {

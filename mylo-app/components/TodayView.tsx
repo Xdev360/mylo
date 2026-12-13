@@ -1,4 +1,7 @@
 'use client';
+import { useShared } from '@/lib/social';
+import { REQ_KEY, type Request } from '@/lib/social-sync';
+import { useDares } from '@/lib/dares';
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -151,8 +154,17 @@ function Hero({ left, done, total, next, hour, day, desk = false }: { left: numb
   );
 }
 
+const NO_REQS: Request[] = [];
+/* How many things wait on an answer: friend requests and dares to you. */
+function useAsks() {
+  const [reqs] = useShared<Request[]>(REQ_KEY, NO_REQS);
+  const { dares } = useDares();
+  return reqs.filter(r => r.incoming).length + dares.filter(d => d.status === 'offered' && d.from).length;
+}
+
 export default function TodayView() {
   const { openCapture } = useStore();
+  const asks = useAsks();
   const [burst, fire] = useBurst();
   const toggleThing = useToggleThing(todayIso());
   // A tick plays C3's moment: the burst on the row and the toast.
@@ -209,7 +221,7 @@ export default function TodayView() {
               <img src="/figma/flame.svg" alt="" width={18} height={18} />
               <Roll value={d.streak} className="t-title-s" />
             </Link>
-            <Link href="/notifications" className="round-btn" aria-label="Notifications"><Icon name="bell" /></Link>
+            <Link href="/notifications" className="round-btn bell-btn" aria-label={asks ? `Notifications, ${asks} waiting on you` : 'Notifications'}><Icon name="bell" />{asks > 0 && <span className="bell-dot" aria-hidden />}</Link>
           </div>
         </header>
         <section className="today-hello">
@@ -246,7 +258,7 @@ export default function TodayView() {
             <span className="sr-only">Search</span>
             <input type="search" placeholder="Search tasks, goals, rooms" value={q} onChange={e => setQ(e.target.value)} />
           </label>
-          <Link href="/notifications" className="desk-bell" aria-label="Notifications"><Icon name="nav-bell" size={20} /></Link>
+          <Link href="/notifications" className="desk-bell bell-btn" aria-label={asks ? `Notifications, ${asks} waiting on you` : 'Notifications'}><Icon name="nav-bell" size={20} />{asks > 0 && <span className="bell-dot" aria-hidden />}</Link>
           <button type="button" className="desk-new" onClick={openCapture}><Icon name="plus-18" size={18} />New task</button>
         </header>
         <div className="desk-week">{week}</div>

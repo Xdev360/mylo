@@ -76,7 +76,7 @@ export type Post = {
   photos?: string[]; filter?: PhotoFilter; crop?: Crop; sticker?: ReactionKey; // photos (and a thought's sticker)
   reactions: Record<string, ReactionKey>; comments: Comment[]; reposts: string[];
 };
-export type Friend = Person & { addedAt: number; loved?: boolean };
+export type Friend = Person & { addedAt: number; loved?: boolean; id?: string; photo?: string | null };
 export type Report = { target: string; kind: 'post' | 'person'; reason: string; at: number };
 
 export const K = {

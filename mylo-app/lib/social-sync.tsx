@@ -199,7 +199,7 @@ export default function SocialSync() {
         const loved = new Set(prev.filter(f => f.loved).map(f => f.handle));
         return ((friends ?? []) as (Prof & { status: string; incoming: boolean; since: string })[])
           .filter(f => f.status === 'accepted' && f.username)
-          .map(f => ({ ...personOf(f), addedAt: Date.parse(f.since), loved: loved.has(f.username!) }));
+          .map(f => ({ ...personOf(f), id: f.id, addedAt: Date.parse(f.since), loved: loved.has(f.username!) }));
       }, [], true);
       writeShared<Request[]>(REQ_KEY, ((friends ?? []) as (Prof & { status: string; incoming: boolean; since: string })[])
         .filter(f => f.status === 'pending' && f.username)
