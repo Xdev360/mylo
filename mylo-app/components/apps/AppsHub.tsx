@@ -102,7 +102,13 @@ export default function AppsHub() {
             const state = f ? gate(f, rw.level.index, tester) : 'open';
             const row = <><span className="ax-row-t">{p.title}</span><Icon name="chevron-right" size={20} className="c-3" /></>;
             if (state === 'open') return <Link key={p.href} href={p.href} className="ax-row">{row}</Link>;
-            return <button key={p.href} type="button" className="ax-row" onClick={() => (state === 'level' ? setLocked(f!) : setLater(true))}>{row}</button>;
+            return (
+              <button key={p.href} type="button" className="ax-row is-locked" onClick={() => (state === 'level' ? setLocked(f!) : setLater(true))}>
+                <span className="ax-row-t">{p.title}</span>
+                <span className="ax-row-later">{state === 'level' ? `Opens at ${GATES[f!].level}` : 'Coming soon'}</span>
+                <img src="/figma/apps/i-lock-18.svg" alt="" width={16} height={16} />
+              </button>
+            );
           })}
         </div>
       </section>

@@ -210,7 +210,9 @@
 .ax-tile-ico.is-red{ background:var(--tint-red); color:var(--red); }
 .ax-place{ display:flex; flex-direction:column; gap:12px; margin-top:8px; }
 .ax-place-list{ overflow:hidden; }
-.ax-row{ display:flex; align-items:center; gap:12px; min-height:52px; padding:0 16px; transition:background-color .15s ease; }
+.ax-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:0 16px; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; transition:background-color .15s ease; }
+.ax-row-later{ font-size:12px; font-weight:500; color:var(--text-3); }
+.ax-row.is-locked .ax-row-t{ color:var(--text-2); }
 @media (hover:hover){ a.ax-row:hover{ background:var(--surface-2); } }
 .ax-row-t{ flex:1; font-size:15px; font-weight:500; }
 
@@ -725,3 +727,4 @@
 .ax-net-over{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
 .ax-reveal.is-small{ margin:8px 0 0; }
 .ax-reveal.is-small .ax-hand-icon{ width:72px; height:72px; }
+.ax-place-list > .ax-row + .ax-row{ border-top:1px solid var(--line); }
