@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocal } from './local';
+import { useShared } from './social';
 import { useSession } from './session';
 
 /* The Apps area's saved state and rules. Every list starts empty. Levels and
@@ -89,7 +90,11 @@ export const useHard = () => useLocal<Record<string, string[]>>('mylo.apps.hard.
 
 /* ── Milestones (I4) ───────────────────────────────────────────────────── */
 export type Milestone = { id: string; goalId: string; title: string; date?: string; reward?: string; rewardIcon?: string; done: boolean; doneAt?: string };
-export const useMilestones = () => useLocal<Milestone[]>('mylo.apps.milestones.v1', []);
+/* Kept on the account too (app_state.prefs.milestones, see lib/social-sync),
+   through one shared copy so a change arriving from the account shows at once. */
+export const MILESTONES_KEY = 'mylo.apps.milestones.v1';
+const NO_MILESTONES: Milestone[] = [];
+export const useMilestones = () => useShared<Milestone[]>(MILESTONES_KEY, NO_MILESTONES);
 
 /* ── Saved vibes (V6). The feed saves into this list with saveVibe(). ──── */
 export type VibeStyle = 'dots' | 'sunburst' | 'halftone' | 'waves' | 'stars' | 'blobs';
@@ -115,6 +120,7 @@ export type Challenge = {
   loser?: string; proof: boolean; nudge: boolean; startedAt: string;
   checkins: Record<string, string[]>; // person ("you" for you) -> ISO days checked in
   from?: string; status: 'active' | 'offered' | 'done' | 'declined'; proofPhoto?: string; doneAt?: string; room?: string;
+  hours?: number; createdAt?: string; // dares from the account: how long the one dared has to answer
 };
 export const useChallenges = () => useLocal<Challenge[]>('mylo.apps.challenges.v1', []);
 

@@ -19,6 +19,7 @@ import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM } from './room-data';
 import { gate, useTester } from '@/lib/apps';
 import { requestFriend, respondFriend } from '@/lib/social-sync';
+import { sendDare as sendDareTo } from '@/lib/dares';
 import { supabase } from '@/lib/supabase';
 
 /* A friend's profile: P4 (877:117049) and its Goals tab P5 (877:117845),
@@ -113,11 +114,11 @@ export default function FriendView({ username }: { username: string }) {
   }
   // Dares come with Flame (update 1.1), with challenges.
   const daresOpen = gate('challenges', rw.level.index, tester) === 'open';
-  function sendDare() {
+  async function sendDare() {
     const text = own.trim() || pick;
-    setPeople(p => ({ ...p, dares: [...(p.dares ?? []), { to: f.id, text, proof, at: new Date().toISOString() }] }));
     setDare(false); setOwn('');
-    toast.show(`Dare sent to ${first}`);
+    const r = await sendDareTo(f.id, text, proof);
+    toast.show(r === 'sent' ? `Dare sent to ${first}` : r === 'not-allowed' ? `Add ${first} as a friend to dare them` : 'The dare did not send. Try again.');
   }
 
   const look: Look = { ...DEFAULT_LOOK, ...(isMe ? myLook : f.look ?? {}), shine: false };

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { useSession } from './session';
 import { useLook } from './world';
 import { CATEGORIES_KEY, useCategoryStore } from './goals';
+import { MILESTONES_KEY, useMilestones, type Milestone } from './apps';
 import {
   K, onSharedWrite, setAccountMe, writeShared, type Comment, type Friend, type Person, type Post, type ReactionKey
 } from './social';
@@ -91,6 +92,40 @@ export default function SocialSync() {
     }, 1500);
     return () => clearTimeout(t);
   }, [uid, catsJson]);
+
+  /* Milestones go on the account (app_state.prefs.milestones). Signing in
+     on a phone joins its milestones with the account's, by id. */
+  const [miles] = useMilestones();
+  const milesReady = useRef<string | null>(null);
+  const [milesTick, setMilesTick] = useState(0);
+  useEffect(() => {
+    if (!uid || milesReady.current === uid) return;
+    let alive = true;
+    void supabase().from('app_state').select('prefs').eq('user_id', uid).maybeSingle().then(({ data }) => {
+      if (!alive) return;
+      const remote = (data?.prefs as { milestones?: unknown } | null)?.milestones;
+      if (Array.isArray(remote) && remote.length) {
+        writeShared<Milestone[]>(MILESTONES_KEY, local => {
+          const ids = new Set(local.map(m => m.id));
+          return [...local, ...(remote as Milestone[]).filter(m => m && typeof m.id === 'string' && !ids.has(m.id))];
+        }, [], true);
+      }
+      milesReady.current = uid;
+      setMilesTick(t => t + 1);
+    });
+    return () => { alive = false; };
+  }, [uid]);
+  const milesJson = JSON.stringify(miles);
+  useEffect(() => {
+    if (!uid || milesReady.current !== uid) return;
+    const t = setTimeout(async () => {
+      const sb = supabase();
+      const { data } = await sb.from('app_state').select('prefs').eq('user_id', uid).maybeSingle();
+      if (data) await sb.from('app_state').update({ prefs: { ...(data.prefs ?? {}), milestones: JSON.parse(milesJson) } }).eq('user_id', uid);
+      else await sb.from('app_state').insert({ user_id: uid, prefs: { milestones: JSON.parse(milesJson) } });
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [uid, milesJson, milesTick]);
 
   useEffect(() => { setAccountMe(uid && myHandle ? { name: myName || myHandle, handle: myHandle } : null); }, [uid, myHandle, myName]);
 
