@@ -2,11 +2,11 @@
    at once, on a slow connection or none.
    - Built files (/_next/static, hashed, never change): from the device first.
    - Pictures and icons (/figma, /brand, icons): from the device, refreshed behind.
-   - Screens (page loads): the network first, the saved copy if it is slow or
-     there is no connection, and with nothing saved the offline screen.
+   - Screens (page loads): always the network, so a new version shows at once;
+     the saved copy only when there is no connection, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v3';
+const V = 'mylo-v4';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 
@@ -32,26 +32,16 @@ self.addEventListener('fetch', e => {
   }
   if (/^\/(figma|brand)\//.test(url.pathname) || /\.(png|webp|svg|ico|woff2)$/.test(url.pathname)) {
     e.respondWith(caches.match(req).then(hit => {
-      const fresh = fetch(req).then(res => put(ART, req, res)).catch(() => hit);
+      const fresh = fetch(req, { cache: 'no-cache' }).then(res => put(ART, req, res)).catch(() => hit);
       return hit || fresh;
     }));
     return;
   }
   if (req.mode === 'navigate') {
-    // Screens: the network first, so a new version shows on the first open
-    // after an update. If it has not answered in 2.5 seconds, or there is no
-    // connection, the saved copy opens instead, and with nothing saved the
-    // offline screen.
-    e.respondWith((async () => {
-      const saved = await caches.match(req, { ignoreSearch: true });
-      const fresh = fetch(req).then(res => put(PAGES, req, res));
-      if (!saved) return fresh.catch(() => caches.match('/offline'));
-      const slow = new Promise(r => setTimeout(() => r(null), 2500));
-      const first = await Promise.race([fresh.catch(() => null), slow]);
-      if (first) return first;
-      e.waitUntil(fresh.catch(() => {}));
-      return saved;
-    })());
+    // Screens: the network every time, so the page and its code always match
+    // the newest version. The saved copy is only for when there is no connection.
+    e.respondWith(fetch(req).then(res => put(PAGES, req, res)).catch(async () =>
+      (await caches.match(req, { ignoreSearch: true })) || caches.match('/offline')));
   }
 });
 
