@@ -32,8 +32,8 @@ function PictureSheet({ room, open, onClose, onPicked }: { room: Room; open: boo
         <button type="button" className="r-option" onClick={() => cam.current?.click()}><RIcon name="camera" size={22} />Take a photo</button>
         <button type="button" className="r-option" onClick={() => lib.current?.click()}><RIcon name="photo-22" size={22} />Choose a photo</button>
       </div>
-      <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={file} />
-      <input ref={lib} type="file" accept="image/*" hidden onChange={file} />
+      <input ref={cam} type="file" accept="image/*,.heic,.heif" capture="environment" hidden onChange={file} />
+      <input ref={lib} type="file" accept="image/*,.heic,.heif" hidden onChange={file} />
       <h3 className="t-title-s r-pic-h">Or pick a Mylo room</h3>
       <div className="r-scenes" role="radiogroup" aria-label="Mylo rooms">
         {SCENES.map(s => {
@@ -63,8 +63,10 @@ function PictureSheet({ room, open, onClose, onPicked }: { room: Room; open: boo
 }
 
 /* LB4: drag to move, the slider to zoom, and how it will look in Find a room. */
-function MoveZoom({ room, all, cover, onCancel, onSave }: { room: Room; all: Message[]; cover: Exclude<Cover, { kind: 'colour' }>; onCancel: () => void; onSave: (c: Cover) => void }) {
+function MoveZoom({ room, all, cover, onCancel, onSave }: { room: Room; all: Message[]; cover: Exclude<Cover, { kind: 'colour' }>; onCancel: () => void; onSave: (c: Cover) => Promise<void> }) {
   const [c, setC] = useState(cover);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const drag = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const z = c.zoom ?? 1;
@@ -94,8 +96,10 @@ function MoveZoom({ room, all, cover, onCancel, onSave }: { room: Room; all: Mes
       </div>
       <p className="t-label c-3">How it looks in Find a room</p>
       <RoomCard room={{ ...room, cover: c }} list={all} href={`/rooms/${room.id}/preview`} action={<span className="r-pill-dark">Ask to join</span>} find />
-      <button type="button" className="btn-primary" onClick={() => onSave(c)}>Save picture</button>
-      <button type="button" className="r-btn-text" onClick={onCancel}>Cancel</button>
+      {err && <p className="t-body-s r-mz-err" role="alert">{err}</p>}
+      <button type="button" className="btn-primary" disabled={busy} aria-busy={busy}
+              onClick={async () => { setBusy(true); setErr(''); try { await onSave(c); } catch (e) { setErr(errText(e)); setBusy(false); } }}>{busy ? 'Saving…' : 'Save picture'}</button>
+      <button type="button" className="r-btn-text" onClick={onCancel} disabled={busy}>Cancel</button>
     </main>
   );
 }
@@ -138,7 +142,7 @@ export default function RoomSettings({ id }: { id: string }) {
   const owner = adminName(room);
   const wp = wallpaper(room.wallpaper);
 
-  if (moving) return <MoveZoom room={room} all={all} cover={moving} onCancel={() => setMoving(null)} onSave={c => { set({ cover: c }); setMoving(null); }} />;
+  if (moving) return <MoveZoom room={room} all={all} cover={moving} onCancel={() => setMoving(null)} onSave={async c => { await rooms.update(room.id, { cover: c }); setMoving(null); say('Room picture saved'); }} />;
 
   return (
     <main className="screen on-desk r-roomset">
@@ -191,7 +195,7 @@ export default function RoomSettings({ id }: { id: string }) {
       </div>
 
       <PictureSheet room={room} open={sheet === 'picture'} onClose={() => setSheet(null)}
-                    onPicked={c => { setSheet(null); if (c.kind === 'colour') set({ cover: c }); else setMoving(c); }} />
+                    onPicked={c => { setSheet(null); if (c.kind === 'colour') rooms.update(room.id, { cover: c }).then(() => say('Room picture saved'), e => say(errText(e))); else setMoving(c); }} />
       {sheet === 'name' && <NameSheet room={room} open onClose={() => setSheet(null)} onError={say} />}
       <Choices open={sheet === 'notify'} title="Notifications" options={['All messages', 'Check-ins and cheers', 'Off'] as const}
                value={room.notify} onPick={(v: Notify) => set({ notify: v })} onClose={() => setSheet(null)} />

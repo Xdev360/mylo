@@ -755,7 +755,9 @@ async function upload(blob: Blob, path: string, contentType: string) {
 const stampName = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export async function setCover(spaceId: string, cover: Cover) {
-  const s = spaces.get(spaceId); if (!s || !uid) return;
+  const s = spaces.get(spaceId);
+  if (!uid) throw new Error('Sign in to change the room picture');
+  if (!s) throw new Error('Could not find this room. Pull to refresh and try again.');
   let url: string;
   if (cover.kind === 'scene') url = framed(`${SCENE_HOST}/figma/rooms/scene-${cover.scene}.svg`, cover);
   else if (cover.kind === 'photo') {

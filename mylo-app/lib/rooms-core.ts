@@ -222,19 +222,27 @@ export function roomStreak(list: Message[]) {
 export const inToday = (list: Message[]) => new Set(list.filter(m => new Date(m.at).toDateString() === new Date().toDateString()).map(m => m.authorId)).size;
 
 /* Photos are shrunk before they go: 1080 on the long side for the chat. */
-export function shrinkPhoto(file: File, max = 1080): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
+export async function shrinkPhoto(file: File, max = 1080): Promise<string> {
+  /* Phone photos can be HEIC or very large; createImageBitmap reads more of
+     them than <img> does, and turns them the right way up. */
+  let src: CanvasImageSource, w: number, h: number, url = '';
+  try {
+    const bm = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+    src = bm; w = bm.width; h = bm.height;
+  } catch {
+    url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.78));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that photo')); };
-    img.src = url;
-  });
+    try { await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error('Could not read that photo')); img.src = url; }); }
+    catch (e) { URL.revokeObjectURL(url); throw e; }
+    src = img; w = img.naturalWidth; h = img.naturalHeight;
+  }
+  if (!w || !h) throw new Error('Could not read that photo');
+  const k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext('2d'); if (!ctx) throw new Error('Could not read that photo');
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  if (url) URL.revokeObjectURL(url);
+  if (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap) src.close();
+  return c.toDataURL('image/jpeg', 0.82);
 }

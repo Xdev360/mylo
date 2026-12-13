@@ -816,3 +816,4 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-friend-empty{ padding:4px 2px 2px; }
 .r-people-h{ margin:8px 4px -4px; }
 .r-firstroom .r-friends{ width:100%; text-align:left; margin-top:12px; }
+.r-mz-err{ color:var(--red); text-align:center; }
