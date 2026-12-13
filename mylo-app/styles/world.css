@@ -621,3 +621,15 @@ a.w-shelf-item:active{ scale:.96; }
 @media (prefers-reduced-motion: reduce){ .w-ring-fill, .w-ring-egg{ animation:none; } }
 .w-coll-pane{ gap:inherit; }
 .w-shelf-item.is-empty{ display:grid; place-items:center; color:var(--text-3); border:1.5px dashed var(--line); background:none; }
+
+/* Skins and face parts (Customise · SkinPanel, FacePanel). */
+.w-thumb{ position:absolute; inset:6px 6px 22px; width:calc(100% - 12px); height:calc(100% - 28px); }
+.w-skin-tile, .w-part-tile{ background:var(--surface); }
+.w-tile-name{ position:absolute; left:4px; right:4px; bottom:6px; font-size:11px; font-weight:500; line-height:14px; text-align:center; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w-tile-btn.is-on .w-tile-name{ color:var(--text); font-weight:600; }
+.w-tile-btn.is-locked .w-thumb{ opacity:.45; }
+.w-subtabs{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -2px; padding:0 2px; }
+.w-subtabs::-webkit-scrollbar{ display:none; }
+.w-subtab{ flex:none; height:34px; padding:0 14px; border-radius:999px; background:var(--surface-2); color:var(--text-2); font-size:13px; font-weight:500; }
+.w-subtab.is-on{ background:var(--primary); color:var(--on-primary); font-weight:600; }
+.w-thumb.is-crop{ clip-path:inset(0 round 14px); }

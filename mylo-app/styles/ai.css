@@ -92,8 +92,8 @@ body:has(.ai-week-limit) .tabbar{ display:none; }
 .ai-btn-soft{ min-width:80px; background:var(--surface); color:var(--ink); }
 @media (hover:hover){ .ai-btn-soft:hover{ background:var(--surface-2); } .ai-btn-dark:not(:disabled):hover{ opacity:.9; } }
 
-.ai-chips{ display:flex; flex-wrap:wrap; gap:12px 4px; }
-.ai-chips-inline{ padding:0 40px 0 8px; margin-top:8px; }
+.ai-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.ai-chips-inline{ padding:0 16px 0 40px; margin-top:2px; }
 .ai-chips.ai-chips-desk{ display:none; }
 .ai-chip{
   height:32px; padding:0 16px; border-radius:99px; background:var(--surface); color:var(--ink);

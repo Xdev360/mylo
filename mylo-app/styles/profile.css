@@ -508,3 +508,25 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 
 .pf-preview{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
 .pf-preview .pf-btn{ width:100%; }
+
+/* The preview button sits on the cover beside Settings (P1 keeps two buttons). */
+.pf-cover-btns{ display:flex; gap:8px; }
+
+/* A friend's profile and the preview of your own (P4). */
+.pf-friend .pf-stats{ margin-top:16px; }
+.pf-empty-card{ display:flex; align-items:center; gap:14px; margin-top:20px; padding:16px; border-radius:20px; background:var(--surface); }
+.pf-empty-card img{ flex:none; }
+.pf-show{ display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; margin:0 -20px; padding:2px 20px 6px; scroll-snap-type:x mandatory; }
+.pf-show::-webkit-scrollbar{ display:none; }
+.pf-show-card{ flex:none; width:104px; aspect-ratio:104/150; scroll-snap-align:start; }
+.pf-show-card img{ display:block; width:100%; height:100%; object-fit:contain; }
+.pf-friend.is-preview{ padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+.pf-preview-bar{
+  position:fixed; z-index:40; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom));
+  display:flex; align-items:center; gap:12px; height:56px; padding:0 8px 0 18px; border-radius:99px;
+  background:color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border:1px solid var(--line); box-shadow:0 10px 30px rgba(15,15,18,.12);
+}
+.pf-preview-text{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; color:var(--text-2); }
+.pf-preview-done{ display:grid; place-items:center; height:40px; padding:0 20px; border-radius:99px; background:var(--primary); color:var(--on-primary); font-size:14px; font-weight:600; }
+@media (min-width:1024px){ .pf-preview-bar{ left:50%; right:auto; width:420px; translate:-50% 0; } }

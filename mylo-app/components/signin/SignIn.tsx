@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { stampNav } from '@/components/NavMotion';
 import Icon from '@/components/Icon';
 import { useSession } from '@/lib/session';
-import { authMessage, resolveLoginEmail, signInWithProvider, takeNext } from '@/lib/signin';
+import { authMessage, resolveLoginEmail, signInWithProvider, takeNext, useProvider } from '@/lib/signin';
 import GoogleButton from './GoogleButton';
 import { supabase } from '@/lib/supabase';
 import { Art, BackButton, Cta, Foot, Notice, Screen } from './ui';
@@ -76,6 +76,7 @@ export default function SignIn() {
   const router = useRouter();
   const { session, loading } = useSession();
   const f = useSignIn();
+  const apple = useProvider('apple');
   useEffect(() => { if (!loading && session && !f.busy) router.replace('/today'); }, [loading, session, f.busy, router]);
 
   const passRef = useRef<Record<string, HTMLInputElement | null>>({});
@@ -110,9 +111,9 @@ export default function SignIn() {
           <GoogleButton className="si-auth is-google" next="/today" disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>
             <img src="/figma/signin/google.svg" alt="" width={20} height={20} />Continue with Google
           </GoogleButton>
-          <button type="button" className="si-auth is-apple" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>
+          {apple && <button type="button" className="si-auth is-apple" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>
             <Icon name="signin/i-apple" size={20} />Continue with Apple
-          </button>
+          </button>}
           <p className="si-or"><span>or</span></p>
           {fields(false)}
           <button type="button" className="t-body-s c-2 si-forgot" onClick={f.forgot} disabled={f.busy !== null}>Forgot password?</button>
@@ -140,7 +141,7 @@ export default function SignIn() {
             <button type="submit" className="si-dbtn is-primary" disabled={f.busy !== null} aria-busy={f.busy === 'pass' || undefined}>Sign in</button>
             <Notice text={f.msg.text} tone={f.msg.tone} />
             <p className="si-or is-desk"><span>or</span></p>
-            <button type="button" className="si-dbtn" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>Continue with Apple</button>
+            {apple && <button type="button" className="si-dbtn" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>Continue with Apple</button>}
             <GoogleButton className="si-dbtn" next="/today" disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>Continue with Google</GoogleButton>
             <div className="si-qr-card">
               <span className="si-qr" aria-hidden>{QR.map(([x, y]) => <i key={`${x}-${y}`} style={{ left: x * 10 + 4, top: y * 10 + 4 }} />)}</span>

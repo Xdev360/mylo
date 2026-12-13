@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { useSession } from '@/lib/session';
-import { authMessage, blobToDataUrl, dataUrlToBlob, setNext, signInWithProvider, squareJpeg, stepPath, uploadAvatar } from '@/lib/signin';
+import { authMessage, blobToDataUrl, dataUrlToBlob, setNext, signInWithProvider, squareJpeg, stepPath, uploadAvatar, useProvider } from '@/lib/signin';
 import { useStore } from '@/lib/store';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art, Notice } from '../ui';
@@ -13,6 +13,7 @@ import GoogleButton from '../GoogleButton';
 /* ── O11 Save your Mylo (877:108139) ───────────────────────────────────── */
 export function AuthChoices({ next, onError, onEmail }: { next: string; onError: (m: string) => void; onEmail: () => void }) {
   const [busy, setBusy] = useState<'google' | 'apple' | null>(null);
+  const apple = useProvider('apple');
   const oauth = async (p: 'google' | 'apple') => {
     setBusy(p); onError('');
     try { await signInWithProvider(p, next); } catch (e) { setBusy(null); onError(authMessage(e)); }
@@ -22,9 +23,9 @@ export function AuthChoices({ next, onError, onEmail }: { next: string; onError:
       <GoogleButton className="si-auth is-google" next={next} disabled={busy !== null} onError={onError} onBusy={b => setBusy(b ? 'google' : null)}>
         <img src="/figma/signin/google.svg" alt="" width={20} height={20} />Continue with Google
       </GoogleButton>
-      <button type="button" className="si-auth is-apple" onClick={() => oauth('apple')} disabled={busy !== null} aria-busy={busy === 'apple' || undefined}>
+      {apple && <button type="button" className="si-auth is-apple" onClick={() => oauth('apple')} disabled={busy !== null} aria-busy={busy === 'apple' || undefined}>
         <Icon name="signin/i-apple" size={20} />Continue with Apple
-      </button>
+      </button>}
       <button type="button" className="si-auth is-email" onClick={onEmail} disabled={busy !== null}>
         <Icon name="signin/i-mail" size={22} />Continue with email
       </button>

@@ -48,7 +48,7 @@ export function useRoom() {
   return useLocal<RoomState>('mylo.profile.room.v1', DEFAULT_ROOM);
 }
 
-function Stats({ days, level, xp }: { days: number; level: { name: string; id: string; number: number }; xp: number }) {
+export function Stats({ days, level, xp }: { days: number; level: { name: string; id: string; number: number }; xp: number }) {
   return (
     <section className="pf-stats" aria-label="Your progress">
       <Link href="/streak" className="pf-stat">
@@ -144,7 +144,10 @@ export default function ProfileView() {
         )}
         <div className="pf-cover-top">
           {!signedIn ? <Link href="/signin" className="pf-chip">Sign in</Link> : <span />}
-          <Link href="/settings" className="pf-round" aria-label="Settings"><Icon name="profile/settings" size={24} /></Link>
+          <span className="pf-cover-btns">
+            {p.username && <Link href={`/u/${p.username}?preview=1`} className="pf-round" aria-label="See your profile as friends see it"><Icon name="rooms/eye" size={22} /></Link>}
+            <Link href="/settings" className="pf-round" aria-label="Settings"><Icon name="profile/settings" size={24} /></Link>
+          </span>
         </div>
         <div className="pf-cover-acts">
           <Link href="/profile/cover" className="pf-chip pf-cover-act" aria-label="Change cover"><Icon name="profile/camera" size={16} />Cover</Link>
@@ -169,7 +172,6 @@ export default function ProfileView() {
         <div className="pf-actions">
           <Link href="/profile/edit" className="pf-btn"><Icon name="profile/pencil" size={22} />Edit profile</Link>
           <Link href="/profile/share" className="pf-btn"><Icon name="profile/share" size={22} />Share profile</Link>
-          {p.username && <Link href={`/u/${p.username}?preview=1`} className="pf-btn is-narrow" aria-label="Preview your profile as others see it"><Icon name="rooms/eye" size={22} /></Link>}
         </div>
 
         <Stats days={days} level={{ ...lvl.level, number: lvl.number }} xp={xp} />

@@ -11,7 +11,11 @@ import { badgeHex, profileUrl, useFriend, useProfile } from '@/lib/profile';
 import { leave, usePeople } from '@/lib/system';
 import Room from './Room';
 import { Avatar, BareSheet, RoleTag, Seal, SheetRow, Tabs, copyText, useTabMotion, useToast } from './bits';
-import { ProfileLoading } from './ProfileView';
+import { ProfileLoading, Stats, useRoom } from './ProfileView';
+import Mylo from '../world/Mylo';
+import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
+import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
+import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM } from './room-data';
 
 /* A friend's profile: P4 (877:117049) and its Goals tab P5 (877:117845),
@@ -43,6 +47,11 @@ export default function FriendView({ username }: { username: string }) {
   const [own, setOwn] = useState('');
   const [proof, setProof] = useState(true);
   const toast = useToast();
+  const [myRoom] = useRoom();
+  const [myLook] = useLook();
+  const rw = useRewards();
+  const xp = useXp();
+  const streak = useStreak();
   const back = () => leave(router, '/today');
 
   if (!hydrated || state.status === 'loading') return <ProfileLoading />;
@@ -60,11 +69,12 @@ export default function FriendView({ username }: { username: string }) {
   }
 
   const f = state.profile;
-  const name = f.name || `@${f.username}`;
+  const isMe = !!me.username && me.username === f.username;
+  // Their display name, or their username without the @ when they have none.
+  const name = (isMe ? me.name : '') || f.name || f.username;
   // A short name for lines like "Dare Tobi": the first word, unless it is a word like "The".
-  const words = (f.name || f.username).split(' ');
+  const words = name.split(' ');
   const first = words.length > 1 && /^(the|mr|mrs|ms|dr|miss)$/i.test(words[0]) ? words.slice(0, 2).join(' ') : words[0];
-  const isMe = me.username && me.username === f.username;
   const muted = mutedList.some(x => x.id === f.id);
   const blocked = blockedList.some(x => x.id === f.id);
   const entry = { id: f.id, name, at: new Date().toISOString() };
@@ -90,53 +100,88 @@ export default function FriendView({ username }: { username: string }) {
     toast.show(`Dare sent to ${first}`);
   }
 
+  const look: Look = { ...DEFAULT_LOOK, ...(isMe ? myLook : f.look ?? {}), shine: false };
+  // In the preview, what friends see is your own room, look, cards, badges and pets.
+  const cards = isMe ? rw.owned.slice(0, 5) : [];
+  const badges = isMe ? rw.badges.filter(b => b.earned) : [];
+  const pets = isMe ? rw.state.pets : [];
+  const nothing = !cards.length && !badges.length && !pets.length;
+  const preview = () => toast.show('Friends tap this on your profile');
+
   return (
-    <main className="screen pf-screen on-desk pf-friend">
+    <main className={`screen pf-screen on-desk pf-friend${isMe ? ' is-preview' : ''}`}>
       <div className="pf-cover" aria-hidden>
-        <Room room={DEFAULT_ROOM} H={300} F={198} mylo="cover" className="pf-cover-room" />
+        <Room room={isMe ? myRoom : DEFAULT_ROOM} H={210} F={150} className="pf-cover-room" />
+        <Mylo look={look} shadow={false} className="pf-cover-mylo" />
       </div>
       <div className="pf-cover-top">
         <button type="button" className="back-btn" aria-label="Back" onClick={back}><Icon name="chevron-right" size={20} className="flip" /></button>
-        <button type="button" className="pf-round" aria-label={`${first}, more`} onClick={() => setMenu(true)}><Icon name="profile/more" size={24} /></button>
+        {!isMe && <button type="button" className="pf-round" aria-label={`${first}, more`} onClick={() => setMenu(true)}><Icon name="profile/more" size={24} /></button>}
       </div>
       <div className="pf-photo">
-        <Avatar photo={f.photo} name={f.name} size={96} mode="initial" className="pf-photo-ring" />
+        <Avatar photo={f.photo} name={name} size={96} mode="initial" className="pf-photo-ring" />
       </div>
 
       <section className="pf-id">
         <h1 className="pf-name">
           <span>{name}</span>
-          {f.verified && !f.role && <button type="button" onClick={() => setVerified(true)} aria-label="What verified means"><Seal /></button>}
-          <RoleTag role={f.role} />
+          {f.role ? <RoleTag role={f.role} /> : f.verified && <button type="button" onClick={() => setVerified(true)} aria-label="What verified means"><Seal /></button>}
         </h1>
-        {f.name && <p className="pf-handle">@{f.username}</p>}
+        <p className="pf-handle">@{f.username}</p>
+        {isMe && me.bio && <p className="t-body pf-bio">{me.bio}</p>}
       </section>
 
-      {isMe ? (
-        <div className="pf-preview">
-          <p className="t-body-s c-2">This is how other people see your profile.</p>
-          <Link href="/profile" className="pf-btn is-dark">Back to your profile</Link>
-        </div>
-      ) : blocked ? (
+      {blocked && !isMe ? (
         <div className="pf-actions"><button type="button" className="pf-btn" onClick={() => { block(false); toast.show(`${first} unblocked`); }}>Unblock</button></div>
       ) : (
         <div className="pf-actions is-friend">
-          <Link href="/chats" className="pf-btn is-dark"><Icon name="profile/chat" size={22} />Message</Link>
-          <button type="button" className="pf-btn is-narrow" onClick={() => setDare(true)}><Icon name="profile/swords" size={22} />Dare</button>
+          {isMe
+            ? <button type="button" className="pf-btn is-dark" onClick={preview}><Icon name="profile/chat" size={22} />Message</button>
+            : <Link href="/chats" className="pf-btn is-dark"><Icon name="profile/chat" size={22} />Message</Link>}
+          <button type="button" className="pf-btn is-narrow" onClick={() => (isMe ? preview() : setDare(true))}><Icon name="profile/swords" size={22} />Dare</button>
         </div>
       )}
+
+      {isMe && <Stats days={streak} level={{ ...rw.level.level, number: rw.level.number }} xp={xp} />}
 
       <Tabs tabs={TABS} value={tab} onChange={setTab} label={`${first}'s profile`} />
 
       <div className={pane} key={tab} role="tabpanel">
-      {tab === 'overview' ? <>
-        <section className="pf-sec"><h2 className="pf-sec-title">Showcase</h2><p className="t-body-s c-2">Nothing to show yet.</p></section>
-        <section className="pf-sec"><h2 className="pf-sec-title">Badges</h2><p className="t-body-s c-2">Nothing to show yet.</p></section>
-        <section className="pf-sec"><h2 className="pf-sec-title">Pets</h2><p className="t-body-s c-2">Nothing to show yet.</p></section>
-      </> : (
-        <p className="t-body-s c-2">Goals {first} shares with you.</p>
+      {tab === 'overview' ? (nothing ? (
+        <div className="pf-empty-card">
+          <Mylo look={{ ...look, face: 'sleepy', eyes: null, mouth: null, outfit: null, extras: [], style: null }} size={56} shadow={false} />
+          <p className="t-body-s c-2">{isMe ? 'Nothing on show yet. Cards from your Sunday chest, badges and pets show here.' : `Cards, badges and pets ${first} shows will appear here.`}</p>
+        </div>
+      ) : <>
+        {cards.length > 0 && (
+          <section className="pf-sec">
+            <h2 className="pf-sec-title">Showcase</h2>
+            <div className="pf-show">{cards.map(c => <span key={c.id} className="pf-show-card"><img src={cardArt(c.id)} alt={c.name} /></span>)}</div>
+          </section>
+        )}
+        {badges.length > 0 && (
+          <section className="pf-sec">
+            <h2 className="pf-sec-title">Badges</h2>
+            <div className="pf-badges">{badges.map(b => <img key={b.id} src={badgeArt(b.id)} alt={b.name} width={52} height={52} className="pf-badge" />)}</div>
+          </section>
+        )}
+        {pets.length > 0 && (
+          <section className="pf-sec">
+            <h2 className="pf-sec-title">Pets</h2>
+            <div className="pf-slots">{pets.map(pet => <span key={pet.id} className="pf-slot is-pet is-filled" aria-label={petName(pet)}><img src={petArt(pet.kind)} alt="" /></span>)}</div>
+          </section>
+        )}
+      </>) : (
+        <div className="pf-empty-card"><p className="t-body-s c-2">{isMe ? 'Friends see the goals you share with them here.' : `Goals ${first} shares with you show here.`}</p></div>
       )}
       </div>
+
+      {isMe && (
+        <div className="pf-preview-bar" role="status">
+          <span className="pf-preview-text"><Icon name="rooms/eye" size={18} />This is what friends see</span>
+          <Link href="/profile" className="pf-preview-done">Done</Link>
+        </div>
+      )}
 
       {/* P6 */}
       <Sheet open={menu} onClose={() => setMenu(false)} title={name} labelId="pf-friend-menu">

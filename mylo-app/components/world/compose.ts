@@ -1,6 +1,7 @@
 'use client';
 
-import { BODY } from './Mylo';
+import { ARMS, BODY } from './Mylo';
+import { armShade, lightSvg, lookFace, skinOf } from '@/lib/mylo-parts';
 import { COLOURS, STYLES, WEAR, type Look } from '@/lib/world';
 
 /* Draws a saved look (and what is behind it) into a picture, for "Share my
@@ -9,9 +10,28 @@ import { COLOURS, STYLES, WEAR, type Look } from '@/lib/world';
 function load(src: string) {
   return new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 }
-function bodySvg(colour: string) {
-  const c = COLOURS.find(x => x.id === colour) ?? COLOURS[0];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="720" viewBox="0 0 300 360"><defs><clipPath id="c"><path d="${BODY}"/></clipPath><filter id="a" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="23"/></filter><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15"/></filter></defs><ellipse cx="150" cy="347" rx="95" ry="11" fill="#1D1D22" fill-opacity="0.08"/><path d="${BODY}" fill="${c.body}"/><g clip-path="url(#c)"><ellipse cx="300" cy="230" rx="100" ry="190" fill="${c.shade}" opacity="0.9" filter="url(#a)"/><ellipse cx="150" cy="365" rx="170" ry="45" fill="${c.shade}" opacity="0.8" filter="url(#b)"/></g></svg>`;
+/* The body as one picture: arms, colour or skin, the light that makes it
+   round and a built face. Matches components/world/Mylo.tsx. */
+/* `lite` swaps the blurred light for gradients: much cheaper, for the many
+   small tiles in Customise. */
+export function bodyMarkup(look: Pick<Look, 'colour' | 'skin' | 'eyes' | 'mouth' | 'bits'> & { face?: string }, id = 'x', lite = false) {
+  const sk = skinOf(look.skin);
+  const c = sk ?? COLOURS.find(x => x.id === look.colour) ?? COLOURS[0];
+  const arm = sk?.arm ?? c.body;
+  const face = lookFace(look);
+  return `<defs><clipPath id="c${id}"><path d="${BODY}"/></clipPath>${armShade(id, arm, c.shade)}</defs>`
+    + `<ellipse cx="150" cy="347" rx="95" ry="11" fill="#1D1D22" fill-opacity="0.1"/>`
+    + `<g transform="scale(3)">${ARMS.map(a => `<path d="${a}" fill="url(#ag${id})" stroke="${arm}" stroke-width=".3"/>`).join('')}</g>`
+    + `<path d="${BODY}" fill="${c.body}"/><g clip-path="url(#c${id})">${sk?.pattern ?? ''}${lite ? liteLight(id, c.shade) : lightSvg(id, c.shade)}</g>${face}`;
+}
+function liteLight(id: string, shade: string) {
+  return `<defs><radialGradient id="lr${id}" cx="300" cy="236" r="200" gradientUnits="userSpaceOnUse" gradientTransform="translate(300 236) scale(.6 1) translate(-300 -236)"><stop offset="0" stop-color="${shade}" stop-opacity=".95"/><stop offset="1" stop-color="${shade}" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="lb${id}" cx="150" cy="372" r="180" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 372) scale(1 .3) translate(-150 -372)"><stop offset="0" stop-color="${shade}" stop-opacity=".85"/><stop offset="1" stop-color="${shade}" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="lh${id}" cx="116" cy="138" r="80" gradientUnits="userSpaceOnUse" gradientTransform="translate(116 138) scale(1 .75) translate(-116 -138)"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`
+    + `<rect width="300" height="400" fill="url(#lr${id})"/><rect width="300" height="400" fill="url(#lb${id})"/><rect width="300" height="400" fill="url(#lh${id})"/>`;
+}
+function bodySvg(look: Look) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="720" viewBox="0 0 300 360">${bodyMarkup(look)}</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
@@ -19,8 +39,7 @@ export async function drawMylo(ctx: CanvasRenderingContext2D, look: Look, x: num
   const h = w * 1.2;
   const style = look.style ? STYLES.find(s => s.id === look.style) : null;
   if (style) { ctx.drawImage(await load(`/figma/world/style/${style.art}.svg`), x, y, w, h); return; }
-  ctx.drawImage(await load(bodySvg(look.colour)), x, y, w, h);
-  ctx.drawImage(await load(`/figma/world/mylo/face-${look.face}.svg`), x, y, w, h);
+  ctx.drawImage(await load(bodySvg(look)), x, y, w, h);
   for (const id of [...look.extras.filter(e => e !== look.outfit), ...(look.outfit ? [look.outfit] : [])]) {
     const p = WEAR[id]; if (!p) continue;
     ctx.drawImage(await load(`/figma/world/mylo/wear-${id}.svg`), x, y + ((360 - p.h) / 360) * h, (p.w / 300) * w, (p.h / 360) * h);

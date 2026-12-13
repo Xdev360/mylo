@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useLocal } from './local';
 import { iso, todayIso } from './dates';
 import type { Item } from './store';
+import { EYES, MOUTHS, SKINS } from './mylo-parts';
 
 /* Mylo's world: the saved look, the house, the egg and pet, walks, photos
    and the app theme. Everything is the person's own and starts empty; keys,
@@ -118,10 +119,18 @@ export type Look = {
   shine: boolean;
   backdrop: string;
   style: string | null;
+  /* An animal skin (lib/mylo-parts SKINS); when set it is the body colour. */
+  skin: string | null;
+  /* A face built from parts. When eyes and mouth are both empty the
+     ready-made `face` is drawn instead. */
+  eyes: string | null;
+  mouth: string | null;
+  bits: string[];
 };
 /* The Mylo everyone meets first: white, calm smile, nothing on. */
 export const DEFAULT_LOOK: Look = {
-  name: 'Mylo', colour: 'cloud', face: 'smile', outfit: null, extras: [], scene: 'cloud', shine: true, backdrop: 'sky', style: null
+  name: 'Mylo', colour: 'cloud', face: 'smile', outfit: null, extras: [], scene: 'cloud', shine: true, backdrop: 'sky', style: null,
+  skin: null, eyes: null, mouth: null, bits: []
 };
 
 export function useLook() {
@@ -137,6 +146,11 @@ export function shuffleLook(look: Look): Look {
     ...look,
     colour: pick(COLOURS.filter(c => !c.locked)).id,
     face: pick([...FACES]),
+    // Half the time an animal skin, and sometimes a face built from parts (free ones only).
+    skin: Math.random() < 0.5 ? pick(SKINS.filter(k => k.level === 0)).id : null,
+    ...(Math.random() < 0.5
+      ? { eyes: pick(EYES.filter(e => e.level === 0)).id, mouth: pick(MOUTHS.filter(m => m.level === 0)).id, bits: Math.random() < 0.7 ? ['blush'] : [] }
+      : { eyes: null, mouth: null }),
     outfit: outfit?.id ?? null,
     extras: Math.random() < 0.5 ? [pick(extras).id] : [],
     style: null

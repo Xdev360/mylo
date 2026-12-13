@@ -1,15 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
 import Mylo from './Mylo';
-import { lookPicture, shareOrSave } from './compose';
+import { bodyMarkup, lookPicture, shareOrSave } from './compose';
+import { BITS, EYES, MOUTHS, READY, SKINS, skinOf } from '@/lib/mylo-parts';
+import { useTester } from '@/lib/apps';
 import { bump } from '@/components/apps/motion';
 import { useSlideDir } from '@/components/apps/ui';
 import { Switch, Toast, WorldHeader, WorldPage, useBack, wi } from './ui';
-import { EGGS, eggArt, petArt, petName, useRewards } from '@/lib/rewards';
+import { EGGS, LEVELS, eggArt, petArt, petName, useRewards } from '@/lib/rewards';
 import {
   BACKDROPS, COLOURS, EXTRAS, FACES, OUTFITS, RARITY, SCENES, STYLES, shuffleLook, useLook, type Look, type Rarity
 } from '@/lib/world';
@@ -22,12 +24,12 @@ function ColourPanel({ look, set }: { look: Look; set: SetDraft }) {
   const cur = COLOURS.find(c => c.id === look.colour) ?? COLOURS[0];
   return (
     <div className="w-panel">
-      <div className="w-panel-head"><h2 className="t-title-s">Body colour</h2><span className="t-body-s c-2">{cur.label}</span></div>
+      <div className="w-panel-head"><h2 className="t-title-s">Body colour</h2><span className="t-body-s c-2">{look.skin ? `${skinOf(look.skin)?.label} skin on` : cur.label}</span></div>
       <div className="w-swatches" role="radiogroup" aria-label="Body colour">
         {COLOURS.map(c => (
           <button key={c.id} type="button" role="radio" aria-checked={look.colour === c.id} aria-disabled={c.locked || undefined}
                   className={`w-swatch${look.colour === c.id ? ' is-on' : ''}${c.locked ? ' is-locked' : ''}`}
-                  onClick={() => !c.locked && set(l => ({ ...l, colour: c.id, style: null }))}>
+                  onClick={() => !c.locked && set(l => ({ ...l, colour: c.id, skin: null, style: null }))}>
             <span className="w-swatch-ring"><span className="w-swatch-dot" style={{ background: `linear-gradient(180deg, ${c.body}, ${c.shade})` }} />
               {c.locked && <span className="w-lock-badge"><Icon name={wi('lock')} size={12} /></span>}</span>
             <span className="t-caption">{c.label}</span>
@@ -43,18 +45,111 @@ function ColourPanel({ look, set }: { look: Look; set: SetDraft }) {
   );
 }
 
-function FacePanel({ look, set }: { look: Look; set: SetDraft }) {
+/* Who can use a skin or a face part: anyone once their level reaches it,
+   and the founder's and testers' accounts always. */
+function useOpen() {
+  const r = useRewards();
+  const [tester] = useTester();
+  const at = r.ready ? r.level.index : 0;
+  return (level: number) => tester || level <= at;
+}
+const levelName = (i: number) => LEVELS[i]?.name ?? 'a later level';
+
+/* A small picture of Mylo for a tile: same parts, lighter shading. */
+function MiniMylo({ look, crop }: { look: Pick<Look, 'colour' | 'skin' | 'eyes' | 'mouth' | 'bits'>; crop?: string }) {
+  const id = useId().replace(/:/g, '');
+  return <svg className={`w-thumb${crop ? ' is-crop' : ''}`} viewBox={crop ?? '-10 30 320 330'} aria-hidden dangerouslySetInnerHTML={{ __html: bodyMarkup(look, id, true) }} />;
+}
+
+function SkinPanel({ look, set }: { look: Look; set: SetDraft }) {
+  const open = useOpen();
+  const face = { eyes: look.eyes ?? 'happy', mouth: look.mouth ?? 'smile', bits: look.eyes || look.mouth ? look.bits : ['blush'] };
+  const cur = skinOf(look.skin);
   return (
     <div className="w-panel">
-      <div className="w-tiles" role="radiogroup" aria-label="Face">
-        {FACES.map(f => (
-          <button key={f} type="button" role="radio" aria-checked={look.face === f} aria-label={f}
-                  className={`w-tile-btn w-face-tile${look.face === f ? ' is-on' : ''}`}
-                  onClick={() => set(l => ({ ...l, face: f, style: null }))}>
-            <Mylo look={{ ...look, face: f, outfit: null, extras: [], style: null, shine: false }} className="w-face-mylo" shadow={false} />
-          </button>
-        ))}
+      <div className="w-panel-head"><h2 className="t-title-s">Animal skins</h2><span className="t-body-s c-2">{cur ? cur.label : 'Plain'}</span></div>
+      <p className="t-caption c-3">Soft patterns in one colour family. The face area stays clear on every skin.</p>
+      <div className="w-tiles" role="radiogroup" aria-label="Skin">
+        <button type="button" role="radio" aria-checked={!look.skin} aria-label="Plain"
+                className={`w-tile-btn w-skin-tile${!look.skin ? ' is-on' : ''}`} onClick={() => set(l => ({ ...l, skin: null, style: null }))}>
+          <MiniMylo look={{ colour: look.colour, skin: null, ...face }} />
+          <span className="w-tile-name">Plain</span>
+        </button>
+        {SKINS.map(k => {
+          const ok = open(k.level), on = look.skin === k.id;
+          return (
+            <button key={k.id} type="button" role="radio" aria-checked={on} aria-disabled={!ok || undefined}
+                    aria-label={ok ? k.label : `${k.label}, opens at ${levelName(k.level)}`}
+                    className={`w-tile-btn w-skin-tile${on ? ' is-on' : ''}${ok ? '' : ' is-locked'}`}
+                    onClick={() => ok && set(l => ({ ...l, skin: k.id, style: null }))}>
+              <MiniMylo look={{ colour: look.colour, skin: k.id, ...face }} />
+              <span className="w-tile-name">{ok ? k.label : levelName(k.level)}</span>
+              {!ok && <span className="w-lock-badge is-corner"><Icon name={wi('lock')} size={12} /></span>}
+            </button>
+          );
+        })}
       </div>
+    </div>
+  );
+}
+
+type FTab = 'ready' | 'eyes' | 'mouth' | 'bits';
+const F_TABS: { id: FTab; label: string }[] = [{ id: 'ready', label: 'Ready-made' }, { id: 'eyes', label: 'Eyes' }, { id: 'mouth', label: 'Mouth' }, { id: 'bits', label: 'Little extras' }];
+const FACE_CROP = '62 150 176 140';
+
+function FacePanel({ look, set }: { look: Look; set: SetDraft }) {
+  const open = useOpen();
+  const built = !!(look.eyes || look.mouth);
+  const [ft, setFt] = useState<FTab>(built ? 'eyes' : 'ready');
+  const base = { colour: look.colour, skin: look.skin };
+  const eyes = look.eyes ?? 'happy', mouth = look.mouth ?? 'smile';
+  const bits = built ? look.bits ?? [] : ['blush'];
+  // Starting to build from a ready-made face keeps a smile and blush on.
+  const build = (patch: Partial<Look>) => set(l => ({ ...l, eyes: l.eyes ?? 'happy', mouth: l.mouth ?? 'smile', bits: l.eyes || l.mouth ? l.bits ?? [] : ['blush'], style: null, ...patch }));
+  const list = ft === 'eyes' ? EYES : ft === 'mouth' ? MOUTHS : BITS;
+  return (
+    <div className="w-panel">
+      <div className="w-subtabs" role="tablist" aria-label="Face">
+        {F_TABS.map(t => <button key={t.id} type="button" role="tab" aria-selected={ft === t.id} className={`w-subtab${ft === t.id ? ' is-on' : ''}`} onClick={() => setFt(t.id)}>{t.label}</button>)}
+      </div>
+      {ft === 'ready' ? (
+        <div className="w-tiles" role="radiogroup" aria-label="Ready-made faces">
+          {FACES.map(f => (
+            <button key={f} type="button" role="radio" aria-checked={!built && look.face === f} aria-label={f}
+                    className={`w-tile-btn w-part-tile${!built && look.face === f ? ' is-on' : ''}`}
+                    onClick={() => set(l => ({ ...l, face: f, eyes: null, mouth: null, style: null }))}>
+              <MiniMylo look={{ ...base, ...READY[f] }} crop={FACE_CROP} />
+              <span className="w-tile-name">{f[0].toUpperCase() + f.slice(1)}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          {ft === 'bits' && <p className="t-caption c-3">Pick as many as you like.</p>}
+          <div className="w-tiles" role={ft === 'bits' ? 'group' : 'radiogroup'} aria-label={F_TABS.find(t => t.id === ft)!.label}>
+            {list.map(p => {
+              const ok = open(p.level);
+              const on = ft === 'eyes' ? built && eyes === p.id : ft === 'mouth' ? built && mouth === p.id : built && bits.includes(p.id);
+              const preview = ft === 'eyes' ? { eyes: p.id, mouth, bits } : ft === 'mouth' ? { eyes, mouth: p.id, bits } : { eyes, mouth, bits: bits.includes(p.id) ? bits : [...bits, p.id] };
+              const pick = () => {
+                if (!ok) return;
+                if (ft === 'eyes') build({ eyes: p.id });
+                else if (ft === 'mouth') build({ mouth: p.id });
+                else build({ bits: on ? bits.filter(b => b !== p.id) : [...bits, p.id] });
+              };
+              return (
+                <button key={p.id} type="button" role={ft === 'bits' ? 'checkbox' : 'radio'} aria-checked={on} aria-disabled={!ok || undefined}
+                        aria-label={ok ? p.label : `${p.label}, opens at ${levelName(p.level)}`}
+                        className={`w-tile-btn w-part-tile${on ? ' is-on' : ''}${ok ? '' : ' is-locked'}`} onClick={pick}>
+                  <MiniMylo look={{ ...base, ...preview }} crop={ft === 'bits' ? '40 90 230 210' : FACE_CROP} />
+                  <span className="w-tile-name">{ok ? p.label : levelName(p.level)}</span>
+                  {!ok && <span className="w-lock-badge is-corner"><Icon name={wi('lock')} size={12} /></span>}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -129,9 +224,9 @@ export function Tabs<T extends string>({ tabs, value, onChange, className = '', 
 }
 
 /* ── M1 to M5 · Make your Mylo (454:99388 …) ───────────────────────────── */
-type MTab = 'colour' | 'face' | 'outfit' | 'extras' | 'scene';
+type MTab = 'colour' | 'skin' | 'face' | 'outfit' | 'extras' | 'scene';
 const M_TABS: { id: MTab; label: string }[] = [
-  { id: 'colour', label: 'Colour' }, { id: 'face', label: 'Face' }, { id: 'outfit', label: 'Outfit' }, { id: 'extras', label: 'Extras' }, { id: 'scene', label: 'Scene' }
+  { id: 'colour', label: 'Colour' }, { id: 'skin', label: 'Skin' }, { id: 'face', label: 'Face' }, { id: 'outfit', label: 'Outfit' }, { id: 'extras', label: 'Extras' }, { id: 'scene', label: 'Scene' }
 ];
 
 export function MakeMylo() {
@@ -171,6 +266,7 @@ function MakeBody() {
       <Tabs tabs={M_TABS} value={tab} onChange={setTab} className="w-mtabs" dir={slide} label="Make your Mylo" />
       <div key={tab} className={`w-pane ${slide}`} role="tabpanel">
         {tab === 'colour' && <ColourPanel look={draft} set={set} />}
+        {tab === 'skin' && <SkinPanel look={draft} set={set} />}
         {tab === 'face' && <FacePanel look={draft} set={set} />}
         {tab === 'outfit' && <WearPanel look={draft} set={set} kind="outfit" />}
         {tab === 'extras' && <WearPanel look={draft} set={set} kind="extras" />}
@@ -182,9 +278,9 @@ function MakeBody() {
 }
 
 /* ── MS1, MS2, MS5 · Mylo style (879:181009, 877:121166, 877:122852) ───── */
-export type STab = 'colour' | 'face' | 'outfit' | 'extras' | 'background';
+export type STab = 'colour' | 'skin' | 'face' | 'outfit' | 'extras' | 'background';
 const S_TABS: { id: STab; label: string }[] = [
-  { id: 'colour', label: 'Colour' }, { id: 'face', label: 'Face' }, { id: 'outfit', label: 'Outfit' }, { id: 'extras', label: 'Extras' }, { id: 'background', label: 'Background' }
+  { id: 'colour', label: 'Colour' }, { id: 'skin', label: 'Skin' }, { id: 'face', label: 'Face' }, { id: 'outfit', label: 'Outfit' }, { id: 'extras', label: 'Extras' }, { id: 'background', label: 'Background' }
 ];
 
 export function StyleStudio({ start = 'background' }: { start?: STab }) {
@@ -216,6 +312,7 @@ function StudioBody({ start }: { start: STab }) {
         <Tabs tabs={S_TABS} value={tab} onChange={setTab} className="w-stabs" dir={slide} label="Mylo style" />
         <div key={tab} className={`w-pane ${slide}`} role="tabpanel">
         {tab === 'colour' && <ColourPanel look={draft} set={set} />}
+        {tab === 'skin' && <SkinPanel look={draft} set={set} />}
         {tab === 'face' && <FacePanel look={draft} set={set} />}
         {tab === 'extras' && <WearPanel look={draft} set={set} kind="extras" />}
         {tab === 'background' && (

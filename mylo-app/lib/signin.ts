@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocal } from './local';
-import { supabase } from './supabase';
+import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from './supabase';
 
 /* ── Onboarding answers (O3 to O15) ─────────────────────────────────────────
    Kept on the device under one key until there is an account to carry them.
@@ -146,6 +146,22 @@ export function authMessage(e: unknown) {
   if (/Auth session missing/i.test(m)) return 'Open the reset link from your email again';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'No connection. Try again';
   return m || 'Something went wrong. Try again';
+}
+
+/* Which sign-in providers are switched on in Supabase. Apple only shows
+   once its provider is set up there, so nobody taps a button that fails. */
+let providers: Promise<Record<string, boolean>> | null = null;
+export function providerSettings() {
+  providers ??= fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_ANON_KEY } })
+    .then(r => (r.ok ? r.json() : {}))
+    .then((j: { external?: Record<string, boolean> }) => j.external ?? {})
+    .catch(() => ({}));
+  return providers;
+}
+export function useProvider(name: string) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { let live = true; providerSettings().then(p => { if (live) setOn(!!p[name]); }); return () => { live = false; }; }, [name]);
+  return on;
 }
 
 export async function signInWithProvider(provider: 'google' | 'apple', next: string) {

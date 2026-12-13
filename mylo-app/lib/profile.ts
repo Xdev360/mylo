@@ -1,5 +1,7 @@
 'use client';
 
+import type { Look } from './world';
+
 import { useCallback, useEffect, useState } from 'react';
 import { useLocal } from './local';
 import { useSession } from './session';
@@ -174,7 +176,7 @@ export function useProfile() {
 /* A friend, read by username. Only what the profiles row holds; the rest of
    their profile arrives with the social tables. */
 export function useFriend(username: string) {
-  const [state, setState] = useState<{ status: 'loading' | 'found' | 'missing'; profile?: Profile & { id: string } }>({ status: 'loading' });
+  const [state, setState] = useState<{ status: 'loading' | 'found' | 'missing'; profile?: Profile & { id: string; look?: Partial<Look> | null } }>({ status: 'loading' });
   useEffect(() => {
     let live = true;
     // public_profile works for anyone with the link, signed in or not.
@@ -182,7 +184,7 @@ export function useFriend(username: string) {
       .then(({ data }) => {
         if (!live) return;
         if (!data) setState({ status: 'missing' });
-        else setState({ status: 'found', profile: { ...EMPTY_PROFILE, ...fromRow(data as Row), id: (data as Row).id } });
+        else setState({ status: 'found', profile: { ...EMPTY_PROFILE, ...fromRow(data as Row), id: (data as Row).id, look: (data as { look?: Partial<Look> | null }).look ?? null } });
       }, () => { if (live) setState({ status: 'missing' }); });
     return () => { live = false; };
   }, [username]);

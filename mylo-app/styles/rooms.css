@@ -576,7 +576,8 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-composer.is-desk .r-input{ min-height:44px; }
 .r-composer.is-desk .r-input textarea{ height:44px; padding:12px 0; font-size:15px; }
 .r-composer.is-desk .r-input-sticker{ height:44px; }
-.r-mic{ animation:r-swap .22s cubic-bezier(.34,1.56,.64,1); transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
+.r-mic{ transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
+.r-mic.is-send{ animation:r-swap .22s cubic-bezier(.34,1.56,.64,1); }
 .r-mic:active{ scale:.92; }
 @keyframes r-swap{ from{ scale:.5; opacity:0; } }
 .r-replybar{ animation:r-bar-in .24s cubic-bezier(.22,1,.36,1); }
@@ -781,3 +782,11 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-game-status.is-you{ color:var(--text); font-weight:600; }
 .r-game-btn{ display:grid; place-items:center; height:40px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:14px; font-weight:600; }
 .r-game.is-over .r-game-btn{ background:var(--surface-2); color:var(--text); }
+
+/* Stickers move a few times when they arrive, then rest, so a chat full of
+   them is not always moving. In the picker they only move under the finger
+   or pointer. */
+.r-sticker img{ animation-iteration-count:3 !important; }
+.r-sticker-grid .r-sticker img{ animation-play-state:paused; }
+.r-sticker-grid button:active .r-sticker img{ animation-play-state:running; }
+@media (hover:hover){ .r-sticker-grid button:hover .r-sticker img{ animation-play-state:running; animation-iteration-count:infinite !important; } }
