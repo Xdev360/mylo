@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import LiveMylo from './LiveMylo';
+import { Christmas, GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
 import QuickTodo from './QuickTodo';
 import { DailyMoments } from './goals/Moments';
 import { Roll, TICK_XP, XpPill, useBurst } from './goals/Tick';
@@ -118,39 +119,32 @@ function WeekStrip({ days }: { days: { date: Date; today: boolean; future: boole
   );
 }
 
-function Hero({ left, done, total, next, hour, day, desk = false }: { left: number; done: number; total: number; next?: DayThing; hour: number; day: number; desk?: boolean }) {
-  // DT2's "Today live" (943:27497): the count stacks over its words, Mylo at
-  // the right, and the two plain chips run underneath.
-  if (desk) return (
-    <section className="hero-card is-desk" aria-label="Today, live">
-      <div className="hero-desk-top">
-        <div className="hero-desk-text">
-                    <p className="hero-desk-count"><Roll value={left} /></p>
-          <p className="hero-desk-words">{left === 1 ? 'task left' : 'tasks left'}</p>
-        </div>
-        <LiveMylo left={left} done={done} hour={hour} day={day} />
-      </div>
-      <p className="hero-desk-chips">
-        <span className="hero-desk-chip"><Roll value={done} /> of {total} done</span>
-        {next?.time && <span className="hero-desk-chip">Next {clock(next.time, false)}</span>}
-      </p>
-    </section>
-  );
+function Hero({ left, done, total, next, hour, desk = false }: { left: number; done: number; total: number; next?: DayThing; hour: number; day: number; desk?: boolean }) {
+  // The living card: the text on the left, the room on the right. The room
+  // follows the time of day and holds the person's own Mylo.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const t = window.setInterval(() => setNow(new Date()), 30_000); return () => window.clearInterval(t); }, []);
+  const slot = slotOf(hour);
   const pct = total ? Math.round(done / total * 100) : 0;
+  const time = now.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?[ap]m$/i, '');
+  const sub = left === 0 ? (total ? `All ${total} done. ${slot === 'night' ? 'Sleep well' : 'Enjoy the rest of the day'}` : 'Nothing planned. Add something small')
+    : next?.time ? `Next: ${next.title} at ${clock(next.time)}` : `${done} of ${total} done`;
   return (
-    <section className="hero-card" aria-label="Today">
-      <div className="hero-text">
-        <p className="hero-count">
-          {left ? <><Roll value={left} className="t-display" /><span className="hero-words">{left === 1 ? 'task left' : 'tasks left'}</span></>
-                : <span className="hero-all">All done</span>}
-        </p>
-        <div className="hero-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} done`}>
-          <span className="hero-bar"><span style={{ width: `${pct}%` }} /></span>
-          <span className="hero-of"><Roll value={done} /> of {total} done</span>
+    <section className={`hero-card is-living is-${slot}${desk ? ' is-desk' : ''}`} aria-label="Today, live">
+      {now.getMonth() === 11 && <Christmas />}
+      <div className="lv-text">
+        <p className="lv-label">{GREETING[slot]} · {time}</p>
+        <p className="lv-count">{left ? <><Roll value={left} /> {left === 1 ? 'task left' : 'tasks left'}</> : 'All done'}</p>
+        <p className="lv-sub">{sub}</p>
+        <div className="lv-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} done`}>
+          <span style={{ width: `${pct}%` }} />
         </div>
-        {next?.time && left > 0 && <p className="hero-next"><Icon name="clock" size={16} /><span>{next.title}</span><span className="hero-next-at">{clock(next.time)}</span></p>}
       </div>
-      <LiveMylo left={left} done={done} hour={hour} day={day} />
+      <div className={`sc is-${slot}`}>
+        <SceneBack slot={slot} />
+        <LiveMylo left={left} done={done} hour={hour} pose={POSE[slot]} />
+        <SceneFront slot={slot} />
+      </div>
     </section>
   );
 }

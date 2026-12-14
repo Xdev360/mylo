@@ -759,3 +759,53 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 /* A Mylo used as a profile picture (components/world/MyloFace.tsx). */
 .mylo-face-pic{ position:absolute; inset:0; display:block; overflow:hidden; border-radius:inherit; background-size:cover; background-position:center; }
 .mylo-face-pic-mylo{ position:absolute; width:104%; left:-2%; top:-24%; }
+
+/* ── Today's living card: text on the left, a room on the right that follows
+   the time of day, holding the person's own Mylo. ─────────────────────── */
+.hero-card.is-living{ display:flex; flex-direction:row; align-items:center; gap:12px; padding:10px; padding-left:18px; overflow:visible; border-radius:26px; border:0;
+  background:var(--bg); color:var(--ink); box-shadow:0 1px 2px rgba(15,15,26,.05), 0 12px 30px rgba(15,15,26,.08); }
+.lv-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.lv-label{ font-size:11px; font-weight:600; line-height:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lv-count{ font-size:24px; font-weight:600; line-height:30px; color:var(--ink); margin-top:4px; }
+.lv-sub{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:36px; }
+.lv-progress{ height:8px; border-radius:4px; background:var(--surface); overflow:hidden; margin-top:14px; }
+.lv-progress span{ display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, #7C5CFF, #E64980); transition:width .5s cubic-bezier(.34,1.2,.64,1); }
+.sc{ position:relative; flex:none; width:148px; height:148px; }
+.hero-card.is-desk.is-living .sc{ width:168px; height:168px; }
+.sc-layer{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.sc-layer.is-front{ z-index:3; pointer-events:none; }
+.sc .pg{ position:absolute; z-index:2; margin:0; height:auto; }
+.sc .pg-mylo{ position:relative; left:auto; bottom:auto; margin:0; width:100%; display:block; }
+.sc .pg-mylo:focus-visible{ outline-color:var(--ink); }
+.sc .pg-shadow{ display:none; }
+.sc .pg.pose-stand{ left:6.6%; top:35%; width:50.6%; }
+.sc .pg.pose-stand .pg-shadow{ display:block; background:rgba(60,40,20,.1); bottom:-1px; }
+.sc .pg.pose-sit{ left:5.3%; top:17%; width:46%; }
+.sc .pg.pose-chair{ left:15.8%; top:23.7%; width:44%; }
+.sc .pg.pose-bed{ left:9.2%; top:19.7%; width:44%; rotate:-16deg; }
+.sc .pg-body{ filter:none; }
+.sc .pg-zs i{ color:#E5DBFF; text-shadow:none; }
+/* Small living details in each room. */
+.sc-sun.is-rise{ animation:sc-rise 6s ease-in-out infinite alternate; }
+.sc-sun.is-set{ animation:sc-rise 6s ease-in-out infinite alternate-reverse; }
+.sc-cloud{ animation:sc-drift 9s ease-in-out infinite alternate; }
+.sc-star{ animation:sc-twinkle 2.4s ease-in-out infinite; }
+.sc-star.is-1{ animation-delay:.6s; } .sc-star.is-2{ animation-delay:1.2s; } .sc-star.is-3{ animation-delay:1.8s; } .sc-star.is-4{ animation-delay:.3s; }
+.sc-screen{ animation:sc-screen 3s ease-in-out infinite; }
+.sc-steam{ animation:sc-steam 2.4s ease-in-out infinite; }
+@keyframes sc-rise{ from{ transform:translateY(3px); } to{ transform:translateY(-3px); } }
+@keyframes sc-drift{ from{ transform:translateX(-4px); } to{ transform:translateX(6px); } }
+@keyframes sc-twinkle{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+@keyframes sc-screen{ 0%,100%{ opacity:1; } 50%{ opacity:.8; } }
+@keyframes sc-steam{ 0%{ opacity:0; transform:translateY(2px); } 40%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-4px); } }
+/* December only: a garland over the room's corner, two flakes and a star. */
+.xm-garland{ position:absolute; top:-16px; right:102px; z-index:4; pointer-events:none; overflow:visible; }
+.hero-card.is-desk .xm-garland{ right:122px; }
+.xm-ball{ animation:xm-sway 2.8s ease-in-out infinite alternate; transform-box:view-box; }
+.xm-ball:nth-of-type(2){ animation-delay:.7s; } .xm-ball:nth-of-type(3){ animation-delay:1.3s; }
+@keyframes xm-sway{ from{ rotate:-5deg; } to{ rotate:5deg; } }
+.xm-flake, .xm-star{ position:absolute; z-index:4; pointer-events:none; }
+.xm-flake.is-1{ width:14px; height:14px; left:calc(100% - 196px); bottom:10px; }
+.xm-flake.is-2{ width:10px; height:10px; left:calc(100% - 178px); top:64px; }
+.xm-star{ width:12px; height:12px; right:6px; top:-4px; }
+@media (prefers-reduced-motion: reduce){ .sc-sun, .sc-cloud, .sc-star, .sc-screen, .sc-steam, .xm-ball{ animation:none; } }

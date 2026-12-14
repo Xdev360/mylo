@@ -38,7 +38,7 @@ const Spark = ({ i }: { i: number }) => (
 
 
 
-export default function LiveMylo({ left, done, hour }: { left: number; done: number; hour: number; day?: number }) {
+export default function LiveMylo({ left, done, hour, pose }: { left: number; done: number; hour: number; day?: number; pose?: 'stand' | 'sit' | 'chair' | 'bed' }) {
   const [look] = useLook();
   const [poke, setPoke] = useState(false);
   const [awake, setAwake] = useState(false);
@@ -48,7 +48,8 @@ export default function LiveMylo({ left, done, hour }: { left: number; done: num
   const was = useRef(done);
   const n = useRef(0);
   const timers = useRef<Record<string, number>>({});
-  const base = moodOf(left, done, hour);
+  // In bed (the night room) Mylo sleeps until tapped.
+  const base: Mood = pose === 'bed' ? 'sleep' : moodOf(left, done, hour);
   const mood: Mood = base === 'sleep' && awake ? (left === 1 ? 'almost' : done > 0 ? 'going' : 'idle') : base;
 
   const later = (key: string, ms: number, fn: () => void) => {
@@ -110,7 +111,7 @@ export default function LiveMylo({ left, done, hour }: { left: number; done: num
   const label = mood === 'sleep' ? `${look.name} is asleep. Tap to wake it.` : `${look.name}. Tap to play.`;
 
   return (
-    <div className={`pg is-${mood}${poke ? ' is-poke' : ''}${waving ? ' is-wave' : ''}`}>
+    <div className={`pg${pose ? ` pose-${pose}` : ''} is-${mood}${poke ? ' is-poke' : ''}${waving ? ' is-wave' : ''}`}>
       <button type="button" className="pg-mylo" onClick={tap} aria-label={label}>
         <span className="pg-shadow" aria-hidden />
         <span className="pg-move"><span ref={body} className="pg-body"><Mylo look={shown} shadow={false} /></span></span>
