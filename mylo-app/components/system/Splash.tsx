@@ -31,7 +31,7 @@ export default function Splash({ ready, progress, tip = TIP }: { ready: boolean;
 
   return (
     <div className={`splash is-${phase}${leaving ? ' is-out' : ''}`} role="status" aria-label="Mylo is loading" aria-busy={!ready}>
-      <img className="splash-icon" src="/brand/mylo-logo-512.webp" alt="" />
+      <img className="splash-icon" src="/brand/mylo-logo-512.webp?v=20261214" alt="" />
       <img className="splash-pop" src="/figma/system/splash-pop.svg" alt="" />
       <div className="splash-load">
         <img className="splash-mylo" src="/figma/system/splash-mylo.svg" alt="" />

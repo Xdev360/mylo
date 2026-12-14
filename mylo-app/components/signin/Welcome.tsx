@@ -175,7 +175,7 @@ export default function Welcome({ handFont }: { handFont: string }) {
       <span className="si-welcome-gap is-top" />
       <div className="si-welcome-hero">
         {/* The company's picture, three Mylos together, where O2 draws its ring. */}
-        <img ref={ring} className="si-welcome-logo" src="/brand/mylo-logo-512.webp" alt="" width={180} height={180} draggable={false} />
+        <img ref={ring} className="si-welcome-logo" src="/brand/mylo-logo-512.webp?v=20261214" alt="" width={180} height={180} draggable={false} />
         <h1 ref={title} className="si-title">Goals feel lighter with company</h1>
         <p ref={sub} className="t-body c-2 si-sub">Plan your day. Keep each other going.</p>
       </div>

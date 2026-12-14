@@ -84,7 +84,7 @@ async function drawCard(svg: SVGSVGElement, p: Profile, meta: string, link: stri
   ctx.fillStyle = ink; ctx.font = `600 15px ${font}`; ctx.fillText(link, 34, 410);
 
   // Mylo mark
-  const icon = await loadImg('/brand/mylo-logo-192.webp');
+  const icon = await loadImg('/brand/mylo-logo-192.webp?v=20261214');
   ctx.save(); rr(ctx, 20, 446, 40, 40, 10); ctx.clip(); ctx.drawImage(icon, 20, 446, 40, 40); ctx.restore();
   ctx.fillStyle = ink; ctx.font = `600 16px ${font}`; ctx.fillText('Mylo', 68, 472);
   ctx.restore();
@@ -147,7 +147,7 @@ export default function ShareCard() {
           {url
             ? <div className="pf-card-link"><span className="t-caption c-2">Add me on Mylo</span><span className="pf-card-url">{link}</span></div>
             : <Link href="/profile/edit" className="pf-card-link"><span className="t-caption c-2">Add me on Mylo</span><span className="pf-card-url">Add a username</span></Link>}
-          <p className="pf-card-brand"><img src="/brand/mylo-logo-192.webp" alt="" width={40} height={40} />Mylo</p>
+          <p className="pf-card-brand"><img src="/brand/mylo-logo-192.webp?v=20261214" alt="" width={40} height={40} />Mylo</p>
         </div>
       </article>
       <div className="pf-share-actions">

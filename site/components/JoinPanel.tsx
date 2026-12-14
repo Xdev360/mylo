@@ -14,7 +14,7 @@ export default function JoinPanel() {
       {/* The faint arcs Figma draws behind the panel: two rings, far wider
           than the panel, clipped by it. */}
       <span className="join-rings" aria-hidden />
-      <img src="/brand/mylo-logo-192.webp" alt="" aria-hidden className="join-icon" />
+      <img src="/brand/mylo-logo-192.webp?v=20261214" alt="" aria-hidden className="join-icon" />
       <h2 className="join-title">
         {JOIN.titleParts.map((part, i) => (
           <span key={i} className={part.dim ? 'text-text-3' : undefined}

@@ -35,7 +35,7 @@ import { currentSide, setSide, type Side } from '@/lib/side';
    ────────────────────────────────────────────────────────────────────────── */
 
 function AppIcon({ size }: { size: number }) {
-  return <img src="/brand/mylo-logo-192.webp" alt="" width={size} height={size} className="shrink-0" />;
+  return <img src="/brand/mylo-logo-192.webp?v=20261214" alt="" width={size} height={size} className="shrink-0" />;
 }
 
 function isCurrent(path: string, href: string) {

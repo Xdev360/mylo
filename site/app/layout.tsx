@@ -44,8 +44,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: SITE.title, description: HERO.lead, images: ['/figma/share.png'] },
   icons: {
-    icon: [{ url: '/favicon-48.png', sizes: '48x48', type: 'image/png' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
-    apple: '/apple-touch-icon.png'
+    icon: [{ url: '/favicon-48.png?v=20261214', sizes: '48x48', type: 'image/png' }, { url: '/icon-192.png?v=20261214', sizes: '192x192', type: 'image/png' }],
+    apple: '/apple-touch-icon.png?v=20261214'
   }
 };
 

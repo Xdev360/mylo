@@ -178,7 +178,7 @@ export function AboutBody() {
   return (
     <>
       <div className="sys-about">
-        <img className="sys-about-icon" src="/brand/mylo-logo-512.webp" alt="" width={100} height={100} />
+        <img className="sys-about-icon" src="/brand/mylo-logo-512.webp?v=20261214" alt="" width={100} height={100} />
         <p className="sys-about-name">Mylo</p>
         <p className="sys-about-ver">Version {VERSION} (build {BUILD})</p>
       </div>

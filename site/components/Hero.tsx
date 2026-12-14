@@ -38,7 +38,7 @@ export default function Hero() {
         <h1 className="hero-h1">
           <span className="hero-l1">
             <span>{h.first}</span>
-            <img src="/brand/mylo-logo-192.webp" alt="" width={70} height={70} className="hero-icon" />
+            <img src="/brand/mylo-logo-192.webp?v=20261214" alt="" width={70} height={70} className="hero-icon" />
             <span>{h.afterIcon}<span className="hero-wide text-text-3"> {h.forPeople}</span></span>
           </span>
           <span className="hero-l2">

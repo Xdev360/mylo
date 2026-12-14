@@ -61,7 +61,7 @@ export default function InstallGuide({ platform }: { platform?: Platform }) {
     <main className="screen on-desk sys-screen sys-install">
       <ScreenHeader fallback="/settings" />
       <div className="sys-state">
-        <img className="sys-install-icon" src="/brand/mylo-logo-512.webp" alt="" width={100} height={100} />
+        <img className="sys-install-icon" src="/brand/mylo-logo-512.webp?v=20261214" alt="" width={100} height={100} />
         <h1 className="sys-state-title">Put Mylo on your home screen</h1>
         <p className="sys-state-body">
           {which === 'ios' ? 'Takes ten seconds in Safari. It opens like any other app.' : 'Takes ten seconds in Chrome. It opens like any other app.'}

@@ -42,7 +42,7 @@ export default function Sidebar() {
     <aside className="sidebar" aria-label="Mylo">
       <div className="side-top">
         <Link href="/today" className="side-logo" title="Mylo">
-          <img src="/brand/mylo-logo-96.webp" alt="" width={32} height={32} className="side-logo-img" />
+          <img src="/brand/mylo-logo-96.webp?v=20261214" alt="" width={32} height={32} className="side-logo-img" />
           <span className="side-label">mylo</span>
         </Link>
         <button type="button" className="side-fold" onClick={toggle} aria-label={folded ? 'Open sidebar' : 'Fold sidebar'} aria-expanded={!folded}>
@@ -82,6 +82,6 @@ export function Me({ photo, name, size }: { photo: string | null; name: string |
   const [look] = useLook();
   if (photo === 'mylo') return <span className="me-av is-mylo" style={{ width: size, height: size }}><MyloFace look={look} /></span>;
   if (photo) return <img className="me-av" src={photo} alt="" width={size} height={size} />;
-  if (!initial) return <img className="me-av" src="/brand/mylo-logo-96.webp" alt="" width={size} height={size} />;
+  if (!initial) return <img className="me-av" src="/brand/mylo-logo-96.webp?v=20261214" alt="" width={size} height={size} />;
   return <span className="me-av is-initial" style={{ width: size, height: size }}>{initial}</span>;
 }

@@ -44,7 +44,7 @@ export function WhySection() {
       <Reveal delay={80} className="mt-14 text-center desktop:mt-[103px]">
         <h2 className="t-display-m inline-flex flex-wrap items-center justify-center gap-x-[.273em] gap-y-2">
           {WHY.headingBefore}
-          <img src="/brand/mylo-logo-192.webp" alt="" width={48} height={48}
+          <img src="/brand/mylo-logo-192.webp?v=20261214" alt="" width={48} height={48}
                className="h-[1.09em] w-[1.09em]" />
           {WHY.headingAfter}
         </h2>
