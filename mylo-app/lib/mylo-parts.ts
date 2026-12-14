@@ -156,6 +156,8 @@ const star = (x: number, y: number, r: number, c: string) => {
 
 export type Part = { id: string; label: string; svg: string; level: number };
 export const EYES: Part[] = [
+  /* Mylo's original eyes: two rounded pills joined by a line. */
+  { id: 'linked', label: 'Original', level: 0, svg: pair(x => `<rect x="${x - 8}" y="${EY - 12}" width="16" height="24" rx="8" fill="${INK}"/>`) + `<path d="M${EL + 8} ${EY}H${ER - 8}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` },
   { id: 'dot', label: 'Dot', level: 0, svg: pair(x => dot(x)) },
   { id: 'happy', label: 'Happy', level: 0, svg: pair(x => arcUp(x)) },
   { id: 'big', label: 'Big', level: 0, svg: pair(x => E(x, EY, 13, 15, INK) + shine(x, EY, 1.35)) },
@@ -221,7 +223,7 @@ const byId = (list: Part[], id: string | null | undefined) => list.find(p => p.i
 /* The face for a look's parts, or null when it uses a ready-made face. */
 export function faceSvg(eyes: string | null | undefined, mouth: string | null | undefined, bits: string[] = []) {
   if (!eyes && !mouth) return null;
-  const e = byId(EYES, eyes) ?? EYES[1];
+  const e = byId(EYES, eyes) ?? byId(EYES, 'happy')!;
   const m = byId(MOUTHS, mouth) ?? MOUTHS[0];
   // Blush and freckles go under the eyes and mouth, the rest on top.
   const under = BITS.filter(b => bits.includes(b.id) && (b.id === 'blush' || b.id === 'freckles' || b.id === 'mole'));
@@ -233,7 +235,7 @@ export const PARTS = { eyes: EYES, mouth: MOUTHS, bits: BITS };
 /* The ready-made faces, built from the same parts so they match every
    built face. Keyed by the old face names, so saved looks keep their face. */
 export const READY: Record<string, { eyes: string; mouth: string; bits: string[] }> = {
-  smile: { eyes: 'dot', mouth: 'smile', bits: ['blush'] },
+  smile: { eyes: 'linked', mouth: 'smile', bits: ['blush'] },
   happy: { eyes: 'happy', mouth: 'smile', bits: ['blush'] },
   laugh: { eyes: 'happy', mouth: 'laugh', bits: ['blush'] },
   wink: { eyes: 'wink', mouth: 'tongue', bits: ['blush'] },

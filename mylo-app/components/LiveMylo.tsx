@@ -18,7 +18,7 @@ export function moodOf(left: number, done: number, hour: number): Mood {
   return done > 0 ? 'going' : 'idle';
 }
 
-const FACE: Record<Exclude<Mood, 'idle'>, Face> = { sleep: 'sleepy', going: 'happy', almost: 'starry', done: 'laugh' };
+const FACE: Record<Exclude<Mood, 'idle'>, Face> = { sleep: 'sleepy', going: 'smile', almost: 'starry', done: 'laugh' };
 
 /* What a tap sets off: a move and the face that goes with it. */
 type Move = { face: Face; wave?: boolean; ms: number; frames: Keyframe[] };
