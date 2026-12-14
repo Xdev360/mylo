@@ -30,12 +30,17 @@ export async function enablePush(prefs?: Prefs['reminders']): Promise<'on' | 'of
   if (!u.user) return 'signed-out';
   const reg = await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
+  const { data: key } = await sb.rpc('push_public_key');
+  if (!key) return 'off';
   let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    const { data: key } = await sb.rpc('push_public_key');
-    if (!key) return 'off';
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key as string) });
+  // A subscription made with an older server key is refused by the phone's
+  // push service, so start a fresh one whenever the key has changed.
+  if (sub && b64u(sub.options.applicationServerKey) !== key) {
+    await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+    await sub.unsubscribe().catch(() => {});
+    sub = null;
   }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key as string) });
   const { error } = await sb.from('push_subscriptions').upsert({
     endpoint: sub.endpoint, user_id: u.user.id,
     p256dh: b64u(sub.getKey('p256dh')), auth: b64u(sub.getKey('auth')),

@@ -83,19 +83,20 @@ Deno.serve(async req => {
     const users = (msg.users as string[]).filter(u => /^[0-9a-f-]{36}$/i.test(u));
     if (!users.length) return Response.json({ sent: 0 });
     const all = await db(`push_subscriptions?user_id=in.(${users.join(',')})&select=endpoint,p256dh,auth,tz,prefs`) as { endpoint: string; p256dh: string; auth: string; tz: string; prefs: Record<string, boolean> }[];
-    // Each phone's choices: task reminders and quiet hours 22:00 to 07:00.
+    // Each phone's choices: task reminders on or off, and quiet hours 22:00 to 07:00 for everything else.
     const tag = String(msg.tag ?? '');
     const subs = all.filter(s => {
       const p = s.prefs ?? {};
       if (tag.startsWith('task-') && p.task === false) return false;
-      if (p.quiet !== false) {
+      // Quiet hours hold chats and friends, never a reminder the person timed themselves.
+      if (p.quiet !== false && !tag.startsWith('task-')) {
         const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: s.tz || 'Africa/Lagos' }).format(new Date()));
         if (h >= 22 || h < 7) return false;
       }
       return true;
     });
     const payload = enc.encode(JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag }));
-    let sent = 0;
+    let sent = 0; const report: { host: string; status: number | string; why?: string }[] = [];
     await Promise.all(subs.map(async s => {
       try {
         const r = await fetch(s.endpoint, {
@@ -103,11 +104,14 @@ Deno.serve(async req => {
           headers: { Authorization: await vapidHeader(s.endpoint, c), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'normal' },
           body: await encrypt(payload, s.p256dh, s.auth)
         });
-        if (r.status === 404 || r.status === 410) await db(`push_subscriptions?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: 'DELETE' });
+        const why = r.ok ? '' : (await r.text()).slice(0, 200);
+        // Gone, or made with an older server key: the phone makes a new one next time Mylo opens.
+        if (r.status === 404 || r.status === 410 || (r.status === 403 && /VAPID/i.test(why))) await db(`push_subscriptions?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: 'DELETE' });
         else if (r.ok) sent++;
-      } catch { /* one phone failing does not stop the others */ }
+        report.push({ host: new URL(s.endpoint).host, status: r.status, why: why || undefined });
+      } catch (e) { report.push({ host: new URL(s.endpoint).host, status: 'error', why: String(e).slice(0, 200) }); }
     }));
-    return Response.json({ sent });
+    return Response.json({ sent, held: all.length - subs.length, report });
   } catch (e) {
     return new Response(String(e), { status: 500, headers: CORS });
   }
