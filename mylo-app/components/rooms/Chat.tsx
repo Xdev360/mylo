@@ -349,7 +349,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
                       onQuote={qid => { document.getElementById(`m-${qid}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); setFlash(qid); setTimeout(() => setFlash(null), 1500); }} />
               {room.readReceipts && m.readers && m.readers.length > 0 && (
                 <div className="r-readers" aria-label={`Read by ${m.readers.map(r => r.name).join(', ')}`}>
-                  {m.readers.slice(0, 5).map(r => <span key={r.id} className="r-reader"><Avatar name={r.name} size={16} /></span>)}
+                  {m.readers.slice(0, 5).map(r => <span key={r.id} className="r-reader"><Avatar name={r.name} size={16} id={r.id} /></span>)}
                   {m.readers.length > 5 && <span className="r-reader-more">+{m.readers.length - 5}</span>}
                 </div>
               )}

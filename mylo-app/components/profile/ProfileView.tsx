@@ -1,4 +1,6 @@
 'use client';
+
+import RwCard from '@/components/rewards/Card';
 import { TONE as GOAL_TONE } from '@/lib/goals';
 
 import Link from 'next/link';
@@ -9,7 +11,7 @@ import { badgeHex, useProfile } from '@/lib/profile';
 import { useSession } from '@/lib/session';
 import { useStore, type Item } from '@/lib/store';
 import { merge, progress, useMeta, useStreak } from '@/lib/goals';
-import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
+import { badgeArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import Skeleton from '@/components/system/Skeleton';
 import Room from './Room';
 import Mylo from '../world/Mylo';
@@ -206,7 +208,7 @@ export default function ProfileView() {
             <div className="section-head"><h2 className="pf-sec-title">Showcase</h2></div>
             <div className="pf-slots">
               {[0, 1, 2].map(i => cards[i]
-                ? <Link key={cards[i].id} href={`/rewards/card/${cards[i].id}`} className="pf-slot is-card is-filled" aria-label={cards[i].name}><img src={cardArt(cards[i].id)} alt="" /></Link>
+                ? <Link key={cards[i].id} href={`/rewards/card/${cards[i].id}`} className="pf-slot is-card is-filled is-full" aria-label={cards[i].name}><RwCard card={cards[i]} /></Link>
                 : <Link key={i} href="/rewards/collection" className="pf-slot is-card" aria-label="Add a card"><Icon name="profile/plus" size={22} /></Link>)}
             </div>
             <p className="t-body-s c-2">Cards come from your Sunday chest. Pick up to 5 to show here.</p>
@@ -273,7 +275,7 @@ export default function ProfileView() {
             <div className="section-head"><h2 className="t-title-s">Showcase</h2><span className="t-body-s c-2">{cards.length} of 5</span></div>
             <div className="pf-tiles">
               {[0, 1, 2].map(i => cards[i]
-                ? <Link key={cards[i].id} href={`/rewards/card/${cards[i].id}`} className="pf-tile is-filled" aria-label={cards[i].name}><img src={cardArt(cards[i].id)} alt="" width={44} height={60} /></Link>
+                ? <Link key={cards[i].id} href={`/rewards/card/${cards[i].id}`} className="pf-tile is-filled is-full" aria-label={cards[i].name}><RwCard card={cards[i]} /></Link>
                 : <Link key={i} href="/rewards/collection" className="pf-tile is-empty" aria-label="Add a card"><Icon name="profile/plus" size={22} /></Link>)}
             </div>
             <p className="t-body-s c-2">Cards come from your Sunday chest. Pick up to 5 to show here.</p>

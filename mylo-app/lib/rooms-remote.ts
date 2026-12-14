@@ -509,8 +509,10 @@ async function loadList() {
       for (const d of allDms) {
         const peer = peerOf.get(d.id); if (!peer) continue;
         if (spaceOfChat.has(d.id)) continue;                // already read by a room of two
-        const pair = pairRoom.get(peer);
-        if (pair) { readsOf.set(pair, [...new Set([...(readsOf.get(pair) ?? []), d.id])]); spaceOfChat.set(d.id, pair); continue; }
+        /* A private chat made from a room of two stays that room's chat. A
+           friend chat (no room) is always its own chat, apart from any room. */
+        const pair = d.parent_room_id ? pairRoom.get(peer) : undefined;
+        if (pair && d.parent_room_id === pair) { readsOf.set(pair, [...new Set([...(readsOf.get(pair) ?? []), d.id])]); spaceOfChat.set(d.id, pair); continue; }
         if (!byPeer.has(peer)) byPeer.set(peer, []); byPeer.get(peer)!.push(d);
       }
       for (const [peer, list] of byPeer) {

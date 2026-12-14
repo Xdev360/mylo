@@ -837,3 +837,53 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-game-result-s{ font-size:12px; line-height:16px; color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .r-avatar.has-face{ position:relative; overflow:hidden; background:var(--surface-2); }
 .r-avatar.has-face > img{ width:100%; height:100%; object-fit:cover; }
+
+/* Chat and room info: hero, quick actions, grouped cards. */
+.cs-page{ gap:20px; }
+.cs-hero{ gap:6px; }
+.cs-hero .r-avatar, .cs-hero .r-badge{ margin-bottom:6px; }
+.cs-actions{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+.cs-action{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 4px 10px; border-radius:18px; background:var(--surface); box-shadow:0 1px 2px rgba(20,24,40,.06), 0 6px 18px rgba(20,24,40,.06); color:var(--ink); font:500 13px/1.2 var(--font, Figtree), sans-serif; text-decoration:none; border:0; cursor:pointer; transition:transform .15s ease; }
+.cs-action:active{ transform:scale(.96); }
+.cs-action.is-on{ background:var(--primary); color:var(--on-primary); }
+.cs-action-icon{ display:grid; place-items:center; width:28px; height:28px; }
+.cs-sec{ display:flex; flex-direction:column; gap:8px; }
+.cs-title{ font:600 13px/1.2 var(--font, Figtree), sans-serif; color:var(--text-3); letter-spacing:.02em; text-transform:uppercase; padding-left:4px; margin:0; }
+.cs-card{ background:var(--surface); border-radius:22px; box-shadow:0 1px 2px rgba(20,24,40,.06), 0 6px 18px rgba(20,24,40,.06); padding:4px 14px; }
+.cs-line{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; }
+.cs-line + .cs-line{ border-top:1px solid var(--line); }
+.cs-line.is-col{ flex-direction:column; align-items:stretch; }
+.cs-line-label{ font:500 15px/1.3 var(--font, Figtree), sans-serif; color:var(--ink); }
+.cs-colours{ flex-wrap:wrap; justify-content:flex-end; }
+@media (prefers-reduced-motion:reduce){ .cs-action{ transition:none; } }
+
+/* Game cards, iMessage style: the game's name above, the board, a big mark
+   over a finished game and the result under it. */
+.r-game-wrap{ display:flex; flex-direction:column; gap:6px; width:260px; max-width:100%; }
+.r-msg.is-mine .r-game-wrap{ align-items:flex-end; }
+.r-game-label{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); padding:0 4px; }
+.r-game-label img{ border-radius:6px; }
+.r-game-wrap .r-game{ display:flex; flex-direction:column; gap:0; width:100%; padding:0; border-radius:22px; overflow:visible; background:var(--surface); border:1px solid var(--line); box-shadow:0 6px 20px rgba(15,15,18,.07); color:inherit; text-decoration:none; transition:transform .15s ease; }
+.r-game-wrap a.r-game:active{ transform:scale(.98); }
+.r-game-art{ position:relative; display:grid; place-items:center; aspect-ratio:4/3; border-radius:21px 21px 0 0; background:var(--surface-2); isolation:isolate; }
+.r-game-art > :first-child{ border-radius:21px 21px 0 0; }
+.r-game-art .ax-board{ width:100%; height:100%; aspect-ratio:auto; border-radius:21px 21px 0 0; }
+.r-game-badge{ position:absolute; top:10px; left:10px; border-radius:9px; box-shadow:0 2px 6px rgba(15,15,18,.18); z-index:2; }
+.r-game-mark{ position:absolute; inset:0; display:grid; place-items:center; z-index:3; filter:drop-shadow(0 4px 10px rgba(15,15,18,.28)); animation:r-mark-in .45s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes r-mark-in{ from{ transform:scale(.4); opacity:0; } to{ transform:none; opacity:1; } }
+.r-game-foot{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 12px 12px; text-align:center; min-width:0; }
+.r-game-foot-h{ font-size:15px; font-weight:600; line-height:20px; color:var(--ink); text-transform:uppercase; letter-spacing:.02em; }
+.r-game-foot.is-won .r-game-foot-h{ color:#B7791F; }
+.r-game-foot.is-lost .r-game-foot-h{ color:var(--red); }
+.r-game-foot.is-you .r-game-foot-h{ color:var(--primary); }
+.r-game-foot-s{ font-size:12px; font-weight:500; line-height:16px; color:var(--text-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.r-sc-board{ display:grid; grid-template-columns:repeat(7, 1fr); grid-template-rows:repeat(5, 1fr); gap:3px; width:100%; height:100%; padding:10px; background:#5C8FC9; border-radius:21px 21px 0 0; }
+.r-sc-cell{ border-radius:5px; background:rgba(255,255,255,.12); display:grid; place-items:center; font-size:17px; font-weight:600; color:#3B2A12; }
+.r-sc-cell.is-mid{ background:rgba(255,255,255,.28); }
+.r-sc-cell.has-tile{ background:linear-gradient(180deg, #F8E2B4, #E9C98D); box-shadow:0 2px 0 #C9A262; }
+.r-rush-art{ position:relative; width:100%; height:100%; display:grid; place-items:center; background:#F3F0FA; border-radius:21px 21px 0 0; }
+.r-rush-card{ position:absolute; display:grid; place-items:center; width:74px; height:104px; border-radius:14px; background:var(--c); border:4px solid #fff; color:#fff; font-size:38px; font-weight:600; box-shadow:0 6px 16px rgba(15,15,18,.18); transform:rotate(var(--r)); }
+.r-rush-card.is-under{ filter:brightness(.92); }
+.r-plain-art{ display:grid; place-items:center; width:100%; height:100%; background:var(--surface-2); border-radius:21px 21px 0 0; }
+@media (prefers-reduced-motion:reduce){ .r-game-mark{ animation:none; } .r-game-wrap .r-game{ transition:none; } }
+.r-game-art:has(.ax-board){ aspect-ratio:1; }

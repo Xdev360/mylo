@@ -1,5 +1,7 @@
 'use client';
 
+import RwCard from '@/components/rewards/Card';
+
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -14,13 +16,14 @@ import { Avatar, BareSheet, RoleTag, Seal, SheetRow, Tabs, copyText, useTabMotio
 import { ProfileLoading, Stats, useCoverPhoto, useRoom } from './ProfileView';
 import Mylo from '../world/Mylo';
 import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
-import { badgeArt, cardArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
+import { badgeArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
 import { gate, useTester } from '@/lib/apps';
 import { requestFriend, respondFriend } from '@/lib/social-sync';
 import { sendDare as sendDareTo } from '@/lib/dares';
 import { supabase } from '@/lib/supabase';
+import { rooms } from '@/lib/rooms';
 
 /* A friend's profile: P4 (877:117049) and its Goals tab P5 (877:117845),
    the menu P6 (877:118162), Dare P7 (877:118995) and P27 · What verified
@@ -59,6 +62,7 @@ export default function FriendView({ username }: { username: string }) {
   const streak = useStreak();
   const back = () => leave(router, '/today');
   const [tester] = useTester();
+  const [opening, setOpening] = useState(false);
   const [tie, setTie] = useState<'friends' | 'sent' | 'incoming' | null | undefined>(undefined);
 
   if (!hydrated || state.status === 'loading') return <ProfileLoading />;
@@ -106,6 +110,12 @@ export default function FriendView({ username }: { username: string }) {
     setTie(null);
   }
   const ties = tie === undefined ? f.tie : tie;
+  // Message opens your private chat with them, apart from any room you share.
+  async function message() {
+    setOpening(true);
+    try { const chat = await rooms.openPrivate(null, f.id); router.push(`/chats/${chat}`); }
+    catch { setOpening(false); toast.show('Could not open the chat. Try again.'); }
+  }
   async function addFriend() {
     if (ties === 'incoming') { await respondFriend(f.id, true); setTie('friends'); toast.show(`You and ${first} are friends`); return; }
     const r = await requestFriend(f.username);
@@ -167,7 +177,7 @@ export default function FriendView({ username }: { username: string }) {
           {isMe
             ? <button type="button" className="pf-btn is-dark" onClick={preview}><Icon name="profile/chat" size={22} />Message</button>
             : ties === 'friends'
-              ? <Link href="/chats" className="pf-btn is-dark"><Icon name="profile/chat" size={22} />Message</Link>
+              ? <button type="button" className="pf-btn is-dark" disabled={opening} onClick={message}><Icon name="profile/chat" size={22} />{opening ? 'Opening' : 'Message'}</button>
               : <button type="button" className="pf-btn is-dark" disabled={ties === 'sent'} onClick={addFriend}>
                   <Icon name="social/user-plus" size={22} />{ties === 'sent' ? 'Request sent' : ties === 'incoming' ? 'Accept request' : 'Add friend'}
                 </button>}
@@ -189,7 +199,7 @@ export default function FriendView({ username }: { username: string }) {
         {cards.length > 0 && (
           <section className="pf-sec">
             <h2 className="pf-sec-title">Showcase</h2>
-            <div className="pf-show">{cards.map(c => <span key={c.id} className="pf-show-card"><img src={cardArt(c.id)} alt={c.name} /></span>)}</div>
+            <div className="pf-show">{cards.map(c => <span key={c.id} className="pf-show-card is-full" aria-label={c.name}><RwCard card={c} /></span>)}</div>
           </section>
         )}
         {badges.length > 0 && (

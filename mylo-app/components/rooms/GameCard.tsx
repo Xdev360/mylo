@@ -58,37 +58,77 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
     ? g.over.winner === null ? 'draw' : !played ? 'watch' : g.over.winner === ME ? 'won' : 'lost'
     : null;
 
-  return (
-    <div className={`r-game${g.over ? ' is-over' : ''}`}>
-      <div className="r-game-head">
-        <img src={icon} alt="" width={36} height={36} />
-        <span className="r-game-t"><span className="r-game-name">{gameTitle(g.game)}</span><span className="r-game-sub">{g.legacy ? 'Old game' : players}</span></span>
+  const footer = result === 'won' ? 'You won!' : result === 'lost' ? 'You lost!' : result === 'draw' ? 'Draw' : result === 'watch' ? `${nameIn(room, g.over!.winner)} won` : status;
+  const you = !result && (status === 'Your move' || status.startsWith('Your turn') || cta === 'Pick' || cta === 'Join');
+  const card = (
+    <>
+      <div className="r-game-art">
+        <GameArt game={g.game} pos={pos} state={g.state} />
+        <img className="r-game-badge" src={icon} alt="" width={30} height={30} />
+        {result && (
+          <span className={`r-game-mark is-${result}`} aria-hidden>
+            {result === 'lost' ? <BigCross /> : result === 'draw' ? <BigEqual /> : <BigCrown />}
+          </span>
+        )}
       </div>
-      {pos && <ChessBoard board={pos.pos.board} className="r-game-board" last={pos.last} />}
-      {result && (
-        <div className={`r-game-result is-${result}`}>
-          <span className="r-game-result-icon" aria-hidden>
-            {result === 'won' ? <CrownIcon /> : result === 'lost' ? <CrossIcon /> : result === 'draw' ? <EqualIcon /> : <CrownIcon />}
-          </span>
-          <span className="r-game-result-t">
-            <span className="r-game-result-h">{result === 'won' ? 'You won' : result === 'lost' ? 'You lost' : result === 'draw' ? 'Draw' : `${nameIn(room, g.over!.winner)} won`}</span>
-            <span className="r-game-result-s">{g.over!.how}</span>
-          </span>
-        </div>
-      )}
-      {!result && <span className={`r-game-status${status === 'Your move' || status.startsWith('Your turn') || cta === 'Pick' || cta === 'Join' ? ' is-you' : ''}`}>{status}</span>}
-      {cta && !still && <Link href={gameHref(m.roomId, g)} className="r-game-btn" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{cta}</Link>}
+      <div className={`r-game-foot${you ? ' is-you' : ''}${result ? ` is-${result}` : ''}`}>
+        <span className="r-game-foot-h">{footer.split(' · ')[0]}</span>
+        <span className="r-game-foot-s">{g.legacy ? 'Played in the old app' : result ? `${players} · ${g.over!.how}` : players}</span>
+      </div>
+    </>
+  );
+
+  return (
+    <div className={`r-game-wrap${g.over ? ' is-over' : ''}`}>
+      <span className="r-game-label"><img src={icon} alt="" width={18} height={18} />{gameTitle(g.game)}</span>
+      {cta && !still
+        ? <Link href={href} className="r-game" aria-label={`${gameTitle(g.game)}: ${footer}. ${cta}`} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{card}</Link>
+        : <div className="r-game">{card}</div>}
     </div>
   );
 }
 
-/* Lucide crown, circle-x and equal, drawn inline so they keep their colour. */
-function CrownIcon() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /><path d="M5 21h14" fill="none" /></svg>;
+const RUSH: Record<string, string> = { red: '#FF5A5F', blue: '#5AA9D6', yellow: '#FFB547', white: '#E5E5E8' };
+
+/* The picture on the card: the real board where there is one. */
+function GameArt({ game, pos, state }: { game: string; pos: ReturnType<typeof replay> | null; state?: unknown }) {
+  if (pos) return <ChessBoard board={pos.pos.board} className="r-game-board" last={pos.last} />;
+  if (game === 'scrabble') {
+    const board = ((state as { board?: ({ letter: string } | null)[] } | undefined)?.board) ?? [];
+    const idx = board.map((c, i) => (c ? i : -1)).filter(i => i >= 0);
+    const rows = idx.map(i => Math.floor(i / 15)), cols = idx.map(i => i % 15);
+    // A 7 by 5 window around the words played, or the middle of the board.
+    const cr = idx.length ? Math.round((Math.min(...rows) + Math.max(...rows)) / 2) : 7;
+    const cc = idx.length ? Math.round((Math.min(...cols) + Math.max(...cols)) / 2) : 7;
+    const r0 = Math.max(0, Math.min(10, cr - 2)), c0 = Math.max(0, Math.min(8, cc - 3));
+    const cells = [];
+    for (let r = r0; r < r0 + 5; r++) for (let c = c0; c < c0 + 7; c++) {
+      const t = board[r * 15 + c];
+      cells.push(<span key={`${r}-${c}`} className={`r-sc-cell${t ? ' has-tile' : ''}${r === 7 && c === 7 ? ' is-mid' : ''}`}>{t ? t.letter : ''}</span>);
+    }
+    return <div className="r-sc-board">{cells}</div>;
+  }
+  if (game === 'rush') {
+    const pile = ((state as { pile?: { colour: string; n: number }[] } | undefined)?.pile) ?? [];
+    const top = pile[pile.length - 1] ?? { colour: 'red', n: 7 };
+    const under = pile.slice(-3, -1);
+    return (
+      <div className="r-rush-art">
+        {under.map((c, i) => <span key={i} className="r-rush-card is-under" style={{ '--c': RUSH[c.colour] ?? '#ccc', '--r': `${-14 + i * 9}deg` } as React.CSSProperties}>{c.n}</span>)}
+        <span className="r-rush-card" style={{ '--c': RUSH[top.colour] ?? '#ccc', '--r': '6deg' } as React.CSSProperties}>{top.n}</span>
+      </div>
+    );
+  }
+  return <div className="r-plain-art"><img src={`/figma/apps/app-${game === 'chance' ? 'chance' : 'games'}.svg`} alt="" width={88} height={88} /></div>;
 }
-function CrossIcon() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg>;
+
+/* The big marks over a finished game, as in iMessage games. */
+function BigCrown() {
+  return <svg viewBox="0 0 24 24" width="96" height="96" fill="#FFD43B" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /><path d="M5 20.5h14" stroke="#FFD43B" strokeWidth="2.2" /></svg>;
 }
-function EqualIcon() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" x2="19" y1="9" y2="9" /><line x1="5" x2="19" y1="15" y2="15" /></svg>;
+function BigCross() {
+  return <svg viewBox="0 0 24 24" width="88" height="88" fill="none" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" strokeWidth="6.4" /><path d="M6 6l12 12M18 6L6 18" stroke="#F03E3E" strokeWidth="4" /></svg>;
+}
+function BigEqual() {
+  return <svg viewBox="0 0 24 24" width="80" height="80" fill="none" strokeLinecap="round"><path d="M5 9h14M5 15h14" stroke="#fff" strokeWidth="6" /><path d="M5 9h14M5 15h14" stroke="#868E96" strokeWidth="3.6" /></svg>;
 }
