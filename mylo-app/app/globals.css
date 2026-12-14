@@ -798,14 +798,4 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 @keyframes sc-twinkle{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
 @keyframes sc-screen{ 0%,100%{ opacity:1; } 50%{ opacity:.8; } }
 @keyframes sc-steam{ 0%{ opacity:0; transform:translateY(2px); } 40%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-4px); } }
-/* December only: a garland over the room's corner, two flakes and a star. */
-.xm-garland{ position:absolute; top:-16px; right:102px; z-index:4; pointer-events:none; overflow:visible; }
-.hero-card.is-desk .xm-garland{ right:122px; }
-.xm-ball{ animation:xm-sway 2.8s ease-in-out infinite alternate; transform-box:view-box; }
-.xm-ball:nth-of-type(2){ animation-delay:.7s; } .xm-ball:nth-of-type(3){ animation-delay:1.3s; }
-@keyframes xm-sway{ from{ rotate:-5deg; } to{ rotate:5deg; } }
-.xm-flake, .xm-star{ position:absolute; z-index:4; pointer-events:none; }
-.xm-flake.is-1{ width:14px; height:14px; left:calc(100% - 196px); bottom:10px; }
-.xm-flake.is-2{ width:10px; height:10px; left:calc(100% - 178px); top:64px; }
-.xm-star{ width:12px; height:12px; right:6px; top:-4px; }
-@media (prefers-reduced-motion: reduce){ .sc-sun, .sc-cloud, .sc-star, .sc-screen, .sc-steam, .xm-ball{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ .sc-sun, .sc-cloud, .sc-star, .sc-screen, .sc-steam{ animation:none; } }

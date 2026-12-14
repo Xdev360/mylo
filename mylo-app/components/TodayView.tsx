@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import LiveMylo from './LiveMylo';
-import { Christmas, GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
+import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
 import QuickTodo from './QuickTodo';
 import { DailyMoments } from './goals/Moments';
 import { Roll, TICK_XP, XpPill, useBurst } from './goals/Tick';
@@ -131,7 +131,6 @@ function Hero({ left, done, total, next, hour, desk = false }: { left: number; d
     : next?.time ? `Next: ${next.title} at ${clock(next.time)}` : `${done} of ${total} done`;
   return (
     <section className={`hero-card is-living is-${slot}${desk ? ' is-desk' : ''}`} aria-label="Today, live">
-      {now.getMonth() === 11 && <Christmas />}
       <div className="lv-text">
         <p className="lv-label">{GREETING[slot]} · {time}</p>
         <p className="lv-count">{left ? <><Roll value={left} /> {left === 1 ? 'task left' : 'tasks left'}</> : 'All done'}</p>
