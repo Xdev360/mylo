@@ -75,21 +75,36 @@ export default function Notifier() {
     }
   }, [ready, rooms, messages]);
 
-  // Tasks whose time has come, checked every half minute while the app runs.
+  // Tasks whose time has come, and ones starting in 15 minutes, checked every
+  // half minute while the app runs. The server sends the same two to the phone
+  // when the app is closed.
   const itemsRef = useRef(items);
   useEffect(() => { itemsRef.current = items; }, [items]);
   useEffect(() => {
     const told = new Set<string>();
+    const stamp = (d: Date) => ({
+      hm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+      day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+    });
+    const clock = (hm: string) => { const [h, m] = hm.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`; };
+    const once = (key: string) => {
+      if (told.has(key) || sessionStorage.getItem(`mylo.told.${key}`)) return false;
+      told.add(key); sessionStorage.setItem(`mylo.told.${key}`, '1'); return true;
+    };
     const check = () => {
       const now = new Date();
-      const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const at = stamp(now); const soon = stamp(new Date(now.getTime() + 15 * 60000));
       for (const i of itemsRef.current) {
-        if (i.done || !i.time || i.date !== todayIso() || i.time !== hm) continue;
-        const key = `${i.id}-${i.date}`;
-        if (told.has(key) || sessionStorage.getItem(`mylo.told.${key}`)) continue;
-        told.add(key); sessionStorage.setItem(`mylo.told.${key}`, '1');
-        addNote({ id: `task-${key}`, title: i.title, sub: 'It’s time', at: now.toISOString(), href: '/today', icon: 'bolt', tone: 'amber' });
-        void tray(i.title, 'It’s time. Tap to open Today.', '/today', `task-${i.id}`);
+        if (i.done || !i.time) continue;
+        if (i.date === todayIso() && i.time === at.hm && once(`${i.id}-${i.date}`)) {
+          addNote({ id: `task-${i.id}-${i.date}`, title: i.title, sub: 'It’s time', at: now.toISOString(), href: '/today', icon: 'bolt', tone: 'amber' });
+          void tray(i.title, 'It’s time. Tap to open Today.', '/today', `task-${i.id}`);
+        }
+        if (i.date === soon.day && i.time === soon.hm && once(`soon-${i.id}-${i.date}`)) {
+          const what = i.kind === 'goal' ? 'Your goal starts at ' : i.kind === 'system' ? 'Your system starts at ' : 'Starts at ';
+          addNote({ id: `task-soon-${i.id}-${i.date}`, title: i.title, sub: 'Starts in 15 minutes', at: now.toISOString(), href: '/today', icon: 'bolt', tone: 'amber' });
+          void tray(`${i.title} starts in 15 minutes`, `${what}${clock(i.time)}. Tap to get ready.`, '/today', `task-soon-${i.id}`);
+        }
       }
     };
     const t = window.setInterval(check, 30000);

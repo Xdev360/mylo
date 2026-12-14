@@ -52,7 +52,14 @@ export default function MyloBanner() {
   const drag = useRef<{ y: number; dy: number } | null>(null);
   const [dy, setDy] = useState(0);
 
-  const push = useCallback((n: InAppNote) => setQueue(q => (q.some(x => x.id === n.id) ? q : [...q, n].slice(-4))), []);
+  const seen = useRef(new Map<string, number>());
+  const push = useCallback((n: InAppNote) => {
+    // The same reminder can come from the phone push and from the app's own check.
+    const now = Date.now(); const last = seen.current.get(n.id);
+    if (last && now - last < 5 * 60000) return;
+    seen.current.set(n.id, now);
+    setQueue(q => (q.some(x => x.id === n.id) ? q : [...q, n].slice(-4)));
+  }, []);
   useEffect(() => {
     const onNote = (e: Event) => push((e as CustomEvent<InAppNote>).detail);
     const onSw = (e: MessageEvent) => {
