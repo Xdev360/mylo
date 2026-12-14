@@ -11,6 +11,7 @@ import Sidebar from './Sidebar';
 import TabBar from './TabBar';
 import OfflineBanner from './system/OfflineBanner';
 import { InstallCapture } from './system/InstallGuide';
+import MyloBanner from './system/MyloBanner';
 import Keep from './system/Keep';
 import Gates from './system/Gates';
 import Sync from '@/lib/sync';
@@ -42,6 +43,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <PushKeeper />
         <PullRefresh />
         <Notifier />
+        <MyloBanner />
         <UsernameGate />
         <CoverSync />
         <Suspense fallback={null}><Gates /></Suspense>

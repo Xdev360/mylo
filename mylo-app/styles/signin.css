@@ -662,3 +662,26 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .w-look-editor .w-stage{ height:240px; }
 .w-look-editor .w-stage-mylo{ width:150px; top:26px; }
 .w-look-editor .w-stage-floor{ top:196px; width:140px; }
+
+/* ── Put Mylo on your home screen ─────────────────────────────────────── */
+.si-home-art{ position:relative; flex:none; width:220px; height:230px; margin:22px auto 0; display:grid; place-items:center; }
+.si-home-disc{ position:absolute; width:200px; height:200px; top:16px; left:10px; }
+.si-home-phone{ position:relative; width:132px; height:226px; border-radius:26px; background:var(--bg); border:5px solid var(--ink); box-shadow:0 18px 40px rgba(15,15,26,.16); overflow:hidden; }
+.si-home-notch{ position:absolute; top:6px; left:50%; width:34px; height:9px; margin-left:-17px; border-radius:6px; background:var(--ink); }
+.si-home-grid{ position:absolute; inset:26px 12px auto; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+.si-home-app{ aspect-ratio:1; border-radius:10px; background:var(--surface-2); animation:si-home-pop .5s var(--d) both; }
+.si-home-slot{ aspect-ratio:1; border-radius:10px; outline:2px dashed var(--line); outline-offset:-2px; position:relative; }
+.si-home-icon{ position:absolute; inset:-3px; width:calc(100% + 6px); height:auto; border-radius:11px; box-shadow:0 6px 14px rgba(15,15,26,.25); animation:si-home-drop 4.2s .6s cubic-bezier(.3,1.5,.5,1) infinite; }
+@keyframes si-home-pop{ from{ transform:scale(.6); opacity:0; } to{ transform:none; opacity:1; } }
+@keyframes si-home-drop{ 0%{ transform:translateY(-120px) scale(.7) rotate(-12deg); opacity:0; } 14%{ transform:translateY(4px) scale(1.06); opacity:1; } 20%{ transform:none; } 80%{ transform:none; opacity:1; } 92%,100%{ transform:scale(.8); opacity:0; } }
+.si-home-bar{ position:absolute; left:8px; right:8px; bottom:8px; height:24px; border-radius:12px; background:var(--surface-2); display:grid; place-items:center; }
+.si-home-share{ display:grid; place-items:center; width:22px; height:22px; border-radius:50%; color:var(--ink); animation:si-home-ping 1.6s ease-out infinite; }
+@keyframes si-home-ping{ 0%{ box-shadow:0 0 0 0 rgba(124,92,255,.55); } 100%{ box-shadow:0 0 0 10px rgba(124,92,255,0); } }
+.si-home-steps{ list-style:none; margin:18px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.si-home-step{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:18px; background:var(--surface); }
+.si-home-step.is-first{ box-shadow:0 0 0 2px var(--ink) inset; }
+.si-home-step-icon{ display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:12px; background:var(--bg); color:var(--ink); }
+.si-home-step-text{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+.si-home-step-title{ font-size:15px; font-weight:600; line-height:20px; color:var(--ink); }
+.si-home-step-sub{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); }
+@media (prefers-reduced-motion: reduce){ .si-home-app, .si-home-icon, .si-home-share{ animation:none; } }

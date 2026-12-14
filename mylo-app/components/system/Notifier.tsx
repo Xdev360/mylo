@@ -5,6 +5,7 @@ import { ME, preview, useRooms, type Message } from '@/lib/rooms';
 import { useStore } from '@/lib/store';
 import { todayIso } from '@/lib/dates';
 import type { Note } from '@/components/profile/Notifications';
+import { notifyInApp } from '@/lib/notify';
 
 /* Notifications while Mylo is open or sitting in the background: a new
    message in one of your rooms (unless the room is muted or you are looking
@@ -23,10 +24,12 @@ function addNote(n: Note) {
 }
 
 async function tray(title: string, body: string, url: string, tag: string) {
+  // On screen: Mylo's own banner, with Mylo peeking over it.
+  if (document.visibilityState === 'visible') { notifyInApp({ id: tag, title, body, url }); return; }
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   // With push on, the server sends these to the tray (even when Mylo is closed); the list here still fills.
   try { if (localStorage.getItem('mylo.push.on') === '1') return; } catch { /* blocked */ }
-  const opts = { body, tag, icon: '/icon-192.png', badge: '/favicon-48.png', data: { url } };
+  const opts = { body, tag, icon: '/icon-192.png?v=20261214', badge: '/badge-96.png', data: { url } };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) { await reg.showNotification(title, opts); return; }

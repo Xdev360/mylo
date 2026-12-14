@@ -6,7 +6,7 @@
      the saved copy only when there is no connection, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v6';
+const V = 'mylo-v7';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 
@@ -54,10 +54,16 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch { m = { title: 'Mylo', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    if (list.some(c => c.visibilityState === 'visible' && c.focused)) return;
+    // Mylo is open on screen: hand it over, and the app shows its own banner.
+    const open = list.find(c => c.visibilityState === 'visible');
+    if (open) { open.postMessage({ type: 'mylo-push', note: m }); return; }
+    // Closed or in the background: the phone's tray, and a count on the icon.
+    self.__unread = (self.__unread || 0) + 1;
+    if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(self.__unread).catch(() => {});
     return self.registration.showNotification(m.title || 'Mylo', {
       body: m.body || '', tag: m.tag || undefined, renotify: !!m.tag,
-      icon: '/icon-192.png', badge: '/favicon-48.png', data: { url: m.url || '/today' }
+      icon: '/icon-192.png?v=20261214', badge: '/badge-96.png', vibrate: [40, 60, 40],
+      timestamp: Date.now(), data: { url: m.url || '/today' }
     });
   }));
 });
@@ -65,6 +71,8 @@ self.addEventListener('push', e => {
 // A tap on one of Mylo's notifications opens the screen it is about.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  self.__unread = 0;
+  if (self.navigator && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(() => {});
   const url = (e.notification.data && e.notification.data.url) || '/today';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     for (const c of list) { if ('focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); } }

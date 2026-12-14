@@ -121,6 +121,8 @@ function NudgePreview({ name, small = false }: { name: string; small?: boolean }
 
 export function Nudges({ ob, update, next }: StepProps) {
   const [busy, setBusy] = useState(false);
+  // iPhone in Safari (not opened from the home screen) cannot ask for notifications.
+  const needsHome = typeof window !== 'undefined' && !('Notification' in window) && /iPhone|iPad|iPod/i.test(navigator.userAgent);
   const turnOn = async () => {
     if (busy) return;
     setBusy(true);
@@ -137,7 +139,7 @@ export function Nudges({ ob, update, next }: StepProps) {
   return (
     <>
       <h1 className="si-title si-title-top">Let {ob.myloName} nudge you</h1>
-      <p className="t-body c-2 si-sub">Only when it matters. Never spam.</p>
+      <p className="t-body c-2 si-sub">{needsHome ? 'On iPhone, open Mylo from your home screen first, then turn these on in Settings.' : 'Only when it matters. Never spam.'}</p>
       <div className="si-nudge-art">
         <span className="si-disc si-nudge-disc" />
         <Art name="mylo-wow" w={160} h={192} className="si-nudge-mylo" />

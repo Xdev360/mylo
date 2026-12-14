@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import LiveMylo from './LiveMylo';
+import { InstallNudge } from './system/InstallGuide';
 import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
 import QuickTodo from './QuickTodo';
 import { DailyMoments } from './goals/Moments';
@@ -224,6 +225,7 @@ export default function TodayView() {
         </section>
         <div className="card week-card">{week}</div>
         {empty ? <EmptyDay /> : <>
+          <InstallNudge />
           <div className={`today-arrive${arrive}`}><Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} /></div>
           {upNext.length > 0 && <>
             <div className="section-head"><h2 className="t-title-m">Up next</h2><Link href="/calendar" className="t-body-s c-2">See all</Link></div>

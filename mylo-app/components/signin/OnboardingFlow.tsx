@@ -19,6 +19,7 @@ import { Badge, Goal } from './steps/Goal';
 import { Done, Nudges, People, Photo, Save } from './steps/Finish';
 import { Username } from './steps/Username';
 import { LookStep } from './steps/Look';
+import { Home } from './steps/Home';
 
 /* ── O3 to O15 as one flow ──────────────────────────────────────────────────
    app/onboarding/layout.tsx keeps this mounted while the address moves from
@@ -69,7 +70,7 @@ export function useFoot(cfg: FootCfg) {
 
 const VIEWS: Record<Step, (p: StepProps) => React.ReactNode> = {
   want: Want, time: Time, who: Who, age: Age, vibe: VibePick, name: Name, rhythm: Rhythm,
-  goal: Goal, badge: Badge, save: Save, username: Username, look: LookStep, photo: Photo, nudges: Nudges, people: People, done: Done
+  goal: Goal, badge: Badge, save: Save, username: Username, look: LookStep, photo: Photo, home: Home, nudges: Nudges, people: People, done: Done
 };
 /* Steps whose screen draws its own backdrop or spacing. */
 const STEP_CLASS: Partial<Record<Step, string>> = { badge: 'si-badge-screen', save: 'si-save', done: 'si-done' };

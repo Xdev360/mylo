@@ -92,3 +92,23 @@ export default function InstallGuide({ platform }: { platform?: Platform }) {
     </main>
   );
 }
+
+/* A small card on Today for people still using Mylo in the browser on a
+   phone: one tap to the install steps, or put away for a week. */
+const NUDGE = 'mylo.install.nudge.until';
+export function InstallNudge() {
+  const platform = useSyncExternalStore(noop, detectPlatform, () => 'other' as Platform);
+  const standalone = useSyncExternalStore(noop, isStandalone, () => true);
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => { const t = setTimeout(() => { try { setHidden(Number(localStorage.getItem(NUDGE) || 0) > Date.now()); } catch { setHidden(false); } }, 0); return () => clearTimeout(t); }, []);
+  if (hidden || standalone || platform === 'other') return null;
+  const away = () => { setHidden(true); try { localStorage.setItem(NUDGE, String(Date.now() + 7 * 864e5)); } catch { /* blocked */ } };
+  return (
+    <div className="sys-nudge" role="note">
+      <img src="/brand/mylo-logo-96.webp?v=20261214" alt="" width={40} height={40} />
+      <span className="sys-nudge-text"><span className="sys-nudge-title">Get Mylo on your home screen</span><span className="sys-nudge-sub">Opens like an app{platform === 'ios' ? ', and turns on nudges' : ''}</span></span>
+      <a className="sys-nudge-btn" href="/install">Add</a>
+      <button type="button" className="sys-nudge-x" aria-label="Not now" onClick={away}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+    </div>
+  );
+}

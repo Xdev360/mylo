@@ -414,3 +414,52 @@ a.dt8-row:hover, button.dt8-row:hover, label.dt8-row:hover{ background:var(--sur
 .sys-data > .screen-header{ margin-top:-4px; }
 .sys-data > .screen-header .screen-header-title{ font-size:16px; line-height:22px; }
 .sys-data > .screen-header + .sys-box{ margin-top:6px; }
+
+/* ── Mylo's in-app notification ──────────────────────────────────────────
+   A glass banner from the top; Mylo's head peeks over its edge, hands on
+   the edge, blinks twice, then reacts to the kind of news. */
+.mb-wrap{ position:fixed; z-index:1200; left:50%; top:calc(env(safe-area-inset-top, 0px) + 46px); width:min(420px, calc(100% - 20px)); transform:translateX(-50%); pointer-events:none; }
+.mb{ position:relative; isolation:isolate; pointer-events:auto; touch-action:none; display:flex; align-items:center; gap:10px; padding:12px 16px 12px 16px; border-radius:24px;
+  animation:mb-in .62s cubic-bezier(.2,1.25,.35,1) both; transition:transform .25s ease, opacity .25s ease; cursor:pointer; }
+.mb.is-out{ transform:translateY(-130%) !important; opacity:0; }
+.mb::before{ content:''; position:absolute; inset:0; z-index:1; border-radius:inherit; background:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(26px) saturate(1.7); backdrop-filter:blur(26px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.92); box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 14px 40px rgba(15,15,30,.18), 0 2px 8px rgba(15,15,30,.08); }
+.mb > *{ position:relative; z-index:2; }
+@keyframes mb-in{ from{ transform:translateY(-140%) scale(.96); opacity:0; } to{ transform:none; opacity:1; } }
+.mb-body{ all:unset; position:relative; z-index:2; display:flex; flex-direction:column; gap:1px; min-width:0; flex:1; cursor:pointer; }
+.mb-top{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); }
+.mb-app{ color:var(--ink); }
+.mb-dot{ width:3px; height:3px; border-radius:50%; background:currentColor; }
+.mb-now{ margin-left:auto; text-transform:none; letter-spacing:0; font-weight:500; }
+.mb-title{ font-size:15px; font-weight:600; line-height:20px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mb-text{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.mb > .mb-more{ position:absolute; right:12px; bottom:-10px; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; background:var(--ink); color:var(--bg); }
+/* The peeking head sits behind the glass; only the top shows above the edge. */
+.mb > .mb-peek{ position:absolute; left:14px; top:-47px; width:62px; height:62px; z-index:0; pointer-events:none; }
+.mb-head{ display:block; filter:drop-shadow(0 4px 8px rgba(15,15,30,.18)); transform-origin:50% 100%; animation:mb-rise .7s .22s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes mb-rise{ from{ transform:translateY(46px); } to{ transform:none; } }
+.mb-eyes{ transform-box:fill-box; transform-origin:50% 55%; animation:mb-blink 3.4s .9s ease-in-out infinite; }
+@keyframes mb-blink{ 0%, 6%, 14%, 100%{ transform:scaleY(1); } 3%, 11%{ transform:scaleY(.12); } }
+/* Hands on the edge, in front of the glass. */
+.mb > .mb-hand{ position:absolute; z-index:3; top:-5px; width:16px; height:11px; border-radius:8px 8px 6px 6px; background:linear-gradient(#fff, #ECECF2); box-shadow:0 1px 2px rgba(15,15,30,.2); animation:mb-grip .5s .5s cubic-bezier(.2,1.4,.4,1) both; }
+.mb > .mb-hand.is-l{ left:10px; } .mb > .mb-hand.is-r{ left:64px; }
+@keyframes mb-grip{ from{ transform:translateY(6px) scale(.6); opacity:0; } to{ transform:none; opacity:1; } }
+/* The reaction after the blink, by kind. */
+.mb.is-friend > .mb-hand.is-r{ animation:mb-grip .5s .5s both, mb-wave .5s 1.3s ease-in-out 3 alternate; transform-origin:50% 100%; }
+@keyframes mb-wave{ to{ transform:translateY(-12px) rotate(-24deg); } }
+.mb-peek.is-game .mb-head{ animation:mb-rise .7s .22s cubic-bezier(.2,1.4,.4,1) both, mb-hop .55s 1.3s cubic-bezier(.3,1.6,.5,1) 2; }
+@keyframes mb-hop{ 0%,100%{ transform:none; } 45%{ transform:translateY(-12px) scaleY(1.04); } 70%{ transform:translateY(0) scale(1.06,.94); } }
+.mb-peek.is-task .mb-head{ animation:mb-rise .7s .22s cubic-bezier(.2,1.4,.4,1) both, mb-nod .45s 1.3s ease-in-out 2; }
+@keyframes mb-nod{ 50%{ transform:rotate(6deg) translateY(3px); } }
+.mb-peek.is-message .mb-head, .mb-peek.is-general .mb-head{ animation:mb-rise .7s .22s cubic-bezier(.2,1.4,.4,1) both, mb-wiggle .9s 1.3s ease-in-out; }
+@keyframes mb-wiggle{ 20%{ transform:rotate(-7deg); } 45%{ transform:rotate(6deg); } 70%{ transform:rotate(-3deg); } }
+.mb-peek.is-reward .mb-head{ animation:mb-rise .7s .22s cubic-bezier(.2,1.4,.4,1) both, mb-hop .5s 1.3s cubic-bezier(.3,1.6,.5,1) 3; }
+@media (prefers-color-scheme: dark){ .mb::before{ background:rgba(34,34,40,.92); border-color:rgba(255,255,255,.12); box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 14px 40px rgba(0,0,0,.5); } }
+@media (prefers-reduced-motion: reduce){ .mb, .mb-head, .mb-eyes, .mb-hand{ animation:none !important; } }
+.sys-nudge{ display:flex; align-items:center; gap:12px; padding:10px 10px 10px 12px; margin-bottom:12px; border-radius:22px; background:var(--surface); }
+.sys-nudge img{ border-radius:11px; flex:none; }
+.sys-nudge-text{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.sys-nudge-title{ font-size:14px; font-weight:600; line-height:18px; color:var(--ink); }
+.sys-nudge-sub{ font-size:12px; font-weight:500; line-height:16px; color:var(--text-2); }
+.sys-nudge-btn{ flex:none; height:32px; padding:0 14px; border-radius:16px; display:grid; place-items:center; background:var(--ink); color:var(--bg); font-size:13px; font-weight:600; text-decoration:none; }
+.sys-nudge-x{ all:unset; flex:none; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; color:var(--text-3); cursor:pointer; }

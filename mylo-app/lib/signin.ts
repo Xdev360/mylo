@@ -38,7 +38,7 @@ export const EMPTY_ONBOARDING: Onboarding = {
 /* The steps behind /onboarding/[step], in order, one flow from O3 to O15
    with the age check (S1/S2) between "who" and "vibe". The progress bar
    counts the eight drawn with dashes. */
-export const STEPS = ['want', 'time', 'who', 'age', 'vibe', 'name', 'rhythm', 'goal', 'badge', 'save', 'username', 'look', 'photo', 'nudges', 'people', 'done'] as const;
+export const STEPS = ['want', 'time', 'who', 'age', 'vibe', 'name', 'rhythm', 'goal', 'badge', 'save', 'username', 'look', 'photo', 'home', 'nudges', 'people', 'done'] as const;
 export type Step = typeof STEPS[number];
 export const PROGRESS_STEPS = 8;
 export const isStep = (s: string): s is Step => (STEPS as readonly string[]).includes(s);
@@ -52,7 +52,7 @@ export type StepMeta = { progress?: number; skip?: boolean; noHeader?: boolean }
 export const STEP_META: Record<Step, StepMeta> = {
   want: { progress: 1, skip: true }, time: { progress: 2, skip: true }, who: { progress: 3, skip: true },
   age: {}, vibe: { progress: 4 }, name: { progress: 5 }, rhythm: { progress: 6 }, goal: { progress: 7, skip: true },
-  badge: { progress: 8 }, save: {}, username: {}, look: { skip: true }, photo: { skip: true }, nudges: {}, people: { skip: true }, done: { noHeader: true }
+  badge: { progress: 8 }, save: {}, username: {}, look: { skip: true }, photo: { skip: true }, home: {}, nudges: {}, people: { skip: true }, done: { noHeader: true }
 };
 
 /* Where Continue (or Skip) leads. Skipping the goal also passes over the
