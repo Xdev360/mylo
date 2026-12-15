@@ -104,28 +104,40 @@ export default function QuickTodo() {
     return 0;
   };
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
+  // The + opens the field; Return or Add saves it and keeps the field open
+  // for the next one. An empty field closes when you leave it.
+  const [adding, setAdding] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  function submit(e?: FormEvent) {
+    e?.preventDefault();
     const title = draft.trim();
     if (!title) return;
     add({ kind: 'todo', title, date: todayIso() });
     setDraft('');
+    field.current?.focus();
   }
 
   return (
     <>
       <div className="section-head">
         <h2 className="t-title-m">Quick to-do</h2>
-        {todos.length > 0 && <span className="t-body-s c-2"><Roll value={done} /> of {todos.length}</span>}
+        <span className="todo-head-right">
+          {todos.length > 0 && <span className="t-body-s c-2"><Roll value={done} /> of {todos.length}</span>}
+          <button type="button" className={`todo-new${adding ? ' is-open' : ''}`} aria-label={adding ? 'Close' : 'Add a quick to-do'} aria-expanded={adding}
+                  onClick={() => { setAdding(a => !a); setDraft(''); setTimeout(() => field.current?.focus(), 30); }}>
+            <Icon name="plus-sm" size={18} />
+          </button>
+        </span>
       </div>
-      <div className="card list todo">
-        <form className="todo-row todo-add" onSubmit={submit}>
-          <span className="todo-plus"><Icon name="plus-sm" size={16} /></span>
+      {(adding || todos.length > 0) && <div className="card list todo">
+        {adding && <form className="todo-row todo-add is-open" onSubmit={submit}>
           <label className="sr-only" htmlFor="quick-todo">Add a quick to-do</label>
-          <input id="quick-todo" className="t-body todo-input" placeholder="Add a quick to-do" autoComplete="off" maxLength={120}
-                 value={draft} onChange={e => setDraft(e.target.value)} enterKeyHint="done" />
-          <span className={`todo-key t-caption c-3${draft.trim() ? ' is-ready' : ''}`}>Return</span>
-        </form>
+          <input ref={field} id="quick-todo" className="t-body todo-input" placeholder="What needs doing?" autoComplete="off" maxLength={120}
+                 value={draft} onChange={e => setDraft(e.target.value)} enterKeyHint="enter"
+                 onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === 'Escape') setAdding(false); }}
+                 onBlur={() => { if (!draft.trim()) setTimeout(() => setAdding(false), 150); }} />
+          <button type="submit" className="todo-add-btn" disabled={!draft.trim()} onMouseDown={e => e.preventDefault()}>Add</button>
+        </form>}
         <div ref={list} className="todo-items">
         {todos.map((t, i) => editing === t.id ? (
           <form key={t.id} className="todo-row todo-edit" onSubmit={save}>
@@ -151,7 +163,7 @@ export default function QuickTodo() {
           </div>
         ))}
         </div>
-      </div>
+      </div>}
     </>
   );
 }

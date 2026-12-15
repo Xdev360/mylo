@@ -4,21 +4,32 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import ScreenHeader from '@/components/ScreenHeader';
 import Face from './Face';
-import { dayXp, ranked, useDayCircle } from '@/lib/day-circle';
+import { dayXp, ranked, useDayCircle, type DayPerson } from '@/lib/day-circle';
 import { useRooms } from '@/lib/rooms';
+import { useSession } from '@/lib/session';
+import { useLook } from '@/lib/world';
 
-/* Today's leaderboard: who did the most of what they set out to do. Everyone
-   you share a room or chat with, or one room (?room=). It settles at
-   midnight; after 8pm it reads as the day's result. */
+/* Today's leaderboard: a podium for the top three, everyone else under it,
+   and where you stand pinned at the bottom. Everyone you share a room or chat
+   with, or one room (?room=). It settles at midnight. */
+const first = (p: DayPerson) => (p.me ? 'You' : p.name.split(' ')[0]);
+
 export default function Leaderboard() {
   const room = useSearchParams().get('room');
   const { rooms } = useRooms();
+  const { profile } = useSession();
+  const [look] = useLook();
   const list = useDayCircle(room);
-  const people = ranked((list ?? []).filter(p => p.total > 0 || p.me));
-  const top = people[0];
-  const late = new Date().getHours() >= 20;
-  const scope = room ? rooms.find(r => r.id === room)?.name ?? 'This room' : 'Everyone';
+  const people = ranked((list ?? []).filter(p => p.total > 0 || p.me))
+    .map(p => (p.me ? { ...p, photo: profile?.avatar_url ?? p.photo, look: look as unknown as Record<string, unknown> } : p));
   const spaces = rooms.filter(r => !r.privateWith);
+  const late = new Date().getHours() >= 20;
+  const podium = [people[1], people[0], people[2]];
+  const rest = people.slice(3);
+  const myAt = people.findIndex(p => p.me);
+  const me = people[myAt];
+  const above = myAt > 0 ? people[myAt - 1] : null;
+  const gap = me && above ? Math.max(1, above.done - me.done + (above.done === me.done ? 1 : 0)) : 0;
   return (
     <main className="screen on-desk lb">
       <ScreenHeader title="Leaderboard" fallback="/today" />
@@ -26,40 +37,51 @@ export default function Leaderboard() {
         <Link href="/leaderboard" className={`lb-chip${!room ? ' is-on' : ''}`} replace>Everyone</Link>
         {spaces.map(r => <Link key={r.id} href={`/leaderboard?room=${encodeURIComponent(r.id)}`} className={`lb-chip${room === r.id ? ' is-on' : ''}`} replace>{r.name}</Link>)}
       </nav>
-      {list === null ? <div className="card lb-hero is-loading" aria-busy="true" /> : top && top.done > 0 ? (
-        <section className="lb-hero" aria-label="Today's leader">
-          <div className="lb-hero-text">
-            <p className="t-label lb-hero-label">{late ? 'Today’s winner' : 'Today’s leader'}</p>
-            <p className="lb-hero-n">{top.me ? 'You' : top.name.split(' ')[0]} · {top.done} of {top.total}</p>
-            <p className="t-body-s lb-hero-sub">{late ? 'Most done today. Final at midnight.' : 'Most done so far. It settles at midnight.'}</p>
-          </div>
-          <span className="lb-crown"><Face name={top.name} photo={top.photo} look={top.look} size={64} /></span>
-        </section>
-      ) : (
-        <section className="lb-hero" aria-label="Today's leader">
-          <div className="lb-hero-text">
-            <p className="t-label lb-hero-label">Today</p>
-            <p className="lb-hero-n">Nobody has ticked yet</p>
-            <p className="t-body-s lb-hero-sub">The first tick takes the top spot.</p>
-          </div>
+      <p className="lb-when t-body-s c-2">{late ? 'Today’s result. Final at midnight.' : 'Today so far. Ranked by tasks done.'}</p>
+
+      {list === null ? <div className="lb-stage is-loading" aria-busy="true" /> : (
+        <section className="lb-stage" aria-label="Top three">
+          {podium.map((p, i) => {
+            const place = i === 1 ? 1 : i === 0 ? 2 : 3;
+            if (!p) return <div key={place} className={`lb-step is-${place} is-empty`}><span className="lb-plinth"><span className="lb-place">{place}</span></span></div>;
+            return (
+              <div key={p.id} className={`lb-step is-${place}${p.me ? ' is-me' : ''}`}>
+                {place === 1 && p.done > 0 && <span className="lb-crown" aria-hidden><svg viewBox="0 0 24 16" width="26" height="18"><path d="M2 14 4 3l5 5 3-7 3 7 5-5 2 11z" fill="#F5B13D" stroke="#C8901A" strokeWidth="1.2" strokeLinejoin="round" /></svg></span>}
+                <Face name={p.name} photo={p.photo} look={p.look} size={place === 1 ? 72 : 56} className="lb-face" />
+                <span className="lb-step-name">{first(p)}</span>
+                <span className="lb-step-n">{p.done} of {p.total}</span>
+                <span className="lb-plinth"><span className="lb-place">{place}</span><span className="lb-xp">+{dayXp(p)} XP</span></span>
+              </div>
+            );
+          })}
         </section>
       )}
-      <div className="section-head"><h2 className="t-title-s">{scope}</h2><span className="t-body-s c-2">Tasks done today</span></div>
-      <ol className="lb-list">
-        {people.map((p, i) => (
-          <li key={p.id} className={`lb-row${p.me ? ' is-me' : ''}`} style={{ '--i': i } as React.CSSProperties}>
-            <span className={`lb-rank${i === 0 ? ' is-first' : ''}`}>{i + 1}</span>
-            <Face name={p.name} photo={p.photo} look={p.look} size={40} />
-            <span className="lb-who">
-              <span className="t-title-s">{p.me ? 'You' : p.name}{i === 0 && p.done > 0 && <span className="lb-tag">Leader</span>}</span>
-              <span className="t-caption c-2">+{dayXp(p)} XP today</span>
-            </span>
-            <span className="lb-count t-body-s">{p.done} of {p.total}</span>
-            <span className="lb-bar"><span style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} /></span>
-          </li>
-        ))}
-      </ol>
-      <p className="t-caption c-3 lb-note">Ranked by tasks done today. Private tasks count, their names stay hidden. Ties go to the larger share.</p>
+
+      {rest.length > 0 && (
+        <ol className="lb-list" start={4}>
+          {rest.map((p, i) => (
+            <li key={p.id} className={`lb-row${p.me ? ' is-me' : ''}`} style={{ '--i': i } as React.CSSProperties}>
+              <span className="lb-rank">{i + 4}</span>
+              <Face name={p.name} photo={p.photo} look={p.look} size={36} />
+              <span className="lb-who"><span className="t-title-s">{p.me ? 'You' : p.name}</span><span className="lb-bar"><span style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} /></span></span>
+              <span className="lb-count">{p.done}<span className="c-3">/{p.total}</span></span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {list !== null && people.length < 2 && <p className="lb-alone t-body-s c-2">It&rsquo;s just you on the board so far. Bring a friend into a room and race them.</p>}
+
+      {me && (
+        <div className="lb-you">
+          <Face name="You" photo={me.photo} look={me.look} size={40} />
+          <span className="lb-you-text">
+            <span className="t-title-s">You&rsquo;re {myAt === 0 ? 'first' : `#${myAt + 1}`}</span>
+            <span className="t-caption c-2">{myAt === 0 ? (people.length > 1 ? 'Keep ticking to stay there' : 'First tick takes the top') : `${gap} more ${gap === 1 ? 'tick' : 'ticks'} to pass ${first(above!)}`}</span>
+          </span>
+          <Link href="/today" className="lb-you-go">Today</Link>
+        </div>
+      )}
     </main>
   );
 }

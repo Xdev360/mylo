@@ -11,7 +11,10 @@ import LiveMylo from './LiveMylo';
 import { InstallNudge } from './system/InstallGuide';
 import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
 import QuickTodo from './QuickTodo';
-import Race from './today/Race';
+import Face from './today/Face';
+import { ranked, useDayCircle } from '@/lib/day-circle';
+import { useLook } from '@/lib/world';
+import { useRouter } from 'next/navigation';
 import ProofSheet, { useProofRoom } from './today/Proof';
 import { confetti } from './today/Confetti';
 import { DailyMoments } from './goals/Moments';
@@ -124,24 +127,22 @@ function WeekStrip({ days }: { days: { date: Date; today: boolean; future: boole
 }
 
 function Hero({ left, done, total, next, hour, desk = false }: { left: number; done: number; total: number; next?: DayThing; hour: number; day: number; desk?: boolean }) {
-  // The living card: the text on the left, the room on the right. The room
-  // follows the time of day and holds the person's own Mylo.
+  // The living card: the text and everyone's faces on the left, the room on
+  // the right. Tapping the card (not Mylo) opens the leaderboard.
+  const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = window.setInterval(() => setNow(new Date()), 30_000); return () => window.clearInterval(t); }, []);
   const slot = slotOf(hour);
-  const pct = total ? Math.round(done / total * 100) : 0;
   const time = now.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?[ap]m$/i, '');
-  const sub = left === 0 ? (total ? `All ${total} done. ${slot === 'night' ? 'Sleep well' : 'Enjoy the rest of the day'}` : 'Nothing planned. Add something small')
-    : next?.time ? `Next: ${next.title} at ${clock(next.time)}` : `${done} of ${total} done`;
+  const sub = left === 0 ? (total ? '' : 'Nothing planned yet') : next?.time ? `Next: ${next.title} at ${clock(next.time)}` : '';
+  const open = (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest('.sc')) return; router.push('/leaderboard'); };
   return (
-    <section className={`hero-card is-living is-${slot}${desk ? ' is-desk' : ''}`} aria-label="Today, live">
+    <section className={`hero-card is-living is-${slot}${desk ? ' is-desk' : ''} is-tappable`} aria-label="Today, live. Opens the leaderboard" onClick={open}>
       <div className="lv-text">
         <p className="lv-label">{GREETING[slot]} · {time}</p>
-        <p className="lv-count">{left ? <><Roll value={left} /> {left === 1 ? 'task left' : 'tasks left'}</> : 'All done'}</p>
-        <p className="lv-sub">{sub}</p>
-        <div className="lv-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} done`}>
-          <span style={{ width: `${pct}%` }} />
-        </div>
+        <p className="lv-count">{left ? <><Roll value={left} /> {left === 1 ? 'task left' : 'tasks left'}</> : `${done} of ${total} done`}</p>
+        {sub && <p className="lv-sub">{sub}</p>}
+        <HeroFaces done={done} total={total} />
       </div>
       <div className={`sc is-${slot}`}>
         <SceneBack slot={slot} />
@@ -149,6 +150,25 @@ function Hero({ left, done, total, next, hour, desk = false }: { left: number; d
         <SceneFront slot={slot} />
       </div>
     </section>
+  );
+}
+
+/* Everyone's faces on the Today card, leader first. Yours moves the moment
+   you tick; the rest catch up every few seconds. */
+function HeroFaces({ done, total }: { done: number; total: number }) {
+  const circle = useDayCircle();
+  const [look] = useLook();
+  const { profile } = useSession();
+  const me = { id: 'me', name: 'You', photo: profile?.avatar_url ?? null, look: look as unknown as Record<string, unknown>, done, total, me: true, username: '' };
+  const all = ranked([...(circle ?? []).filter(p => !p.me && p.total > 0), me]).slice(0, 5);
+  if (all.length < 2) return null;
+  const lead = all[0];
+  const line = lead.me ? 'You\u2019re leading today' : `${lead.name.split(' ')[0]} is leading with ${lead.done}`;
+  return (
+    <div className="lv-faces">
+      <span className="lv-stack">{all.map((p, i) => <Face key={p.id} name={p.name} photo={p.photo} look={p.look} size={28} className={`${i === 0 ? 'is-lead' : ''}${p.me ? ' is-me' : ''}`} />)}</span>
+      <span className="lv-lead">{line}</span>
+    </div>
   );
 }
 
@@ -198,7 +218,7 @@ export default function TodayView() {
   const upNext = tasks.filter(i => !i.done || i.id === burst);
   const arrive = !d.ready || !startedEmpty ? '' : ' is-arriving';
   // The card below already counts what's left, so the line here doesn't repeat it.
-  const line = empty ? 'Day one. Start with something small.' : d.left === 0 ? 'All done for today.' : d.done === 0 ? 'Start with the easiest one.' : 'Keep it going.';
+  const line = empty ? 'Day one. Start with something small.' : d.left === 0 ? 'Nice work today.' : d.done === 0 ? 'Start with the easiest one.' : 'Keep it going.';
   const listed = d.mine
     .filter(i => !q || i.title.toLowerCase().includes(q.toLowerCase()))
     // In the day's own order, so a row stays where it is when it is ticked.
@@ -239,7 +259,6 @@ export default function TodayView() {
         {empty ? <EmptyDay /> : <>
           <InstallNudge />
           <div className={`today-arrive${arrive}`}><Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} /></div>
-          <Race done={d.done} total={d.mine.length} />
           {upNext.length > 0 && <>
             <div className="section-head"><h2 className="t-title-m">Up next</h2><Link href="/calendar" className="t-body-s c-2">See all</Link></div>
             <div className="card list">
