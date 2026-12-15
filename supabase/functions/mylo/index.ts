@@ -219,9 +219,21 @@ async function loadKeys(): Promise<Keys> {
   return { claude, gemini };
 }
 
-const CLAUDE_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5"];
+// The smallest, cheapest Claude model only: Mylo adds goals and chats, nothing heavy.
+const CLAUDE_MODELS = ["claude-haiku-5-5"];
 
-async function askModel(prompt: string, keys: Keys, temperature: number): Promise<{ raw: string; engine: string }> {
+const MYLO_VOICE = `Voice: playful, warm and a little cheeky, like a small friend who is genuinely happy to see them. Short sentences. Feel things with them: proud when they win, gentle when they slip. No hype, no corporate words, no emoji, never say "lock in" or "solid", never use em dashes.`;
+
+// Each person's daily allowance of Mylo replies, counted in the database.
+async function take(uid: string, kind: string, cap: number): Promise<boolean> {
+  try {
+    return Boolean(await rest("rpc/mylo_take", { method: "POST", body: JSON.stringify({ p_user: uid, p_kind: kind, p_cap: cap }) }));
+  } catch {
+    return true;
+  }
+}
+
+async function askModel(prompt: string, keys: Keys, temperature: number, maxTokens = 700): Promise<{ raw: string; engine: string }> {
   if (keys.claude) {
     for (const model of CLAUDE_MODELS) {
       try {
@@ -234,7 +246,7 @@ async function askModel(prompt: string, keys: Keys, temperature: number): Promis
           },
           body: JSON.stringify({
             model,
-            max_tokens: 1200,
+            max_tokens: maxTokens,
             temperature,
             system: "Answer with one JSON object only. No markdown, no code fences, nothing before or after it.",
             messages: [{ role: "user", content: prompt }],
@@ -283,8 +295,8 @@ async function parseWithModel(
   const catList = existingCats.length
     ? existingCats.slice(0, 40).join(", ")
     : "Fitness, Study, Prayer, Health, Food, Work, Creative, Chores, Social, Finance";
-  const prompt = `You are Mylo, a calm friend inside a goals app — not a child, not a coach, not corporate.
-Voice: warm, short, sure. Like someone already in the room. Lowercase is fine. No hype. Never say "lock in" or "solid". Quiet smile energy.
+  const prompt = `You are Mylo, the little white character who lives inside a goals app: a playful friend, not a coach, not corporate.
+${MYLO_VOICE}
 Today's date is ${todayIso} (YYYY-MM-DD).
 Existing categories in this room: ${catList}
 User message:
@@ -367,8 +379,8 @@ async function chatWithModel(
     .slice(-10)
     .map((h) => `${h.role === "user" ? "User" : "Mylo"}: ${String(h.text || "").slice(0, 240)}`)
     .join("\n");
-  const prompt = `You are Mylo, a calm friend inside a goals app — not a child, not a coach, not corporate.
-Voice: warm, short, sure. Like someone already in the room. Lowercase is fine. No hype. Never say "lock in" or "solid". Quiet smile energy.
+  const prompt = `You are Mylo, the little white character who lives inside a goals app: a playful friend, not a coach, not corporate.
+${MYLO_VOICE}
 Today is ${todayIso}.
 User context JSON:
 ${ctx}
@@ -518,12 +530,12 @@ async function whoIs(auth: string): Promise<string | null> {
 
 type Row = Record<string, unknown>;
 
-async function githubIssue(token: string, title: string, body: string): Promise<number | null> {
+async function githubIssue(token: string, title: string, body: string, label = "mylo-bug"): Promise<number | null> {
   if (!token) return null;
   const res = await fetch(`https://api.github.com/repos/${REPO}/issues`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "mylo-bugs" },
-    body: JSON.stringify({ title: `[bug] ${title}`.slice(0, 200), body, labels: ["mylo-bug"] }),
+    body: JSON.stringify({ title: `[${label === "mylo-bug" ? "bug" : "idea"}] ${title}`.slice(0, 200), body, labels: [label] }),
   });
   if (!res.ok) return null;
   return (await res.json())?.number ?? null;
@@ -551,10 +563,17 @@ async function roomTurn(auth: string, body: Row, keys: Keys): Promise<Row> {
   const testers = String(space?.title || "") === "Testers";
   const text = String(msg.body || "");
   const named = /(^|[^a-z])@?mylo([^a-z]|$)/i.test(text);
-  if (!testers && !named) return { skipped: "quiet" };
+  const tag = /(^|\s)#bugs?\b/i.test(text) ? "bug" : /(^|\s)#(features?|ideas?)\b/i.test(text) ? "feature" : null;
+  // Mylo only spends AI on messages meant for it: a #bug or #feature, or its name.
+  if (!named && !(testers && tag)) return { skipped: "quiet" };
+  const as = String(space?.created_by || room?.created_by);
+  if (!(await take(uid, "room", 15))) {
+    await myloSays(chat, as, "I've talked a lot today and need a little nap. Try me again tomorrow.", msg);
+    return { skipped: "limit" };
+  }
 
   const recent = ((await rest(
-    `messages?room_id=eq.${chat}&payload->>msg_kind=is.null&select=from_id,body,payload,created_at&order=created_at.desc&limit=14`,
+    `messages?room_id=eq.${chat}&payload->>msg_kind=is.null&select=from_id,body,payload,created_at&order=created_at.desc&limit=10`,
   )) as Row[]).reverse();
   const ids = [...new Set(recent.map((r) => String(r.from_id)))];
   const people = ids.length
@@ -563,45 +582,44 @@ async function roomTurn(auth: string, body: Row, keys: Keys): Promise<Row> {
   const nameOf = (id: string, p: Row) =>
     (p as { as?: string }).as === "mylo" ? "Mylo"
       : String(people.find((x) => x.id === id)?.display_name || people.find((x) => x.id === id)?.username || "someone");
-  const convo = recent.map((r) => `${nameOf(String(r.from_id), (r.payload || {}) as Row)}: ${String(r.body || "").slice(0, 300)}`).join("\n");
+  const convo = recent.map((r) => `${nameOf(String(r.from_id), (r.payload || {}) as Row)}: ${String(r.body || "").slice(0, 240)}`).join("\n");
   const author = nameOf(uid, {});
 
-  const prompt = `You are Mylo, the friendly character who lives inside the Mylo goals app, chatting in a group room called "${space?.title || room?.title}".
-Voice: warm, short, sure, a bit playful. No hype, no emoji spam, never say "lock in" or "solid". No em dashes.
-${testers ? `This is the Testers room. Everyone here tests the app before launch. When someone reports a bug, a crash, something broken, or something that looks wrong, you log it for the team.` : `People talk to you by name here. Answer what they asked in one to three short sentences.`}
+  const prompt = `You are Mylo, the little white character who lives inside the Mylo goals app, chatting in a group room called "${space?.title || room?.title}".
+${MYLO_VOICE}
+${tag === "bug" ? `The newest message is tagged #bug. Decide if it is a real, specific bug report about the app (something broken, wrong or crashing). Vague complaints, jokes or feature ideas are not valid bugs.` : tag === "feature" ? `The newest message is tagged #feature. Decide if it is a real, specific suggestion for the app.` : `They called you by name. Answer what they asked in one to three short sentences.`}
 
 Recent messages:
 ${convo}
 
 The newest message is from ${author}:
-"""${text.slice(0, 1200)}"""
+"""${text.slice(0, 1000)}"""
 
 Return JSON:
 {
-  "reply": "what Mylo says back, or null to stay quiet",
-  "bug": {"title": "short bug title, max 80 chars", "detail": "what is wrong, where in the app, steps if given, device if given"} or null
+  "reply": "what Mylo says back",
+  "log": {"title": "short title, max 80 chars", "detail": "what is wrong or what they want, where in the app, steps or device if given"} or null
 }
 Rules:
-- bug only when the newest message describes something broken or wrong in the app. Feature ideas, praise and chat are not bugs.
-- When you log a bug, the reply thanks them by first name, says it's logged for the team in a few words, and asks one short follow-up only if a key detail is missing (which screen, or phone and browser).
-- ${testers ? "If the message is not a bug and does not mention Mylo, reply must be null." : "Always reply, since they called you."}
-- Never promise a time for the fix. Never say it is fixed.`;
+- ${tag ? `Fill "log" only if it is valid. If it is valid, the reply thanks them by first name and says it is logged for the team, playful and warm, and asks one short follow-up only if a key detail is missing (which screen, or phone and browser).` : `"log" must be null.`}
+- ${tag ? `If it is not valid, "log" is null and the reply kindly asks for what is missing (what happened, on which screen).` : `Keep it short and kind.`}
+- Never promise a time for a fix. Never say a bug is fixed.`;
 
-  const { raw } = await askModel(prompt, keys, 0.3);
+  const { raw } = await askModel(prompt, keys, 0.4, 400);
   if (!raw) return { skipped: "model" };
-  let out: { reply?: string | null; bug?: { title?: string; detail?: string } | null };
+  let out: { reply?: string | null; log?: { title?: string; detail?: string } | null };
   try { out = JSON.parse(raw); } catch { return { skipped: "json" }; }
-  const as = String(space?.created_by || room?.created_by);
   let bugId: string | null = null;
-  if (out.bug && out.bug.title) {
+  if (tag && out.log && out.log.title) {
     const gh = await loadSecret("GITHUB_TOKEN");
-    const title = String(out.bug.title).slice(0, 80);
-    const detail = String(out.bug.detail || "").slice(0, 2000);
+    const title = String(out.log.title).slice(0, 80);
+    const detail = String(out.log.detail || "").slice(0, 2000);
     const issue = await githubIssue(gh, title,
-      `Reported by @${people.find((x) => x.id === uid)?.username || "someone"} in ${space?.title} on Mylo.\n\n> ${text.slice(0, 1500).replace(/\n/g, "\n> ")}\n\n**Mylo's read:** ${detail}\n\n<!-- chat:${chat} message:${msgId} -->`);
+      `${tag === "bug" ? "Bug" : "Feature idea"} from @${people.find((x) => x.id === uid)?.username || "someone"} in ${space?.title} on Mylo.\n\n> ${text.slice(0, 1500).replace(/\n/g, "\n> ")}\n\n**Mylo's read:** ${detail}\n\n<!-- chat:${chat} message:${msgId} -->`,
+      tag === "bug" ? "mylo-bug" : "mylo-feature");
     const row = ((await rest("mylo_bugs", {
       method: "POST",
-      body: JSON.stringify({ reporter: uid, chat_id: chat, message_id: msgId, title, detail, report: text.slice(0, 2000), issue_number: issue }),
+      body: JSON.stringify({ kind: tag, reporter: uid, chat_id: chat, message_id: msgId, title, detail, report: text.slice(0, 2000), issue_number: issue }),
     })) as Row[])[0];
     bugId = String(row?.id || "");
   }
@@ -613,7 +631,7 @@ Rules:
 async function syncBugs(): Promise<Row> {
   const gh = await loadSecret("GITHUB_TOKEN");
   if (!gh) return { skipped: "no GITHUB_TOKEN" };
-  const open = (await rest("mylo_bugs?status=in.(new,fixing)&select=id,title,detail,report,issue_number,reporter&limit=50")) as Row[];
+  const open = (await rest("mylo_bugs?status=in.(new,fixing)&kind=eq.bug&select=id,title,detail,report,issue_number,reporter&limit=50")) as Row[];
   let fixed = 0, filed = 0;
   for (const b of open) {
     if (!b.issue_number) {
@@ -663,7 +681,8 @@ Deno.serve(async (req) => {
     }
 
     // JWT checks are off at the gateway (the database cron calls sync_bugs), so check the user here.
-    if (!(await whoIs(auth))) {
+    const me = await whoIs(auth);
+    if (!me) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...cors, "Content-Type": "application/json" },
@@ -694,8 +713,16 @@ Deno.serve(async (req) => {
     if (mode === "chat") {
       const context = (body.context && typeof body.context === "object") ? body.context as Record<string, unknown> : {};
       const history = Array.isArray(body.history) ? body.history : [];
+      // 30 chats a day each; after that Mylo rests until tomorrow.
+      if (key && !(await take(me, "chat", 30))) {
+        return new Response(JSON.stringify({
+          engine: "limit",
+          reply: "We've talked a lot today and I'm a bit sleepy. I'll be fresh tomorrow. You can still add goals with the + button.",
+          goals: [], chips: [],
+        }), { headers: { ...cors, "Content-Type": "application/json" } });
+      }
       let result = key
-        ? await chatWithModel(text, todayIso, keys, context, history, existingCats)
+        ? await chatWithModel(text.slice(0, 800), todayIso, keys, context, history, existingCats)
         : null;
       if (!result) {
         result = {
@@ -715,7 +742,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    let result = key ? await parseWithModel(text, todayIso, keys, existingCats) : null;
+    // 20 AI goal drafts a day each; past that the simple parser still works.
+    let result = key && (await take(me, "goals", 20)) ? await parseWithModel(text.slice(0, 800), todayIso, keys, existingCats) : null;
     if (!result) result = parseLocal(text, todayIso, existingCats);
 
     return new Response(JSON.stringify(result), {
