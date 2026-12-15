@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Sheet from '@/components/Sheet';
 import { StoryRail } from './Stories';
 import FriendsCard from '@/components/rooms/FriendsCard';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -92,6 +93,7 @@ export default function FeedView() {
   const [blocked] = useBlocked();
   const [tab, setTab] = useState<Tab>(TAB_KEY[params.get('tab') ?? ''] ?? 'For you');
   const [q, setQ] = useState('');
+  const [choosing, setChoosing] = useState(false);
   const [searching, setSearching] = useState(false);
   const [toastNode, toast] = useToast();
   const sheets = usePostSheets(toast);
@@ -128,10 +130,8 @@ export default function FeedView() {
     .filter(p => !q || `${p.text} ${p.saidBy ?? ''} ${p.by.name}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => b.at - a.at), [posts, hidden, muted, blocked, q]);
   const friendHandles = new Set(friends.map(f => f.handle));
-  const list = tab === 'Thoughts' ? visible.filter(p => p.kind === 'thought')
-    : tab === 'Quotes' ? visible.filter(p => p.kind === 'quote')
-    : tab === 'Friends' ? visible.filter(p => friendHandles.has(p.by.handle))
-    : visible;
+  // One feed: everything your friends and you post, newest first.
+  const list = visible;
   const shown = posting && landed !== posting.id ? list.filter(p => p.id !== posting.id) : list;
 
   const loveTile = (p: Post) => setPosts(all => all.map(x => {
@@ -163,7 +163,7 @@ export default function FeedView() {
         <button type="button" className="sx-round" aria-label="Search" aria-expanded={searching}
                 onClick={() => { setSearching(s => !s); if (searching) setQ(''); }}><SIcon name="search" /></button>
         <Link href="/friends" className="sx-round" aria-label="Friends and requests"><SIcon name="fr-user-plus" /></Link>
-        <Link href="/feed/new" className="sx-round is-dark" aria-label="New post"><SIcon name="plus" /></Link>
+        <button type="button" className="sx-round is-dark" aria-label="New post" aria-haspopup="dialog" onClick={() => setChoosing(true)}><SIcon name="plus" /></button>
       </header>
 
       {(pull > 0 || refreshing) && (
@@ -183,49 +183,10 @@ export default function FeedView() {
 
       <StoryRail className="sx-stories" />
 
-      <div className="sx-tabs is-slide" role="tablist" aria-label="Feed" style={{ '--i': TABS.indexOf(tab), '--n': TABS.length } as React.CSSProperties}>
-        {TABS.map(t => <button key={t} type="button" role="tab" aria-selected={t === tab} className="sx-tab" onClick={() => pick(t)}>{t}</button>)}
-      </div>
-
       {!hydrated ? null : <>
         {posting && <Posting post={posting} onDone={postingDone} leaving={landed === posting.id} />}
 
-        {tab === 'For you' && (
-          <div className="sx-compose">
-            <div className="sx-compose-top">
-              <Avatar name={me.name} size={36} me />
-              <Link href="/feed/new" className="sx-compose-text">Share something with your friends</Link>
-            </div>
-            <div className="sx-compose-kinds">
-              <Link href="/feed/new" className="sx-kind"><SIcon name="pencil" size={18} />Thought</Link>
-              <Link href="/feed/new?kind=quote" className="sx-kind"><SIcon name="quote" size={18} />Quote</Link>
-              <Link href="/feed/new?kind=photo" className="sx-kind"><SIcon name="photo" size={18} />Photo</Link>
-            </div>
-          </div>
-        )}
-
-        {tab === 'Quotes' && (
-          <Link href="/feed/new?kind=quote" className="sx-quote-prompt">
-            <SIcon name="quote" size={22} />
-            <span><span className="sx-quote-prompt-h">Share a line that stuck with you</span><span className="sx-quote-prompt-s">It shows as a card your friends can save</span></span>
-          </Link>
-        )}
-
-        {tab === 'Friends' && <FriendsCard />}
-
-        {tab === 'Thoughts' && (
-          <div className="sx-prompt">
-            <Avatar name={me.name} size={32} me />
-            <Link href="/feed/new" className="sx-prompt-text">What is on your mind?</Link>
-            <Link href="/feed/new?kind=photo" className="sx-prompt-photo" aria-label="New photo post"><SIcon name="photo" size={24} /></Link>
-          </div>
-        )}
-
-        {tab === 'Quotes' && shown.length > 0 ? (
-          <div key={tab} className={`sx-qgrid${way ? ` is-from-${way}` : ''}`}>
-            {shown.map(p => <QuoteTile key={p.id} post={p} loved={!!p.reactions[me.handle]} onLove={() => loveTile(p)} />)}
-          </div>
-        ) : shown.length > 0 ? (
+        {shown.length > 0 ? (
           <div key={tab} className={`sx-list${way ? ` is-from-${way}` : ''}`}>
             {shown.map(p => (
               <div key={p.id} className={`sx-slot${p.id === landed ? ' is-landing' : ''}`}>
@@ -235,9 +196,16 @@ export default function FeedView() {
           </div>
         ) : q ? (
           <p className="t-body c-2 sx-none">Nothing matches &ldquo;{q}&rdquo;.</p>
-        ) : tab !== 'Thoughts' && !posting ? <EmptyFeed tab={tab} any={visible.length > 0} /> : null}
+        ) : !posting ? <EmptyFeed tab="For you" any={visible.length > 0} /> : null}
       </>}
 
+      <Sheet open={choosing} onClose={() => setChoosing(false)} title="New post" sub="Your friends see it">
+        <div className="sx-choose">
+          <Link href="/feed/new" className="sx-choose-row" onClick={() => setChoosing(false)}><span className="sx-choose-tile is-thought"><SIcon name="pencil" size={22} /></span><span><span className="t-title-s">Thought</span><span className="t-caption c-2">Say what's on your mind</span></span></Link>
+          <Link href="/feed/new?kind=quote" className="sx-choose-row" onClick={() => setChoosing(false)}><span className="sx-choose-tile is-quote"><SIcon name="quote" size={22} /></span><span><span className="t-title-s">Quote</span><span className="t-caption c-2">A line that stuck with you, as a card</span></span></Link>
+          <Link href="/feed/new?kind=photo" className="sx-choose-row" onClick={() => setChoosing(false)}><span className="sx-choose-tile is-photo"><SIcon name="photo" size={22} /></span><span><span className="t-title-s">Photo</span><span className="t-caption c-2">Up to 4, swipe through them</span></span></Link>
+        </div>
+      </Sheet>
       {sheets.node}
       {toastNode}
     </main>

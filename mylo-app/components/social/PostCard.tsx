@@ -108,7 +108,7 @@ export default function PostCard({ post, detail = false, onReactions, onShare, o
       {picking && <button type="button" className="sx-dim" aria-label="Close reactions" onClick={() => setPicking(false)} />}
       <article className="sx-post" aria-label={`${name}, ${KIND_LABEL[post.kind]}`}>
         <header className="sx-post-head">
-          <Avatar name={name} me={isMe(post.by, me)} />
+          <Avatar name={name} me={isMe(post.by, me)} handle={post.by.handle} />
           <div className="sx-post-who">
             <span className="t-body sx-name">{name}</span>
             <span className="t-caption c-2">{meta}</span>

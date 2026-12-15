@@ -546,3 +546,13 @@ body:has(.sx-editor){ background:#0B0B0E; }
 .sx-result-text > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .sx-matches{ margin-top:-8px; border:1px solid var(--line); border-radius:16px; padding:0 12px; }
 .sx-matches .sx-result{ margin-top:0; border:0; border-radius:0; padding:10px 0; }
+
+/* The + chooser: thought, quote or photo. */
+.sx-choose{ display:flex; flex-direction:column; gap:8px; padding-bottom:8px; }
+.sx-choose-row{ display:flex; align-items:center; gap:14px; padding:12px; border-radius:20px; background:var(--surface); border:1px solid var(--line); transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
+.sx-choose-row:active{ transform:scale(.97); transition-duration:.1s; }
+.sx-choose-row > span:last-child{ display:flex; flex-direction:column; gap:2px; }
+.sx-choose-tile{ display:grid; place-items:center; width:46px; height:46px; border-radius:16px; flex:none; }
+.sx-choose-tile.is-thought{ background:var(--tint-blue, #EAF1FF); }
+.sx-choose-tile.is-quote{ background:var(--tint-amber, #FFF3D6); }
+.sx-choose-tile.is-photo{ background:var(--tint-green, #E6F6EC); }

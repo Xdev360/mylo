@@ -146,7 +146,8 @@ export default function SocialSync() {
       if (!src.startsWith('data:')) return src;
       const blob = await (await fetch(src)).blob();
       const path = `${uid}/${postId}-${i}.jpg`;
-      const { error } = await sb.storage.from('vibe').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+      const { error } = await sb.storage.from('vibe').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+      if (error && /exists/i.test(error.message)) return sb.storage.from('vibe').getPublicUrl(path).data.publicUrl;
       if (error) throw error;
       return sb.storage.from('vibe').getPublicUrl(path).data.publicUrl;
     };

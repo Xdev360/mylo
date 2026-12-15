@@ -1,6 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Face from '@/components/today/Face';
+import { useSession } from '@/lib/session';
+import { useLook } from '@/lib/world';
+import { useFriends } from '@/lib/social';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { initial, solidFor, tintFor } from '@/lib/social';
@@ -12,9 +16,15 @@ export function SIcon({ name, size = 22, className = '' }: { name: string; size?
 
 /* The letter avatar the feed draws: a soft tint and the ink letter (VF1), or
    the room's solid colour and a white letter (RP1). `me` is the dark one. */
-export function Avatar({ name, size = 36, me = false, solid = false, className = '' }: {
-  name: string; size?: number; me?: boolean; solid?: boolean; className?: string;
+export function Avatar({ name, size = 36, me = false, solid = false, className = '', handle }: {
+  name: string; size?: number; me?: boolean; solid?: boolean; className?: string; handle?: string;
 }) {
+  // Your own picture everywhere in Vibe, and a friend's when we know it.
+  const { profile } = useSession();
+  const [look] = useLook();
+  const [friends] = useFriends();
+  const photo = me ? profile?.avatar_url ?? null : handle ? friends.find(f => f.handle === handle)?.photo ?? null : null;
+  if (photo) return <Face name={name} photo={photo} look={me ? (look as unknown as Record<string, unknown>) : null} size={size} className={`sx-avatar ${className}`} />;
   const style: React.CSSProperties = { width: size, height: size, fontSize: Math.round(size * 0.42) };
   if (me && solid) { style.background = '#2B3150'; style.color = '#fff'; } // RP1: you, in the room's navy
   else if (me) { style.background = 'var(--primary)'; style.color = 'var(--on-primary)'; }
