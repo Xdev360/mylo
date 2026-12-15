@@ -96,7 +96,7 @@ export default function Members({ id, invite = false }: { id: string; invite?: b
         <p><RIcon name="admin-check" size={18} />Remove someone from the room</p>
         <p><RIcon name="admin-lock" size={18} />Only the owner can delete the room</p>
       </section>
-      <button type="button" className="r-invite" onClick={() => setInviting(true)}><RIcon name="user-plus" size={22} />Invite someone</button>
+      {admin && <button type="button" className="r-invite" onClick={() => setInviting(true)}><RIcon name="user-plus" size={22} />Invite someone</button>}
 
       {menu && <PopMenu anchor={menu.el} up={false} onClose={() => setMenu(null)} items={menu.m.id === ME
         ? [{ label: 'Room settings', icon: 'room', onClick: () => router.push(`/rooms/${room.id}`) }, { label: 'Leave room', icon: 'logout', danger: true, onClick: () => setLeaving(true) }]
@@ -106,7 +106,7 @@ export default function Members({ id, invite = false }: { id: string; invite?: b
             : { label: 'Make admin', icon: 'shield', onClick: () => run(rooms.setRole(room.id, menu.m.id, 'admin')) },
           { label: 'Remove from the room', icon: 'logout', danger: true, onClick: () => run(rooms.remove(room.id, menu.m.id)) }
         ] : [{ label: 'Report', icon: 'flag', danger: true, onClick: () => router.push('/report-a-bug') }]} />}
-      <InviteSheet room={room} open={inviting} onClose={() => { setInviting(false); if (invite) router.replace(`/rooms/${room.id}/members`); }} />
+      <InviteSheet room={room} open={inviting && admin} onClose={() => { setInviting(false); if (invite) router.replace(`/rooms/${room.id}/members`); }} />
       <LeaveSheet room={room} open={leaving} onClose={() => setLeaving(false)} />
       {toast}
     </main>

@@ -662,3 +662,13 @@ a.w-shelf-item:active{ scale:.96; }
 @media (min-width:1024px){ .th-use{ left:auto; right:32px; width:360px; bottom:32px; } .th-card{ flex-basis:300px; } .th-card.is-chat{ flex-basis:240px; } }
 @media (prefers-reduced-motion: reduce){ .th-card, .th-use, .th-dots span{ transition:none; } }
 .w-no-tabs .th-use{ bottom:calc(env(safe-area-inset-bottom) + 20px); }
+
+/* Themes as a grid you scroll down, not a rail you swipe. Tap one, then Use. */
+.th-rail, .th-rail.is-chat{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; overflow:visible; scroll-snap-type:none; margin:8px 0 0; padding:0 0 16px; }
+.th-card, .th-card.is-chat{ flex:none; min-width:0; }
+.th-art{ border-radius:20px; }
+.th-name{ font-size:15px; }
+.th-note{ font-size:12px; }
+.th-card.is-on{ transform:translateY(-3px); }
+.th-dots{ display:none; }
+@media (min-width:1024px){ .th-rail, .th-rail.is-chat{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }

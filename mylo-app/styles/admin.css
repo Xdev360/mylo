@@ -1,0 +1,55 @@
+/* The founder's desk at /admin: a sidebar and one page at a time, in the
+   app's own look (grey cards, black hero, Figtree 500 and 600). */
+.ad{ display:grid; grid-template-columns:232px 1fr; min-height:100dvh; background:var(--bg); }
+.ad-side{ position:sticky; top:0; height:100dvh; display:flex; flex-direction:column; gap:20px; padding:24px 16px; border-right:1px solid var(--line); }
+.ad-brand{ display:flex; align-items:center; gap:10px; font-size:17px; font-weight:600; padding:0 8px; }
+.ad-brand img{ border-radius:10px; }
+.ad-nav{ display:flex; flex-direction:column; gap:4px; }
+.ad-nav button{ text-align:left; padding:10px 12px; border-radius:14px; font-size:14px; font-weight:500; color:var(--text-2); }
+.ad-nav button.is-on{ background:var(--surface); color:var(--ink); font-weight:600; border:1px solid var(--line); }
+.ad-side-foot{ margin-top:auto; display:flex; flex-direction:column; gap:8px; padding:0 8px; }
+.ad-link{ font-size:13px; font-weight:600; color:var(--ink); }
+.ad-main{ padding:32px 40px 64px; max-width:1100px; width:100%; display:flex; flex-direction:column; gap:20px; }
+.ad-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.ad-h1{ font-size:28px; line-height:34px; font-weight:600; }
+.ad-tiles{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
+.ad-tile{ display:flex; flex-direction:column; gap:4px; padding:18px; border-radius:22px; background:var(--surface); border:1px solid var(--line); }
+.ad-tile-v{ font-size:30px; line-height:36px; font-weight:600; }
+.ad-hero{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px; border-radius:28px; background:#0F0F12; color:#fff; text-align:left; }
+.ad-hero > span:first-child{ display:flex; flex-direction:column; gap:4px; }
+.ad-hero-k{ font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.6); font-weight:500; }
+.ad-hero-v{ font-size:26px; font-weight:600; }
+.ad-hero-sub{ font-size:14px; color:rgba(255,255,255,.7); }
+.ad-pill-light{ padding:10px 18px; border-radius:99px; background:#fff; color:#0F0F12; font-weight:600; font-size:14px; }
+.ad-seg{ display:flex; gap:4px; padding:4px; border-radius:99px; background:var(--surface); border:1px solid var(--line); }
+.ad-seg button{ padding:8px 16px; border-radius:99px; font-size:13px; font-weight:500; color:var(--text-2); }
+.ad-seg button.is-on{ background:var(--bg); color:var(--ink); box-shadow:0 1px 4px rgba(20,20,42,.08); }
+.ad-queue{ display:flex; flex-direction:column; gap:12px; }
+.ad-card{ display:flex; flex-direction:column; gap:8px; padding:18px; border-radius:22px; background:var(--surface); border:1px solid var(--line); }
+.ad-card-top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ad-card-title{ font-size:17px; font-weight:600; }
+.ad-status{ padding:3px 10px; border-radius:99px; font-size:12px; font-weight:600; background:#FFF3D6; color:#8A5A00; text-transform:capitalize; }
+.ad-status.is-fixed{ background:#E6F6EC; color:#137A44; } .ad-status.is-fixing{ background:#EAF1FF; color:#2550B8; } .ad-status.is-wontfix{ background:var(--bg); color:var(--text-2); }
+.ad-gh{ color:var(--text-2); text-decoration:underline; }
+.ad-quote{ margin:0; padding:10px 14px; border-left:3px solid var(--line); color:var(--text-2); font-size:14px; white-space:pre-wrap; }
+.ad-acts{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.ad-btn{ padding:8px 14px; border-radius:99px; font-size:13px; font-weight:600; background:var(--bg); border:1px solid var(--line); color:var(--ink); }
+.ad-btn.is-ink{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.ad-btn.is-danger{ color:#D0342C; }
+.ad-btn.is-danger-fill{ background:#D0342C; color:#fff; border-color:#D0342C; }
+.ad-search{ height:40px; padding:0 14px; border-radius:99px; border:1px solid var(--line); background:var(--surface); min-width:260px; font:inherit; font-size:14px; color:var(--ink); }
+.ad-table{ width:100%; border-collapse:separate; border-spacing:0; background:var(--surface); border:1px solid var(--line); border-radius:22px; overflow:hidden; font-size:14px; }
+.ad-table th{ text-align:left; font-weight:500; font-size:12px; color:var(--text-2); padding:12px 16px; border-bottom:1px solid var(--line); }
+.ad-table td{ padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.ad-table tr:last-child td{ border-bottom:0; }
+.ad-user{ display:inline-flex; align-items:center; gap:4px; font-weight:600; color:var(--ink); }
+.ad-row-acts{ text-align:right; }
+.ad-empty{ padding:28px; text-align:center; color:var(--text-2); border-radius:22px; background:var(--surface); border:1px solid var(--line); }
+.ad-gate{ min-height:100dvh; display:grid; place-items:center; padding:24px; }
+.ad-gate-card{ display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; max-width:360px; }
+.ad-gate-card img{ border-radius:16px; }
+.ad-scrim{ position:fixed; inset:0; background:rgba(15,15,18,.4); display:grid; place-items:center; z-index:50; }
+.ad-dialog{ width:min(420px, 92vw); padding:24px; border-radius:28px; background:var(--bg); display:flex; flex-direction:column; gap:12px; box-shadow:0 24px 60px rgba(0,0,0,.2); }
+@media (max-width:900px){ .ad{ grid-template-columns:1fr; } .ad-side{ position:static; height:auto; } .ad-nav{ flex-direction:row; overflow-x:auto; } .ad-main{ padding:20px; } .ad-tiles{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+/* The CRM takes the whole window: no app sidebar or tab bar. */
+body:has(.ad, .ad-gate) .tabbar, body:has(.ad, .ad-gate) .sidebar{ display:none !important; }

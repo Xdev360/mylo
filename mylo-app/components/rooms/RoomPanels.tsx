@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import Face from '../today/Face';
 import { RIcon } from './ui';
 import { dayXp, ranked, useDayCircle, type DayPerson } from '@/lib/day-circle';
 import { useLook } from '@/lib/world';
 import { useSession } from '@/lib/session';
-import type { Room } from '@/lib/rooms';
+import { listTime, type Room } from '@/lib/rooms';
 
 /* B1 and B2 of the Chats redesign: a room's day and its board, as tabs above
    the chat. Only counts come from the server, never anyone's task titles. */
@@ -102,6 +104,48 @@ export function RoomBoard({ room }: { room: Room }) {
         ))}
       </ol>
       <Link href={`/leaderboard?room=${encodeURIComponent(room.id)}`} className="r-btn-text">Open the full leaderboard</Link>
+    </section>
+  );
+}
+
+/* The Testers room's Bugs and Ideas tabs: everything Mylo logged from #bug
+   and #feature, newest first, with who sent it and where it stands. */
+type Logged = { id: string; created_at: string; kind: 'bug' | 'feature'; title: string; status: string; reporter_name: string | null; reporter_username: string | null };
+const STATUS: Record<string, string> = { new: 'Logged', fixing: 'Being fixed', fixed: 'Fixed', wontfix: 'Not planned' };
+
+export function LoggedBoard({ room, kind }: { room: Room; kind: 'bug' | 'feature' }) {
+  const [list, setList] = useState<Logged[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    const load = () => supabase().from('mylo_bugs_board').select('id,created_at,kind,title,status,reporter_name,reporter_username')
+      .eq('space_id', room.id).eq('kind', kind).order('created_at', { ascending: false }).limit(100)
+      .then(({ data }) => { if (live) setList((data ?? []) as Logged[]); });
+    void load();
+    const t = window.setInterval(load, 30000);
+    return () => { live = false; window.clearInterval(t); };
+  }, [room.id, kind]);
+  const fixed = (list ?? []).filter(x => x.status === 'fixed').length;
+  return (
+    <section className="r-panel" aria-label={kind === 'bug' ? 'Bugs' : 'Ideas'}>
+      <div className="r-dayhero">
+        <div>
+          <p className="r-dayhero-k">{kind === 'bug' ? 'Bugs found' : 'Ideas shared'}</p>
+          <p className="r-dayhero-n">{list === null ? '…' : kind === 'bug' ? `${list.length} logged · ${fixed} fixed` : `${list.length} ideas`}</p>
+          <p className="r-dayhero-sub">{kind === 'bug' ? 'Start a message with #bug to add one.' : 'Start a message with #feature to add one.'}</p>
+        </div>
+      </div>
+      {list === null && <div className="r-daycard is-loading" aria-busy="true" />}
+      {list?.length === 0 && <p className="t-body-s c-2 r-panel-note">{kind === 'bug' ? 'No bugs yet. Either Mylo is perfect or nobody has looked hard enough.' : 'No ideas yet. What would make Mylo better?'}</p>}
+      {list?.map((b, i) => (
+        <article key={b.id} className="r-logged" style={{ '--i': i } as React.CSSProperties}>
+          <span className={`r-logged-dot is-${b.status}`} aria-hidden />
+          <span className="r-logged-text">
+            <span className="r-daycard-name">{b.title}</span>
+            <span className="t-caption c-2">{b.reporter_name ?? 'Someone'} · {listTime(b.created_at)}</span>
+          </span>
+          <span className={`r-logged-status is-${b.status}`}>{kind === 'feature' && b.status === 'new' ? 'Noted' : STATUS[b.status] ?? b.status}</span>
+        </article>
+      ))}
     </section>
   );
 }

@@ -1,20 +1,19 @@
 'use client';
 
-import { useState } from 'react';
 import Icon from '@/components/Icon';
 import Sheet from '@/components/Sheet';
 import { GAMES, type GameId } from '@/lib/apps';
 
 /* G9 · Pick a game (879:114648), opened from a room's chat. The room's
-   people come in as `members`; pick who to invite, then a game. With no one
-   picked, the game opens to play against Mylo. */
+   people come in as `members`; pick a game and it goes to the chat. */
 export default function PickGameSheet({ open, onClose, room, members, onPick, only }: {
   open: boolean; onClose: () => void; room: string; members: { id: string; name: string }[]; onPick: (game: GameId, invite: string | null) => void;
   /* Games to offer; the rest are left off. */
   only?: readonly string[];
 }) {
-  const [who, setWho] = useState<string | null>(null);
-  const invite = who ?? (members.length === 1 ? members[0].id : null);
+  // No inviting: in a private chat it's the two of you; in a room the game is
+  // open, the first person to join plays, and everyone else watches.
+  const invite = members.length === 1 ? members[0].id : null;
   return (
     <Sheet open={open} onClose={onClose} title={`Play in ${room}`}>
       <div className="ax-pick-list">
@@ -26,16 +25,6 @@ export default function PickGameSheet({ open, onClose, room, members, onPick, on
           </button>
         ))}
       </div>
-      {members.length > 0 && (
-        <div className="ax-invite">
-          <p className="ax-13 ax-600 c-2">{members.length === 1 ? 'Playing with' : 'Invite (or leave open for anyone)'}</p>
-          <div className="ax-chips">
-            {members.map(m => (
-              <button key={m.id} type="button" className={`ax-chip is-sm${invite === m.id ? ' is-on' : ''}`} aria-pressed={invite === m.id} onClick={() => setWho(who === m.id ? null : m.id)}>{m.name}</button>
-            ))}
-          </div>
-        </div>
-      )}
     </Sheet>
   );
 }

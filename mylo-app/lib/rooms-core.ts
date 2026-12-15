@@ -8,7 +8,7 @@
 
 export const ME = 'me';
 export type Role = 'owner' | 'admin' | 'member';
-export type Member = { id: string; name: string; role: Role; joinedAt: string; username?: string };
+export type Member = { id: string; name: string; role: Role; joinedAt: string; username?: string; badge?: 'founder' | 'tester' };
 export type JoinRequest = { id: string; name: string; via: 'code' | 'link'; note?: string; at: string };
 export type Cover =
   | { kind: 'colour'; colour: string }

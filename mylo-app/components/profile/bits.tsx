@@ -140,11 +140,12 @@ export async function copyText(s: string) {
   }
 }
 
-/* The badge by the founder's and testers' names. */
+/* The badge by the founders' and testers' names. */
+export const roleColour = (role: 'founder' | 'tester') => (role === 'founder' ? '#F76707' : '#1FA463');
 export function RoleTag({ role }: { role?: 'founder' | 'tester' | null }) {
   if (!role) return null;
-  // Mylo's own badge, like a verified tick: orange for the founder, pink for testers.
+  // Mylo's own badge, like a verified tick: orange for the founders, green for testers.
   return <span className={`pf-role is-${role}`} title={role === 'founder' ? 'Founder of Mylo' : 'Mylo tester'}>
-    <Seal size={20} colour={role === 'founder' ? '#F76707' : '#F0569B'} label={role === 'founder' ? 'Founder of Mylo' : 'Mylo tester'} />
+    <Seal size={20} colour={roleColour(role)} label={role === 'founder' ? 'Founder of Mylo' : 'Mylo tester'} />
   </span>;
 }

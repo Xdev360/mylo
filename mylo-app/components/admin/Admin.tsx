@@ -1,0 +1,293 @@
+'use client';
+import '@/styles/admin.css';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import { useSession } from '@/lib/session';
+import { Seal, roleColour } from '../profile/bits';
+
+/* The founder's desk (the old Mylo CRM, rebuilt inside the app). It opens
+   with your normal Mylo sign-in, and only for the founder account; every
+   number and action goes through the admin_* functions, which check again
+   on the server. */
+const FOUNDER = 'xbigx';
+type Tab = 'Overview' | 'Bug desk' | 'Users' | 'Rooms' | 'Requests' | 'Waitlist';
+const TABS: Tab[] = ['Overview', 'Bug desk', 'Users', 'Rooms', 'Requests', 'Waitlist'];
+
+type Json = Record<string, unknown>;
+const sb = () => supabase();
+const when = (iso?: unknown) => {
+  const t = Date.parse(String(iso ?? ''));
+  if (!t) return '';
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 60 ? `${Math.max(1, m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
+
+export default function Admin() {
+  const { loading, profile, user } = useSession();
+  const [ok, setOk] = useState<boolean | null>(null);
+  const [tab, setTab] = useState<Tab>('Overview');
+  const founder = String(profile?.username ?? '').toLowerCase() === FOUNDER;
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user || !founder) { setOk(false); return; }
+    void sb().rpc('is_app_admin').then(({ data }) => setOk(!!data));
+  }, [loading, user, founder]);
+
+  if (loading || ok === null) return <main className="ad-gate"><p className="t-body-s c-2">Checking your account…</p></main>;
+  if (!ok) return (
+    <main className="ad-gate">
+      <div className="ad-gate-card">
+        <img src="/icon-192.png?v=20261214" alt="" width={56} height={56} />
+        <h1 className="ad-h1">Mylo CRM</h1>
+        <p className="t-body-s c-2">{user ? 'This desk is only for the founder account.' : 'Sign in with your Mylo account to open the desk.'}</p>
+        <Link href={user ? '/today' : '/signin?next=/admin'} className="btn-primary">{user ? 'Back to Mylo' : 'Sign in'}</Link>
+      </div>
+    </main>
+  );
+
+  return (
+    <div className="ad">
+      <aside className="ad-side">
+        <div className="ad-brand"><img src="/icon-192.png?v=20261214" alt="" width={32} height={32} /><span>Mylo CRM</span></div>
+        <nav className="ad-nav">
+          {TABS.map(t => <button key={t} type="button" className={tab === t ? 'is-on' : ''} onClick={() => setTab(t)}>{t}</button>)}
+        </nav>
+        <div className="ad-side-foot">
+          <span className="t-caption c-2">@{String(profile?.username)}</span>
+          <Link href="/today" className="ad-link">Open the app</Link>
+        </div>
+      </aside>
+      <main className="ad-main">
+        {tab === 'Overview' && <Overview go={setTab} />}
+        {tab === 'Bug desk' && <BugDesk />}
+        {tab === 'Users' && <Users />}
+        {tab === 'Rooms' && <Rooms />}
+        {tab === 'Requests' && <Requests />}
+        {tab === 'Waitlist' && <Waitlist />}
+      </main>
+    </div>
+  );
+}
+
+function useRpc<T>(fn: string, args: Json | undefined, deps: unknown[]) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const { data: d, error: e } = await sb().rpc(fn, args);
+    if (e) setError(e.message); else { setError(null); setData(d as T); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  useEffect(() => { void load(); }, [load]);
+  return { data, error, reload: load };
+}
+
+function Head({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) {
+  return <header className="ad-head"><div><h1 className="ad-h1">{title}</h1>{sub && <p className="t-body-s c-2">{sub}</p>}</div>{right}</header>;
+}
+
+function Overview({ go }: { go: (t: Tab) => void }) {
+  const { data: s } = useRpc<Json>('admin_dashboard_stats', undefined, []);
+  const [bugs, setBugs] = useState<{ open: number; ideas: number; fixed: number } | null>(null);
+  useEffect(() => {
+    void sb().from('mylo_bugs').select('kind,status').then(({ data }) => {
+      const rows = (data ?? []) as { kind: string; status: string }[];
+      setBugs({ open: rows.filter(r => r.kind === 'bug' && (r.status === 'new' || r.status === 'fixing')).length, fixed: rows.filter(r => r.status === 'fixed').length, ideas: rows.filter(r => r.kind === 'feature').length });
+    });
+  }, []);
+  const n = (k: string) => Number(s?.[k] ?? 0);
+  const tiles: [string, string | number, string][] = [
+    ['People', n('users_total'), `${n('signups_7d')} new this week`],
+    ['Signups this month', n('signups_30d'), 'Last 30 days'],
+    ['Rooms', n('rooms_total'), `${n('goals_total')} goals made`],
+    ['Messages', n('messages_total'), 'Across every chat'],
+  ];
+  return (
+    <>
+      <Head title="Overview" sub="How Mylo is doing today." />
+      <section className="ad-tiles">
+        {tiles.map(([k, v, d]) => <article key={k} className="ad-tile"><span className="t-caption c-2">{k}</span><span className="ad-tile-v">{s ? v : '…'}</span><span className="t-caption c-3">{d}</span></article>)}
+      </section>
+      <button type="button" className="ad-hero" onClick={() => go('Bug desk')}>
+        <span>
+          <span className="ad-hero-k">Bug desk</span>
+          <span className="ad-hero-v">{bugs ? `${bugs.open} open bugs` : '…'}</span>
+          <span className="ad-hero-sub">{bugs ? `${bugs.fixed} fixed · ${bugs.ideas} feature ideas from testers` : ''}</span>
+        </span>
+        <span className="ad-pill-light">Open</span>
+      </button>
+    </>
+  );
+}
+
+type Bug = { id: string; created_at: string; kind: 'bug' | 'feature'; title: string; detail: string | null; report: string | null; status: string; issue_number: number | null; reporter: string | null };
+function BugDesk() {
+  const [kind, setKind] = useState<'bug' | 'feature'>('bug');
+  const [list, setList] = useState<Bug[] | null>(null);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const load = useCallback(async () => {
+    const { data } = await sb().from('mylo_bugs').select('*').eq('kind', kind).order('created_at', { ascending: false }).limit(200);
+    const rows = (data ?? []) as Bug[];
+    setList(rows);
+    const ids = [...new Set(rows.map(r => r.reporter).filter(Boolean))] as string[];
+    if (ids.length) {
+      const { data: ps } = await sb().from('profiles').select('id,username').in('id', ids);
+      setNames(Object.fromEntries(((ps ?? []) as { id: string; username: string }[]).map(p => [p.id, p.username])));
+    }
+  }, [kind]);
+  useEffect(() => { void load(); }, [load]);
+  const set = async (b: Bug, status: string) => {
+    await sb().from('mylo_bugs').update({ status, fixed_at: status === 'fixed' ? new Date().toISOString() : null }).eq('id', b.id);
+    void load();
+  };
+  return (
+    <>
+      <Head title="Bug desk" sub="What testers logged with #bug and #feature. Marking a bug fixed makes Mylo tell them in the chat."
+            right={<div className="ad-seg">{(['bug', 'feature'] as const).map(k => <button key={k} type="button" className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>{k === 'bug' ? 'Bugs' : 'Ideas'}</button>)}</div>} />
+      {list === null && <p className="t-body-s c-2">Loading…</p>}
+      {list?.length === 0 && <p className="ad-empty">Nothing logged yet.</p>}
+      <div className="ad-queue">
+        {list?.map(b => (
+          <article key={b.id} className="ad-card">
+            <div className="ad-card-top">
+              <span className={`ad-status is-${b.status}`}>{b.status === 'new' ? (kind === 'bug' ? 'Open' : 'New') : b.status === 'wontfix' ? 'Not planned' : b.status}</span>
+              <span className="t-caption c-2">@{b.reporter ? names[b.reporter] ?? '…' : 'someone'} · {when(b.created_at)}</span>
+              {b.issue_number && <a className="t-caption ad-gh" href={`https://github.com/Xdev360/mylo/issues/${b.issue_number}`} target="_blank" rel="noreferrer">#{b.issue_number}</a>}
+            </div>
+            <h3 className="ad-card-title">{b.title}</h3>
+            {b.detail && <p className="t-body-s c-2">{b.detail}</p>}
+            {b.report && <blockquote className="ad-quote">{b.report}</blockquote>}
+            <div className="ad-acts">
+              {kind === 'bug' && b.status !== 'fixed' && <button type="button" className="ad-btn is-ink" onClick={() => set(b, 'fixed')}>Mark fixed</button>}
+              {kind === 'bug' && b.status === 'new' && <button type="button" className="ad-btn" onClick={() => set(b, 'fixing')}>Working on it</button>}
+              {b.status !== 'wontfix' && <button type="button" className="ad-btn" onClick={() => set(b, 'wontfix')}>Not planned</button>}
+              {b.status !== 'new' && <button type="button" className="ad-btn" onClick={() => set(b, 'new')}>Reopen</button>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
+type U = { id: string; username: string; badge: string | null; is_admin: boolean; created_at: string; rooms_count: number; goals_count: number; banned_at?: string | null; disabled_at?: string | null };
+function Users() {
+  const [q, setQ] = useState('');
+  const { data, error, reload } = useRpc<U[]>('admin_list_users', { p_query: q.trim() || null, p_limit: 200, p_offset: 0 }, [q]);
+  const badge = async (u: U, b: string | null) => {
+    const { error: e } = await sb().rpc('admin_set_badge', { p_username: u.username, p_badge: b });
+    if (e) alertLine(e.message); else void reload();
+  };
+  return (
+    <>
+      <Head title="Users" sub={data ? `${data.length} people` : ''} right={<input className="ad-search" placeholder="Search a username" value={q} onChange={e => setQ(e.target.value)} />} />
+      {error && <p className="ad-empty">{error}</p>}
+      <table className="ad-table">
+        <thead><tr><th>Person</th><th>Badge</th><th>Rooms</th><th>Goals</th><th>Joined</th><th /></tr></thead>
+        <tbody>
+          {data?.map(u => (
+            <tr key={u.id}>
+              <td><Link href={`/u/${u.username}`} className="ad-user" target="_blank">@{u.username}{u.badge === 'founder' || u.badge === 'tester' ? <Seal size={14} colour={roleColour(u.badge)} /> : null}</Link>{u.is_admin && <span className="t-caption c-3"> · admin</span>}{(u.banned_at || u.disabled_at) && <span className="t-caption c-3"> · {u.banned_at ? 'banned' : 'disabled'}</span>}</td>
+              <td>{u.badge ?? '—'}</td>
+              <td>{u.rooms_count ?? 0}</td>
+              <td>{u.goals_count ?? 0}</td>
+              <td>{when(u.created_at)}</td>
+              <td className="ad-row-acts">
+                {u.badge !== 'tester' && u.badge !== 'founder' && <button type="button" className="ad-btn" onClick={() => badge(u, 'tester')}>Make tester</button>}
+                {u.badge === 'tester' && <button type="button" className="ad-btn" onClick={() => badge(u, null)}>Remove badge</button>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
+type R = { id: string; title: string; code: string; kind: string; owner_username: string; members_count: number; created_at: string };
+function Rooms() {
+  const { data, error, reload } = useRpc<R[]>('admin_list_rooms', { p_query: null, p_limit: 200, p_offset: 0 }, []);
+  const [asking, setAsking] = useState<R | null>(null);
+  const del = async () => {
+    if (!asking) return;
+    const { error: e } = await sb().rpc('admin_delete_room', { p_room_id: asking.id });
+    setAsking(null);
+    if (e) alertLine(e.message); else void reload();
+  };
+  return (
+    <>
+      <Head title="Rooms" sub={data ? `${data.length} rooms` : ''} />
+      {error && <p className="ad-empty">{error}</p>}
+      <table className="ad-table">
+        <thead><tr><th>Room</th><th>Key</th><th>Owner</th><th>People</th><th>Made</th><th /></tr></thead>
+        <tbody>
+          {data?.map(r => (
+            <tr key={r.id}>
+              <td><strong>{r.title || 'Untitled'}</strong> <span className="t-caption c-3">{r.kind}</span></td>
+              <td><code>{r.code}</code></td>
+              <td>@{r.owner_username}</td>
+              <td>{r.members_count}</td>
+              <td>{when(r.created_at)}</td>
+              <td className="ad-row-acts">{r.title !== 'Testers' && <button type="button" className="ad-btn is-danger" onClick={() => setAsking(r)}>Delete</button>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {asking && (
+        <div className="ad-scrim" onClick={() => setAsking(null)}>
+          <div className="ad-dialog" role="dialog" aria-label="Delete room" onClick={e => e.stopPropagation()}>
+            <h2 className="ad-card-title">Delete {asking.title}?</h2>
+            <p className="t-body-s c-2">This removes the room, its chats and its {asking.members_count} members for good. It can&rsquo;t be undone.</p>
+            <div className="ad-acts"><button type="button" className="ad-btn" onClick={() => setAsking(null)}>Keep it</button><button type="button" className="ad-btn is-danger-fill" onClick={del}>Delete for good</button></div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+type F = { ref: string; title: string; detail: string; status: string; votes: number; username: string | null; created_at: string };
+function Requests() {
+  const { data, error, reload } = useRpc<F[]>('admin_list_features', { p_status: 'all', p_limit: 200 }, []);
+  const set = async (f: F, to: string) => { await sb().rpc('admin_set_feature_status', { p_ref: f.ref, p_status: to, p_note: null }); void reload(); };
+  return (
+    <>
+      <Head title="Requests" sub="Feature requests from the app's request board." />
+      {error && <p className="ad-empty">{error}</p>}
+      {data?.length === 0 && <p className="ad-empty">No requests yet.</p>}
+      <div className="ad-queue">
+        {data?.map(f => (
+          <article key={f.ref} className="ad-card">
+            <div className="ad-card-top"><span className="ad-status">{f.status}</span><span className="t-caption c-2">{f.votes} want it · @{f.username ?? 'someone'} · {when(f.created_at)}</span></div>
+            <h3 className="ad-card-title">{f.title}</h3>
+            <p className="t-body-s c-2">{f.detail}</p>
+            <div className="ad-acts">{['planned', 'building', 'shipped', 'declined'].map(s => <button key={s} type="button" className={`ad-btn${s === 'shipped' ? ' is-ink' : ''}`} onClick={() => set(f, s)}>{s === 'declined' ? 'Not planned' : s[0].toUpperCase() + s.slice(1)}</button>)}</div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
+type W = { email: string; created_at: string; referrals: number; referrer: string | null; source: string | null };
+function Waitlist() {
+  const { data, error } = useRpc<W[]>('admin_list_waitlist', { p_limit: 5000 }, []);
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <Head title="Waitlist" sub={data ? `${data.length} people from staymylo.com` : ''}
+            right={data && data.length > 0 ? <button type="button" className="ad-btn" onClick={() => { void navigator.clipboard?.writeText(data.map(w => w.email).join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? 'Copied' : 'Copy emails'}</button> : null} />
+      {error && <p className="ad-empty">{error}</p>}
+      <table className="ad-table">
+        <thead><tr><th>Email</th><th>Joined</th><th>Referrals</th><th>From</th></tr></thead>
+        <tbody>{data?.map(w => <tr key={w.email}><td>{w.email}</td><td>{when(w.created_at)}</td><td>{w.referrals ?? 0}</td><td>{w.referrer || w.source || '—'}</td></tr>)}</tbody>
+      </table>
+    </>
+  );
+}
+
+function alertLine(msg: string) {
+  if (typeof window !== 'undefined') window.alert(msg);
+}

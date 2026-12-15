@@ -16,6 +16,7 @@ const CATS = ['All', 'Fitness', 'Study', 'Creative', 'Work'] as const;
 export default function FindRoom() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<typeof CATS[number]>('All');
+  const [kinds, setKinds] = useState(false);
   const { ready, signedOut, error, retry, list, messages, status, reloadDir } = useDirectory(cat);
   if (!ready) return <Gate signedOut={signedOut} error={error} retry={retry} />;
   const shown = list.filter(r => !q || `${r.name} ${r.about}`.toLowerCase().includes(q.toLowerCase()));
@@ -26,11 +27,20 @@ export default function FindRoom() {
         <RIcon name="search" size={20} />
         <span className="sr-only">Search rooms</span>
         <input type="search" placeholder="Search rooms" value={q} onChange={e => setQ(e.target.value)} />
+        {/* The kinds of room hide behind the filter button until you want them. */}
+        <button type="button" className={`r-filter${kinds || cat !== 'All' ? ' is-on' : ''}`} aria-label="Filter by kind of room" aria-expanded={kinds}
+                onClick={e => { e.preventDefault(); setKinds(k => !k); }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
+          </svg>
+        </button>
       </label>
-      <div className="r-cats" role="tablist" aria-label="Kind of room">
-        {CATS.map(c => <button key={c} type="button" role="tab" aria-selected={cat === c} className={`r-cat${cat === c ? ' is-on' : ''}`} onClick={() => setCat(c)}>{c}</button>)}
-      </div>
-      <h2 className="r-h3">Open to new people</h2>
+      {kinds && (
+        <div className="r-cats" role="tablist" aria-label="Kind of room">
+          {CATS.map(c => <button key={c} type="button" role="tab" aria-selected={cat === c} className={`r-cat${cat === c ? ' is-on' : ''}`} onClick={() => setCat(c)}>{c}</button>)}
+        </div>
+      )}
+      <h2 className="r-h3">{cat === 'All' ? 'All public rooms' : `${cat} rooms`}</h2>
       {status === 'loading' && list.length === 0 && <Skeleton variant="chats" count={3} />}
       {status === 'error' && <StatusScreen kind="error" onRetry={reloadDir} cover={false} />}
       {status === 'ready' && shown.length === 0 && (

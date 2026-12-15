@@ -92,7 +92,6 @@ export const rooms = {
   async update(id: string, patch: Patch) {
     const local: Parameters<typeof remote.setPrefs>[1] = {};
     if ('colour' in patch) local.colour = patch.colour;
-    if ('wallpaper' in patch) local.wallpaper = patch.wallpaper ?? null;
     if ('notify' in patch) local.notify = patch.notify;
     if ('readReceipts' in patch) local.readReceipts = patch.readReceipts;
     if ('pinned' in patch) local.pinned = patch.pinned;
@@ -101,6 +100,8 @@ export const rooms = {
     if (patch.about !== undefined || patch.findable !== undefined) await remote.setListing(id, { about: patch.about, findable: patch.findable });
     if (patch.cover) await remote.setCover(id, patch.cover as Cover);
     if (patch.muted !== undefined) await remote.setMuted(id, patch.muted);
+    // The theme is the room's, not this device's: everyone in the chat gets it.
+    if ('wallpaper' in patch) await remote.setTheme(id, patch.wallpaper ?? null);
   },
   setRequestDecision: (id: string, requestId: string, letIn: boolean) => remote.decide(id, requestId, letIn),
   setRole: (id: string, memberId: string, role: Role) => remote.setRole(id, memberId, role),

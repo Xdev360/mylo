@@ -1,5 +1,6 @@
 'use client';
 
+import { Seal, roleColour } from '../profile/bits';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import GameCard from './GameCard';
@@ -40,7 +41,9 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   const at = useRef<{ x: number; y: number } | null>(null);
   const pinned = room.pinned.includes(m.id);
   // Tap a name or face in a chat to open that person's profile.
-  const handle = room.members.find(x => x.id === m.authorId)?.username;
+  const author = room.members.find(x => x.id === m.authorId);
+  const handle = author?.username;
+  const seal = author?.badge ? <Seal size={12} colour={roleColour(author.badge)} label={author.badge === 'founder' ? 'Founder of Mylo' : 'Mylo tester'} /> : null;
   const who = (node: React.ReactNode, cls: string, style?: React.CSSProperties) => handle && !mine
     ? <Link href={`/u/${handle}`} className={cls} style={style} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{node}</Link>
     : <span className={cls} style={style}>{node}</span>;
@@ -70,7 +73,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
     </span>
   );
   const quote = quoted && (
-    <button type="button" className="r-quote" style={{ '--q': quoted.authorId === ME ? 'currentColor' : nameTone(quoted.authorName) } as React.CSSProperties}
+    <button type="button" className="r-quote" style={{ '--q': 'currentColor' } as React.CSSProperties}
             onClick={e => { e.stopPropagation(); onQuote?.(quoted.id); }}>
       <span className="r-quote-name">{quoted.authorId === ME ? 'You' : quoted.authorName}</span>
       <span className="r-quote-text">{quoted.deleted ? 'Deleted message' : quoted.text ?? (quoted.kind === 'sticker' ? `${sticker(quoted.sticker!).label} sticker` : quoted.kind === 'cheer' ? cheer(quoted.cheer!).label : quoted.kind === 'poll' ? quoted.poll!.question : quoted.kind === 'voice' ? 'Voice note' : quoted.kind === 'game' ? gameTitle(quoted.game!.game) : 'Photo')}</span>
@@ -88,8 +91,8 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   } else if (m.kind === 'text') {
     body = (
       <div className="r-bubble">
-        {!mine && !desk && who(m.authorName, 'r-name', { color: nameTone(m.authorName) })}
-        {!mine && desk && who(m.authorName, 'r-name is-desk')}
+        {!mine && !desk && who(<>{m.authorName}{seal}</>, 'r-name')}
+        {!mine && desk && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
         {quote}
         <span className="r-text">{m.text}</span>
         {meta}

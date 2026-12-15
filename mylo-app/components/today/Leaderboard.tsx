@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import ScreenHeader from '@/components/ScreenHeader';
 import Face from './Face';
 import { dayXp, ranked, useDayCircle, type DayPerson } from '@/lib/day-circle';
@@ -16,6 +17,9 @@ const first = (p: DayPerson) => (p.me ? 'You' : p.name.split(' ')[0]);
 
 export default function Leaderboard() {
   const room = useSearchParams().get('room');
+  // Where you stand shows for five seconds each visit, then slides away.
+  const [youGone, setYouGone] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setYouGone(true), 5000); return () => clearTimeout(t); }, []);
   const { rooms } = useRooms();
   const { profile } = useSession();
   const [look] = useLook();
@@ -73,7 +77,7 @@ export default function Leaderboard() {
       {list !== null && people.length < 2 && <p className="lb-alone t-body-s c-2">It&rsquo;s just you on the board so far. Bring a friend into a room and race them.</p>}
 
       {me && (
-        <div className="lb-you">
+        <div className={`lb-you${youGone ? ' is-gone' : ''}`}>
           <Face name="You" photo={me.photo} look={me.look} size={40} />
           <span className="lb-you-text">
             <span className="t-title-s">You&rsquo;re {myAt === 0 ? 'first' : `#${myAt + 1}`}</span>

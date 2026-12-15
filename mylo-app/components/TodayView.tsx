@@ -19,6 +19,7 @@ import { useToggleThing } from './goals/DayItems';
 import { Me } from './Sidebar';
 import { useSession } from '@/lib/session';
 import { MyloNoticed } from './ai/Noticed';
+import BadgeMoment from './today/BadgeMoment';
 import { useStore } from '@/lib/store';
 import { dayThings, useMeta, useStreak, type DayThing } from '@/lib/goals';
 import { addDays, clock, dayLetter, greeting, iso, todayIso } from '@/lib/dates';
@@ -223,6 +224,7 @@ export default function TodayView() {
       <ProofSheet thing={proofFor} room={proofRoom} onClose={() => setProofFor(null)} onTicked={land} />
       <DailyMoments />
       <MyloNoticed />
+      <BadgeMoment />
       {/* ── Phone: C2, or O17 before anything is added ─────────────────── */}
       <main className="screen only-phone">
         <header className="today-top">

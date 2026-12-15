@@ -43,6 +43,7 @@ export function RoomCard({ room, list, action, href, find = false }: { room: Roo
 export function NewRoomSheet({ open, onClose, replace = false }: { open: boolean; onClose: () => void; replace?: boolean }) {
   const router = useRouter();
   const [name, setName] = useState('');
+  const [open_, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const [toast, say] = useToast();
   const input = useRef<HTMLInputElement>(null);
@@ -53,6 +54,8 @@ export function NewRoomSheet({ open, onClose, replace = false }: { open: boolean
     setBusy(true);
     try {
       const id = await rooms.create(name);
+      // Public rooms show in Find a room; private ones only open with the key.
+      await rooms.update(id, { findable: open_ }).catch(() => {});
       setName('');
       if (replace) router.replace(`/rooms/${id}/members?invite=1`); else router.push(`/rooms/${id}/members?invite=1`);
     } catch (e) { say(errText(e)); } finally { setBusy(false); }
@@ -64,6 +67,11 @@ export function NewRoomSheet({ open, onClose, replace = false }: { open: boolean
         <input ref={input} className="r-field-input" value={name} maxLength={40} placeholder="5am Lifters"
                onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') create(); }} />
       </label>
+      <div className="r-seg r-privacy" role="radiogroup" aria-label="Who can find it" style={{ '--i': open_ ? 0 : 1, '--n': 2 } as React.CSSProperties}>
+        <button type="button" role="radio" aria-checked={open_} className={open_ ? 'is-on' : ''} onClick={() => setOpen(true)}>Public</button>
+        <button type="button" role="radio" aria-checked={!open_} className={!open_ ? 'is-on' : ''} onClick={() => setOpen(false)}>Private</button>
+      </div>
+      <p className="t-caption c-3 r-privacy-note">{open_ ? 'Anyone can find it in Find a room and ask to join.' : 'Hidden from Find a room. People join with the key.'}</p>
       <button type="button" className="btn-primary" onClick={create} aria-disabled={!name.trim() || busy} aria-busy={busy}>Create room</button>
       <Link href="/rooms/join" className="r-btn-text" onClick={onClose}>Got a code? Join a room</Link>
       {toast}

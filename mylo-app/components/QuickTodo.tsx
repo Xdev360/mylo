@@ -104,9 +104,8 @@ export default function QuickTodo() {
     return 0;
   };
 
-  // The + opens the field; Return or Add saves it and keeps the field open
-  // for the next one. An empty field closes when you leave it.
-  const [adding, setAdding] = useState(false);
+  // The field is always there: type, press Return (or Add) and it's on the
+  // list, with the field ready for the next one.
   const field = useRef<HTMLInputElement>(null);
   function submit(e?: FormEvent) {
     e?.preventDefault();
@@ -121,23 +120,17 @@ export default function QuickTodo() {
     <>
       <div className="section-head">
         <h2 className="t-title-m">Quick to-do</h2>
-        <span className="todo-head-right">
-          {todos.length > 0 && <span className="t-body-s c-2"><Roll value={done} /> of {todos.length}</span>}
-          <button type="button" className={`todo-new${adding ? ' is-open' : ''}`} aria-label={adding ? 'Close' : 'Add a quick to-do'} aria-expanded={adding}
-                  onClick={() => { setAdding(a => !a); setDraft(''); setTimeout(() => field.current?.focus(), 30); }}>
-            <Icon name="plus-sm" size={18} />
-          </button>
-        </span>
+        {todos.length > 0 && <span className="t-body-s c-2"><Roll value={done} /> of {todos.length}</span>}
       </div>
-      {(adding || todos.length > 0) && <div className="card list todo">
-        {adding && <form className="todo-row todo-add is-open" onSubmit={submit}>
+      <div className="card list todo">
+        <form className="todo-row todo-add is-open" onSubmit={submit}>
+          <span className="todo-check is-ghost" aria-hidden />
           <label className="sr-only" htmlFor="quick-todo">Add a quick to-do</label>
           <input ref={field} id="quick-todo" className="t-body todo-input" placeholder="What needs doing?" autoComplete="off" maxLength={120}
-                 value={draft} onChange={e => setDraft(e.target.value)} enterKeyHint="enter"
-                 onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === 'Escape') setAdding(false); }}
-                 onBlur={() => { if (!draft.trim()) setTimeout(() => setAdding(false), 150); }} />
-          <button type="submit" className="todo-add-btn" disabled={!draft.trim()} onMouseDown={e => e.preventDefault()}>Add</button>
-        </form>}
+                 value={draft} onChange={e => setDraft(e.target.value)} enterKeyHint="done"
+                 onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === 'Escape') { setDraft(''); field.current?.blur(); } }} />
+          {draft.trim() && <button type="submit" className="todo-add-btn" onMouseDown={e => e.preventDefault()}>Add</button>}
+        </form>
         <div ref={list} className="todo-items">
         {todos.map((t, i) => editing === t.id ? (
           <form key={t.id} className="todo-row todo-edit" onSubmit={save}>
@@ -163,7 +156,7 @@ export default function QuickTodo() {
           </div>
         ))}
         </div>
-      </div>}
+      </div>
     </>
   );
 }

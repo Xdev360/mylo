@@ -9,7 +9,8 @@ const tone = (s: string) => TONES[[...s].reduce((n, c) => n + c.charCodeAt(0), 0
 /* A person's picture: their photo, their Mylo, or their initial on a colour. */
 export default function Face({ name, photo, look, size = 32, className = '' }: { name: string; photo: string | null; look?: Record<string, unknown> | null; size?: number; className?: string }) {
   const style = { width: size, height: size };
-  if (photo === 'mylo') return <span className={`face is-mylo ${className}`} style={style}><MyloFace look={look as Partial<Look> | null} /></span>;
+  // No photo but a Mylo: their Mylo is the picture.
+  if (photo === 'mylo' || (!photo && look)) return <span className={`face is-mylo ${className}`} style={style}><MyloFace look={look as Partial<Look> | null} /></span>;
   if (photo) return <span className={`face ${className}`} style={style}><img src={photo} alt="" /></span>;
   return <span className={`face is-initial ${className}`} style={{ ...style, background: tone(name), fontSize: Math.round(size * 0.42) }}>{(name.trim()[0] ?? '?').toUpperCase()}</span>;
 }

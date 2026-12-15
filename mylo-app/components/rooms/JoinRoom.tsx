@@ -10,10 +10,10 @@ import { adminName, errText, isMember, rooms, useRooms } from '@/lib/rooms';
 /* B4 · Join with a code. The code is looked up as it is typed
    (peek_room_by_code), so the card shows the room before you ask; asking
    leaves a request an admin approves (request_join), the current app's rule.
-   Room codes are 6 to 12 letters and numbers; new rooms get 10. */
+   Room codes are 6 to 12 letters and numbers; new rooms get 6. */
 const MIN = 6;
 const MAX = 12;
-const BOXES = 10;
+const BOXES = 6;
 const clean = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, MAX);
 
 export default function JoinRoom({ code: start = '' }: { code?: string }) {

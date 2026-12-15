@@ -125,7 +125,7 @@ export default function Composer({ room, reply, editing, desk, onCancel, onSend,
 
   const typing = text.trim().length > 0 || !!editing;
   const bar = (reply || editing) && phase === 'idle' && (
-    <div className="r-replybar" style={{ '--q': editing ? 'var(--ink)' : reply!.authorId === ME ? 'var(--ink)' : nameTone(reply!.authorName) } as React.CSSProperties}>
+    <div className="r-replybar" style={{ '--q': 'var(--ink)' } as React.CSSProperties}>
       <span className="r-replybar-accent" />
       <span className="r-replybar-text">
         <span className="r-replybar-who">{editing ? 'Edit' : `Replying to ${reply!.authorId === ME ? 'You' : reply!.authorName}`}</span>

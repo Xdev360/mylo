@@ -13,7 +13,7 @@ import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avat
 import Skeleton from '../system/Skeleton';
 import Sheet from '../Sheet';
 import AddToRoom from './AddToRoom';
-import { RoomBoard, RoomStrip, RoomToday } from './RoomPanels';
+import { LoggedBoard, RoomBoard, RoomStrip, RoomToday } from './RoomPanels';
 import StatusScreen from '../system/StatusScreen';
 import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, people, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
 import { canGoBack, goBack } from '@/components/NavMotion';
@@ -80,7 +80,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const [reply, setReply] = useState<string | null>(null);
   const sw = useRef<{ id: string; x: number; y: number; dx: number; on: boolean | null; el: HTMLDivElement } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [view, setView] = useState<'Chat' | 'Today' | 'Board'>('Chat');
+  const [view, setView] = useState<'Chat' | 'Today' | 'Board' | 'Bugs' | 'Ideas'>('Chat');
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
   const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game'>(null);
@@ -295,9 +295,10 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
     </header>
   );
   /* A room (not a private chat) gets Chat, Today and Board above the thread. */
+  const views = testers ? (['Chat', 'Bugs', 'Ideas'] as const) : (['Chat', 'Today', 'Board'] as const);
   const tabs = group && !desk ? (
-    <div className="r-seg r-roomtabs" role="tablist" aria-label={room.name} style={{ '--i': ['Chat', 'Today', 'Board'].indexOf(view), '--n': 3 } as React.CSSProperties}>
-      {(['Chat', 'Today', 'Board'] as const).map(t => <button key={t} type="button" role="tab" aria-selected={view === t} className={view === t ? 'is-on' : ''} onClick={() => setView(t)}>{t}</button>)}
+    <div className="r-seg r-roomtabs" role="tablist" aria-label={room.name} style={{ '--i': (views as readonly string[]).indexOf(view), '--n': 3 } as React.CSSProperties}>
+      {views.map(t => <button key={t} type="button" role="tab" aria-selected={view === t} className={view === t ? 'is-on' : ''} onClick={() => setView(t)}>{t}</button>)}
     </div>
   ) : null;
 
@@ -333,8 +334,10 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
       {view === 'Today' && <RoomToday room={room} onCheer={() => { setView('Chat'); setTarget(null); setSheet('cheer'); }}
                                       onNudge={p => { setView('Chat'); sendWithReply({ kind: 'text', text: `${p.name.split(' ')[0]}, nudge from me: ${p.total - p.done} left today. You've got this.` }); }} />}
       {view === 'Board' && <RoomBoard room={room} />}
+      {view === 'Bugs' && <LoggedBoard room={room} kind="bug" />}
+      {view === 'Ideas' && <LoggedBoard room={room} kind="feature" />}
       <div className="r-chatpane" hidden={view !== 'Chat'}>
-      {group && !desk && <RoomStrip room={room} onOpen={() => setView('Today')} />}
+      {group && !desk && !testers && <RoomStrip room={room} onOpen={() => setView('Today')} />}
       {playingMsg && (
         <div className="r-nowplaying">
           <button type="button" aria-label={player.playing ? 'Pause' : 'Play'} onClick={() => play(playingMsg)}><RIcon name={player.playing ? 'pause' : 'play'} size={24} /></button>

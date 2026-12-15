@@ -114,15 +114,6 @@ export default function ChatSettings({ id }: { id: string }) {
       <section className="cs-sec">
         <h3 className="cs-title">Look</h3>
         <div className="cs-card">
-          <div className="cs-line">
-            <span className="cs-line-label">Chat colour</span>
-            <div className="r-colours cs-colours" role="radiogroup" aria-label="Chat colour">
-              {CHAT_COLOURS.map(c => (
-                <button key={c} type="button" role="radio" aria-checked={room.colour === c} aria-label={c === 'var(--primary)' ? 'Ink' : c}
-                        className={`r-colour${room.colour === c ? ' is-on' : ''}`} style={{ '--c': c } as React.CSSProperties} onClick={() => set({ colour: c })} />
-              ))}
-            </div>
-          </div>
           <div className="cs-line is-col">
             <span className="cs-line-label">Wallpaper</span>
             <div className="r-wallrow">

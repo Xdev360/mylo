@@ -108,3 +108,18 @@ select g.id, s.created_by, 'text',
   '{"as":"mylo"}'::jsonb
   from public.rooms s join public.rooms g on g.parent_room_id = s.id and g.kind = 'group'
  where s.id = public.testers_room();
+
+-- 7. The board is read per room (space), not per chat.
+create or replace view public.mylo_bugs_board with (security_invoker = true) as
+  select b.id, b.created_at, b.kind, b.title, b.status, b.chat_id, b.reporter,
+         coalesce(p.display_name, p.username) as reporter_name, p.username as reporter_username,
+         coalesce(g.parent_room_id, g.id) as space_id
+    from public.mylo_bugs b left join public.profiles p on p.id = b.reporter left join public.rooms g on g.id = b.chat_id;
+grant select on public.mylo_bugs_board to authenticated;
+
+-- 8. The CRM's bug desk: admins read and change every logged bug and idea.
+drop policy if exists mylo_bugs_admin on public.mylo_bugs;
+create policy mylo_bugs_admin on public.mylo_bugs for all using (public.is_app_admin()) with check (public.is_app_admin());
+grant update on public.mylo_bugs to authenticated;
+-- Profiles with a Mylo look and no photo use their Mylo as their picture.
+update public.profiles set avatar_url = 'mylo' where avatar_url is null and look is not null;

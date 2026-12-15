@@ -43,7 +43,7 @@ type RoomRow = {
   discoverable?: boolean | null; blurb?: string | null; category?: string | null; open_slots?: number | null;
 };
 type MemberRow = { room_id: string; user_id: string; role: string | null; joined_at: string | null; archived_at: string | null };
-type Profile = { id: string; username?: string | null; display_name?: string | null; character?: string | null; avatar_url?: string | null; look?: Record<string, unknown> | null };
+type Profile = { id: string; badge?: string | null; username?: string | null; display_name?: string | null; character?: string | null; avatar_url?: string | null; look?: Record<string, unknown> | null };
 type Peek = { id: string; title?: string | null; blurb?: string | null; category?: string | null; avatar_url?: string | null; member_count?: number | null; faces?: string[] | null; open_slots?: number | null; created_at?: string | null; code?: string };
 type Prefs = { colour?: string; wallpaper?: WallpaperId | null; notify?: Notify; readReceipts?: boolean; pinned?: string[] };
 
@@ -193,9 +193,26 @@ function chatpref(spaceId: string, key: string): unknown {
   return v;
 }
 
+/* Founder (orange) and tester (green) seals next to names. */
+const badgeOf = (id: string): 'founder' | 'tester' | undefined => { const b = profiles.get(id)?.badge; return b === 'founder' || b === 'tester' ? b : undefined; };
+
+/* The chat's theme is shared: whoever changes it last, everyone sees it. */
+function roomTheme(spaceId: string): WallpaperId | null | undefined {
+  const chat = chatOf.get(spaceId) ?? spaceId;
+  let v: unknown;
+  for (const r of meta.get(spaceId) ?? []) {
+    const p = pl(r);
+    if (p.msg_kind === 'chatpref' && p.chat === chat && p.key === 'theme') v = p.value;
+  }
+  return v === undefined ? undefined : ((v as WallpaperId) || null);
+}
+export async function setTheme(spaceId: string, wallpaper: WallpaperId | null) {
+  await metaInsert(spaceId, { msg_kind: 'chatpref', chat: chatOf.get(spaceId) ?? spaceId, key: 'theme', value: wallpaper ?? '' });
+}
+
 function buildRoom(s: RoomRow): Room {
   const list = (membersBy.get(s.id) ?? []).filter(m => !m.archived_at);
-  const members: Member[] = list.map(m => ({ id: asId(m.user_id), name: nameOf(m.user_id), role: roleOf(m.role), joinedAt: m.joined_at ?? s.created_at, username: profiles.get(m.user_id)?.username ?? undefined }));
+  const members: Member[] = list.map(m => ({ id: asId(m.user_id), name: nameOf(m.user_id), role: roleOf(m.role), joinedAt: m.joined_at ?? s.created_at, username: profiles.get(m.user_id)?.username ?? undefined, badge: badgeOf(m.user_id) }));
   if (!members.some(m => m.id === ME)) members.unshift({ id: ME, name: uid ? nameOf(uid) : 'You', role: myRole.get(s.id) ?? 'member', joinedAt: s.created_at });
   const p = prefs[s.id] ?? {};
   const n = members.length;
@@ -204,7 +221,7 @@ function buildRoom(s: RoomRow): Room {
     cover: coverOf(s.id, s.avatar_url), category: s.category ?? undefined,
     members, requests: requestsBy.get(s.id) ?? [], capacity: n < 5 ? 5 : n + 1,
     joinPolicy: 'Ask to join', findable: !!s.discoverable,
-    colour: p.colour ?? CHAT_COLOURS[0], wallpaper: p.wallpaper ?? null, notify: p.notify ?? 'All messages',
+    colour: CHAT_COLOURS[0], wallpaper: roomTheme(s.id) ?? p.wallpaper ?? null, notify: p.notify ?? 'All messages',
     muted: !!chatpref(s.id, 'mute'), readReceipts: p.readReceipts ?? true, disappear: 'Off',
     pinned: p.pinned ?? []
   };
@@ -214,12 +231,12 @@ function buildPrivate(id: string): Room {
   const p = prefs[id] ?? {};
   const members: Member[] = [
     { id: ME, name: uid ? nameOf(uid) : 'You', role: 'member', joinedAt: row.created_at },
-    { id: asId(peer), name: nameOf(peer), role: 'member', joinedAt: row.created_at, username: profiles.get(peer)?.username ?? undefined }
+    { id: asId(peer), name: nameOf(peer), role: 'member', joinedAt: row.created_at, username: profiles.get(peer)?.username ?? undefined, badge: badgeOf(peer) }
   ];
   return {
     id, name: nameOf(peer), about: '', code: '', createdAt: row.created_at,
     cover: coverOf(id, null), members, requests: [], capacity: 2, joinPolicy: 'Ask to join', findable: false,
-    colour: p.colour ?? CHAT_COLOURS[0], wallpaper: p.wallpaper ?? null, notify: p.notify ?? 'All messages',
+    colour: CHAT_COLOURS[0], wallpaper: roomTheme(id) ?? p.wallpaper ?? null, notify: p.notify ?? 'All messages',
     muted: !!chatpref(id, 'mute'), readReceipts: p.readReceipts ?? true, disappear: 'Off', pinned: p.pinned ?? [],
     privateWith: asId(peer), parentId: parent ?? undefined
   };
@@ -401,7 +418,7 @@ async function loadProfiles(ids: string[], force = false) {
   const now = Date.now();
   const need = [...new Set(ids)].filter(id => id && (force || !profiles.has(id) || now - (profileAt.get(id) ?? 0) > PROFILE_FRESH));
   if (!need.length) return;
-  const { data } = await sb().from('profiles').select('id, username, display_name, character, avatar_url, look').in('id', need);
+  const { data } = await sb().from('profiles').select('id, username, display_name, character, avatar_url, look, badge').in('id', need);
   for (const p of (data ?? []) as Profile[]) { profiles.set(p.id, p); profileAt.set(p.id, now); }
 }
 /* Coming back to the app: pick up new pictures and names. */
@@ -424,12 +441,13 @@ async function loadMeta(spaceIds: string[]) {
   if (!spaceIds.length) return;
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const cols = 'id, room_id, from_id, kind, body, payload, created_at';
-  const [del, eph, read] = await Promise.all([
+  const [del, eph, read, theme] = await Promise.all([
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'msgdel').order('created_at', { ascending: true }).limit(2000),
     sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['seenonce', 'chatpref']).gte('created_at', since).order('created_at', { ascending: true }).limit(2000),
-    sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'read').gte('created_at', since).order('created_at', { ascending: false }).limit(1000)
+    sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'read').gte('created_at', since).order('created_at', { ascending: false }).limit(1000),
+    sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'chatpref').eq('payload->>key', 'theme').order('created_at', { ascending: false }).limit(200)
   ]);
-  const all = [...(del.data ?? []), ...(eph.data ?? []), ...(read.data ?? [])] as Row[];
+  const all = [...(del.data ?? []), ...(eph.data ?? []), ...(read.data ?? []), ...(theme.data ?? [])] as Row[];
   for (const id of spaceIds) meta.set(id, (meta.get(id) ?? []).filter(r => r._pending));
   for (const r of all.sort(byTime)) addMeta(r);
 }
@@ -904,8 +922,8 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
     rows.set(spaceId, (rows.get(spaceId) ?? []).filter(r => r.id !== temp.id && r.id !== row.id));
     mergeRows(spaceId, [{ ...row, _preview: temp._preview }]);
     emit();
-    // Mylo reads text messages: it answers when named, and logs bugs in the Testers room.
-    if (m.kind === 'text' && body.length > 2) {
+    // Mylo only hears messages meant for it: @mylo, or #bug and #feature in the Testers room.
+    if (m.kind === 'text' && /mylo|#(bugs?|features?|ideas?)\b/i.test(body)) {
       void sb().functions.invoke('mylo', { body: { mode: 'room', message_id: row.id } }).catch(() => {});
     }
   } catch (e) {

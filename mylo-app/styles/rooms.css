@@ -963,3 +963,26 @@ a.r-name, a.r-author{ text-decoration:none; }
 /* Chat rows fall into place one after another. */
 .r-chatlist .r-chatrow{ animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(min(var(--i, 0), 10) * 40ms); }
 @media (prefers-reduced-motion: reduce){ .r-chatlist .r-chatrow{ animation:none; } }
+.r-name{ display:inline-flex; align-items:center; gap:3px; }
+.r-logged{ display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:22px; background:var(--surface); border:1px solid var(--line); animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(min(var(--i, 0), 10) * 45ms); }
+.r-logged-dot{ width:10px; height:10px; border-radius:50%; flex:none; background:#F5B13D; }
+.r-logged-dot.is-fixed{ background:#1FA463; } .r-logged-dot.is-fixing{ background:#3E7BFA; } .r-logged-dot.is-wontfix{ background:var(--line); }
+.r-logged-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.r-logged-status{ flex:none; font-size:12px; font-weight:600; padding:4px 10px; border-radius:99px; background:var(--bg); color:var(--text-2); }
+.r-logged-status.is-fixed{ background:#E6F6EC; color:#137A44; }
+@media (prefers-reduced-motion: reduce){ .r-logged{ animation:none; } }
+
+/* Slide a chat: right to pin, left to archive. */
+.r-swipe{ position:relative; overflow:hidden; touch-action:pan-y; --dx:0px; }
+.r-swipe-row{ position:relative; z-index:1; background:var(--surface); transform:translateX(var(--dx)); transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
+.r-swipe.is-moving .r-swipe-row{ transition:none; }
+.r-swipe-act{ position:absolute; top:0; bottom:0; display:none; align-items:center; gap:8px; padding:0 20px; font-size:13px; font-weight:600; color:#fff; }
+.r-swipe-act.is-pin{ left:0; right:0; justify-content:flex-start; background:#3E7BFA; }
+.r-swipe-act.is-archive{ left:0; right:0; justify-content:flex-end; background:#6B6B73; }
+.r-swipe[data-side="pin"] .is-pin, .r-swipe[data-side="archive"] .is-archive{ display:flex; }
+.r-swipe.is-ready .r-swipe-act{ filter:brightness(1.1); }
+.r-swipe-act .icon{ background:#fff; }
+.r-archived-row .r-chatrow-name{ font-size:14px; color:var(--text-2); }
+.r-search .r-filter{ margin-left:auto; display:grid; place-items:center; width:36px; height:36px; border-radius:12px; color:var(--text-2); flex:none; }
+.r-search .r-filter.is-on{ background:var(--ink); color:var(--bg); }
+.r-privacy{ margin-top:4px; } .r-privacy-note{ margin:-4px 4px 4px; }

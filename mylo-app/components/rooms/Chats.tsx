@@ -2,6 +2,8 @@
 
 import SharedGoals from './SharedGoals';
 import FriendsCard from './FriendsCard';
+import SwipeRow from './SwipeRow';
+import { Seal, roleColour } from '../profile/bits';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -55,9 +57,17 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
   const [tab, setTab] = useLocal<Part>('mylo.chats.tab.v1', 'Chats');
   const [creating, setCreating] = useState(false);
   const { messages } = useRooms();
-  const rows = [...list, ...people.filter(p => p.room.privateWith)]
-    .map(x => ({ ...x, at: Date.parse(x.last?.at ?? x.room.createdAt) || 0 }))
-    .sort((x, y) => y.at - x.at);
+  // Pinned chats sit under Mylo; archived ones wait under "Archived". Both are this device's own.
+  const [pins, setPins] = useLocal<string[]>('mylo.chats.pins.v1', []);
+  const [hidden, setHidden] = useLocal<string[]>('mylo.chats.archived.v1', []);
+  const [showArchived, setShowArchived] = useState(false);
+  const all = [...list, ...people.filter(p => p.room.privateWith)]
+    .map(x => ({ ...x, at: Date.parse(x.last?.at ?? x.room.createdAt) || 0, pinned: pins.includes(x.room.id) }))
+    .sort((x, y) => Number(y.pinned) - Number(x.pinned) || y.at - x.at);
+  const rows = all.filter(x => !hidden.includes(x.room.id));
+  const archivedRows = all.filter(x => hidden.includes(x.room.id));
+  const togglePin = (id: string) => setPins(p => (p.includes(id) ? p.filter(x => x !== id) : [id, ...p]));
+  const toggleArchive = (id: string) => setHidden(h => (h.includes(id) ? h.filter(x => x !== id) : [id, ...h]));
   return (
     <main className="screen r-chats">
       <header className="r-chats-top">
@@ -83,20 +93,28 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
             </span>
             <span className="r-chatrow-side"><span className="t-caption c-3">AI</span></span>
           </Link>
-          {rows.map(({ room, last }, i) => {
+          {(showArchived ? archivedRows : rows).map(({ room, last, pinned }, i) => {
             const isPrivate = !!room.privateWith;
             const others = room.members.filter(m => m.id !== ME);
             return (
-              <Link key={room.id} href={`/chats/${room.id}`} className="r-chatrow" style={{ '--i': i + 1 } as React.CSSProperties} onClick={e => morphOpen(e.currentTarget)}>
+              <SwipeRow key={room.id} pinned={pinned} archived={showArchived} onPin={() => togglePin(room.id)} onArchive={() => toggleArchive(room.id)}>
+              <Link href={`/chats/${room.id}`} className="r-chatrow" style={{ '--i': i + 1 } as React.CSSProperties} onClick={e => morphOpen(e.currentTarget)}>
                 {isPrivate ? <Avatar name={room.name} size={48} id={room.privateWith} /> : <RoomTile room={room} className="r-chatrow-cover" />}
                 <span className="r-chatrow-text">
-                  <span className="r-chatrow-name">{!isPrivate && room.members.length === 2 ? others[0]?.name || room.name : room.name}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
+                  <span className="r-chatrow-name">{!isPrivate && room.members.length === 2 ? others[0]?.name || room.name : room.name}{isPrivate && others[0]?.badge && <Seal size={14} colour={roleColour(others[0].badge)} label={others[0].badge === 'founder' ? 'Founder of Mylo' : 'Mylo tester'} />}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
                   <span className="r-chatrow-last">{last ? preview(last) : isPrivate ? 'Private chat · say hi' : `${room.members.length} people · say hi`}</span>
                 </span>
-                <span className="r-chatrow-side"><span className="t-caption c-3">{listTime(last?.at ?? room.createdAt)}</span></span>
+                <span className="r-chatrow-side"><span className="t-caption c-3">{listTime(last?.at ?? room.createdAt)}</span>{pinned && <RIcon name="pin" size={14} className="c-3" />}</span>
               </Link>
+              </SwipeRow>
             );
           })}
+          {(archivedRows.length > 0 || showArchived) && (
+            <button type="button" className="r-chatrow r-archived-row" onClick={() => setShowArchived(v => !v)}>
+              <span className="r-chatrow-text"><span className="r-chatrow-name">{showArchived ? 'Back to chats' : `Archived · ${archivedRows.length}`}</span>
+              <span className="r-chatrow-last">{showArchived ? 'Slide a chat left to bring it back' : 'Chats you slid away'}</span></span>
+            </button>
+          )}
           {rows.length === 0 && (
             <div className="r-chatrow is-note">
               <span className="r-chatrow-text">
