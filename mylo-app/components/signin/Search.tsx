@@ -58,13 +58,14 @@ export default function Search() {
 
   // People by name, a moment after typing stops.
   useEffect(() => {
-    const safe = term.replace(/[^a-z0-9_ .-]/g, '');
+    const safe = term.replace(/^@/, '').replace(/[^a-z0-9_ .-]/g, '');
     if (!user || safe.length < 2) return;
     const t = window.setTimeout(() => {
-      supabase().from('profiles').select('id, username, display_name')
-        .or(`username.ilike.%${safe}%,display_name.ilike.%${safe}%`).neq('id', user.id).limit(5)
-        .then(({ data }) => setFound({ q: term, people: (data as Person[] | null) ?? [] }));
-    }, 220);
+      // search_people sees everyone (not only friends): usernames that start
+      // with what is typed, names that contain it, never blocked people.
+      supabase().rpc('search_people', { p_q: safe.replace(/^@/, '') })
+        .then(({ data }) => setFound({ q: term, people: ((data as Person[] | null) ?? []).slice(0, 6) }));
+    }, 180);
     return () => window.clearTimeout(t);
   }, [term, user]);
 

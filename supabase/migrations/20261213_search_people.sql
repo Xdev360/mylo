@@ -12,9 +12,9 @@ language sql stable security definer set search_path = public as $$
   from public.profiles p, q
   where auth.uid() is not null and length(q.t) >= 2 and p.id <> auth.uid()
     and p.username is not null and p.disabled_at is null
-    and (p.username like q.t || '%' or lower(coalesce(p.display_name, '')) like '%' || q.t || '%')
+    and (lower(p.username) like q.t || '%' or lower(coalesce(p.display_name, '')) like '%' || q.t || '%')
     and not public.is_blocked(auth.uid(), p.id)
-  order by (p.username like q.t || '%') desc, length(p.username), p.username
+  order by (lower(p.username) like q.t || '%') desc, length(p.username), p.username
   limit 8;
 $$;
 revoke all on function public.search_people(text) from public, anon;
