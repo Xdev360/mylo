@@ -6,7 +6,7 @@
      the saved copy only when there is no connection, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v7';
+const V = 'mylo-v8';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 
@@ -55,7 +55,8 @@ self.addEventListener('push', e => {
   try { m = e.data ? e.data.json() : {}; } catch { m = { title: 'Mylo', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     // Mylo is open on screen: hand it over, and the app shows its own banner.
-    const open = list.find(c => c.visibilityState === 'visible');
+    // Android can report a backgrounded app as visible, so it must also have focus.
+    const open = list.find(c => c.visibilityState === 'visible' && c.focused);
     if (open) { open.postMessage({ type: 'mylo-push', note: m }); return; }
     // Closed or in the background: the phone's tray, and a count on the icon.
     self.__unread = (self.__unread || 0) + 1;

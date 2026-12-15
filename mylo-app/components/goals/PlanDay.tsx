@@ -58,9 +58,9 @@ function Plan() {
           );
         })}
       </nav>
-      <section className="card g-plan-card">
-        <h2 className="g-h15">What should {name} hold?</h2>
-        <p className="g-meta13">Add a goal for the day or a quick to-do. Your systems show up on their own.</p>
+      {/* Mylo dozes until the day comes; the card is just the two ways to add to it. */}
+      <section className="card g-plan-card is-wait">
+        <img className="g-plan-mylo" src="/figma/profile/mylo-sleepy.svg" alt={`Mylo waiting for ${name}`} width={132} height={132} />
         <div className="g-chips">
           <Link href={`/goals/new?date=${day}`} className="g-chip-btn is-primary"><Icon name="plus-18" size={18} />Add goal</Link>
           <button type="button" className="g-chip-btn" onClick={() => setQuick(true)}>Quick to-do</button>

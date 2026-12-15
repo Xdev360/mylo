@@ -29,7 +29,9 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
   const tick = useToggleThing(day);
   // A day that has not come yet can be planned, not ticked.
   const later = day > todayIso();
-  const [note, setNote] = useState(false);
+  // A day that has gone is kept as it was: no ticking, no unticking.
+  const past = day < todayIso();
+  const [note, setNote] = useState<string | null>(null);
   const [burst, fire] = useBurst();
   const [open, setOpen] = useState<string | null>(null);
   return (
@@ -39,9 +41,14 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
         const key = `${t.id}:${day}`;
         return (
           <div key={key} className={`g-trow${t.done ? ' is-done' : ''}${burst === key ? ' is-burst' : ''}`}>
-            <button type="button" className={`g-trow-check${later && !t.done ? ' is-later' : ''}`} aria-pressed={t.done} aria-disabled={later && !t.done || undefined}
-                    aria-label={later && !t.done ? `${t.title}, opens on the day` : `${t.done ? 'Undo' : 'Tick'} ${t.title}`}
-                    onClick={() => { if (later && !t.done) { setNote(true); setTimeout(() => setNote(false), 2200); return; } tick(t); if (!t.done) fire(key); }}>
+            <button type="button" className={`g-trow-check${(later && !t.done) || past ? ' is-later' : ''}`} aria-pressed={t.done} aria-disabled={(later && !t.done) || past || undefined}
+                    aria-label={past ? `${t.title}, ${t.done ? 'done' : 'not done'}` : later && !t.done ? `${t.title}, opens on the day` : `${t.done ? 'Undo' : 'Tick'} ${t.title}`}
+                    onClick={() => {
+                      const say = (n: string) => { setNote(n); setTimeout(() => setNote(null), 2200); };
+                      if (past) return say('That day has gone. It stays as it was');
+                      if (later && !t.done) return say('You can tick this on the day');
+                      tick(t); if (!t.done) fire(key);
+                    }}>
               <Check done={t.done} burst={burst === key} size={28} />
             </button>
             <button type="button" className="g-trow-body" onClick={() => setOpen(t.id)}>
@@ -59,7 +66,7 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
           </div>
         );
       })}
-      {note && <p className="g-later-note" role="status">You can tick this on the day</p>}
+      {note && <p className="g-later-note" role="status">{note}</p>}
       <TaskSheet id={open} onClose={() => setOpen(null)} />
     </>
   );

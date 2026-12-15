@@ -101,7 +101,7 @@ Deno.serve(async req => {
       try {
         const r = await fetch(s.endpoint, {
           method: 'POST',
-          headers: { Authorization: await vapidHeader(s.endpoint, c), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'normal' },
+          headers: { Authorization: await vapidHeader(s.endpoint, c), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' },
           body: await encrypt(payload, s.p256dh, s.auth)
         });
         const why = r.ok ? '' : (await r.text()).slice(0, 200);

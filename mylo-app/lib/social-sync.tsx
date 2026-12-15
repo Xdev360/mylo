@@ -31,6 +31,16 @@ type Row = { id: string; author: string; kind: Post['kind']; text: string; data:
 type Prof = { id: string; username: string | null; display_name: string | null };
 
 const personOf = (p?: Prof): Person => ({ name: p?.display_name?.trim() || p?.username || 'Someone', handle: p?.username || p?.id.slice(0, 8) || 'someone' });
+/* Your look onto your account, so others see your Mylo. Tries again once. */
+async function saveLook(look: unknown) {
+  if (!look || typeof look !== 'object') return;
+  for (let i = 0; i < 2; i++) {
+    const { error } = await supabase().rpc('set_my_look', { p_look: look });
+    if (!error) return;
+    console.warn('[mylo] look not saved', error.message);
+    await new Promise(r => setTimeout(r, 3000));
+  }
+}
 const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
 export default function SocialSync() {
@@ -54,7 +64,7 @@ export default function SocialSync() {
       let own = false;
       try { own = !!localStorage.getItem('mylo.world.look.v1'); } catch { /* blocked */ }
       if (!own && data?.look && typeof data.look === 'object') setLook(l => ({ ...l, ...(data.look as object) }));
-      else if (own) { try { void supabase().from('profiles').update({ look: JSON.parse(localStorage.getItem('mylo.world.look.v1') ?? 'null') }).eq('id', uid); } catch { /* next change sends it */ } }
+      else if (own) { try { void saveLook(JSON.parse(localStorage.getItem('mylo.world.look.v1') ?? 'null')); } catch { /* next change sends it */ } }
       lookReady.current = uid;
     });
     return () => { alive = false; };
@@ -62,7 +72,7 @@ export default function SocialSync() {
   const lookJson = JSON.stringify(look);
   useEffect(() => {
     if (!uid || lookReady.current !== uid) return;
-    const t = setTimeout(() => { void supabase().from('profiles').update({ look: JSON.parse(lookJson) }).eq('id', uid); }, 1500);
+    const t = setTimeout(() => { void saveLook(JSON.parse(lookJson)); }, 1500);
     return () => clearTimeout(t);
   }, [uid, lookJson]);
 
