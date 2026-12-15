@@ -123,3 +123,13 @@ create policy mylo_bugs_admin on public.mylo_bugs for all using (public.is_app_a
 grant update on public.mylo_bugs to authenticated;
 -- Profiles with a Mylo look and no photo use their Mylo as their picture.
 update public.profiles set avatar_url = 'mylo' where avatar_url is null and look is not null;
+
+-- 9. Setting a Mylo look with no photo makes the Mylo your picture.
+create or replace function public.mylo_default_picture() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.look is not null and new.avatar_url is null then new.avatar_url := 'mylo'; end if;
+  return new;
+end $$;
+drop trigger if exists profiles_mylo_picture on public.profiles;
+create trigger profiles_mylo_picture before insert or update of look on public.profiles for each row execute function public.mylo_default_picture();
