@@ -796,6 +796,14 @@ export async function removeMember(spaceId: string, memberId: string) {
   await loadMembers([spaceId]);
   emit();
 }
+/* An owner or admin adds someone straight in, found by username. */
+export async function addMember(spaceId: string, userId: string) {
+  const { error } = await sb().rpc('add_to_room', { p_room: spaceId, p_user: userId });
+  if (error) fail(error);
+  await loadMembers([spaceId]);
+  emit();
+}
+
 export async function decide(spaceId: string, requestId: string, letIn: boolean) {
   const { error } = await sb().rpc(letIn ? 'approve_join_request' : 'decline_join_request', { p_request_id: requestId });
   if (error) fail(error);

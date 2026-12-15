@@ -104,7 +104,8 @@ export const rooms = {
   },
   setRequestDecision: (id: string, requestId: string, letIn: boolean) => remote.decide(id, requestId, letIn),
   setRole: (id: string, memberId: string, role: Role) => remote.setRole(id, memberId, role),
-  remove: (id: string, memberId: string) => remote.removeMember(id, memberId)
+  remove: (id: string, memberId: string) => remote.removeMember(id, memberId),
+  add: (id: string, userId: string) => remote.addMember(id, userId)
 };
 
 type Outgoing = Omit<Message, 'id' | 'roomId' | 'authorId' | 'authorName' | 'at'>;

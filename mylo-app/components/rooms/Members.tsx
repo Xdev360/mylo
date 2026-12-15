@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import ScreenHeader from '../ScreenHeader';
 import Sheet from '../Sheet';
+import AddToRoom from './AddToRoom';
 import { LeaveSheet, useGone } from './ChatSettings';
 import { PopMenu } from './ChatSheets';
 import { Avatar, Gate, RIcon, useToast } from './ui';
@@ -74,6 +75,7 @@ export default function Members({ id, invite = false }: { id: string; invite?: b
           ))}
         </section>
       )}
+      {admin && <AddToRoom room={room} />}
       <div className="card list r-memberlist">
         {order.map(m => (
           <div key={m.id} className="r-member">

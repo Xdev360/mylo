@@ -2,6 +2,7 @@
 
 import SharedGoals from './SharedGoals';
 import FriendsCard from './FriendsCard';
+import AddToRoom from './AddToRoom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -67,11 +68,32 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
 
   if (!room) return (
     <main className="screen r-chats">
-      <header className="r-chats-top"><h1 className="r-h1">Rooms</h1></header>
+      <header className="r-chats-top"><h1 className="r-h1">Chats</h1></header>
+      {/* No room needed to chat: Mylo and private chats with friends come first. */}
+      <div className="card list r-chatlist">
+        <Link href="/ai" className="r-chatrow">
+          <span className="r-mylo-face"><img src="/figma/rooms/mylo-chat.svg" alt="" /></span>
+          <span className="r-chatrow-text">
+            <span className="r-chatrow-name">Mylo <span className="r-ai-tag">AI</span></span>
+            <span className="r-chatrow-last">Want me to plan your evening?</span>
+          </span>
+          <span className="r-chatrow-side"><span className="t-caption c-3">AI</span></span>
+        </Link>
+        {people.filter(p => p.room.privateWith).map(({ room: pr, last: pl }) => (
+          <Link key={pr.id} href={`/chats/${pr.id}`} className="r-chatrow">
+            <Avatar name={pr.name} size={48} id={pr.privateWith} />
+            <span className="r-chatrow-text">
+              <span className="r-chatrow-name">{pr.name}</span>
+              <span className="r-chatrow-last">{pl ? preview(pl) : 'Private chat · say hi'}</span>
+            </span>
+            <span className="r-chatrow-side"><span className="t-caption c-3">{pl ? listTime(pl.at) : ''}</span></span>
+          </Link>
+        ))}
+      </div>
       <section className="r-firstroom" aria-label="You are not in a room">
         <span className="r-firstroom-mylo"><img src="/figma/rooms/mylo-chat.svg" alt="" /></span>
         <h2 className="r-h3">You&rsquo;re not in a room</h2>
-        <p className="t-body-s c-2">Make your own room and share its key, or join a friend&rsquo;s room with theirs.</p>
+        <p className="t-body-s c-2">You can chat with friends without one. Make a room to bring a few people together, or join a friend&rsquo;s room with their key.</p>
         <button type="button" className="btn-primary" onClick={() => setCreating(true)}>Create a room</button>
         <div className="card list r-homelinks">
           <Link href="/rooms/join" className="r-homelink"><RIcon name="key" size={20} /><span>Join with a key</span></Link>
@@ -176,6 +198,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
               <button type="button" className="r-pill is-ink is-big" onClick={() => { const text = `Join my room ${room.name} on Mylo with the key ${room.code}: https://app.staymylo.com/rooms/join?code=${room.code}`; if (navigator.share) navigator.share({ text }).catch(() => {}); else navigator.clipboard?.writeText(text); }}><RIcon name="share" size={18} />Share</button>
             </div>
           </div>
+          {admin && <AddToRoom room={room} />}
           <FriendsCard />
           <h2 className="t-caption c-2 r-people-h">In this room · {room.members.length}</h2>
           <div className="card list">
