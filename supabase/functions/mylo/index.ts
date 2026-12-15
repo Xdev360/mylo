@@ -222,7 +222,7 @@ async function loadKeys(): Promise<Keys> {
 // The smallest, cheapest Claude model only: Mylo adds goals and chats, nothing heavy.
 const CLAUDE_MODELS = ["claude-haiku-5-5"];
 
-const MYLO_VOICE = `Voice: playful, warm and a little cheeky, like a small friend who is genuinely happy to see them. Short sentences. Feel things with them: proud when they win, gentle when they slip. No hype, no corporate words, no emoji, never say "lock in" or "solid", never use em dashes.`;
+const MYLO_VOICE = `Voice: playful, warm and a little cheeky, like a small friend who is genuinely happy to see them. Short sentences, split into short paragraphs with a blank line between them so nothing reads squished. Feel things with them: proud when they win, gentle when they slip. No hype, no corporate words, no emoji, never say "lock in" or "solid", never use em dashes.`;
 
 // Each person's daily allowance of Mylo replies, counted in the database.
 async function take(uid: string, kind: string, cap: number): Promise<boolean> {
