@@ -224,6 +224,11 @@ const CLAUDE_MODELS = ["claude-haiku-5-5"];
 
 const MYLO_VOICE = `Voice: playful, warm and a little cheeky, like a small friend who is genuinely happy to see them. Short sentences, split into short paragraphs with a blank line between them so nothing reads squished. Feel things with them: proud when they win, gentle when they slip. No hype, no corporate words, no emoji, never say "lock in" or "solid", never use em dashes.`;
 
+// Why the last model calls failed, for the founder to read in the database.
+async function logError(what: string, detail: string) {
+  try { await rest("mylo_errors", { method: "POST", body: JSON.stringify({ what, detail }) }); } catch { /* nothing to do */ }
+}
+
 // Each person's daily allowance of Mylo replies, counted in the database.
 async function take(uid: string, kind: string, cap: number): Promise<boolean> {
   try {
@@ -252,11 +257,11 @@ async function askModel(prompt: string, keys: Keys, temperature: number, maxToke
             messages: [{ role: "user", content: prompt }],
           }),
         });
-        if (!res.ok) continue;
+        if (!res.ok) { await logError(`claude ${model} ${res.status}`, (await res.text()).slice(0, 400)); continue; }
         const data = await res.json();
         const raw = (data?.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
         if (raw) return { raw: jsonOnly(raw), engine: "claude" };
-      } catch { /* try the next model */ }
+      } catch (e) { await logError(`claude ${model} threw`, String((e as Error)?.message || e).slice(0, 400)); }
     }
   }
   if (keys.gemini) {
@@ -667,6 +672,14 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const raw0 = await req.clone().json().catch(() => ({}));
+    if (raw0?.mode === "ping") {
+      const cfg = ((await rest("push_config?id=eq.1&select=hook_secret")) as Row[])[0];
+      if (!raw0.secret || raw0.secret !== cfg?.hook_secret) return new Response("no", { status: 403, headers: cors });
+      const keys = await loadKeys();
+      const t0 = Date.now();
+      const out = await askModel('Return {"ok": true, "hi": "one short playful hello from Mylo"}', keys, 0.2, 60);
+      return new Response(JSON.stringify({ ...out, ms: Date.now() - t0, hasClaude: !!keys.claude }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
     if (raw0?.mode === "sync_bugs") {
       const cfg = ((await rest("push_config?id=eq.1&select=hook_secret")) as Row[])[0];
       if (!raw0.secret || raw0.secret !== cfg?.hook_secret) return new Response("no", { status: 403, headers: cors });
