@@ -1,3 +1,5 @@
+// The card's own styles come with it, so it draws right on any page (profile, a friend's profile).
+import '@/styles/rewards.css';
 import Icon from '@/components/Icon';
 import { RARITY, cardArt, cardNo, type Card } from '@/lib/rewards';
 

@@ -16,7 +16,7 @@ import { SlidePill, useSlidePill } from './SlidePill';
 export const NAV = [
   { href: '/today', label: 'Today', icon: 'nav-today', match: ['/today'] },
   { href: '/goals', label: 'Goals', icon: 'nav-goals', match: ['/goals', '/calendar', '/journal', '/focus', '/plan', '/milestones'] },
-  { href: '/chats', label: 'Rooms', icon: 'nav-rooms', match: ['/chats', '/rooms', '/friends', '/people'] },
+  { href: '/chats', label: 'Chats', icon: 'nav-rooms', match: ['/chats', '/rooms', '/friends', '/people'] },
   { href: '/ai', label: 'Mylo AI', icon: 'nav-ai', match: ['/ai'] },
   { href: '/apps', label: 'Apps', icon: 'nav-apps', match: ['/apps', '/games', '/feed', '/challenges', '/vibes', '/eggs', '/pets', '/house', '/visits', '/photo', '/widgets', '/themes', '/style', '/mylo'] },
   { href: '/rewards', label: 'Rewards', icon: 'nav-rewards', match: ['/rewards', '/level', '/levels', '/streak', '/badges', '/xp', '/chest', '/report-a-bug'] }

@@ -11,6 +11,9 @@ import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games-
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
 import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar } from './ui';
 import Skeleton from '../system/Skeleton';
+import Sheet from '../Sheet';
+import AddToRoom from './AddToRoom';
+import { RoomBoard, RoomStrip, RoomToday } from './RoomPanels';
 import StatusScreen from '../system/StatusScreen';
 import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, people, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
 import { canGoBack, goBack } from '@/components/NavMotion';
@@ -77,6 +80,8 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const [reply, setReply] = useState<string | null>(null);
   const sw = useRef<{ id: string; x: number; y: number; dx: number; on: boolean | null; el: HTMLDivElement } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const [view, setView] = useState<'Chat' | 'Today' | 'Board'>('Chat');
+  const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
   const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game'>(null);
   const [target, setTarget] = useState<Message | null>(null);
@@ -264,6 +269,9 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
     else router.push('/chats');
   };
 
+  const group = !room.privateWith && room.members.length > 2;
+  const admin = room.members.find(x => x.id === ME)?.role !== 'member';
+  const testers = room.name === 'Testers';
   const header = desk ? (
     <header className="r-chat-head is-desk">
       <RoomTile room={room} className="r-desk-cover" />
@@ -280,10 +288,18 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         {room.privateWith ? <Avatar name={room.name} size={40} id={room.privateWith} /> : <RoomBadge room={room} />}
         <span className="r-chat-text"><span className="r-chat-name">{room.name}</span><span className="r-chat-sub">{people(room)}</span></span>
       </Link>
-      <button type="button" className="r-head-icon" aria-label="Call" aria-disabled="true" title="Calls come later"><RIcon name="phone" size={24} /></button>
+      {group && admin
+        ? <button type="button" className="r-head-icon" aria-label="Add people" onClick={() => setAdding(true)}><RIcon name="user-plus" size={24} /></button>
+        : <button type="button" className="r-head-icon" aria-label="Call" aria-disabled="true" title="Calls come later"><RIcon name="phone" size={24} /></button>}
       <Link href={`/chats/${room.id}/settings`} className="r-head-icon" aria-label="Chat settings"><RIcon name="more" size={24} /></Link>
     </header>
   );
+  /* A room (not a private chat) gets Chat, Today and Board above the thread. */
+  const tabs = group && !desk ? (
+    <div className="r-seg r-roomtabs" role="tablist" aria-label={room.name} style={{ '--i': ['Chat', 'Today', 'Board'].indexOf(view), '--n': 3 } as React.CSSProperties}>
+      {(['Chat', 'Today', 'Board'] as const).map(t => <button key={t} type="button" role="tab" aria-selected={view === t} className={view === t ? 'is-on' : ''} onClick={() => setView(t)}>{t}</button>)}
+    </div>
+  ) : null;
 
   /* Swipe a message to the right to reply to it, as in WhatsApp. */
   const swipe = (m: Message) => ({
@@ -294,17 +310,18 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
     onTouchMove: (e: React.TouchEvent<HTMLDivElement>) => {
       const s = sw.current; if (!s || s.id !== m.id) return;
       const t = e.touches[0]; const dx = t.clientX - s.x, dy = t.clientY - s.y;
-      if (s.on === null) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; s.on = dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.4; }
+      if (s.on === null) { if (Math.abs(dx) < 14 && Math.abs(dy) < 14) return; s.on = dx > 0 && Math.abs(dx) > Math.abs(dy) * 2.2; }
       if (!s.on) return;
-      const was = s.dx; s.dx = Math.max(0, Math.min(84, dx * .7));
-      if (was < 56 && s.dx >= 56) navigator.vibrate?.(8);
-      s.el.style.transform = `translateX(${s.dx}px)`; s.el.style.setProperty('--sw', String(Math.min(1, s.dx / 56)));
+      // Moves at half the finger's speed and stops at 60px, so a reply swipe stays small.
+      const was = s.dx; s.dx = Math.max(0, Math.min(60, (dx - 14) * .5));
+      if (was < 44 && s.dx >= 44) navigator.vibrate?.(8);
+      s.el.style.transform = `translateX(${s.dx}px)`; s.el.style.setProperty('--sw', String(Math.min(1, s.dx / 44)));
       s.el.classList.add('is-swiping');
     },
     onTouchEnd: () => {
       const s = sw.current; sw.current = null; if (!s || !s.on) return;
       s.el.classList.remove('is-swiping'); s.el.style.transform = ''; s.el.style.removeProperty('--sw');
-      if (s.dx >= 56) { setEditing(null); setReply(s.id); }
+      if (s.dx >= 44) { setEditing(null); setReply(s.id); }
     }
   });
 
@@ -312,6 +329,12 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   return (
     <main ref={main} className={`r-chat${desk ? ' is-desk' : ''}`}>
       {header}
+      {tabs}
+      {view === 'Today' && <RoomToday room={room} onCheer={() => { setView('Chat'); setTarget(null); setSheet('cheer'); }}
+                                      onNudge={p => { setView('Chat'); sendWithReply({ kind: 'text', text: `${p.name.split(' ')[0]}, nudge from me: ${p.total - p.done} left today. You've got this.` }); }} />}
+      {view === 'Board' && <RoomBoard room={room} />}
+      <div className="r-chatpane" hidden={view !== 'Chat'}>
+      {group && !desk && <RoomStrip room={room} onOpen={() => setView('Today')} />}
       {playingMsg && (
         <div className="r-nowplaying">
           <button type="button" aria-label={player.playing ? 'Pause' : 'Play'} onClick={() => play(playingMsg)}><RIcon name={player.playing ? 'pause' : 'play'} size={24} /></button>
@@ -325,6 +348,12 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
           {status === 'loading' && messages.length === 0 && <div className="r-thread-state"><Skeleton variant="chats" count={4} /></div>}
           {status === 'error' && messages.length === 0 && <StatusScreen kind="error" onRetry={retryRoom} cover={false} />}
           {loadingOlder && <span className="r-older t-caption c-3" role="status">Loading…</span>}
+          {testers && (
+            <div className="r-bugtip">
+              <img src="/icon-192.png?v=20261214" alt="" width={36} height={36} />
+              <p className="t-body-s">Found a bug? Say what happened and on which screen. Mylo logs it for the team and replies here when it&rsquo;s fixed.</p>
+            </div>
+          )}
           {status === 'ready' && messages.length === 0 && (
             <div className="r-thread-empty">
               <StickerArt id="hi" cell={96} />
@@ -374,6 +403,10 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
                   const step = Math.max(1, Math.floor(bars.length / 48));
                   sendWithReply({ kind: 'voice', voice: { clip: URL.createObjectURL(blob), seconds: Math.round(seconds * 10) / 10, bars: bars.filter((_, i) => i % step === 0).map(b => Math.round(b * 100) / 100) } }, blob);
                 }} />
+      </div>
+      <Sheet open={adding} onClose={() => setAdding(false)} title={`Add people to ${room.name}`} sub="They join the room and its chat straight away.">
+        <AddToRoom room={room} />
+      </Sheet>
 
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={pickPhoto} />
       <input ref={gallery} type="file" accept="image/*" hidden onChange={pickPhoto} />

@@ -190,10 +190,94 @@ function parseLocal(
   };
 }
 
-async function parseWithGemini(
+
+// Mylo runs on Claude. Gemini stays only as a fallback while the Claude key is missing.
+async function loadSecret(name: string): Promise<string> {
+  const fromEnv = Deno.env.get(name) || "";
+  if (fromEnv) return fromEnv;
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!url || !service) return "";
+  try {
+    const res = await fetch(`${url}/rest/v1/app_secrets?key=eq.${name}&select=value&limit=1`, {
+      headers: { apikey: service, Authorization: `Bearer ${service}` },
+    });
+    if (!res.ok) return "";
+    const rows = await res.json();
+    return String(rows?.[0]?.value || "");
+  } catch {
+    return "";
+  }
+}
+
+type Keys = { claude: string; gemini: string };
+async function loadKeys(): Promise<Keys> {
+  const [claude, gemini] = await Promise.all([
+    loadSecret("ANTHROPIC_API_KEY"),
+    (async () => Deno.env.get("GEMINI_API_KEY") || Deno.env.get("GOOGLE_API_KEY") || await loadSecret("GEMINI_API_KEY"))(),
+  ]);
+  return { claude, gemini };
+}
+
+const CLAUDE_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5"];
+
+async function askModel(prompt: string, keys: Keys, temperature: number): Promise<{ raw: string; engine: string }> {
+  if (keys.claude) {
+    for (const model of CLAUDE_MODELS) {
+      try {
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": keys.claude,
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: 1200,
+            temperature,
+            system: "Answer with one JSON object only. No markdown, no code fences, nothing before or after it.",
+            messages: [{ role: "user", content: prompt }],
+          }),
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const raw = (data?.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
+        if (raw) return { raw: jsonOnly(raw), engine: "claude" };
+      } catch { /* try the next model */ }
+    }
+  }
+  if (keys.gemini) {
+    for (const model of ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keys.gemini}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature, responseMimeType: "application/json" },
+          }),
+        },
+      );
+      if (!res.ok) continue;
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (raw) return { raw, engine: "gemini" };
+    }
+  }
+  return { raw: "", engine: "" };
+}
+
+function jsonOnly(s: string): string {
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  return a >= 0 && b > a ? s.slice(a, b + 1) : s;
+}
+
+async function parseWithModel(
   text: string,
   todayIso: string,
-  apiKey: string,
+  keys: Keys,
   existingCats: string[],
 ): Promise<{ reply: string; goals: GoalDraft[]; engine: string } | null> {
   const catList = existingCats.length
@@ -230,30 +314,7 @@ Rules:
 - category_name: reuse an existing category name when it fits; otherwise invent a short one (Fitness, Study, etc). null only if truly unclear.
 - reply stays short and calm — no cheerleading.`;
 
-  const models = [
-    "gemini-flash-latest",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-flash-lite-latest",
-    "gemini-2.0-flash-lite",
-  ];
-  let raw = "";
-  for (const model of models) {
-    const url =
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
-      }),
-    });
-    if (!res.ok) continue;
-    const data = await res.json();
-    raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    if (raw) break;
-  }
+  const { raw, engine } = await askModel(prompt, keys, 0.2);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
@@ -284,7 +345,7 @@ Rules:
       }
     });
     return {
-      engine: "gemini",
+      engine,
       reply: String(parsed.reply || "Add these goals?"),
       goals,
     };
@@ -293,34 +354,10 @@ Rules:
   }
 }
 
-async function loadGeminiKey(): Promise<string> {
-  const fromEnv = Deno.env.get("GEMINI_API_KEY") || Deno.env.get("GOOGLE_API_KEY") || "";
-  if (fromEnv) return fromEnv;
-  const url = Deno.env.get("SUPABASE_URL") || "";
-  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  if (!url || !service) return "";
-  try {
-    const res = await fetch(
-      `${url}/rest/v1/app_secrets?key=eq.GEMINI_API_KEY&select=value&limit=1`,
-      {
-        headers: {
-          apikey: service,
-          Authorization: `Bearer ${service}`,
-        },
-      },
-    );
-    if (!res.ok) return "";
-    const rows = await res.json();
-    return String(rows?.[0]?.value || "");
-  } catch {
-    return "";
-  }
-}
-
-async function chatWithGemini(
+async function chatWithModel(
   text: string,
   todayIso: string,
-  apiKey: string,
+  keys: Keys,
   context: Record<string, unknown>,
   history: { role: string; text: string }[],
   existingCats: string[],
@@ -379,24 +416,7 @@ Rules:
 - Prefer existing category names: ${existingCats.slice(0, 20).join(", ") || "Fitness, Study, Work"}.
 - Keep reply under 420 characters. Stay calm and direct — no cheerleading, no coach voice.`;
 
-  const models = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-lite-latest"];
-  let raw = "";
-  for (const model of models) {
-    const url =
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, responseMimeType: "application/json" },
-      }),
-    });
-    if (!res.ok) continue;
-    const data = await res.json();
-    raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    if (raw) break;
-  }
+  const { raw, engine } = await askModel(prompt, keys, 0.4);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
@@ -455,7 +475,7 @@ Rules:
         ["list", "search", "read", "create", "append", "append_todo", "rename", "push_today"].includes(a.op)
       );
     return {
-      engine: "gemini",
+      engine,
       reply: String(parsed.reply || "I’m here.").slice(0, 800),
       goals,
       chips,
@@ -467,9 +487,173 @@ Rules:
   }
 }
 
+
+// ---------- Mylo inside rooms, and the bug desk ----------
+const SB_URL = () => Deno.env.get("SUPABASE_URL") || "";
+const SB_SERVICE = () => Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const REPO = "Xdev360/mylo";
+
+async function rest(path: string, init: RequestInit = {}): Promise<unknown> {
+  const res = await fetch(`${SB_URL()}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: SB_SERVICE(),
+      Authorization: `Bearer ${SB_SERVICE()}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(init.headers || {}),
+    },
+  });
+  if (!res.ok) throw new Error(`db ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const t = await res.text();
+  return t ? JSON.parse(t) : null;
+}
+
+async function whoIs(auth: string): Promise<string | null> {
+  const res = await fetch(`${SB_URL()}/auth/v1/user`, { headers: { apikey: SB_SERVICE(), Authorization: auth } });
+  if (!res.ok) return null;
+  const u = await res.json();
+  return u?.id || null;
+}
+
+type Row = Record<string, unknown>;
+
+async function githubIssue(token: string, title: string, body: string): Promise<number | null> {
+  if (!token) return null;
+  const res = await fetch(`https://api.github.com/repos/${REPO}/issues`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "mylo-bugs" },
+    body: JSON.stringify({ title: `[bug] ${title}`.slice(0, 200), body, labels: ["mylo-bug"] }),
+  });
+  if (!res.ok) return null;
+  return (await res.json())?.number ?? null;
+}
+
+async function myloSays(chat: string, as: string, text: string, replyTo?: Row) {
+  const payload: Row = { as: "mylo" };
+  if (replyTo) payload.reply = { id: replyTo.id, from_id: replyTo.from_id, text: String(replyTo.body || "").slice(0, 140) };
+  await rest("messages", { method: "POST", body: JSON.stringify({ room_id: chat, from_id: as, kind: "text", body: text, payload }) });
+}
+
+async function roomTurn(auth: string, body: Row, keys: Keys): Promise<Row> {
+  const uid = await whoIs(auth);
+  if (!uid) return { skipped: "auth" };
+  const msgId = String(body.message_id || "");
+  const msg = ((await rest(`messages?id=eq.${msgId}&select=*`)) as Row[])[0];
+  if (!msg || msg.from_id !== uid || msg.kind !== "text") return { skipped: "message" };
+  const chat = String(msg.room_id);
+  const member = (await rest(`room_members?room_id=eq.${chat}&user_id=eq.${uid}&select=user_id`)) as Row[];
+  if (!member.length) return { skipped: "member" };
+  const room = ((await rest(`rooms?id=eq.${chat}&select=id,title,kind,parent_room_id,created_by`)) as Row[])[0];
+  const space = room?.parent_room_id
+    ? ((await rest(`rooms?id=eq.${room.parent_room_id}&select=id,title,created_by`)) as Row[])[0]
+    : room;
+  const testers = String(space?.title || "") === "Testers";
+  const text = String(msg.body || "");
+  const named = /(^|[^a-z])@?mylo([^a-z]|$)/i.test(text);
+  if (!testers && !named) return { skipped: "quiet" };
+
+  const recent = ((await rest(
+    `messages?room_id=eq.${chat}&payload->>msg_kind=is.null&select=from_id,body,payload,created_at&order=created_at.desc&limit=14`,
+  )) as Row[]).reverse();
+  const ids = [...new Set(recent.map((r) => String(r.from_id)))];
+  const people = ids.length
+    ? (await rest(`profiles?id=in.(${ids.join(",")})&select=id,username,display_name`)) as Row[]
+    : [];
+  const nameOf = (id: string, p: Row) =>
+    (p as { as?: string }).as === "mylo" ? "Mylo"
+      : String(people.find((x) => x.id === id)?.display_name || people.find((x) => x.id === id)?.username || "someone");
+  const convo = recent.map((r) => `${nameOf(String(r.from_id), (r.payload || {}) as Row)}: ${String(r.body || "").slice(0, 300)}`).join("\n");
+  const author = nameOf(uid, {});
+
+  const prompt = `You are Mylo, the friendly character who lives inside the Mylo goals app, chatting in a group room called "${space?.title || room?.title}".
+Voice: warm, short, sure, a bit playful. No hype, no emoji spam, never say "lock in" or "solid". No em dashes.
+${testers ? `This is the Testers room. Everyone here tests the app before launch. When someone reports a bug, a crash, something broken, or something that looks wrong, you log it for the team.` : `People talk to you by name here. Answer what they asked in one to three short sentences.`}
+
+Recent messages:
+${convo}
+
+The newest message is from ${author}:
+"""${text.slice(0, 1200)}"""
+
+Return JSON:
+{
+  "reply": "what Mylo says back, or null to stay quiet",
+  "bug": {"title": "short bug title, max 80 chars", "detail": "what is wrong, where in the app, steps if given, device if given"} or null
+}
+Rules:
+- bug only when the newest message describes something broken or wrong in the app. Feature ideas, praise and chat are not bugs.
+- When you log a bug, the reply thanks them by first name, says it's logged for the team in a few words, and asks one short follow-up only if a key detail is missing (which screen, or phone and browser).
+- ${testers ? "If the message is not a bug and does not mention Mylo, reply must be null." : "Always reply, since they called you."}
+- Never promise a time for the fix. Never say it is fixed.`;
+
+  const { raw } = await askModel(prompt, keys, 0.3);
+  if (!raw) return { skipped: "model" };
+  let out: { reply?: string | null; bug?: { title?: string; detail?: string } | null };
+  try { out = JSON.parse(raw); } catch { return { skipped: "json" }; }
+  const as = String(space?.created_by || room?.created_by);
+  let bugId: string | null = null;
+  if (out.bug && out.bug.title) {
+    const gh = await loadSecret("GITHUB_TOKEN");
+    const title = String(out.bug.title).slice(0, 80);
+    const detail = String(out.bug.detail || "").slice(0, 2000);
+    const issue = await githubIssue(gh, title,
+      `Reported by @${people.find((x) => x.id === uid)?.username || "someone"} in ${space?.title} on Mylo.\n\n> ${text.slice(0, 1500).replace(/\n/g, "\n> ")}\n\n**Mylo's read:** ${detail}\n\n<!-- chat:${chat} message:${msgId} -->`);
+    const row = ((await rest("mylo_bugs", {
+      method: "POST",
+      body: JSON.stringify({ reporter: uid, chat_id: chat, message_id: msgId, title, detail, report: text.slice(0, 2000), issue_number: issue }),
+    })) as Row[])[0];
+    bugId = String(row?.id || "");
+  }
+  if (out.reply) await myloSays(chat, as, String(out.reply).slice(0, 700), msg);
+  return { ok: true, bug: bugId };
+}
+
+// Closed GitHub issues become "fixed" reports; the database then has Mylo say so in the chat.
+async function syncBugs(): Promise<Row> {
+  const gh = await loadSecret("GITHUB_TOKEN");
+  if (!gh) return { skipped: "no GITHUB_TOKEN" };
+  const open = (await rest("mylo_bugs?status=in.(new,fixing)&select=id,title,detail,report,issue_number,reporter&limit=50")) as Row[];
+  let fixed = 0, filed = 0;
+  for (const b of open) {
+    if (!b.issue_number) {
+      const n = await githubIssue(gh, String(b.title), `${b.report}\n\n**Mylo's read:** ${b.detail}`);
+      if (n) { await rest(`mylo_bugs?id=eq.${b.id}`, { method: "PATCH", body: JSON.stringify({ issue_number: n }) }); filed++; }
+      continue;
+    }
+    const res = await fetch(`https://api.github.com/repos/${REPO}/issues/${b.issue_number}`, {
+      headers: { Authorization: `Bearer ${gh}`, Accept: "application/vnd.github+json", "User-Agent": "mylo-bugs" },
+    });
+    if (!res.ok) continue;
+    const issue = await res.json();
+    if (issue.state !== "closed") continue;
+    if (issue.state_reason === "not_planned") {
+      await rest(`mylo_bugs?id=eq.${b.id}`, { method: "PATCH", body: JSON.stringify({ status: "wontfix" }) });
+      continue;
+    }
+    let note = "";
+    if (issue.comments > 0) {
+      const cs = await fetch(`https://api.github.com/repos/${REPO}/issues/${b.issue_number}/comments?per_page=100`, {
+        headers: { Authorization: `Bearer ${gh}`, Accept: "application/vnd.github+json", "User-Agent": "mylo-bugs" },
+      });
+      if (cs.ok) { const all = await cs.json(); note = String(all?.[all.length - 1]?.body || ""); }
+    }
+    note = note.replace(/<!--[\s\S]*?-->/g, "").replace(/[`*#>]/g, "").trim().slice(0, 280);
+    await rest(`mylo_bugs?id=eq.${b.id}`, { method: "PATCH", body: JSON.stringify({ status: "fixed", note, fixed_at: new Date().toISOString() }) });
+    fixed++;
+  }
+  return { ok: true, fixed, filed };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
+    const raw0 = await req.clone().json().catch(() => ({}));
+    if (raw0?.mode === "sync_bugs") {
+      const cfg = ((await rest("push_config?id=eq.1&select=hook_secret")) as Row[])[0];
+      if (!raw0.secret || raw0.secret !== cfg?.hook_secret) return new Response("no", { status: 403, headers: cors });
+      return new Response(JSON.stringify(await syncBugs()), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
     const auth = req.headers.get("Authorization") || "";
     if (!auth.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -478,6 +662,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    // JWT checks are off at the gateway (the database cron calls sync_bugs), so check the user here.
+    if (!(await whoIs(auth))) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
     const body = await req.json().catch(() => ({}));
     const mode = String(body.mode || "goals");
     const text = String(body.text || "").trim();
@@ -485,6 +676,11 @@ Deno.serve(async (req) => {
     const existingCats = Array.isArray(body.categories)
       ? body.categories.map((c: unknown) => String(c || "").trim()).filter(Boolean).slice(0, 40)
       : [];
+    if (mode === "room") {
+      return new Response(JSON.stringify(await roomTurn(auth, body, await loadKeys())), {
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
     if (!text) {
       return new Response(JSON.stringify({ error: "Say something." }), {
         status: 400,
@@ -492,13 +688,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const key = await loadGeminiKey();
+    const keys = await loadKeys();
+    const key = keys.claude || keys.gemini;
 
     if (mode === "chat") {
       const context = (body.context && typeof body.context === "object") ? body.context as Record<string, unknown> : {};
       const history = Array.isArray(body.history) ? body.history : [];
       let result = key
-        ? await chatWithGemini(text, todayIso, key, context, history, existingCats)
+        ? await chatWithModel(text, todayIso, keys, context, history, existingCats)
         : null;
       if (!result) {
         result = {
@@ -518,7 +715,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    let result = key ? await parseWithGemini(text, todayIso, key, existingCats) : null;
+    let result = key ? await parseWithModel(text, todayIso, keys, existingCats) : null;
     if (!result) result = parseLocal(text, todayIso, existingCats);
 
     return new Response(JSON.stringify(result), {

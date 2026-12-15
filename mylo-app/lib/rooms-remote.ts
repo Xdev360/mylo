@@ -904,6 +904,10 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
     rows.set(spaceId, (rows.get(spaceId) ?? []).filter(r => r.id !== temp.id && r.id !== row.id));
     mergeRows(spaceId, [{ ...row, _preview: temp._preview }]);
     emit();
+    // Mylo reads text messages: it answers when named, and logs bugs in the Testers room.
+    if (m.kind === 'text' && body.length > 2) {
+      void sb().functions.invoke('mylo', { body: { mode: 'room', message_id: row.id } }).catch(() => {});
+    }
   } catch (e) {
     rows.set(spaceId, (rows.get(spaceId) ?? []).filter(r => r.id !== temp.id));
     emit();

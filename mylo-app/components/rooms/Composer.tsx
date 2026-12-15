@@ -179,7 +179,7 @@ export default function Composer({ room, reply, editing, desk, onCancel, onSend,
           <button type="button" className="r-add" aria-label="Add" onClick={e => onAdd(e.currentTarget)}><RIcon name="plus-24" size={24} /></button>
           <label className="r-input">
             <span className="sr-only">Message {room.name}</span>
-            <textarea ref={input} rows={1} value={text} placeholder={`Message ${room.name}`} enterKeyHint="send" maxLength={4000}
+            <textarea ref={input} rows={1} value={text} placeholder={room.privateWith ? `Message ${room.name}` : 'Message, or ask @mylo'} enterKeyHint="send" maxLength={4000}
                       onChange={e => setText(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } if (e.key === 'Escape' && (reply || editing)) { onCancel(); setText(''); } }} />
             <button type="button" className="r-input-sticker" aria-label="Stickers" onClick={onSticker}><RIcon name="sticker" size={desk ? 20 : 24} /></button>

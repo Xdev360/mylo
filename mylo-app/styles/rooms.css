@@ -902,3 +902,64 @@ a.r-name, a.r-author{ text-decoration:none; }
 /* Mylo AI wears the app icon in chat lists. */
 .r-mylo-face.is-icon{ background:none; }
 .r-mylo-face.is-icon img{ width:100%; height:100%; object-fit:cover; filter:none; }
+
+/* A reply swipe moves one message a little; the thread itself never slides sideways. */
+.r-thread{ overflow-x:hidden; }
+.r-slot{ touch-action:pan-y; }
+
+/* ---- A room's Chat, Today and Board (B1, B2) ---- */
+.r-chatpane{ display:contents; }
+.r-chatpane[hidden]{ display:none; }
+.r-roomtabs{ margin:10px 16px 0; flex:none; }
+.r-strip{ display:flex; align-items:center; gap:10px; margin:10px 16px 0; padding:8px 12px 8px 8px; border-radius:18px; background:var(--surface); border:1px solid var(--line); flex:none; text-align:left; animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; }
+.r-strip:active{ transform:scale(.98); }
+.r-strip-faces{ display:flex; flex:none; }
+.r-strip-faces .face{ border:1.5px solid var(--bg); margin-left:-6px; }
+.r-strip-faces .face:first-child{ margin-left:0; }
+.r-strip-text{ flex:1; min-width:0; font-size:13px; line-height:18px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.r-strip-text b{ color:var(--ink); font-weight:600; }
+
+.r-panel{ flex:1; min-height:0; overflow-y:auto; padding:16px 16px calc(env(safe-area-inset-bottom) + 24px); display:flex; flex-direction:column; gap:12px; }
+.r-panel-h{ font-size:17px; font-weight:600; margin:8px 0 0; }
+.r-panel-note{ text-align:center; padding:4px 12px; }
+.r-dayhero{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:20px; border-radius:28px; background:#0F0F12; color:#fff; }
+.r-dayhero-k{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.6); font-weight:500; }
+.r-dayhero-n{ font-size:26px; line-height:32px; font-weight:600; margin-top:4px; }
+.r-dayhero-sub{ font-size:13px; color:rgba(255,255,255,.7); margin-top:4px; }
+.r-dayhero-faces{ display:flex; flex:none; }
+.r-dayhero-faces .face{ border:2px solid #0F0F12; margin-left:-10px; }
+.r-dayhero-faces .face:first-child{ margin-left:0; }
+
+.r-daycard{ padding:16px; border-radius:24px; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; gap:12px; animation:r-drop .55s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(var(--i, 0) * 60ms); }
+.r-daycard.is-loading{ height:132px; animation:none; opacity:.6; }
+.r-daycard-top{ display:flex; align-items:center; gap:12px; }
+.r-daycard-who{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.r-daycard-name{ font-size:15px; font-weight:600; color:var(--ink); }
+.r-daycard-n{ font-size:14px; font-weight:600; color:var(--ink); }
+.r-daycard-bar, .r-board-bar{ height:6px; border-radius:3px; background:var(--line); overflow:hidden; }
+.r-daycard-bar span, .r-board-bar span{ display:block; height:100%; border-radius:3px; background:linear-gradient(90deg, #5BE584, #1FA463); transition:width .6s cubic-bezier(.34,1.2,.64,1); }
+.r-daycard-acts{ display:flex; gap:8px; justify-content:flex-end; }
+
+.r-board{ padding:4px 0; }
+.r-board-row{ display:flex; align-items:center; gap:12px; padding:10px 16px; animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(var(--i, 0) * 50ms); }
+.r-board-row.is-loading{ height:56px; animation:none; }
+.r-board-row.is-me{ background:var(--bg); }
+.r-board-place{ width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:50%; font-size:13px; font-weight:600; color:var(--text-2); background:var(--bg); }
+.r-board-place.is-1{ background:#F5B13D; color:#fff; } .r-board-place.is-2{ background:#B9BCC6; color:#fff; } .r-board-place.is-3{ background:#D08B5B; color:#fff; }
+.r-board-who{ flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.r-board-n{ font-size:15px; font-weight:600; text-align:right; display:flex; flex-direction:column; }
+
+.r-bugtip{ display:flex; gap:12px; align-items:flex-start; margin:12px 16px; padding:14px; border-radius:22px; background:var(--surface); border:1px solid var(--line); }
+.r-bugtip img{ border-radius:12px; flex:none; }
+
+/* Things drop in with a little bounce, like they have weight. */
+@keyframes r-drop{ from{ opacity:0; transform:translateY(-14px) scale(.98); } 60%{ opacity:1; } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){ .r-strip, .r-daycard, .r-board-row{ animation:none; } }
+
+/* Rooms inside the Chats tab. */
+.r-yours.is-inline{ display:flex; flex-direction:column; gap:12px; padding:0; }
+.r-yours-head{ display:flex; align-items:center; justify-content:space-between; margin-top:4px; }
+.r-chatrow.is-note{ pointer-events:none; }
+/* Chat rows fall into place one after another. */
+.r-chatlist .r-chatrow{ animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(min(var(--i, 0), 10) * 40ms); }
+@media (prefers-reduced-motion: reduce){ .r-chatlist .r-chatrow{ animation:none; } }

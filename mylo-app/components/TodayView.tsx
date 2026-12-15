@@ -11,10 +11,6 @@ import LiveMylo from './LiveMylo';
 import { InstallNudge } from './system/InstallGuide';
 import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
 import QuickTodo from './QuickTodo';
-import Face from './today/Face';
-import { ranked, useDayCircle } from '@/lib/day-circle';
-import { useLook } from '@/lib/world';
-import { useRouter } from 'next/navigation';
 import ProofSheet, { useProofRoom } from './today/Proof';
 import { confetti } from './today/Confetti';
 import { DailyMoments } from './goals/Moments';
@@ -127,22 +123,24 @@ function WeekStrip({ days }: { days: { date: Date; today: boolean; future: boole
 }
 
 function Hero({ left, done, total, next, hour, desk = false }: { left: number; done: number; total: number; next?: DayThing; hour: number; day: number; desk?: boolean }) {
-  // The living card: the text and everyone's faces on the left, the room on
-  // the right. Tapping the card (not Mylo) opens the leaderboard.
-  const router = useRouter();
+  // The living card: the day's count and the green bar on the left, the room
+  // on the right. View leaderboard carries the leader's faces.
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = window.setInterval(() => setNow(new Date()), 30_000); return () => window.clearInterval(t); }, []);
   const slot = slotOf(hour);
   const time = now.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?[ap]m$/i, '');
   const sub = left === 0 ? (total ? '' : 'Nothing planned yet') : next?.time ? `Next: ${next.title} at ${clock(next.time)}` : '';
-  const open = (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest('.sc')) return; router.push('/leaderboard'); };
+  const pct = total ? Math.round((done / total) * 100) : 0;
   return (
-    <section className={`hero-card is-living is-${slot}${desk ? ' is-desk' : ''} is-tappable`} aria-label="Today, live. Opens the leaderboard" onClick={open}>
+    <section className={`hero-card is-living is-${slot}${desk ? ' is-desk' : ''}`} aria-label="Today, live">
       <div className="lv-text">
         <p className="lv-label">{GREETING[slot]} · {time}</p>
         <p className="lv-count">{left ? <><Roll value={left} /> {left === 1 ? 'task left' : 'tasks left'}</> : `${done} of ${total} done`}</p>
         {sub && <p className="lv-sub">{sub}</p>}
-        <HeroFaces done={done} total={total} />
+        <div className="lv-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} done`}>
+          <span style={{ width: `${pct}%` }} />
+        </div>
+        <BoardLink />
       </div>
       <div className={`sc is-${slot}`}>
         <SceneBack slot={slot} />
@@ -153,22 +151,13 @@ function Hero({ left, done, total, next, hour, desk = false }: { left: number; d
   );
 }
 
-/* Everyone's faces on the Today card, leader first. Yours moves the moment
-   you tick; the rest catch up every few seconds. */
-function HeroFaces({ done, total }: { done: number; total: number }) {
-  const circle = useDayCircle();
-  const [look] = useLook();
-  const { profile } = useSession();
-  const me = { id: 'me', name: 'You', photo: profile?.avatar_url ?? null, look: look as unknown as Record<string, unknown>, done, total, me: true, username: '' };
-  const all = ranked([...(circle ?? []).filter(p => !p.me && p.total > 0), me]).slice(0, 5);
-  if (all.length < 2) return null;
-  const lead = all[0];
-  const line = lead.me ? 'You\u2019re leading today' : `${lead.name.split(' ')[0]} is leading with ${lead.done}`;
+/* View leaderboard, under the green bar. */
+function BoardLink() {
   return (
-    <div className="lv-faces">
-      <span className="lv-stack">{all.map((p, i) => <Face key={p.id} name={p.name} photo={p.photo} look={p.look} size={28} className={`${i === 0 ? 'is-lead' : ''}${p.me ? ' is-me' : ''}`} />)}</span>
-      <span className="lv-lead">{line}</span>
-    </div>
+    <Link href="/leaderboard" className="lv-board">
+      <span>View leaderboard</span>
+      <Icon name="chevron-right" size={14} />
+    </Link>
   );
 }
 

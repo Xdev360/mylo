@@ -969,3 +969,10 @@ a.card:active, button.card:active, .r-chatrow:active, .pf-note:active, .pf-board
 @keyframes todo-open{ from{ opacity:0; transform:translateY(-8px); } }
 .todo-add-btn{ flex:none; height:34px; padding:0 14px; border-radius:17px; background:var(--ink); color:var(--bg); font-size:14px; font-weight:600; transition:opacity .15s; }
 .todo-add-btn:disabled{ opacity:.3; }
+
+/* View leaderboard under the green bar on the Today card. */
+.lv-board{ display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:8px 12px; white-space:nowrap; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--ink); font-size:13px; font-weight:600; width:max-content; max-width:100%; transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
+.lv-board:not(:has(.lv-stack)){ padding-left:12px; }
+.lv-board:active{ transform:scale(.96); transition-duration:.1s; }
+.lv-board .lv-stack .face{ border-width:1.5px; margin-left:-6px; }
+.lv-board .lv-stack .face:first-child{ margin-left:0; }
