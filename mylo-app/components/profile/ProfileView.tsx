@@ -1,5 +1,6 @@
 'use client';
 
+import ProofWall from './ProofWall';
 import RwCard from '@/components/rewards/Card';
 import { TONE as GOAL_TONE } from '@/lib/goals';
 
@@ -89,7 +90,7 @@ export function GoalCard({ g, pct }: { g: Item; pct: number }) {
 export default function ProfileView() {
   const hydrated = useHydrated();
   const { profile: stored, signedIn, checked, save, savePhoto } = useProfile();
-  const { name: accountName } = useSession();
+  const { name: accountName, user } = useSession();
   // The account's own name stands in until a display name is set here.
   const p = stored.name ? stored : { ...stored, name: accountName ?? '' };
   const { items } = useStore();
@@ -231,6 +232,10 @@ export default function ProfileView() {
             <p className="t-body-s c-2">{pets.length ? `${pets.length} ${pets.length === 1 ? 'pet' : 'pets'} so far. Hatch another egg for more.` : 'Hatch an egg to get your first pet.'}</p>
           </section>
         </> : <>
+          <section className="pf-sec">
+            <div className="section-head"><h2 className="pf-sec-title">Proof</h2></div>
+            <ProofWall userId={user?.id} name="You" isMe />
+          </section>
           <p className="t-body-s c-2">Friends only see the goals you share. Private goals stay here.</p>
           {goals.length > 0 && <div className="pf-goals">{goals.map(g => <GoalCard key={g.id} g={g} pct={pctOf(g)} />)}</div>}
           <Link href="/goals/new" className="pf-new-goal"><Icon name="profile/plus" size={24} />New goal</Link>

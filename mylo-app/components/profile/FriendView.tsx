@@ -1,5 +1,6 @@
 'use client';
 
+import ProofWall from './ProofWall';
 import RwCard from '@/components/rewards/Card';
 
 import Link from 'next/link';
@@ -218,7 +219,7 @@ export default function FriendView({ username }: { username: string }) {
           </section>
         )}
       </>) : (
-        <div className="pf-empty-card"><p className="t-body-s c-2">{isMe ? 'Friends see the goals you share with them here.' : `Goals ${first} shares with you show here.`}</p></div>
+        <ProofWall userId={f.id} name={first} isMe={isMe} />
       )}
       </div>
 

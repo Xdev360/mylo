@@ -1,0 +1,23 @@
+/* ── Proof: the camera before a tick, and the photos on a profile ─────── */
+.pr-sheet{ display:flex; flex-direction:column; gap:12px; }
+.pr-snap{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:28px 16px; border-radius:22px; border:2px dashed var(--line); background:var(--surface); text-align:center; }
+.pr-snap-icon{ display:grid; place-items:center; width:64px; height:64px; border-radius:50%; background:var(--bg, #fff); box-shadow:0 6px 16px rgba(15,15,26,.10); margin-bottom:4px; }
+.pr-shot{ border-radius:22px; overflow:hidden; aspect-ratio:4/5; background:var(--surface); }
+.pr-shot img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pr-link{ background:none; border:0; padding:8px; font-weight:500; color:var(--text-2); }
+.pr-err{ color:#E5484D; font-size:14px; text-align:center; }
+.pr-wall{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.pr-tile{ position:relative; display:block; padding:0; border:0; border-radius:20px; overflow:hidden; aspect-ratio:4/5; background:var(--surface); box-shadow:0 6px 18px rgba(15,15,26,.08);
+  animation:pr-in .45s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(min(var(--i, 0), 8) * 50ms); }
+.pr-tile img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pr-tile.is-ghost{ animation:none; }
+.pr-card{ position:absolute; left:8px; right:8px; bottom:8px; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:14px;
+  background:rgba(255,255,255,.86); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 4px 14px rgba(15,15,26,.12); text-align:left; color:#14141A; }
+.pr-card.is-big{ position:static; margin-top:12px; background:var(--surface); color:var(--text); box-shadow:none; }
+.pr-card-check{ display:grid; place-items:center; flex:none; width:22px; height:22px; border-radius:50%; background:#1FA463; color:#fff; }
+.pr-card-text{ display:flex; flex-direction:column; min-width:0; }
+.pr-card-title{ font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pr-card-day{ font-size:11px; font-weight:500; opacity:.65; }
+.pr-view img{ width:100%; border-radius:20px; display:block; max-height:60vh; object-fit:cover; }
+@keyframes pr-in{ from{ opacity:0; transform:translateY(10px) scale(.96); } }
+@media (prefers-reduced-motion: reduce){ .pr-tile{ animation:none; } }

@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import Icon from '../Icon';
 import ScreenHeader from '../ScreenHeader';
 import TaskSheet, { useMarkDone } from './TaskSheet';
+import { askProof, dropProof } from '@/lib/proof';
 import { Check, XpPill, useBurst, useCelebrate } from './Tick';
 import { useStore } from '@/lib/store';
 import { useHydrated } from '@/lib/local';
@@ -79,8 +80,11 @@ export default function GoalDetail() {
 
   const p = progress(g);
   const isDone = g.repeat === 'once' ? g.done : g.log.includes(todayIso());
-  const tick = (r: Row) => {
+  const tick = async (r: Row) => {
     if (r.disabled) return;
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(r.key) ? r.key : todayIso();
+    if (!r.done && !(await askProof({ id: g.repeat === 'once' ? `${g.id}:${r.key}` : g.id, day, title: g.repeat === 'once' ? `${g.title} · ${r.title}` : g.title, tag: g.tag?.label }))) return;
+    if (r.done) void dropProof(g.repeat === 'once' ? `${g.id}:${r.key}` : g.id, day);
     r.toggle();
     if (!r.done) { fire(r.key); celebrate({ sub: g.with ? `${g.with} sees it too` : undefined, href: g.room ? '/rooms' : undefined }); }
   };

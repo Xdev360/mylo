@@ -7,6 +7,7 @@ import { Check, TICK_XP, XpPill, useBurst, useCelebrate } from './Tick';
 import { useStore } from '@/lib/store';
 import { dayThings, useMeta, type DayThing } from '@/lib/goals';
 import { todayIso } from '@/lib/dates';
+import { askProof, dropProof } from '@/lib/proof';
 
 /* What is on a day lives in lib/goals (dayThings), so Today, the calendar,
    the moments and N7 all count the same things. One row each, as the
@@ -18,10 +19,14 @@ export function useToggleThing(day: string) {
   const { toggle } = useStore();
   const { patch } = useMeta();
   const celebrate = useCelebrate();
-  return (t: DayThing) => {
+  // A tick counts once there's a photo of it (lib/proof); an untick takes the photo back.
+  return async (t: DayThing): Promise<boolean> => {
+    if (!t.done && !(await askProof({ id: t.id, day, title: t.title, tag: t.tag?.label }))) return false;
+    if (t.done) void dropProof(t.id, day);
     if (t.repeat) patch(t.id, m => ({ log: t.done ? (m.log ?? []).filter(d => d !== day) : [...(m.log ?? []), day] }));
     else toggle(t.id);
     if (!t.done) celebrate({ sub: t.with ? `${t.with} sees it too` : undefined, href: t.room ? '/rooms' : undefined });
+    return true;
   };
 }
 
@@ -47,7 +52,7 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
                       const say = (n: string) => { setNote(n); setTimeout(() => setNote(null), 2200); };
                       if (past) return say('That day has gone. It stays as it was');
                       if (later && !t.done) return say('You can tick this on the day');
-                      tick(t); if (!t.done) fire(key);
+                      void tick(t).then(ok => { if (ok && !t.done) fire(key); });
                     }}>
               <Check done={t.done} burst={burst === key} size={28} />
             </button>

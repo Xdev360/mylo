@@ -180,7 +180,7 @@ export default function TodayView() {
   const proofRoom = useProofRoom();
   const [proofFor, setProofFor] = useState<DayThing | null>(null);
   const land = (i: DayThing) => {
-    toggleThing(i); if (!i.done) fire(i.id);
+    void toggleThing(i).then(ok => { if (ok && !i.done) fire(i.id); });
     // The last one of the day: confetti that falls like confetti.
     if (!i.done && d.mine.length > 1 && d.mine.filter(x => !x.done).length === 1) setTimeout(() => confetti(), 250);
   };

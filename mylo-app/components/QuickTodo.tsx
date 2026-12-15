@@ -147,7 +147,7 @@ export default function QuickTodo() {
                       aria-pressed={t.done}
                       onPointerDown={e => down(e, t.id, i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
                       onContextMenu={e => e.preventDefault()}
-                      onClick={() => { if (skipClick.current) return; tick(t); if (!t.done) fire(t.id); }}>
+                      onClick={() => { if (skipClick.current) return; void tick(t).then(ok => { if (ok && !t.done) fire(t.id); }); }}>
                 <span className="todo-check">{t.done && <Icon name="check" size={16} />}</span>
                 <span className="t-body todo-text">{t.title}</span>
                 <XpPill on={burst === t.id} />

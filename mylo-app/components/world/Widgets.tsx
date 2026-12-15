@@ -1,5 +1,6 @@
 'use client';
 
+import { askProof } from '@/lib/proof';
 import Link from 'next/link';
 import Mylo from './Mylo';
 import { NavButton, Scene, WorldPage, useBack, useNow } from './ui';
@@ -47,7 +48,7 @@ function HomeBody() {
       <div className="w-wg w-wg-list">
         <span className="t-title-s">{open.length} tasks left</span>
         {open.slice(0, 3).map(i => (
-          <button key={i.id} type="button" className="w-wg-task" onClick={() => toggle(i.id)}><span className="w-wg-check" />{i.title}</button>
+          <button key={i.id} type="button" className="w-wg-task" onClick={() => { void askProof({ id: i.id, day: todayIso(), title: i.title }).then(ok => { if (ok) toggle(i.id); }); }}><span className="w-wg-check" />{i.title}</button>
         ))}
         <Mylo look={look} className="w-wg-list-mylo" />
       </div>

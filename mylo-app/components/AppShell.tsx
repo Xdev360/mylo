@@ -16,6 +16,7 @@ import Keep from './system/Keep';
 import Gates from './system/Gates';
 import Sync from '@/lib/sync';
 import SocialSync from '@/lib/social-sync';
+import ProofSheet from '@/components/system/ProofSheet';
 import { PushKeeper } from '@/lib/push';
 import PullRefresh from './system/PullRefresh';
 import Notifier from './system/Notifier';
@@ -46,6 +47,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <MyloBanner />
         <UsernameGate />
         <CoverSync />
+        <ProofSheet />
         <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">
           <Sidebar />

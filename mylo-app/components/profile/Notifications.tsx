@@ -1,4 +1,5 @@
 'use client';
+import '@/styles/rooms.css';
 
 import Link from 'next/link';
 import Icon from '@/components/Icon';
@@ -13,6 +14,37 @@ import { ranked, useDayCircle } from '@/lib/day-circle';
 import { useDares, respondDare } from '@/lib/dares';
 import PermissionPrimer from '@/components/system/PermissionPrimer';
 import { enablePush, pushSupported } from '@/lib/push';
+import { lastMessage, listTime, preview, unreadOf, useRooms } from '@/lib/rooms';
+import { Avatar as RoomAvatar, RoomTile } from '@/components/rooms/ui';
+
+/* New messages, one row per chat: the chat, its newest message and how many
+   are new. Tapping opens the chat. */
+function ChatNotes() {
+  const { rooms, privates, messages } = useRooms();
+  const list = [...rooms, ...privates]
+    .map(room => ({ room, last: lastMessage(messages[room.id] ?? []), n: unreadOf(room.id) }))
+    .filter(x => x.n > 0)
+    .sort((a, b) => (b.last?.at ?? '').localeCompare(a.last?.at ?? ''));
+  if (!list.length) return null;
+  return (
+    <section>
+      <h2 className="pf-notes-h">Chats</h2>
+      <div className="pf-note-group">
+        {list.map(({ room, last, n }) => (
+          <Link key={room.id} href={`/chats/${room.id}`} className="pf-note is-new pf-note-chat">
+            {room.privateWith ? <RoomAvatar name={room.name} size={40} id={room.privateWith} /> : <RoomTile room={room} className="pf-note-tile" />}
+            <span className="pf-note-text"><span className="pf-note-title">{room.name}</span>
+              {last && <span className="pf-note-sub">{preview(last)}</span>}</span>
+            <span className="pf-note-side">
+              <span className="pf-note-time">{last ? listTime(last.at) : ''}</span>
+              <span className="r-unread" aria-label={`${n} new`}>{n > 9 ? '9+' : n}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /* "Allow notifications": shown until the phone says yes, so replies,
    friend requests and your turn in a game reach you when Mylo is closed. */
@@ -182,6 +214,7 @@ export default function Notifications() {
         <AllowCard />
         <DayBoard />
         <Asks />
+        <ChatNotes />
         {notes.length === 0 ? <Empty /> : <>
           {fresh.length > 0 && <section><h2 className="pf-notes-h">New</h2><div className="pf-note-group">{fresh.map(n => row(n))}</div></section>}
           {earlier.length > 0 && <section><h2 className="pf-notes-h">Earlier</h2><div className="pf-note-group">{earlier.map(n => row(n))}</div></section>}
@@ -206,6 +239,7 @@ export default function Notifications() {
           <div className="pf-notes-list">
             <AllowCard />
             <Asks />
+            <ChatNotes />
             {notes.length === 0 ? <div className="empty-day is-big"><Empty /></div> : <>
               {sorted.filter(n => new Date(n.at).toDateString() === today).length > 0 && <h2 className="t-label c-2">Today</h2>}
               {sorted.some(n => new Date(n.at).toDateString() === today) && <div className="pf-note-group">{sorted.filter(n => new Date(n.at).toDateString() === today).map(n => row(n, true))}</div>}

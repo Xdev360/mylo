@@ -1,5 +1,6 @@
 'use client';
 
+import { askProof, dropProof } from '@/lib/proof';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import Icon from '../Icon';
@@ -42,12 +43,15 @@ export function useMarkDone() {
   const { toggle } = useStore();
   const { patch } = useMeta();
   const celebrate = useCelebrate();
-  return (g: Goal) => {
+  return async (g: Goal) => {
     const today = todayIso();
     const was = g.repeat === 'once' ? g.done : g.log.includes(today);
     // Something planned for a later day cannot be marked done before it comes.
     if (!was && g.repeat === 'once' && g.date > today) return false;
     if (!was && g.repeat !== 'once' && g.date > today) return false;
+    // Done counts once there's a photo of it.
+    if (!was && !(await askProof({ id: g.id, day: today, title: g.title, tag: g.tag?.label }))) return false;
+    if (was) void dropProof(g.id, today);
     if (g.repeat === 'once') toggle(g.id);
     else patch(g.id, m => ({ log: was ? (m.log ?? []).filter(d => d !== today) : [...(m.log ?? []), today] }));
     if (!was) celebrate({ sub: g.with ? `${g.with} sees it too` : undefined, href: g.room ? '/rooms' : undefined });

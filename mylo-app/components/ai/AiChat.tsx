@@ -35,7 +35,8 @@ const VOICE_HINT: Record<VoiceFail, string> = {
   blocked: 'Allow the mic to talk to Mylo.',
   nomic: 'No mic found.',
   network: 'Voice needs a connection.',
-  empty: 'Mylo didn’t catch that.'
+  empty: 'Mylo didn’t catch that. Try again a little closer.',
+  limit: 'That’s a lot of talking today. Type to Mylo until tomorrow.'
 };
 
 const STARTERS = ['Plan my evening', 'Help me start running', 'Make tomorrow lighter'];
