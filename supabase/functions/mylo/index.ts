@@ -713,6 +713,35 @@ Deno.serve(async (req) => {
     const existingCats = Array.isArray(body.categories)
       ? body.categories.map((c: unknown) => String(c || "").trim()).filter(Boolean).slice(0, 40)
       : [];
+    if (mode === "transcribe") {
+      // Talk to Mylo: the recording comes here and Gemini writes down what was said.
+      const audio = String(body.audio || "");
+      const mime = String(body.mime || "audio/webm").split(";")[0];
+      const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
+      if (!audio || audio.length > 8_000_000) return json({ error: "No recording, or it was too long." }, 400);
+      if (!(await take(me, "voice", 40))) return json({ error: "limit", text: "" });
+      const keys = await loadKeys();
+      if (!keys.gemini) return json({ error: "no-key", text: "" });
+      for (const model of ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keys.gemini}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [
+                { inline_data: { mime_type: mime, data: audio } },
+                { text: "Write down exactly what the speaker says, in the language they speak, with normal punctuation. Nigerian English and Pidgin are common: keep their words as said. Output only the words. If nothing is said, output nothing." },
+              ] }],
+              generationConfig: { temperature: 0, maxOutputTokens: 600 },
+            }),
+          });
+          if (!r.ok) { await logError("transcribe " + model, `${r.status} ${(await r.text()).slice(0, 300)}`); continue; }
+          const d = await r.json();
+          const text = String(d?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "").trim();
+          return json({ text });
+        } catch (e) { await logError("transcribe " + model, String(e).slice(0, 300)); }
+      }
+      return json({ error: "failed", text: "" }, 502);
+    }
     if (mode === "room") {
       return new Response(JSON.stringify(await roomTurn(auth, body, await loadKeys())), {
         headers: { ...cors, "Content-Type": "application/json" },
