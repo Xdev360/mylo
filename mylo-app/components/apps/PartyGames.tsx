@@ -48,7 +48,7 @@ function Lobby({ g, s, room, roomId, back }: P) {
     <main className="screen on-desk ax-no-tabs no-tabs gp">
       <Head title={g.game === 'chance' ? 'Chance · group' : 'Colour Rush · group'} fallback={back} />
       <h1 className="gp-title">{g.game === 'chance' ? 'Rock, paper, scissors' : 'Colour Rush'}</h1>
-      <p className="t-body-s c-2 gp-sub">{g.game === 'chance' ? 'Everyone picks at once. Lose and you are out, until one is left.' : 'Match colour or number. Press Rush! at two cards. First to empty their hand wins, and the last one holding cards is out.'}</p>
+      <p className="t-body-s c-2 gp-sub">{g.game === 'chance' ? 'Everyone picks at once. Lose and you are out, until one is left.' : 'Match colour or number. Press Rush! at two cards. Each round, whoever holds the most cards when someone finishes is out. Last one standing wins.'}</p>
       <Seats s={s} room={room} />
       <p className="t-caption c-3 gp-count">{s.seats.length} of {s.max} in · {s.max - s.seats.length} {s.max - s.seats.length === 1 ? 'seat' : 'seats'} free</p>
       <span className="spacer" />
@@ -138,15 +138,16 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
   const top = s.pile?.[s.pile.length - 1];
   const over = rushOver(s);
   const live = stillIn(s);
-  const playing = live.includes(me_) && !over;
+  const between = !!s.roundWinner && !over;
+  const playing = live.includes(me_) && !over && !between;
   const myTurn = playing && s.turn === me_ && !pending;
   const others = s.seats.filter(id => id !== me_);
-  const place = (id: string) => (s.done ?? []).indexOf(id) + 1;
+  const isOut = (id: string) => (s.outs ?? []).includes(id);
   const go = (next: Party | null, text: string) => {
     if (!next) return;
     const done = rushOver(next);
-    sendParty(roomId, g, next, done ? `Colour Rush · ${first(room, next.winner!)} wins` : text,
-      done ? { winner: next.winner === me_ ? 'me' : next.winner!, how: `${first(room, next.out!)} out` } : undefined).catch(e => say(errText(e)));
+    sendParty(roomId, g, next, done ? `Colour Rush · ${first(room, next.winner!)} wins` : next.roundWinner && !s.roundWinner ? `Colour Rush · ${first(room, next.roundOut!)} is out` : text,
+      done ? { winner: next.winner === me_ ? 'me' : next.winner!, how: `last of ${s.seats.length}` } : undefined).catch(e => say(errText(e)));
   };
 
   // 45 seconds a turn; at nought you draw (if you haven't) and the turn passes.
@@ -167,27 +168,25 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
     if (!fits(c, top)) { say(`Match ${top.colour} or ${top.n}`); el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260, composite: 'add' }); return; }
     const r = rushPlay(s, c); if (!r) return;
     if (r.penalty) say('You forgot Rush! Draw one.');
-    const fin = (r.next.done ?? []).includes(me_) && !(s.done ?? []).includes(me_);
-    go(r.next, fin ? `Colour Rush · ${first(room, me_)} is through` : 'Colour Rush · played');
+    go(r.next, 'Colour Rush · played');
   };
   const needRush = myTurn && mine.length === 2 && !s.rushed;
   const spread = Math.min(46, mine.length > 1 ? 216 / (mine.length - 1) : 0);
   const width = spread * (mine.length - 1) + 84;
-  const status = over ? '' : !live.includes(me_) ? (s.seats.includes(me_) ? `You're through in place ${place(me_)}. Watching` : 'Watching')
+  const status = over || between ? '' : isOut(me_) ? 'You’re out. Watching' : !live.includes(me_) ? 'Watching'
     : myTurn ? `Your turn · 0:${String(left).padStart(2, '0')}` : `${first(room, s.turn ?? '')}’s turn`;
 
   return (
     <main className="screen on-desk ax-no-tabs no-tabs ax-game ax-rush">
-      <Head title="Colour Rush" fallback={back} />
+      <Head title={live.length > 2 ? `Colour Rush · ${live.length} left` : 'Colour Rush · final'} fallback={back} />
       <div className={`ax-rush-players${others.length > 1 ? ' is-many' : ''}`}>
         {others.map(id => {
           const n = (s.hands?.[id] ?? []).length;
-          const fin = place(id);
           return (
-            <div key={id} className={`ax-rush-player${s.turn === id && !over ? ' is-turn' : ''}${fin ? ' is-through' : ''}${s.out === id ? ' is-out' : ''}`}>
+            <div key={id} className={`ax-rush-player${s.turn === id && !between && !over ? ' is-turn' : ''}${isOut(id) ? ' is-out' : ''}`}>
               <Avatar name={first(room, id)} size={36} id={id} />
               <span className="ax-13 ax-600 gp-name">{first(room, id)}</span>
-              <span className="ax-11 c-2 ax-count" key={n}>{s.out === id ? 'Out' : fin ? (fin === 1 ? 'Winner' : 'Through') : `${n} ${n === 1 ? 'card' : 'cards'}`}</span>
+              <span className="ax-11 c-2 ax-count" key={n}>{isOut(id) ? 'Out' : `${n} ${n === 1 ? 'card' : 'cards'}`}</span>
             </div>
           );
         })}
@@ -202,7 +201,7 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
           {top && <RushCard card={top} key={top.id} className="is-top" />}
         </div>
       </div>
-      {top && !over && <p className="ax-rush-match"><span className="ax-chip-static">{needRush ? 'Two cards left: press Rush! first' : `Match ${top.colour} or ${top.n}`}</span></p>}
+      {top && playing && <p className="ax-rush-match"><span className="ax-chip-static">{needRush ? 'Two cards left: press Rush! first' : `Match ${top.colour} or ${top.n}`}</span></p>}
       {playing && (
         <div className="ax-hand" style={{ width }} role="list" aria-label="Your hand">
           {mine.map((c, i) => {
@@ -224,8 +223,14 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
                 onClick={() => { go(rushCall(s), 'Colour Rush · Rush!'); say('Rush!'); }} disabled={!myTurn || mine.length !== 2 || !!s.rushed}>Rush!</button>}
       </div>
       {toast}
+      <Sheet open={between} onClose={() => {}} title={s.roundOut === me_ ? 'You’re out' : `${first(room, s.roundOut ?? '')} is out`}
+             sub={`${first(room, s.roundWinner ?? '')} emptied their hand first. ${first(room, s.roundOut ?? '')} had the most cards left (${s.left?.[s.roundOut ?? ''] ?? 0}). ${live.length} play on.`}>
+        <img className="ax-sticker ax-round-sticker" src={s.roundOut === me_ ? '/figma/apps/mylo-sad.svg' : '/figma/apps/mylo-laugh.svg'} alt="" width={124} height={124} />
+        {live.includes(me_) && <button type="button" className="ax-btn" onClick={() => go(dealRush(s, (s.round ?? 1) + 1), `Colour Rush · ${live.length} left`)}>Next round</button>}
+        <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
+      </Sheet>
       <Sheet open={over} onClose={() => {}} title={s.winner === me_ ? 'You win!' : `${first(room, s.winner ?? '')} wins`}
-             sub={`${(s.done ?? []).map((id, i) => `${i + 1}. ${first(room, id)}`).join(', ')}. ${s.out ? `${first(room, s.out)} is out.` : ''}`}>
+             sub={`Last one standing. ${first(room, s.roundOut ?? '')} went out in the final.`}>
         <img className="ax-sticker ax-round-sticker" src={s.winner === me_ ? '/figma/apps/mylo-laugh.svg' : '/figma/apps/mylo-sad.svg'} alt="" width={124} height={124} />
         <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
       </Sheet>

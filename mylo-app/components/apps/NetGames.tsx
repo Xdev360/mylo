@@ -36,6 +36,7 @@ export default function NetGameScreen({ game, roomId, gameId }: { game: NetGame;
     <main className="screen on-desk ax-no-tabs no-tabs ax-game" aria-busy="true">
       <Head title={gameTitle(game)} fallback={back} />
       <div className="ax-net-wait"><span className="ax-net-wait-board" /><span className="ax-net-wait-line" /><span className="ax-net-wait-line is-short" /></div>
+      <SlowLoad back={back} />
     </main>
   );
   if (!room || !msg?.game) return <Gone title={gameTitle(game)} back={room ? back : '/games'} text="This game is not in this chat any more." />;
@@ -309,4 +310,18 @@ function RushNet({ g, room, roomId, back }: P) {
     <RushPlay key={`${g.gameId}-${t.local.round}`} save={t.local} setSave={setSave} net={{ vs: t.vs, watching: t.watching, back, onRematch: t.rematch }} />
     {t.toast}
   </>;
+}
+
+/* If the table takes long to arrive, say so and offer a way out or a retry. */
+function SlowLoad({ back }: { back: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 7000); return () => clearTimeout(t); }, []);
+  if (!slow) return null;
+  return (
+    <div className="ax-net-slow">
+      <p className="ax-14 c-2 ax-center">Still loading the game.</p>
+      <button type="button" className="ax-btn" onClick={() => location.reload()}>Try again</button>
+      <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
+    </div>
+  );
 }

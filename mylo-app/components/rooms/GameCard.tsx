@@ -31,7 +31,7 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
   const pname = (id: string) => (id === pme ? 'You' : nameIn(room, id));
   if (party && !g.over) {
     if (!party.started) { status = `Who's in? ${party.seats.length} of ${party.max}`; cta = party.seats.includes(pme) ? 'Open' : party.seats.length < party.max ? 'Join' : 'Watch'; }
-    else if (g.game === 'rush') { status = party.roundWinner ? `Round to ${pname(party.roundWinner)}` : party.turn === pme ? 'Your turn' : `${pname(party.turn ?? '')}'s turn`; cta = party.seats.includes(pme) ? 'Play' : 'Watch'; }
+    else if (g.game === 'rush') { const live = party.alive ?? party.seats; status = party.roundWinner ? `${pname(party.roundOut ?? '')} ${party.roundOut === pme ? 'are' : 'is'} out · next round` : party.turn === pme ? 'Your turn' : `${pname(party.turn ?? '')}'s turn · ${live.length} left`; cta = live.includes(pme) ? 'Play' : 'Watch'; }
     else { status = `Round ${party.rounds?.length ?? 1} · ${party.alive?.length ?? 0} left`; cta = party.alive?.includes(pme) ? 'Pick' : 'Watch'; }
   } else if (g.legacy || !isNetGame(g.game)) status = 'Played in the old app';
   else if (g.over) {

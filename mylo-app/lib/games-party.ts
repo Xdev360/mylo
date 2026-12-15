@@ -26,7 +26,7 @@ export type Party = {
   // Colour Rush
   deck?: Card[]; pile?: Card[]; hands?: Record<string, Card[]>; turn?: string; drew?: boolean; rushed?: boolean;
   wins?: Record<string, number>; round?: number; roundWinner?: string | null;
-  done?: string[]; out?: string | null;
+  outs?: string[]; roundOut?: string | null; left?: Record<string, number>;
   // Both
   winner?: string | null;
 };
@@ -98,21 +98,25 @@ export async function chanceSettle(s: Party, gameId: string): Promise<Party | nu
   return { ...s, alive: still, rounds: done ? rounds : [...rounds, { locked: [] }], winner: done ? still[0] : undefined };
 }
 
-/* ── Colour Rush for up to five, one round: match colour or number; can't,
+/* ── Colour Rush for up to five, knockout: match colour or number; can't,
    draw one. Down to two cards, press Rush! first or take one back. The first
-   to empty their hand wins; the rest play on for their places, and the last
-   one still holding cards is out. Whoever has finished watches. ── */
+   to empty their hand wins the round and the round stops there: whoever holds
+   the most cards is out and watches. The rest play the next round, until one
+   is left. ── */
 const COLOURS: Card['colour'][] = ['red', 'blue', 'yellow', 'white'];
 function shuffle<T>(a: T[]) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 export const fits = (c: Card, top: Card) => c.colour === top.colour || c.n === top.n;
+export const stillIn = (s: Party) => s.alive ?? s.seats;
 
 export function dealRush(s: Party, round = 1): Party {
+  const alive = round === 1 ? [...s.seats] : stillIn(s);
   const deck = shuffle(COLOURS.flatMap(colour => [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9].map(n => ({ id: cid(), colour, n }))));
   const hands: Record<string, Card[]> = {};
-  const per = s.seats.length > 3 ? 5 : 7;
-  for (const id of s.seats) hands[id] = deck.splice(0, per);
+  const per = alive.length > 3 ? 5 : 7;
+  for (const id of alive) hands[id] = deck.splice(0, per);
   const pile = deck.splice(0, 1);
-  return { ...s, started: true, deck, pile, hands, round, done: [], out: null, winner: undefined, turn: s.seats[(round - 1) % s.seats.length], drew: false, rushed: false, roundWinner: null };
+  return { ...s, started: true, alive, outs: round === 1 ? [] : s.outs ?? [], deck, pile, hands, round, winner: undefined,
+    turn: alive[(round - 1) % alive.length], drew: false, rushed: false, roundWinner: null, roundOut: null, left: undefined };
 }
 
 function drawFor(s: Party, who: string, k = 1): Party {
@@ -125,29 +129,23 @@ function drawFor(s: Party, who: string, k = 1): Party {
   }
   return { ...s, deck, pile, hands: { ...s.hands, [who]: hand } };
 }
-export const stillIn = (s: Party) => s.seats.filter(id => !(s.done ?? []).includes(id));
 function nextSeat(s: Party) {
   const live = stillIn(s);
-  for (let k = 1; k <= s.seats.length; k++) {
-    const id = s.seats[(s.seats.indexOf(s.turn!) + k) % s.seats.length];
-    if (live.includes(id)) return id;
-  }
-  return s.turn!;
+  return live[(live.indexOf(s.turn!) + 1) % live.length];
 }
 
 function endTurn(s: Party): Party {
   const who = s.turn!;
-  if (!(s.hands?.[who] ?? []).length) {
-    const done = [...(s.done ?? []), who];
-    const next: Party = { ...s, done, winner: done[0] };
-    const live = stillIn(next);
-    // One left holding cards: they're out and the game is over.
-    if (live.length <= 1) return { ...next, out: live[0] ?? null, turn: undefined };
-    return { ...next, turn: nextSeat(next), drew: false, rushed: false };
-  }
-  return { ...s, turn: nextSeat(s), drew: false, rushed: false };
+  if ((s.hands?.[who] ?? []).length) return { ...s, turn: nextSeat(s), drew: false, rushed: false };
+  // Round over: the most cards left goes out (a tie: the higher total, then the later seat).
+  const live = stillIn(s);
+  const left = Object.fromEntries(live.map(id => [id, (s.hands?.[id] ?? []).length]));
+  const sum = (id: string) => (s.hands?.[id] ?? []).reduce((t, c) => t + c.n, 0);
+  const loser = live.filter(id => id !== who).sort((a, b) => left[b] - left[a] || sum(b) - sum(a) || live.indexOf(b) - live.indexOf(a))[0];
+  const alive = live.filter(id => id !== loser);
+  return { ...s, alive, outs: [...(s.outs ?? []), loser], left, roundWinner: who, roundOut: loser, turn: undefined, winner: alive.length === 1 ? alive[0] : undefined };
 }
-export const rushOver = (s: Party) => !!s.started && s.out !== undefined && s.out !== null;
+export const rushOver = (s: Party) => !!s.started && !!s.winner;
 /* Time ran out on my turn: draw if I haven't, then pass. */
 export function rushTimeout(s: Party): Party | null {
   if (s.turn !== me()) return null;

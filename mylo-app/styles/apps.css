@@ -775,3 +775,4 @@
 .gp-name{ max-width:100%; padding:0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ax-rush-player.is-through{ opacity:.55; }
 .ax-rush-player.is-out{ opacity:.35; filter:grayscale(1); }
+.ax-net-slow{ display:flex; flex-direction:column; gap:10px; margin-top:auto; }
