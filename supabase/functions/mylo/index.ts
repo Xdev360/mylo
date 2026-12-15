@@ -566,7 +566,13 @@ async function roomTurn(auth: string, body: Row, keys: Keys): Promise<Row> {
     : room;
   const testers = String(space?.title || "") === "Testers";
   const text = String(msg.body || "");
-  const named = /(^|[^a-z])@?mylo([^a-z]|$)/i.test(text);
+  let named = /(^|[^a-z])@?mylo([^a-z]|$)/i.test(text);
+  // A reply to one of Mylo's own messages is talking to Mylo.
+  const rp = ((msg.payload || {}) as Row).reply as Row | undefined;
+  if (!named && rp?.id) {
+    const q = ((await rest(`messages?id=eq.${rp.id}&select=payload`)) as Row[])[0];
+    if (((q?.payload || {}) as Row).as === "mylo") named = true;
+  }
   const tag = /(^|\s)#bugs?\b/i.test(text) ? "bug" : /(^|\s)#(features?|ideas?)\b/i.test(text) ? "feature" : null;
   // Mylo only spends AI on messages meant for it: a #bug or #feature, or its name.
   if (!named && !(testers && tag)) return { skipped: "quiet" };
