@@ -19,7 +19,8 @@ export function useDayCircle(room?: string | null) {
         sb.auth.getUser(),
         room ? sb.rpc('room_day', { p_room: room, p_day: todayIso() }) : sb.rpc('circle_day', { p_day: todayIso() })
       ]);
-      if (!live || res.error) return;
+      if (!live) return;
+      if (res.error) { setPeople(p => p ?? []); return; }
       const me = u.user?.id;
       type Row = { user_id: string; username: string | null; display_name: string | null; avatar_url: string | null; look: Record<string, unknown> | null; done: number; total: number };
       setPeople(((res.data ?? []) as Row[]).map(r => ({
@@ -27,7 +28,7 @@ export function useDayCircle(room?: string | null) {
         photo: r.avatar_url, look: r.look, done: r.done, total: r.total, me: r.user_id === me
       })));
     };
-    void load().catch(() => {});
+    void load().catch(() => { if (live) setPeople(p => p ?? []); });
     const t = window.setInterval(() => { void load().catch(() => {}); }, 45000);
     const vis = () => { if (document.visibilityState === 'visible') void load().catch(() => {}); };
     document.addEventListener('visibilitychange', vis);

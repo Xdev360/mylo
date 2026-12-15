@@ -8,6 +8,8 @@ import { useEffect, useState } from 'react';
 import { useActivity } from '@/lib/activity';
 import { useShared } from '@/lib/social';
 import { REQ_KEY, respondFriend, type Request } from '@/lib/social-sync';
+import Face from '@/components/today/Face';
+import { ranked, useDayCircle } from '@/lib/day-circle';
 import { useDares, respondDare } from '@/lib/dares';
 import PermissionPrimer from '@/components/system/PermissionPrimer';
 import { enablePush, pushSupported } from '@/lib/push';
@@ -42,6 +44,25 @@ function AllowCard() {
 /* What needs an answer from you: friend requests and dares sent your way.
    They sit above everything else until you answer them. */
 const NO_REQS: Request[] = [];
+
+/* The day's board, pinned: who is leading now, or who won once it is late. */
+function DayBoard() {
+  const list = useDayCircle();
+  const people = ranked((list ?? []).filter(p => p.total > 0));
+  const top = people[0];
+  if (!top || top.done === 0 || people.length < 2) return null;
+  const late = new Date().getHours() >= 20;
+  return (
+    <Link href="/leaderboard" className="pf-board">
+      <span className="pf-board-faces">{people.slice(0, 3).map((p, i) => <Face key={p.id} name={p.name} photo={p.photo} look={p.look} size={i === 0 ? 40 : 30} className={i === 0 ? 'is-top' : ''} />)}</span>
+      <span className="pf-note-text">
+        <span className="pf-note-title">{late ? 'Today\u2019s winner' : 'Leading today'}: {top.me ? 'you' : top.name.split(' ')[0]}</span>
+        <span className="pf-note-sub">{top.done} of {top.total} done{people[1] ? ` · ${people[1].me ? 'you' : people[1].name.split(' ')[0]} next with ${people[1].done}` : ''}</span>
+      </span>
+      <span className="pf-board-go">Board</span>
+    </Link>
+  );
+}
 function Asks() {
   const [reqs] = useShared<Request[]>(REQ_KEY, NO_REQS);
   const { dares } = useDares();
@@ -52,10 +73,10 @@ function Asks() {
   const act = async (id: string, fn: () => Promise<unknown>) => { setBusy(id); try { await fn(); } catch { /* the list refreshes either way */ } finally { setBusy(null); } };
   return (
     <section className="pf-asks" aria-label="Waiting on you">
-      <h2 className="pf-notes-h">Waiting on you</h2><div className="pf-note-group">
+      <h2 className="pf-notes-h">Needs you</h2><div className="pf-note-group">
       {incoming.map(r => (
         <div key={r.id} className="pf-ask">
-          <span className="pf-note-icon is-blue"><Icon name="profile/chat" size={22} /></span>
+          <Face name={r.name} photo={null} size={44} />
           <span className="pf-note-text">
             <Link href={`/u/${r.handle}`} className="pf-note-title">{r.name} wants to be friends</Link>
             <span className="pf-note-sub">@{r.handle} · {ago(new Date(r.at).toISOString())}</span>
@@ -160,6 +181,7 @@ export default function Notifications() {
         <ScreenHeader title="Notifications" fallback="/today"
                       actions={notes.length ? <Link href="/settings" className="icon-btn pf-icon-40" aria-label="Settings"><Icon name="profile/settings" size={22} /></Link> : undefined} />
         <AllowCard />
+        <DayBoard />
         <Asks />
         {notes.length === 0 ? <Empty /> : <>
           {fresh.length > 0 && <section><h2 className="pf-notes-h">New</h2><div className="pf-note-group">{fresh.map(n => row(n))}</div></section>}

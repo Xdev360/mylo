@@ -162,11 +162,15 @@ function Form() {
           <span className="g-set-value">{time || 'Any time'}</span>
           <input ref={timeRef} type="time" className="g-time-input" value={time} onChange={e => setTime(e.target.value)} aria-label="Time" />
         </label>
-        <button type="button" className="g-set is-tall" role="switch" aria-checked={room} onClick={() => setRoom(r => !r)}>
+        {/* Private or shared, said plainly as the goal is made. */}
+        <div className="g-set g-who">
           <span className="g-set-icon"><Icon name="goals/room" size={24} /></span>
-          <span className="g-set-text"><span className="g-set-title">Share with a room</span></span>
-          <span className="g-switch" aria-hidden />
-        </button>
+          <span className="g-set-text"><span className="g-set-title">Who sees it</span><span className="t-body-s c-2">{room ? 'Your room sees it and how it\u2019s going' : 'Only you'}</span></span>
+          <span className="g-seg g-seg-40 g-who-seg" role="radiogroup" aria-label="Who sees it">
+            <button type="button" role="radio" aria-checked={!room} className="g-seg-btn" onClick={() => setRoom(false)}>Private</button>
+            <button type="button" role="radio" aria-checked={room} className="g-seg-btn" onClick={() => setRoom(true)}>Room</button>
+          </span>
+        </div>
         <button type="button" className="g-set is-tall" onClick={() => setPicking(true)}>
           <span className="g-set-icon"><Icon name="goals/goal-target" size={24} /></span>
           <span className="g-set-text"><span className="g-set-title">Part of a bigger goal</span>{parentGoal && <span className="t-body-s c-2">{parentGoal.title}</span>}</span>

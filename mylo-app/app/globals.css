@@ -864,3 +864,18 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 /* In dark mode the little room dims a touch so it sits inside the card. */
 :root[data-theme="dark"] .hero-card.is-living .sc{ filter:brightness(.88) saturate(.95); }
 @media (prefers-color-scheme: dark){ :root:not([data-theme]) .hero-card.is-living .sc{ filter:brightness(.88) saturate(.95); } }
+
+/* ── Proof before tick ── */
+.proof{ display:flex; flex-direction:column; gap:10px; padding:4px 0 8px; }
+.proof-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:210px; border-radius:24px; background:var(--surface); border:1px solid var(--line); text-align:center; padding:20px; }
+.proof-tile{ display:grid; place-items:center; width:64px; height:64px; margin-bottom:8px; border-radius:24px; background:var(--bg); border:1px solid var(--line); animation:proof-pulse 2.4s ease-in-out infinite; }
+@keyframes proof-pulse{ 50%{ transform:scale(1.06); box-shadow:0 10px 24px rgba(15,15,26,.1); } }
+.proof-shot{ position:relative; border-radius:24px; overflow:hidden; aspect-ratio:4 / 3; background:var(--surface); animation:proof-in .45s cubic-bezier(.34,1.56,.64,1); }
+.proof-shot img{ width:100%; height:100%; object-fit:cover; display:block; }
+.proof-retake{ position:absolute; right:12px; bottom:12px; padding:8px 14px; border-radius:99px; background:rgba(15,15,18,.72); color:#fff; font-size:13px; font-weight:600; backdrop-filter:blur(8px); }
+@keyframes proof-in{ from{ opacity:0; transform:scale(.92) rotate(-2deg); } }
+.proof-btn{ width:100%; }
+.proof-soft{ width:100%; height:52px; border-radius:99px; background:var(--surface-2); color:var(--ink); font-weight:600; font-size:16px; }
+.proof-note{ text-align:center; }
+.proof-err{ color:var(--red); text-align:center; }
+@media (prefers-reduced-motion: reduce){ .proof-tile, .proof-shot{ animation:none; } }

@@ -845,3 +845,7 @@ span.jx-tag{ min-height:32px; cursor:default; }
 .mx-del{ color:var(--red); }
 .g-trow-check.is-later{ opacity:.4; }
 .g-later-note{ margin:6px 0 0; font-size:13px; line-height:18px; color:var(--text-2); text-align:center; }
+.g-who{ border:0; outline:0; box-shadow:none; cursor:default; display:flex; flex-direction:row; align-items:center; text-align:left; background:none; border-radius:0; padding-left:0; padding-right:0; }
+.g-who .g-set-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.g-who-seg{ flex:none; width:150px; }
+.g-who-seg .g-seg-btn{ flex:1; }

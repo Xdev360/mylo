@@ -56,6 +56,19 @@ export function useActivity(): Activity[] {
       for (const c of (comments ?? []) as { id: string; author: string; text: string; created_at: string }[]) {
         out.push({ id: `cm:${c.id}`, title: `${nameOf(byId.get(c.author))} commented on your post`, sub: c.text.slice(0, 80), at: c.created_at, href: '/vibes', icon: 'chat', tone: 'blue' });
       }
+      // Rooms you joined or were added to lately.
+      const { data: mine } = await sb.from('room_members').select('room_id,joined_at').eq('user_id', uid).is('archived_at', null).gte('joined_at', since);
+      const rids = ((mine ?? []) as { room_id: string }[]).map(m => m.room_id);
+      if (rids.length) {
+        const { data: rs } = await sb.from('rooms').select('id,title,kind,created_by').in('id', rids);
+        const byRoom = new Map(((rs ?? []) as { id: string; title: string | null; kind: string; created_by: string }[]).map(r => [r.id, r]));
+        for (const m of (mine ?? []) as { room_id: string; joined_at: string }[]) {
+          const r = byRoom.get(m.room_id);
+          if (!r || r.kind !== 'space' || r.created_by === uid) continue;
+          out.push({ id: `rj:${r.id}`, title: `You're in ${r.title || 'a room'} now`, sub: 'Say hi in the chat', at: m.joined_at, href: `/chats/${r.id}`, icon: 'chat', tone: 'green' });
+        }
+      }
+      if (!live) return;
       setServer(out);
     };
     void load();

@@ -12,6 +12,7 @@ import { InstallNudge } from './system/InstallGuide';
 import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
 import QuickTodo from './QuickTodo';
 import Race from './today/Race';
+import ProofSheet, { useProofRoom } from './today/Proof';
 import { DailyMoments } from './goals/Moments';
 import { Roll, TICK_XP, XpPill, useBurst } from './goals/Tick';
 import { useToggleThing } from './goals/DayItems';
@@ -164,7 +165,11 @@ export default function TodayView() {
   const [burst, fire] = useBurst();
   const toggleThing = useToggleThing(todayIso());
   // A tick plays C3's moment: the burst on the row and the toast.
-  const tick = (i: DayThing) => { toggleThing(i); if (!i.done) fire(i.id); };
+  // A task shared with a room asks for a photo of it done before it ticks.
+  const proofRoom = useProofRoom();
+  const [proofFor, setProofFor] = useState<DayThing | null>(null);
+  const land = (i: DayThing) => { toggleThing(i); if (!i.done) fire(i.id); };
+  const tick = (i: DayThing) => { if (!i.done && i.room && proofRoom) { setProofFor(i); return; } land(i); };
   const { likely, name, profile } = useSession();
   const d = useDay();
   const fresh = useFresh(d.mine.map(i => i.id));
@@ -201,6 +206,7 @@ export default function TodayView() {
   return (
     <>
       {/* C1, C9 and C10 open themselves at their moment; AI9 when something slipped twice. */}
+      <ProofSheet thing={proofFor} room={proofRoom} onClose={() => setProofFor(null)} onTicked={land} />
       <DailyMoments />
       <MyloNoticed />
       {/* ── Phone: C2, or O17 before anything is added ─────────────────── */}

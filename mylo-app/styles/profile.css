@@ -568,3 +568,14 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 .pf-allow-title{ font-size:15px; font-weight:600; line-height:20px; color:var(--ink); }
 .pf-allow-sub{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); }
 .pf-allow-btn{ flex:none; height:36px; padding:0 16px; border-radius:999px; border:0; background:var(--primary); color:var(--on-primary); font:600 14px/1 inherit; cursor:pointer; }
+
+/* The day's board, pinned at the top of Notifications. */
+.pf-board{ display:flex; align-items:center; gap:12px; padding:14px 16px; margin:0 0 12px; border-radius:22px; background:#0F0F12; color:#fff; }
+.pf-board .pf-note-title{ color:#fff; }
+.pf-board .pf-note-sub{ color:rgba(255,255,255,.72); }
+.pf-board-faces{ display:flex; align-items:center; flex:none; }
+.pf-board-faces .face{ border:2px solid #0F0F12; margin-left:-10px; }
+.pf-board-faces .face:first-child{ margin-left:0; }
+.pf-board-faces .face.is-top{ border-color:#F5B13D; }
+.pf-board-go{ flex:none; margin-left:auto; padding:8px 14px; border-radius:99px; background:#fff; color:#0F0F12; font-size:13px; font-weight:600; }
+.pf-ask .face{ flex:none; }
