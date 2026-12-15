@@ -8,6 +8,7 @@ import Bubble, { type Player } from './Bubble';
 import Composer from './Composer';
 import PickGameSheet from '../apps/PickGameSheet';
 import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games-net';
+import { startParty } from '@/lib/games-party';
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
 import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar } from './ui';
 import Skeleton from '../system/Skeleton';
@@ -427,7 +428,8 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
                      onPick={(game, invite) => {
                        setSheet(null);
                        if (!isNetGame(game)) return;
-                       startGame(room.id, game, invite).then(g => router.push(gameHref(room.id, g))).catch(oops);
+                       // In a group, Chance and Colour Rush seat up to five; chess stays two.
+                       (!room.privateWith && (game === 'chance' || game === 'rush') ? startParty(room.id, game) : startGame(room.id, game, invite)).then(g => router.push(gameHref(room.id, g))).catch(oops);
                      }} />
       {menu && <MessageMenu m={menu.m} el={menu.el} at={menu.at} room={room} onClose={() => setMenu(null)}
                             onReact={() => setMenu(null)} onAction={act} />}

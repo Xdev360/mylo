@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import ChessBoard from '@/components/apps/ChessBoard';
 import { replay } from '@/components/apps/ChessGame';
 import { Avatar } from './ui';
+import { partyOf } from '@/lib/games-party';
+import { myId } from '@/lib/rooms-remote';
 import { chanceScore, gameHref, isNetGame, nameIn, seatOf } from '@/lib/games-net';
 import { ME, gameTitle, type Message, type Room } from '@/lib/rooms';
 
@@ -24,7 +26,14 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
   const icon = `/figma/apps/app-${g.game === 'rush' ? 'rush' : g.game === 'eights' ? 'games' : g.game}.svg`;
 
   let status = '', cta = '';
-  if (g.legacy || !isNetGame(g.game)) status = 'Played in the old app';
+  const party = partyOf(g);
+  const pme = myId() ?? '';
+  const pname = (id: string) => (id === pme ? 'You' : nameIn(room, id));
+  if (party && !g.over) {
+    if (!party.started) { status = `Who's in? ${party.seats.length} of ${party.max}`; cta = party.seats.includes(pme) ? 'Open' : party.seats.length < party.max ? 'Join' : 'Watch'; }
+    else if (g.game === 'rush') { status = party.roundWinner ? `Round to ${pname(party.roundWinner)}` : party.turn === pme ? 'Your turn' : `${pname(party.turn ?? '')}'s turn`; cta = party.seats.includes(pme) ? 'Play' : 'Watch'; }
+    else { status = `Round ${party.rounds?.length ?? 1} · ${party.alive?.length ?? 0} left`; cta = party.alive?.includes(pme) ? 'Pick' : 'Watch'; }
+  } else if (g.legacy || !isNetGame(g.game)) status = 'Played in the old app';
   else if (g.over) {
     status = g.over.winner === null ? `Draw · ${g.over.how}` : `${nameIn(room, g.over.winner)} won · ${g.over.how}`;
     cta = 'See game';
@@ -51,7 +60,7 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
     status = `Round ${g.rounds?.length ?? 1} · ${host} ${s.h}, ${guest ?? '?'} ${s.g}`;
     cta = seat === null ? 'Watch' : mine ? 'Open' : seat === 'open' ? 'Join' : 'Pick';
   }
-  const players = guest ? `${host} vs ${guest}` : `${host} · seat free, tap to join`;
+  const players = party ? `${party.seats.length} ${party.seats.length === 1 ? 'player' : 'players'}${!party.started ? ' · tap to join' : ''}` : guest ? `${host} vs ${guest}` : `${host} · seat free, tap to join`;
   /* A finished game says how it went for whoever is looking: a gold crown and
      "You won" for the winner, a cross and "You lost" for the other player. */
   const played = seat === 'host' || seat === 'guest';
@@ -75,8 +84,13 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
       <div className={`r-game-foot${you ? ' is-you' : ''}${result ? ` is-${result}` : ''}`}>
         {/* Who's playing: both faces, or a free seat anyone in the room can take. */}
         <span className="r-game-faces">
-          <Avatar name={nameIn(room, g.hostId)} size={26} id={g.hostId} />
-          {g.guestId ? <Avatar name={nameIn(room, g.guestId)} size={26} id={g.guestId} /> : <span className="r-game-free" aria-label="Free seat">+</span>}
+          {party ? <>
+            {party.seats.map(id => <Avatar key={id} name={pname(id)} size={26} id={id} />)}
+            {!party.started && party.seats.length < party.max && <span className="r-game-free" aria-label="Free seat">+</span>}
+          </> : <>
+            <Avatar name={nameIn(room, g.hostId)} size={26} id={g.hostId} />
+            {g.guestId ? <Avatar name={nameIn(room, g.guestId)} size={26} id={g.guestId} /> : <span className="r-game-free" aria-label="Free seat">+</span>}
+          </>}
         </span>
         <span className="r-game-foot-h">{footer.split(' · ')[0]}</span>
         <span className="r-game-foot-s">{g.legacy ? 'Played in the old app' : result ? `${players} · ${g.over!.how}` : players}</span>

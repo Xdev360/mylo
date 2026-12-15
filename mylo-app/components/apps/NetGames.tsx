@@ -14,6 +14,8 @@ import ChessBoard from './ChessBoard';
 import { replay, type Line } from './ChessGame';
 import { Head, useToast } from './ui';
 import { Avatar as RoomAvatar } from '../rooms/ui';
+import PartyScreen from './PartyGames';
+import { partyOf } from '@/lib/games-party';
 
 /* A player's real picture (photo or Mylo); an empty seat is a dashed circle you can take. */
 function Avatar({ name, size, id }: { name: string; size: number; me?: boolean; id?: string | null }) {
@@ -38,6 +40,8 @@ export default function NetGameScreen({ game, roomId, gameId }: { game: NetGame;
   );
   if (!room || !msg?.game) return <Gone title={gameTitle(game)} back={room ? back : '/games'} text="This game is not in this chat any more." />;
   const props = { g: msg.game, room, roomId, pending: !!msg.pending, back };
+  const party = partyOf(msg.game);
+  if (party) return <PartyScreen {...props} s={party} />;
   return game === 'chess' ? <ChessNet {...props} /> : game === 'chance' ? <ChanceNet {...props} /> : game === 'scrabble' ? <ScrabbleNet {...props} /> : <RushNet {...props} />;
 }
 
