@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ScreenHeader from '../ScreenHeader';
 import Sheet from '../Sheet';
-import { Avatar, Gate, RIcon, RoomBadge, Row, Toggle, useToast } from './ui';
+import { Avatar, Gate, PhotoPreview, RIcon, RoomBadge, Row, Toggle, useToast } from './ui';
 import Confirm from '@/components/system/Confirm';
 import { supabase } from '@/lib/supabase';
 import { CHAT_COLOURS, WALLPAPERS, caps, errText, people, rooms, useRoom, type Disappear, type Notify, type Room } from '@/lib/rooms';
@@ -58,6 +58,7 @@ export function useGone(ready: boolean, room: unknown, to = '/chats') {
 export default function ChatSettings({ id }: { id: string }) {
   const { ready, signedOut, error, retry, room, all } = useRoom(id);
   const [sheet, setSheet] = useState<null | 'notify' | 'disappear' | 'leave' | 'block'>(null);
+  const [peeking, setPeeking] = useState(false);
   const [toast, say] = useToast();
   useGone(ready, room && !room.peek ? room : null);
   if (!ready || !room || room.peek) return <Gate signedOut={signedOut} error={error} retry={retry} />;
@@ -88,7 +89,10 @@ export default function ChatSettings({ id }: { id: string }) {
     <main className="screen on-desk r-settings cs-page">
       <ScreenHeader title={peer ? 'Chat info' : 'Room info'} fallback={`/chats/${room.id}`} />
       <section className="r-settings-hero cs-hero">
-        {peer ? <Avatar name={peer.name} size={88} id={peer.id} /> : <RoomBadge room={room} size={88} />}
+        {peer
+          ? <button type="button" className="r-avatar-tap" aria-label={`See ${peer.name}'s picture`} onClick={() => setPeeking(true)}><Avatar name={peer.name} size={88} id={peer.id} /></button>
+          : <RoomBadge room={room} size={88} />}
+        {peer && <PhotoPreview id={peer.id} name={peer.name} open={peeking} onClose={() => setPeeking(false)} />}
         <h2 className="r-settings-name">{room.name}</h2>
         <p className="t-body-s c-2">{peer?.username ? `@${peer.username}` : people(room)}  ·  since {since}</p>
       </section>

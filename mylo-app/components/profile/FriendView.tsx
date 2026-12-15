@@ -12,6 +12,7 @@ import { useHydrated, useLocal } from '@/lib/local';
 import { badgeHex, profileUrl, useFriend, useProfile } from '@/lib/profile';
 import { leave, usePeople } from '@/lib/system';
 import Room from './Room';
+import { PhotoPreview } from '@/components/rooms/ui';
 import { Avatar, BareSheet, RoleTag, Seal, SheetRow, Tabs, copyText, useTabMotion, useToast } from './bits';
 import { ProfileLoading, Stats, useCoverPhoto, useRoom } from './ProfileView';
 import Mylo from '../world/Mylo';
@@ -48,6 +49,7 @@ export default function FriendView({ username }: { username: string }) {
   const [tab, setTab, pane] = useTabMotion(ORDER, 'overview');
   const [menu, setMenu] = useState(false);
   const [askBlock, setAskBlock] = useState(false);
+  const [peeking, setPeeking] = useState(false);
   const [dare, setDare] = useState(false);
   const [verified, setVerified] = useState(false);
   const [pick, setPick] = useState(DARES[0]);
@@ -158,7 +160,8 @@ export default function FriendView({ username }: { username: string }) {
         {!isMe && <button type="button" className="pf-round" aria-label={`${first}, more`} onClick={() => setMenu(true)}><Icon name="profile/more" size={24} /></button>}
       </div>
       <div className="pf-photo">
-        <Avatar photo={f.photo} look={f.look} name={name} size={96} mode="initial" className="pf-photo-ring" />
+        <button type="button" className="r-avatar-tap" aria-label={`See ${name}'s picture`} onClick={() => setPeeking(true)}><Avatar photo={f.photo} look={f.look} name={name} size={96} mode="initial" className="pf-photo-ring" /></button>
+        <PhotoPreview id={f.id ?? name} name={name} photo={f.photo ?? null} look={(f.look ?? null) as Record<string, unknown> | null} open={peeking} onClose={() => setPeeking(false)} />
       </div>
 
       <section className="pf-id">

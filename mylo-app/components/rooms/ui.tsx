@@ -215,3 +215,24 @@ export function Fold({ title, open: first = false, children }: { title: string; 
     </section>
   );
 }
+
+/* Someone's picture, big: tap a profile picture to see it full size. */
+export function PhotoPreview({ id, name, open, onClose, photo, look }: { id: string; name: string; open: boolean; onClose: () => void; photo?: string | null; look?: Record<string, unknown> | null }) {
+  const known = faceOf(id);
+  const face = photo !== undefined ? { photo, look: look ?? null } : known;
+  if (!open) return null;
+  return (
+    <div className="r-photo-scrim" role="dialog" aria-modal="true" aria-label={`${name}'s picture`} onClick={onClose}
+         onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
+      <button type="button" className="r-photo-close" aria-label="Close" onClick={onClose}><RIcon name="close-20" size={20} /></button>
+      <div className="r-photo-frame" onClick={e => e.stopPropagation()}>
+        {face.photo && face.photo !== 'mylo'
+          ? <img src={face.photo} alt={`${name}'s picture`} />
+          : face.photo === 'mylo'
+            ? <MyloFace look={face.look as Partial<Look> | null} />
+            : <span className="r-photo-initial" style={{ background: tone(name) }}>{initial(name)}</span>}
+      </div>
+      <p className="r-photo-name">{name}</p>
+    </div>
+  );
+}

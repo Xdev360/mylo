@@ -172,6 +172,7 @@ p.t-body-s{ font-size:15px; line-height:21px; letter-spacing:-.005em; }
 .today-me{ position:relative; display:block; width:38px; height:38px; margin-top:1px; }
 .today-online{ position:absolute; left:28px; top:28px; width:10px; height:10px; border-radius:50%; background:var(--live); box-shadow:0 0 0 2px var(--bg); }
 .me-av{ display:block; flex:none; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.me-av.is-mylo{ position:relative; overflow:hidden; background:var(--surface-2); }
 .me-av.is-initial{ display:grid; place-items:center; background:#2B3150; color:#fff; font-size:15px; font-weight:600; line-height:1; }
 .today-top-right{ display:flex; align-items:center; gap:8px; }
 .streak{ display:flex; align-items:center; gap:5px; padding:8px 12px; border-radius:999px; background:var(--tint-amber); border:1px solid var(--tint-amber); }

@@ -390,12 +390,22 @@ export function attach(next: string | null) {
 
 export function reload() { if (uid) { setStatus({ status: 'loading', error: null }); void loadList(); } }
 
-async function loadProfiles(ids: string[]) {
-  const need = [...new Set(ids)].filter(id => id && !profiles.has(id));
+/* People's names and pictures, fetched again after a few minutes so a photo
+   someone sets later shows up without restarting the app. */
+const profileAt = new Map<string, number>();
+const PROFILE_FRESH = 3 * 60000;
+async function loadProfiles(ids: string[], force = false) {
+  const now = Date.now();
+  const need = [...new Set(ids)].filter(id => id && (force || !profiles.has(id) || now - (profileAt.get(id) ?? 0) > PROFILE_FRESH));
   if (!need.length) return;
   const { data } = await sb().from('profiles').select('id, username, display_name, character, avatar_url, look').in('id', need);
-  for (const p of (data ?? []) as Profile[]) profiles.set(p.id, p);
+  for (const p of (data ?? []) as Profile[]) { profiles.set(p.id, p); profileAt.set(p.id, now); }
 }
+/* Coming back to the app: pick up new pictures and names. */
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !uid || !profiles.size) return;
+  void loadProfiles([...profiles.keys()]).then(() => emit()).catch(() => {});
+});
 
 async function loadMembers(spaceIds: string[]) {
   if (!spaceIds.length) return;

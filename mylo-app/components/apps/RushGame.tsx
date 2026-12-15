@@ -11,7 +11,7 @@ import { Avatar, Head, useToast } from './ui';
 
 /* G6 · Colour Rush (879:184493). Match the top card's colour or number;
    can't, so draw one. Down to two cards, press Rush! before you play, or
-   draw two. First to empty their hand takes the round. Against Mylo, fifteen
+   draw one. First to empty their hand takes the round. Against Mylo, fifteen
    seconds a turn. The cards move like cards: a new round deals the hand
    from the deck one by one, a played card flies from the hand (or from
    Mylo's seat) onto the pile, a drawn card comes off the deck, and the fan
@@ -53,8 +53,9 @@ function end(s: Save): Save {
 function playCard(s: Save, who: Who, card: Card) {
   const hand = s.hands[who].filter(c => c.id !== card.id);
   let next: Save = { ...s, pile: [...s.pile, card], hands: { ...s.hands, [who]: hand } };
+  // Forgot Rush!: one card back, not two, so a round still ends.
   const penalty = hand.length === 1 && !s.rushed;
-  if (penalty) next = draw(next, who, 2);
+  if (penalty) next = draw(next, who, 1);
   return { next: end(next), penalty };
 }
 
@@ -151,7 +152,7 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
     if (!fits(c, top)) { showToast(`Match ${top.colour} or ${top.n}`); el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260, composite: 'add' }); return; }
     played.current.set(c.id, el.getBoundingClientRect());
     const { next, penalty } = playCard(save, 'you', c);
-    if (penalty) showToast('No Rush! Draw two.');
+    if (penalty) showToast('You forgot Rush! Draw one.');
     commit(next);
   };
   const tapDraw = () => {
@@ -161,6 +162,7 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
     setSave(next);
     if (!fits(got, top)) setTimeout(() => setSave(s => (s.turn === 'you' && s.drew && !s.winner ? end(s) : s)), 700);
   };
+  const needRush = yourTurn && mine.length === 2 && !save.rushed;
   const rush = () => { if (yourTurn && mine.length === 2 && !save.rushed) { setSave({ ...save, rushed: true }); showToast('Rush!'); } };
 
   // The hand as a fan that fits the screen.
@@ -187,7 +189,7 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
           <RushCard card={top} key={top.id} className="is-top" />
         </div>
       </div>
-      <p className="ax-rush-match"><span className="ax-chip-static">Match {top.colour} or {top.n}</span></p>
+      <p className="ax-rush-match"><span className="ax-chip-static">{needRush ? 'Two cards left: press Rush! first' : `Match ${top.colour} or ${top.n}`}</span></p>
       <div ref={handRef} className="ax-hand" style={{ width }} role="list" aria-label="Your hand">
         {mine.map((c, i) => {
           const ok = yourTurn && fits(c, top);
@@ -203,7 +205,7 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
       </div>
       <div className="ax-rush-foot">
         <p className="t-body ax-600">{save.winner ? '' : yourTurn ? `Your turn · 0:${String(left).padStart(2, '0')}` : `${VS}’s turn`}</p>
-        <button type="button" className={`ax-btn ax-rush-btn${save.rushed && yourTurn ? ' is-pressed' : ''}`} onClick={rush}
+        <button type="button" className={`ax-btn ax-rush-btn${save.rushed && yourTurn ? ' is-pressed' : ''}${needRush ? ' is-due' : ''}`} onClick={rush}
                 disabled={!yourTurn || mine.length !== 2 || save.rushed}>Rush!</button>
       </div>
       {toast}

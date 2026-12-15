@@ -435,6 +435,10 @@
 .ax-rush-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; }
 .ax-rush-btn{ width:100px; height:52px; font-size:15px; }
 .ax-rush-btn.is-pressed{ background:var(--green); color:#fff; opacity:1; }
+/* Down to two cards on your turn: Rush! asks to be pressed. */
+.ax-rush-btn.is-due{ background:#FF5A5F; color:#fff; box-shadow:0 0 0 0 rgba(255,90,95,.5); animation:ax-rush-due 1.1s ease-out infinite; }
+@keyframes ax-rush-due{ 0%{ box-shadow:0 0 0 0 rgba(255,90,95,.55); transform:scale(1); } 50%{ transform:scale(1.06); } 100%{ box-shadow:0 0 0 14px rgba(255,90,95,0); transform:scale(1); } }
+@media (prefers-reduced-motion: reduce){ .ax-rush-btn.is-due{ animation:none; } }
 
 /* ── G7 / G8 · Chance ───────────────────────────────────────────────────── */
 .ax-chance{ align-items:stretch; gap:0; }
