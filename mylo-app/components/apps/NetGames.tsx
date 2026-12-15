@@ -12,7 +12,7 @@ import { ME, errText, gameTitle, useRoom, type ChancePick, type GamePlay, type R
 import * as C from './chess';
 import ChessBoard from './ChessBoard';
 import { replay, type Line } from './ChessGame';
-import { Head, useToast } from './ui';
+import { Head, useToast, BackLink } from './ui';
 import { Avatar as RoomAvatar } from '../rooms/ui';
 import PartyScreen from './PartyGames';
 import { partyOf } from '@/lib/games-party';
@@ -166,7 +166,7 @@ function ChessNet({ g, room, roomId, pending, back }: P) {
       <p className={`ax-net-status${myTurn ? ' is-you' : ''}`} role="status">{status}</p>
       {pairs.length > 0 && <div className="ax-moves" aria-label="Moves">{pairs.slice(-3).map(p => <span key={p} className="ax-move">{p}</span>)}</div>}
       <div className="ax-actions">
-        <Link href={back} className="ax-action"><Icon name="apps/i-chat" size={24} />Chat</Link>
+        <BackLink href={back} className="ax-action"><Icon name="apps/i-chat" size={24} />Chat</BackLink>
         {!g.over && mine && seat !== 'open' && <button type="button" className="ax-action" onClick={resign}><Icon name="apps/i-flag" size={24} />{g.guestId ? 'Resign' : 'Call off'}</button>}
       </div>
       {g.over && <div className="ax-net-over"><Rematch g={g} roomId={roomId} /></div>}
@@ -243,7 +243,7 @@ function ChanceNet({ g, room, roomId, pending, back }: P) {
       <span className="spacer" />
       <div className="ax-moment-btns">
         {g.over && <Rematch g={g} roomId={roomId} />}
-        <Link href={back} className="ax-btn ax-btn-soft"><Icon name="apps/i-chat" size={22} />Back to chat</Link>
+        <BackLink href={back} className="ax-btn ax-btn-soft"><Icon name="apps/i-chat" size={22} />Back to chat</BackLink>
       </div>
       {toast}
     </main>

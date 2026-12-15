@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
-import { Head, useToast } from './ui';
+import { Head, useToast, BackLink } from './ui';
 import { Avatar } from '../rooms/ui';
 import { nameIn } from '@/lib/games-net';
 import { errText, type ChancePick, type GamePlay, type Room } from '@/lib/rooms';
-import { beginChance, chanceLock, chanceSettle, dealRush, fits, join, me, rushCall, rushDraw, rushPlay, sendParty, type Card, type Party } from '@/lib/games-party';
+import { beginChance, chanceLock, chanceSettle, dealRush, fits, join, me, rushCall, rushDraw, rushOver, rushPlay, rushTimeout, sendParty, stillIn, type Card, type Party } from '@/lib/games-party';
+import Sheet from '@/components/Sheet';
+import { RushCard } from './RushGame';
 
 /* Group Chance and Colour Rush for up to five people in a room. First a
    lobby where everyone takes a seat (faces fill the circles), then the
@@ -46,14 +48,14 @@ function Lobby({ g, s, room, roomId, back }: P) {
     <main className="screen on-desk ax-no-tabs no-tabs gp">
       <Head title={g.game === 'chance' ? 'Chance · group' : 'Colour Rush · group'} fallback={back} />
       <h1 className="gp-title">{g.game === 'chance' ? 'Rock, paper, scissors' : 'Colour Rush'}</h1>
-      <p className="t-body-s c-2 gp-sub">{g.game === 'chance' ? 'Everyone picks at once. Lose and you are out, until one is left.' : 'Match colour or number. Press Rush! at two cards. First to win two rounds takes it.'}</p>
+      <p className="t-body-s c-2 gp-sub">{g.game === 'chance' ? 'Everyone picks at once. Lose and you are out, until one is left.' : 'Match colour or number. Press Rush! at two cards. First to empty their hand wins, and the last one holding cards is out.'}</p>
       <Seats s={s} room={room} />
       <p className="t-caption c-3 gp-count">{s.seats.length} of {s.max} in · {s.max - s.seats.length} {s.max - s.seats.length === 1 ? 'seat' : 'seats'} free</p>
       <span className="spacer" />
       {!seated && s.seats.length < s.max && <button type="button" className="ax-btn" onClick={() => go(join(s), `${g.game === 'chance' ? 'Chance' : 'Colour Rush'} · ${first(room, me())} joined`)}>Take a seat</button>}
       {host && <button type="button" className="ax-btn" disabled={s.seats.length < 2} onClick={() => go(g.game === 'chance' ? beginChance(s) : dealRush(s), `${g.game === 'chance' ? 'Chance' : 'Colour Rush'} · game on`)}>{s.seats.length < 2 ? 'Waiting for one more' : `Start with ${s.seats.length}`}</button>}
       {seated && !host && <p className="ax-net-status">You are in. Waiting for {first(room, s.seats[0])} to start.</p>}
-      <Link href={back} className="ax-btn ax-btn-soft">Back to chat</Link>
+      <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
       {toast}
     </main>
   );
@@ -122,61 +124,111 @@ function ChanceParty({ g, s, room, roomId, pending, back }: P) {
         </>
       )}
       <span className="spacer" />
-      <Link href={back} className="ax-btn ax-btn-soft">Back to chat</Link>
+      <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
       {toast}
     </main>
   );
 }
 
-const HEX: Record<Card['colour'], string> = { red: '#FF5A5F', blue: '#5AA9D6', yellow: '#FFB547', white: '#E5E5E8' };
-const CardFace = ({ c, small = false }: { c: Card; small?: boolean }) =>
-  <span className={`gp-card${small ? ' is-small' : ''}${c.colour === 'white' ? ' is-light' : ''}`} style={{ background: HEX[c.colour] }}>{c.n}</span>;
-
 function RushParty({ g, s, room, roomId, pending, back }: P) {
   const [toast, say] = useToast();
-  const mine = s.hands?.[me()] ?? [];
+  const [left, setLeft] = useState(45);
+  const me_ = me();
+  const mine = s.hands?.[me_] ?? [];
   const top = s.pile?.[s.pile.length - 1];
-  const myTurn = s.turn === me() && !s.roundWinner && !s.winner && !pending;
-  const go = (next: Party | null, text: string, over?: GamePlay['over']) => { if (next) sendParty(roomId, g, next, text, over).catch(e => say(errText(e))); };
-  const overOf = (n: Party) => (n.winner ? { winner: n.winner === me() ? 'me' : n.winner, how: `first to 2 of ${s.seats.length}` } : undefined);
-  const play = (c: Card) => {
-    const r = rushPlay(s, c); if (!r) return;
-    if (r.penalty) say('Forgot Rush! One card back');
-    go(r.next, r.next.winner ? `Colour Rush · ${first(room, r.next.winner)} wins` : r.next.roundWinner ? `Colour Rush · round ${s.round} to ${first(room, r.next.roundWinner)}` : 'Colour Rush · played', overOf(r.next));
+  const over = rushOver(s);
+  const live = stillIn(s);
+  const playing = live.includes(me_) && !over;
+  const myTurn = playing && s.turn === me_ && !pending;
+  const others = s.seats.filter(id => id !== me_);
+  const place = (id: string) => (s.done ?? []).indexOf(id) + 1;
+  const go = (next: Party | null, text: string) => {
+    if (!next) return;
+    const done = rushOver(next);
+    sendParty(roomId, g, next, done ? `Colour Rush · ${first(room, next.winner!)} wins` : text,
+      done ? { winner: next.winner === me_ ? 'me' : next.winner!, how: `${first(room, next.out!)} out` } : undefined).catch(e => say(errText(e)));
   };
+
+  // 45 seconds a turn; at nought you draw (if you haven't) and the turn passes.
+  useEffect(() => {
+    if (!myTurn) return;
+    const started = Date.now();
+    const id = setInterval(() => setLeft(Math.max(0, 45 - Math.floor((Date.now() - started) / 1000))), 250);
+    return () => { clearInterval(id); setLeft(45); };
+  }, [myTurn, s.pile?.length, s.turn]);
+  useEffect(() => {
+    if (!myTurn || left > 0) return;
+    const t = setTimeout(() => go(rushTimeout(s), 'Colour Rush · time up'), 0);
+    return () => clearTimeout(t);
+  });
+
+  const tapCard = (c: Card, el: HTMLElement) => {
+    if (!myTurn || !top) return;
+    if (!fits(c, top)) { say(`Match ${top.colour} or ${top.n}`); el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260, composite: 'add' }); return; }
+    const r = rushPlay(s, c); if (!r) return;
+    if (r.penalty) say('You forgot Rush! Draw one.');
+    const fin = (r.next.done ?? []).includes(me_) && !(s.done ?? []).includes(me_);
+    go(r.next, fin ? `Colour Rush · ${first(room, me_)} is through` : 'Colour Rush · played');
+  };
+  const needRush = myTurn && mine.length === 2 && !s.rushed;
+  const spread = Math.min(46, mine.length > 1 ? 216 / (mine.length - 1) : 0);
+  const width = spread * (mine.length - 1) + 84;
+  const status = over ? '' : !live.includes(me_) ? (s.seats.includes(me_) ? `You're through in place ${place(me_)}. Watching` : 'Watching')
+    : myTurn ? `Your turn · 0:${String(left).padStart(2, '0')}` : `${first(room, s.turn ?? '')}’s turn`;
+
   return (
-    <main className="screen on-desk ax-no-tabs no-tabs gp">
-      <Head title={`Colour Rush · round ${s.round ?? 1}`} fallback={back} />
-      <div className="gp-table">
-        {s.seats.map((id, i) => (
-          <span key={id} className={`gp-player${s.turn === id && !s.roundWinner ? ' is-turn' : ''}`} style={{ '--i': i } as React.CSSProperties}>
-            <Avatar name={first(room, id)} size={40} id={id} />
-            <span className="t-caption ax-600">{first(room, id)}</span>
-            <span className="t-caption c-3">{(s.hands?.[id] ?? []).length} cards · {s.wins?.[id] ?? 0} won</span>
-          </span>
-        ))}
-      </div>
-      <div className="gp-pile">{top && <CardFace c={top} />}<span className="t-caption c-2">{s.deck?.length ?? 0} in the deck</span></div>
-      <h1 className="ax-moment-title is-24">
-        {s.winner ? `${first(room, s.winner)} ${s.winner === me() ? 'win' : 'wins'}!` : s.roundWinner ? `Round to ${first(room, s.roundWinner)}` : myTurn ? 'Your turn' : `${first(room, s.turn ?? '')}'s turn`}
-      </h1>
-      {s.seats.includes(me()) && !s.winner && (
-        <>
-          <div className="gp-hand">{mine.map(c => (
-            <button key={c.id} type="button" className={`gp-hand-card${myTurn && top && fits(c, top) ? ' is-ok' : ''}`} disabled={!myTurn || !top || !fits(c, top)} onClick={() => play(c)}><CardFace c={c} /></button>
-          ))}</div>
-          {myTurn && (
-            <div className="gp-acts">
-              <button type="button" className="ax-btn ax-btn-soft" onClick={() => go(rushDraw(s), s.drew ? 'Colour Rush · passed' : 'Colour Rush · drew')}>{s.drew ? 'Pass' : 'Draw one'}</button>
-              {mine.length === 2 && !s.rushed && <button type="button" className="ax-btn" onClick={() => go(rushCall(s), 'Colour Rush · Rush!')}>Rush!</button>}
+    <main className="screen on-desk ax-no-tabs no-tabs ax-game ax-rush">
+      <Head title="Colour Rush" fallback={back} />
+      <div className={`ax-rush-players${others.length > 1 ? ' is-many' : ''}`}>
+        {others.map(id => {
+          const n = (s.hands?.[id] ?? []).length;
+          const fin = place(id);
+          return (
+            <div key={id} className={`ax-rush-player${s.turn === id && !over ? ' is-turn' : ''}${fin ? ' is-through' : ''}${s.out === id ? ' is-out' : ''}`}>
+              <Avatar name={first(room, id)} size={36} id={id} />
+              <span className="ax-13 ax-600 gp-name">{first(room, id)}</span>
+              <span className="ax-11 c-2 ax-count" key={n}>{s.out === id ? 'Out' : fin ? (fin === 1 ? 'Winner' : 'Through') : `${n} ${n === 1 ? 'card' : 'cards'}`}</span>
             </div>
-          )}
-        </>
+          );
+        })}
+      </div>
+      <div className="ax-rush-table">
+        <button type="button" className="ax-rush-draw" onClick={() => go(rushDraw(s), s.drew ? 'Colour Rush · passed' : 'Colour Rush · drew')} disabled={!myTurn} aria-label={s.drew ? 'Pass' : 'Draw a card'}>
+          <img src="/figma/apps/rush-back.svg" alt="" width={99} height={135} />
+          <span className="ax-12 ax-600 c-2">{s.drew ? 'Pass' : 'Draw'}</span>
+        </button>
+        <div className="ax-rush-pile" aria-label={top ? `Top card ${top.colour} ${top.n}` : 'Pile'}>
+          {(s.pile?.length ?? 0) > 1 && <RushCard card={s.pile![s.pile!.length - 2]} className="is-under" />}
+          {top && <RushCard card={top} key={top.id} className="is-top" />}
+        </div>
+      </div>
+      {top && !over && <p className="ax-rush-match"><span className="ax-chip-static">{needRush ? 'Two cards left: press Rush! first' : `Match ${top.colour} or ${top.n}`}</span></p>}
+      {playing && (
+        <div className="ax-hand" style={{ width }} role="list" aria-label="Your hand">
+          {mine.map((c, i) => {
+            const ok = myTurn && !!top && fits(c, top);
+            const mid = (mine.length - 1) / 2;
+            return (
+              <button key={c.id} type="button" role="listitem" className={`ax-hand-card${ok ? ' is-ok' : ''}`} onClick={e => tapCard(c, e.currentTarget)}
+                      aria-label={`${c.colour} ${c.n}${ok ? ', playable' : ''}`}
+                      style={{ left: i * spread, rotate: `${(i - mid) * 5}deg`, translate: `0 ${Math.abs(i - mid) * 5 - (ok ? 28 : 0)}px`, zIndex: i }}>
+                <RushCard card={c} />
+              </button>
+            );
+          })}
+        </div>
       )}
-      {s.roundWinner && !s.winner && s.seats[0] === me() && <button type="button" className="ax-btn" onClick={() => go(dealRush(s, (s.round ?? 1) + 1), `Colour Rush · round ${(s.round ?? 1) + 1}`)}>Deal the next round</button>}
-      <span className="spacer" />
-      <Link href={back} className="ax-btn ax-btn-soft">Back to chat</Link>
+      <div className="ax-rush-foot">
+        <p className="t-body ax-600">{status}</p>
+        {playing && <button type="button" className={`ax-btn ax-rush-btn${s.rushed && myTurn ? ' is-pressed' : ''}${needRush ? ' is-due' : ''}`}
+                onClick={() => { go(rushCall(s), 'Colour Rush · Rush!'); say('Rush!'); }} disabled={!myTurn || mine.length !== 2 || !!s.rushed}>Rush!</button>}
+      </div>
       {toast}
+      <Sheet open={over} onClose={() => {}} title={s.winner === me_ ? 'You win!' : `${first(room, s.winner ?? '')} wins`}
+             sub={`${(s.done ?? []).map((id, i) => `${i + 1}. ${first(room, id)}`).join(', ')}. ${s.out ? `${first(room, s.out)} is out.` : ''}`}>
+        <img className="ax-sticker ax-round-sticker" src={s.winner === me_ ? '/figma/apps/mylo-laugh.svg' : '/figma/apps/mylo-sad.svg'} alt="" width={124} height={124} />
+        <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
+      </Sheet>
     </main>
   );
 }

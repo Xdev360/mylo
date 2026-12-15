@@ -7,7 +7,7 @@ import Sheet from '@/components/Sheet';
 import { useHydrated, useLocal } from '@/lib/local';
 import { uid, useResults } from '@/lib/apps';
 import { flyFrom, lessMotion } from './motion';
-import { Avatar, Head, useToast } from './ui';
+import { Avatar, Head, useToast, BackLink } from './ui';
 
 /* G6 · Colour Rush (879:184493). Match the top card's colour or number;
    can't, so draw one. Down to two cards, press Rush! before you play, or
@@ -213,20 +213,20 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
              title={matchOver ? (save.wins.you >= 2 ? `You beat ${VS}` : `${VS} won`) : save.winner === 'you' ? `You take round ${save.round}` : `${VS} takes round ${save.round}`} sub={`You ${save.wins.you}, ${VS} ${save.wins.mylo}.${net && !matchOver ? ' First to two rounds wins.' : ''}`}>
         {save.winner && <img className="ax-sticker ax-round-sticker" src={save.winner === 'you' ? '/figma/apps/mylo-laugh.svg' : '/figma/apps/mylo-sad.svg'} alt="" width={124} height={124} />}
         {matchOver
-          ? <>{net?.onRematch && <button type="button" className="ax-btn" onClick={net.onRematch}>Rematch</button>}<Link href={net!.back} className="ax-btn ax-btn-soft">Back to chat</Link></>
+          ? <>{net?.onRematch && <button type="button" className="ax-btn" onClick={net.onRematch}>Rematch</button>}<BackLink href={net!.back} className="ax-btn ax-btn-soft">Back to chat</BackLink></>
           : (!net?.watching && <button type="button" className="ax-btn" onClick={() => setSave(deal(save.round + 1, save.wins))}>Next round</button>)}
       </Sheet>
       <Sheet open={menu} onClose={() => setMenu(false)} title="Colour Rush">
         <div className="ax-menu">
           {!net && <button type="button" className="ax-menu-row" onClick={() => { setMenu(false); setSave(deal(1, { you: 0, mylo: 0 })); }}><Icon name="apps/i-repeat" size={22} />Start again</button>}
-          <Link href={net?.back ?? '/games'} className="ax-menu-row"><Icon name={net ? 'apps/i-chat' : 'apps/i-more'} size={22} />{net ? 'Back to chat' : 'All games'}</Link>
+          <BackLink href={net?.back ?? '/games'} className="ax-menu-row"><Icon name={net ? 'apps/i-chat' : 'apps/i-more'} size={22} />{net ? 'Back to chat' : 'All games'}</BackLink>
         </div>
       </Sheet>
     </main>
   );
 }
 
-function RushCard({ card, className = '' }: { card: Card; className?: string }) {
+export function RushCard({ card, className = '' }: { card: Card; className?: string }) {
   return (
     <span className={`ax-card ${className}`} style={{ background: HEX[card.colour] }}>
       <span className="ax-card-oval" />

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
 import { initial, tintFor } from '@/lib/apps';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { backOr, canGoBack, goBack } from '@/components/NavMotion';
 
 /* Small pieces the Apps screens share, drawn from the components page:
    avatars, the toggle, the pill tabs, the centred "moment" sheet (LX2, LX4,
@@ -123,4 +123,11 @@ export function useToast() {
   const show = (m: string) => { setMsg(m); if (t.current) clearTimeout(t.current); t.current = setTimeout(() => setMsg(null), 2200); };
   const node = <div className={`ax-toast${msg ? ' is-on' : ''}`} role="status" aria-live="polite">{msg}</div>;
   return [node, show] as const;
+}
+
+/* "Back to chat" and the like: goes back to the screen you came from rather
+   than opening it again, so the chat's own back never returns to the game. */
+export function BackLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  const router = useRouter();
+  return <button type="button" className={className} onClick={() => backOr(router, href)}>{children}</button>;
 }

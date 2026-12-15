@@ -7,7 +7,7 @@ import Sheet from '@/components/Sheet';
 import { useHydrated, useLocal } from '@/lib/local';
 import { uid, useResults } from '@/lib/apps';
 import * as S from './scrabble';
-import { Avatar, Head, useToast } from './ui';
+import { Avatar, Head, useToast, BackLink } from './ui';
 
 /* G5 · Scrabble (879:184139). A real 15 x 15 board and bag, words checked
    against the full list in /public/figma/apps/scrabble-words.txt, against
@@ -237,13 +237,13 @@ export function ScrabblePlay({ save, setSave, net }: { save: Save; setSave: (s: 
         <div className="ax-menu">
           <button type="button" className="ax-menu-row" disabled={!yourTurn} onClick={pass}><Icon name="chevron-right" size={22} />Pass</button>
           {!net && <button type="button" className="ax-menu-row" onClick={() => { setMenu(false); setSave(fresh()); }}><Icon name="apps/i-repeat" size={22} />Start again</button>}
-          <Link href={net?.back ?? '/games'} className="ax-menu-row"><Icon name={net ? 'apps/i-chat' : 'apps/i-more'} size={22} />{net ? 'Back to chat' : 'All games'}</Link>
+          <BackLink href={net?.back ?? '/games'} className="ax-menu-row"><Icon name={net ? 'apps/i-chat' : 'apps/i-more'} size={22} />{net ? 'Back to chat' : 'All games'}</BackLink>
         </div>
       </Sheet>
       <Sheet open={!!save.over && !overSeen} onClose={() => (net ? setOverSeen(true) : setSave(fresh()))}
              title={net?.watching ? 'Game over' : lead === 'you' ? `You beat ${VS}` : lead === 'mylo' ? `${VS} won` : 'Even match'} sub={`You ${save.scores.you}, ${VS} ${save.scores.mylo}.`}>
         {(!net || net.onRematch) && <button type="button" className="ax-btn" onClick={() => (net ? net.onRematch?.() : setSave(fresh()))}><Icon name="apps/i-repeat" size={22} />Rematch</button>}
-        <Link href={net?.back ?? '/games'} className="ax-btn ax-btn-soft">{net ? 'Back to chat' : 'All games'}</Link>
+        <BackLink href={net?.back ?? '/games'} className="ax-btn ax-btn-soft">{net ? 'Back to chat' : 'All games'}</BackLink>
       </Sheet>
     </main>
   );

@@ -768,3 +768,10 @@
 .gp-acts{ display:flex; gap:8px; } .gp-acts > *{ flex:1; }
 @keyframes gp-drop{ from{ opacity:0; transform:translateY(-18px) scale(.9); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce){ .gp-seat, .gp-reveal-one{ animation:none; } }
+/* Colour Rush with up to four others: smaller seats in one row. */
+.ax-rush-players.is-many{ gap:6px; }
+.ax-rush-players.is-many .ax-rush-player{ flex:1; min-width:0; max-width:115px; height:88px; padding-top:10px; }
+.ax-rush-players.is-many ~ .ax-rush-table{ margin-top:48px; }
+.gp-name{ max-width:100%; padding:0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ax-rush-player.is-through{ opacity:.55; }
+.ax-rush-player.is-out{ opacity:.35; filter:grayscale(1); }
