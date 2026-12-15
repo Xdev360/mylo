@@ -142,6 +142,7 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const asId = (id: string) => (id === uid ? ME : id);
 const toId = (id: string) => (id === ME ? uid ?? id : id);
 /* Someone's picture: their photo, 'mylo' for their Mylo look, or nothing. */
+export const MYLO_ID = 'mylo-ai';
 export function faceOf(id: string): { photo: string | null; look: Record<string, unknown> | null } {
   const p = profiles.get(id === ME ? uid ?? '' : id);
   return { photo: p?.avatar_url ?? null, look: p?.look ?? null };
@@ -274,10 +275,12 @@ function gameWire(g: GamePlay): Json {
 function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<string> }, seen: Map<string, Set<string>>): Message | null {
   const p = pl(r);
   if (p.msg_kind || p.type === 'theme_change') return null;
-  const authorId = asId(r.from_id);
+  // A message posted for Mylo (the Testers welcome) shows as Mylo, not the poster.
+  const asMylo = p.as === 'mylo';
+  const authorId = asMylo ? MYLO_ID : asId(r.from_id);
   const reply = p.reply && typeof p.reply === 'object' ? p.reply as Json : null;
   const base: Message = {
-    id: r.id, roomId: spaceId, authorId, authorName: nameOf(r.from_id), at: r.created_at, kind: 'text',
+    id: r.id, roomId: spaceId, authorId, authorName: asMylo ? 'Mylo' : nameOf(r.from_id), at: r.created_at, kind: 'text',
     replyTo: reply ? str(reply.id) || undefined : undefined,
     quote: reply && str(reply.id) ? { id: str(reply.id), authorId: asId(str(reply.from_id)), text: str(reply.text) } : undefined,
     pending: r._pending || undefined

@@ -1,6 +1,6 @@
 'use client';
 import MyloFace from '@/components/world/MyloFace';
-import { faceOf } from '@/lib/rooms-remote';
+import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
 import type { Look } from '@/lib/world';
 
 import Link from 'next/link';
@@ -24,6 +24,8 @@ export const ArtIcon = ({ name, size = 22 }: { name: string; size?: number }) =>
 export function Avatar({ name, size = 32, colour, ring = false, me = false, id }: { name: string; size?: number; colour?: string; ring?: boolean; me?: boolean; id?: string }) {
   const blank = !name.trim();
   // With an id: the person's own picture, a photo or their Mylo, when they set one.
+  // Mylo speaks with the app icon.
+  if (id === MYLO_ID) return <span className={`avatar r-avatar has-face is-mylo-ai${ring ? ' is-ring' : ''}`} style={{ width: size, height: size }}><img src="/icon-192.png?v=20261214" alt="" /></span>;
   const face = id || me ? faceOf(id ?? ME) : null;
   if (face?.photo) return (
     <span className={`avatar r-avatar has-face${ring ? ' is-ring' : ''}`} style={{ width: size, height: size }}>
