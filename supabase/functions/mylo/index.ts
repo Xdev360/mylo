@@ -252,7 +252,6 @@ async function askModel(prompt: string, keys: Keys, temperature: number, maxToke
           body: JSON.stringify({
             model,
             max_tokens: maxTokens,
-            temperature,
             system: "Answer with one JSON object only. No markdown, no code fences, nothing before or after it.",
             messages: [{ role: "user", content: prompt }],
           }),
