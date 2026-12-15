@@ -330,7 +330,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
 
   const days = messages.map(m => dayLabel(m.at));
   return (
-    <main ref={main} className={`r-chat${desk ? ' is-desk' : ''}`}>
+    <main ref={main} className={`r-chat${desk ? ' is-desk' : ''}${wp ? ' has-wall' : ''}`} style={wp ? { backgroundImage: `url(/figma/rooms/bg-${wp.id}.svg)` } : undefined}>
       {header}
       {tabs}
       {view === 'Today' && <RoomToday room={room} onCheer={() => { setView('Chat'); setTarget(null); setSheet('cheer'); }}
@@ -348,7 +348,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
           <button type="button" className="round-btn r-close-btn" aria-label="Stop" onClick={stopPlayer}><RIcon name="close-np" size={20} /></button>
         </div>
       )}
-      <div ref={scroller} onScroll={onScroll} className={`r-thread${wp ? ' has-wall' : ''}`} style={wp ? { backgroundImage: `url(/figma/rooms/bg-${wp.id}.svg)` } : undefined}>
+      <div ref={scroller} onScroll={onScroll} className={`r-thread${wp ? ' has-wall' : ''}`}>
         <div ref={inner} className="r-thread-in">
           {status === 'loading' && messages.length === 0 && <div className="r-thread-state"><Skeleton variant="chats" count={4} /></div>}
           {status === 'error' && messages.length === 0 && <StatusScreen kind="error" onRetry={retryRoom} cover={false} />}

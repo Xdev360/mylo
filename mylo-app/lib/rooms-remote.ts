@@ -239,7 +239,7 @@ function buildRoom(s: RoomRow): Room {
   return {
     id: s.id, name: s.title || 'Room', about: s.blurb ?? '', code: s.code ?? '', createdAt: s.created_at,
     cover: coverOf(s.id, s.avatar_url), category: s.category ?? undefined,
-    members, requests: requestsBy.get(s.id) ?? [], capacity: n < 5 ? 5 : n + 1,
+    members, requests: requestsBy.get(s.id) ?? [], capacity: s.title === 'Testers' ? Math.max(20, n) : n < 5 ? 5 : n + 1,
     joinPolicy: 'Ask to join', findable: !!s.discoverable,
     colour: CHAT_COLOURS[0], wallpaper: roomTheme(s.id) ?? p.wallpaper ?? null, notify: p.notify ?? 'All messages',
     muted: !!chatpref(s.id, 'mute'), readReceipts: p.readReceipts ?? true, disappear: 'Off',
@@ -902,10 +902,13 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
   if (!chat) throw new Error('Open a room first');
   const all = rows.get(spaceId) ?? [];
   let reply: Json | undefined;
+  // Replying to one of Mylo's messages talks to Mylo.
+  let toMylo = false;
   if (m.replyTo) {
     const q = all.find(r => r.id === m.replyTo);
     const qm = q ? buildMessages()[spaceId]?.find(x => x.id === q.id) : undefined;
     if (q && !q._pending) reply = { id: q.id, from_id: q.from_id, text: qm ? quoteText(qm) : q.body ?? '' };
+    if (q && pl(q).as === 'mylo') toMylo = true;
   }
   let kind = 'text'; let body = ''; let payload: Json = {};
   // Your bubble style rides on each text you send, so everyone sees it.
@@ -945,7 +948,7 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
     mergeRows(spaceId, [{ ...row, _preview: temp._preview }]);
     emit();
     // Mylo only hears messages meant for it: @mylo, or #bug and #feature in the Testers room.
-    if (m.kind === 'text' && /mylo|#(bugs?|features?|ideas?)\b/i.test(body)) {
+    if (m.kind === 'text' && (toMylo || /mylo|#(bugs?|features?|ideas?)\b/i.test(body))) {
       void sb().functions.invoke('mylo', { body: { mode: 'room', message_id: row.id } }).catch(() => {});
     }
   } catch (e) {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { RIcon } from './ui';
+import { Avatar, RIcon } from './ui';
 import { Waveform, nameTone } from './Bubble';
 import { ME, type Message, type Room } from '@/lib/rooms';
 
@@ -166,9 +166,28 @@ export default function Composer({ room, reply, editing, desk, onCancel, onSend,
     );
   }
 
+  // Typing @ suggests people in the room (and Mylo); tap one to tag them.
+  const tagAt = /(^|\s)@([a-z0-9_.]*)$/i.exec(text);
+  const tagQ = tagAt ? tagAt[2].toLowerCase() : null;
+  const tagList = tagQ === null || room.privateWith ? [] : [
+    { id: 'mylo', handle: 'mylo', name: 'Mylo' },
+    ...room.members.filter(m => m.id !== ME && m.username).map(m => ({ id: m.id, handle: m.username!, name: m.name }))
+  ].filter(x => x.handle.toLowerCase().startsWith(tagQ) || x.name.toLowerCase().startsWith(tagQ)).slice(0, 5);
+  const tag = (handle: string) => { setText(t => t.replace(/@([a-z0-9_.]*)$/i, `@${handle} `)); input.current?.focus(); };
+
   return (
     <>
       {bar}
+      {tagList.length > 0 && (
+        <div className="r-tags" role="listbox" aria-label="Tag someone">
+          {tagList.map(x => (
+            <button key={x.id} type="button" role="option" aria-selected={false} className="r-tag" onPointerDown={e => e.preventDefault()} onClick={() => tag(x.handle)}>
+              {x.id === 'mylo' ? <span className="r-tag-mylo"><img src="/icon-192.png?v=20261214" alt="" /></span> : <Avatar name={x.name} size={28} id={x.id} />}
+              <span className="r-tag-name">{x.name}</span><span className="t-caption c-3">@{x.handle}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className={`r-composer${desk ? ' is-desk' : ''}${phase === 'hold' ? ' is-holding' : ''}`}>
         {phase === 'hold' ? (
           <div className="r-rec-row is-hold">

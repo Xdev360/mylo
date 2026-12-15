@@ -1,6 +1,5 @@
 'use client';
 
-import SharedGoals from './SharedGoals';
 import FriendsCard from './FriendsCard';
 import SwipeRow from './SwipeRow';
 import { Seal, roleColour } from '../profile/bits';
@@ -212,8 +211,6 @@ function Rail({ room }: { room: Room }) {
   const done = mine.filter(i => i.done).length;
   return (
     <aside className="r-rail" aria-label="Room">
-      <h2 className="r-rail-h">Goals in this room</h2>
-      <SharedGoals room={room} />
       <h2 className="r-rail-h">Members</h2>
       <ul className="r-rail-members">
         {room.members.map(m => (

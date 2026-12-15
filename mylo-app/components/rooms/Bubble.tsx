@@ -96,7 +96,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
         {!mine && !desk && who(<>{m.authorName}{seal}</>, 'r-name')}
         {!mine && desk && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
         {quote}
-        <span className="r-text">{m.text}</span>
+        <span className="r-text"><Rich text={m.text ?? ''} room={room} /></span>
         {meta}
       </div>
       </Skinned>
@@ -191,6 +191,8 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
     <div id={still ? undefined : `m-${m.id}`} className={`r-msg${mine ? ' is-mine' : ''}${desk ? ' is-desk' : ''}${flash ? ' is-flash' : ''}${born ? ` is-in-${born}` : ''}${m.pending ? ' is-pending' : ''}`}
          style={{ '--mine': room.colour, '--mine-ink': room.colour === 'var(--primary)' ? 'var(--on-primary)' : '#fff' } as React.CSSProperties}>
       {!mine && who(<Avatar name={m.authorName} size={28} id={m.authorId} />, 'r-face-link')}
+      {/* In a group your own face sits by your messages too, dropping in with them. */}
+      {mine && !room.privateWith && !desk && <span className="r-face-link is-me"><Avatar name="You" size={28} me id={ME} /></span>}
       <div className="r-msg-col">
         <div ref={el} className="r-hold" {...hold}>{body}</div>
         {reactions.length > 0 && (
@@ -215,3 +217,20 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   );
 }
 
+/* A message's words with @tags in bold (yours highlighted, others open their
+   profile) and **this** in bold. Everything else stays plain. */
+function Rich({ text, room }: { text: string; room: Room }) {
+  const mine = room.members.find(x => x.id === ME)?.username?.toLowerCase();
+  const parts = text.split(/(@[a-z0-9_.]+|\*\*[^*\n]+\*\*)/gi);
+  return <>{parts.map((p, i) => {
+    if (i % 2 === 0) return p;
+    if (p.startsWith('**')) return <b key={i}>{p.slice(2, -2)}</b>;
+    const handle = p.slice(1).toLowerCase().replace(/\.$/, '');
+    const who = room.members.find(x => x.username?.toLowerCase() === handle);
+    if (handle === 'mylo') return <b key={i} className="r-mention">{p}</b>;
+    if (!who) return p;
+    return handle === mine
+      ? <b key={i} className="r-mention is-me">{p}</b>
+      : <Link key={i} href={`/u/${who.username}`} className="r-mention" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{p}</Link>;
+  })}</>;
+}

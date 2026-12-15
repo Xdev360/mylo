@@ -1,7 +1,6 @@
 'use client';
 
 import { BubbleRow } from './BubblePicker';
-import SharedGoals from './SharedGoals';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -107,10 +106,6 @@ export default function ChatSettings({ id }: { id: string }) {
         })}
       </nav>
 
-      <section className="cs-sec">
-        <h3 className="cs-title">{peer ? 'Goals you share' : 'Goals in this room'}</h3>
-        <SharedGoals room={room} phone />
-      </section>
 
       <section className="cs-sec">
         <h3 className="cs-title">Look</h3>
