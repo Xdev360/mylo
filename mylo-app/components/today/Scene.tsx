@@ -30,6 +30,15 @@ function Room({ wall, floor }: { wall: string; floor: string; id?: string }) {
   </>;
 }
 
+
+/* Light through the window and dust turning in it: the room feels lived in. */
+function Beam({ x, y, w, colour }: { x: number; y: number; w: number; colour: string }) {
+  return <>
+    <path className="sc-beam" d={`M${x} ${y}h${w}l-${w * 0.9} 70h-${w}z`} fill={colour} />
+    {[0, 1, 2, 3].map(k => <circle key={k} className={`sc-mote is-${k}`} cx={x - 8 + k * 9} cy={y + 30 + (k % 2) * 14} r={k % 2 ? 1 : 1.4} fill="#fff" />)}
+  </>;
+}
+
 export function SceneBack({ slot }: { slot: Slot }) {
   if (slot === 'morning') return (
     <svg className="sc-layer" viewBox={V} aria-hidden>
@@ -43,6 +52,7 @@ export function SceneBack({ slot }: { slot: Slot }) {
       <circle className="sc-sun is-rise" cx="103" cy="56" r="11" fill="#FFD43B" clipPath="url(#sc-m-win)" />
       <rect x="60" y="10" width="8" height="62" rx="4" fill="#FFC9C9" />
       <rect x="140" y="10" width="8" height="62" rx="4" fill="#FFC9C9" />
+      <Beam x={74} y={60} w={52} colour="#FFE8A3" />
       <ellipse cx="53" cy="134" rx="45" ry="6" fill="#E9D2B0" />
       <g transform="translate(117 104) scale(.87)"><path d="M9 26h12l-2 13H11z" fill="#C8956C" /><path d="M15 26C15 15 6 12 3 14c3 2 8 6 12 12zM15 26c0-12 8-16 12-14-3 3-8 7-12 14z" fill="#51CF66" /></g>
     </svg>
@@ -55,7 +65,8 @@ export function SceneBack({ slot }: { slot: Slot }) {
       <rect x="76" y="16" width="62" height="44" rx="9" fill="url(#sc-a-sky)" />
       <circle cx="125" cy="29" r="7" fill="#FFD43B" />
       <g className="sc-cloud"><ellipse cx="97" cy="35" rx="13" ry="5" fill="#fff" /><ellipse cx="104" cy="30.5" rx="8" ry="4.5" fill="#fff" /></g>
-      <rect x="38" y="44" width="26" height="56" rx="9" fill="#B197FC" />
+      <Beam x={80} y={60} w={48} colour="#D0EBFF" />
+      <rect x="20" y="30" width="34" height="4" rx="2" fill="#C5D3EA" /><rect x="24" y="18" width="8" height="12" rx="2" fill="#B197FC" /><rect x="34" y="21" width="7" height="9" rx="2" fill="#FFA8A8" /><circle cx="47" cy="25" r="5" fill="#8CE99A" />
     </svg>
   );
   if (slot === 'evening') return (
@@ -68,6 +79,7 @@ export function SceneBack({ slot }: { slot: Slot }) {
       <rect x="76" y="10" width="66" height="54" rx="12" fill="#fff" />
       <rect x="80" y="14" width="58" height="46" rx="9" fill="url(#sc-e-sky)" />
       <circle className="sc-sun is-set" cx="109" cy="53" r="11" fill="#FFE066" clipPath="url(#sc-e-win)" />
+      <Beam x={84} y={58} w={46} colour="#FFC078" />
       <path d="M16 88a22 22 0 0 1 22-22h52a22 22 0 0 1 22 22v28H16z" fill="#F783AC" />
       <rect x="10" y="92" width="16" height="32" rx="8" fill="#E64980" />
       <rect x="106" y="92" width="16" height="32" rx="8" fill="#E64980" />
@@ -80,6 +92,7 @@ export function SceneBack({ slot }: { slot: Slot }) {
       <rect x="86" y="16" width="54" height="42" rx="9" fill="#0B1026" />
       {[[93, 23, 1], [105, 45, 1], [131, 51, 1.3], [97, 53, .8], [118, 44, .9]].map(([x, y, r], i) => <circle key={i} className={`sc-star is-${i}`} cx={x} cy={y} r={r} fill="#fff" />)}
       <circle cx="125" cy="31" r="9" fill="#FFF3BF" /><circle cx="129" cy="28" r="7.5" fill="#0B1026" />
+      <path className="sc-beam is-moon" d="M90 58h46l-40 64H50z" fill="#91A7FF" />
       <rect x="4" y="66" width="12" height="70" rx="6" fill="#5F3DC4" />
       <rect x="12" y="70" width="64" height="30" rx="15" fill="#fff" />
       <path d="M12 92h64v2a6 6 0 0 1-6 6H27a15 8 0 0 1-15-8z" fill="#EDE7FF" />
@@ -90,10 +103,11 @@ export function SceneBack({ slot }: { slot: Slot }) {
 export function SceneFront({ slot }: { slot: Slot }) {
   if (slot === 'afternoon') return (
     <svg className="sc-layer is-front" viewBox={V} aria-hidden>
-      <rect x="3" y="98" width="146" height="8" rx="4" fill="#C8956C" />
-      <rect x="12" y="104" width="6" height="44" rx="2" fill="#A9774F" /><rect x="134" y="104" width="6" height="44" rx="2" fill="#A9774F" />
-      <rect x="100" y="68" width="40" height="28" rx="5" fill="#343A40" /><rect className="sc-screen" x="103" y="71" width="34" height="22" rx="3" fill="#74C0FC" />
-      <rect x="95" y="95" width="50" height="4" rx="2" fill="#868E96" />
+      <rect x="3" y="110" width="146" height="8" rx="4" fill="#C8956C" />
+      <rect x="12" y="116" width="6" height="34" rx="2" fill="#A9774F" /><rect x="134" y="116" width="6" height="34" rx="2" fill="#A9774F" />
+      <rect x="100" y="80" width="40" height="28" rx="5" fill="#343A40" /><rect className="sc-screen" x="103" y="83" width="34" height="22" rx="3" fill="#74C0FC" />
+      <rect x="95" y="107" width="50" height="4" rx="2" fill="#868E96" />
+      <g transform="translate(70 96)"><rect x="0" y="4" width="11" height="10" rx="3" fill="#fff" /><path d="M11 6.5h1.5a2.5 2.5 0 0 1 0 5H11" stroke="#fff" strokeWidth="2" fill="none" /><path className="sc-steam" d="M4 1.5c-1-1 1-2 0-3M7.5 1.5c-1-1 1-2 0-3" stroke="#ADB5BD" strokeWidth="1.2" fill="none" strokeLinecap="round" /></g>
     </svg>
   );
   if (slot === 'evening') return (
