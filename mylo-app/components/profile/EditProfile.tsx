@@ -1,5 +1,7 @@
 'use client';
 
+import Mylo from '../world/Mylo';
+import { useLook } from '@/lib/world';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -34,6 +36,7 @@ export default function EditProfile() {
 }
 
 function Form({ initial, me }: { initial: Profile; me: ReturnType<typeof useProfile> }) {
+  const [myLook] = useLook();
   const router = useRouter();
   const { profile: p, save, savePhoto, userId } = me;
   const [room] = useRoom();
@@ -100,7 +103,9 @@ function Form({ initial, me }: { initial: Profile; me: ReturnType<typeof useProf
       </header>
 
       <div className="pf-edit-cover">
-        <Room room={room} H={300} F={198} mylo="cover" className="pf-edit-room-art" />
+        <Room room={room} H={300} F={198} className="pf-edit-room-art" />
+        {/* Your own Mylo, dressed the way you made it, not a plain one. */}
+        <Mylo look={{ ...myLook, shine: false }} shadow={false} className="pf-cover-mylo is-edit" />
         <Link href="/profile/cover" className="pf-chip pf-change-cover">Change cover</Link>
         <div className="pf-photo is-edit">
           <button type="button" className="pf-photo-btn" onClick={() => setPhotoOpen(true)} aria-label="Change photo">

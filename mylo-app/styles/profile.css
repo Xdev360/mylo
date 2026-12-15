@@ -579,3 +579,4 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 .pf-board-faces .face.is-top{ border-color:#F5B13D; }
 .pf-board-go{ flex:none; margin-left:auto; padding:8px 14px; border-radius:99px; background:#fff; color:#0F0F12; font-size:13px; font-weight:600; }
 .pf-ask .face{ flex:none; }
+.pf-cover-mylo.is-edit{ top:30%; width:96px; margin-left:-48px; }
