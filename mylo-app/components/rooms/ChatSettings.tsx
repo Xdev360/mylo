@@ -1,5 +1,6 @@
 'use client';
 
+import { BubbleRow } from './BubblePicker';
 import SharedGoals from './SharedGoals';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -114,6 +115,10 @@ export default function ChatSettings({ id }: { id: string }) {
       <section className="cs-sec">
         <h3 className="cs-title">Look</h3>
         <div className="cs-card">
+          <div className="cs-line is-col">
+            <span className="cs-line-label">Your bubble</span>
+            <BubbleRow />
+          </div>
           <div className="cs-line is-col">
             <span className="cs-line-label">Wallpaper</span>
             <div className="r-wallrow">

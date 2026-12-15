@@ -1,5 +1,6 @@
 'use client';
 
+import { myBubble } from '@/components/rooms/bubbles';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import {
@@ -319,7 +320,8 @@ function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<s
     id: r.id, roomId: spaceId, authorId, authorName: asMylo ? 'Mylo' : nameOf(r.from_id), at: r.created_at, kind: 'text',
     replyTo: reply ? str(reply.id) || undefined : undefined,
     quote: reply && str(reply.id) ? { id: str(reply.id), authorId: asId(str(reply.from_id)), text: str(reply.text) } : undefined,
-    pending: r._pending || undefined
+    pending: r._pending || undefined,
+    bubble: typeof p.bubble === 'string' && p.bubble ? p.bubble : undefined
   };
   if (del.mine.has(r.id)) base.hiddenFor = [ME];
   if (del.all.has(r.id)) return { ...base, deleted: true };
@@ -906,7 +908,8 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
     if (q && !q._pending) reply = { id: q.id, from_id: q.from_id, text: qm ? quoteText(qm) : q.body ?? '' };
   }
   let kind = 'text'; let body = ''; let payload: Json = {};
-  if (m.kind === 'text') { body = m.text ?? ''; }
+  // Your bubble style rides on each text you send, so everyone sees it.
+  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; }
   else if (m.kind === 'sticker') { const s = sticker(m.sticker!); kind = 'sticker'; body = s.label; payload = { sticker: s.id, label: s.label }; }
   else if (m.kind === 'cheer') { const c = cheer(m.cheer!); kind = 'cheer'; body = c.label; payload = { cheer: c.id, note: c.label }; }
   else if (m.kind === 'poll') {

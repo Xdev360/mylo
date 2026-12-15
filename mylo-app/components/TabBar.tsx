@@ -14,7 +14,7 @@ const TABS = [
   { href: '/today', label: 'Today', icon: 'tab-today', match: ['/today'] },
   { href: '/goals', label: 'Goals', icon: 'tab-goals', match: ['/goals', '/calendar', '/journal', '/focus', '/plan', '/milestones'] },
   null,
-  { href: '/chats', label: 'Chats', icon: 'tab-chats', match: ['/chats', '/rooms', '/friends', '/people'] },
+  { href: '/chats', label: 'Chats', icon: 'tab-chats', match: ['/chats', '/rooms', '/friends', '/people', '/bubbles'] },
   { href: '/apps', label: 'Apps', icon: 'tab-apps', match: ['/apps', '/games', '/feed', '/challenges', '/vibes', '/eggs', '/pets', '/house', '/visits', '/photo', '/widgets', '/themes', '/style', '/mylo', '/ai', '/rewards', '/level', '/levels', '/streak', '/badges', '/xp', '/chest', '/report-a-bug'] }
 ] as const;
 

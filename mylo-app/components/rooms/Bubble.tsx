@@ -1,6 +1,7 @@
 'use client';
 
 import { Seal, roleColour } from '../profile/bits';
+import { Skinned } from './bubbles';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import GameCard from './GameCard';
@@ -90,6 +91,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
     );
   } else if (m.kind === 'text') {
     body = (
+      <Skinned id={m.bubble}>
       <div className="r-bubble">
         {!mine && !desk && who(<>{m.authorName}{seal}</>, 'r-name')}
         {!mine && desk && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
@@ -97,6 +99,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
         <span className="r-text">{m.text}</span>
         {meta}
       </div>
+      </Skinned>
     );
   } else if (m.kind === 'sticker') {
     body = <div className="r-sticker-msg">{quote}<StickerArt id={m.sticker!} cell={108} /></div>;

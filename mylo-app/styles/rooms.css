@@ -992,3 +992,43 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-chatrow-side{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
 .r-new-time{ color:var(--ink); font-weight:600; }
 .r-chatrow.is-unread .r-chatrow-last{ color:var(--ink); font-weight:500; }
+
+/* ---- Bubble styles ---- */
+.r-skin{ position:relative; display:inline-flex; max-width:100%; padding-top:6px; }
+.r-skin.at-top{ padding-top:12px; } .r-skin.at-bottom{ padding-bottom:9px; } .r-skin.at-bl, .r-skin.at-br{ padding-bottom:8px; }
+.r-skin .r-bubble, .r-msg.is-mine .r-skin .r-bubble{ background:var(--sk-bg); color:var(--sk-ink); border:1.5px solid var(--sk-edge); border-radius:20px; min-width:72px; }
+.r-skin .r-bubble .r-meta, .r-msg.is-mine .r-skin .r-meta{ color:color-mix(in srgb, var(--sk-ink) 55%, transparent); }
+.r-skin .r-name{ color:var(--sk-ink); }
+.r-skin-deco{ position:absolute; pointer-events:none; line-height:0; filter:drop-shadow(0 2px 3px rgba(0,0,0,.08)); }
+.r-skin.at-tl .r-skin-deco{ left:-10px; top:-14px; }
+.r-skin.at-tr .r-skin-deco{ right:-10px; top:-14px; }
+.r-skin.at-bl .r-skin-deco{ left:-8px; bottom:-6px; }
+.r-skin.at-br .r-skin-deco{ right:-8px; bottom:-6px; }
+.r-skin.at-top .r-skin-deco{ left:10px; right:10px; top:-2px; } .r-skin.at-top .r-skin-deco svg{ width:100%; }
+.r-skin.at-bottom .r-skin-deco{ left:12px; right:12px; bottom:-3px; } .r-skin.at-bottom .r-skin-deco svg{ width:100%; }
+.r-skin-deco svg{ display:block; }
+.r-msg .r-skin{ animation:none; }
+
+/* Pickers */
+.r-sample-bubble{ padding:10px 16px; border-radius:18px; background:var(--primary); color:var(--on-primary); }
+.r-sample-bubble .r-text{ font-size:14px; line-height:18px; }
+.r-bubbles-row{ display:flex; gap:10px; align-items:stretch; }
+.r-bubble-pick{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; padding:18px 6px 10px; border-radius:18px; border:1.5px solid transparent; background:var(--bg); transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
+.r-bubble-pick.is-on{ border-color:var(--ink); }
+.r-bubble-pick:active{ transform:scale(.96); }
+.r-bubble-pick-name{ font-size:12px; font-weight:500; color:var(--text-2); }
+.r-bubble-more{ flex:none; width:56px; display:grid; place-items:center; border-radius:18px; background:var(--bg); color:var(--ink); }
+
+.r-bubbles-page{ padding-bottom:140px; }
+.r-bubbles-hero{ display:flex; justify-content:flex-end; padding:20px 16px 24px; margin:0 -20px 8px; background:var(--surface); border-bottom:1px solid var(--line); }
+.r-bubbles-hero .r-sample-bubble .r-text{ font-size:15px; line-height:22px; }
+.r-bubbles-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 10px; }
+.r-bubbles-grid .r-bubble-pick{ background:var(--surface); border:1.5px solid var(--line); min-height:118px; }
+.r-bubbles-grid .r-bubble-pick.is-on{ border-color:var(--ink); background:var(--bg); }
+.r-bubbles-note{ margin:4px 2px 14px; }
+
+/* Glass tabs over the room (Chat, Bugs, Ideas or Chat, Today, Board). */
+.r-roomtabs{ position:relative; z-index:3; background:color-mix(in srgb, var(--bg) 62%, transparent); border:1px solid color-mix(in srgb, var(--ink) 8%, transparent); backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); box-shadow:0 8px 24px rgba(15,15,26,.08), inset 0 1px 0 rgba(255,255,255,.6); }
+.r-roomtabs button.is-on{ background:color-mix(in srgb, var(--bg) 88%, transparent); box-shadow:0 2px 10px rgba(15,15,26,.10); }
+.r-roomtabs + .r-panel .r-dayhero, .r-logged, .r-daycard, .r-strip{ backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.r-logged, .r-daycard, .r-strip{ background:color-mix(in srgb, var(--surface) 80%, transparent); box-shadow:0 6px 20px rgba(15,15,26,.05); }

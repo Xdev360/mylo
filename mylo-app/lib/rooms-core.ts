@@ -72,6 +72,8 @@ export type Message = {
   voice?: { clip: string; seconds: number; bars: number[] };
   photo?: { src: string; once: boolean; caption?: string; openedBy: string[] };
   replyTo?: string;
+  /* The sender's bubble style (components/rooms/bubbles.tsx). */
+  bubble?: string;
   /* What the reply quoted, as it was sent, for when that message is not loaded. */
   quote?: { id: string; authorId: string; text: string };
   editedAt?: string;
