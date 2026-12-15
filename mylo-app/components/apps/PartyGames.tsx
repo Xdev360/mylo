@@ -22,14 +22,14 @@ export default function PartyScreen(p: P) {
 
 function Seats({ s, room, highlight }: { s: Party; room: Room; highlight?: string | null }) {
   return (
-    <div className="pg-seats">
+    <div className="gp-seats">
       {Array.from({ length: s.max }, (_, i) => {
         const id = s.seats[i];
         const outNow = s.alive && id && !s.alive.includes(id);
         return (
-          <span key={i} className={`pg-seat${id ? ' is-taken' : ''}${highlight && id === highlight ? ' is-hl' : ''}${outNow ? ' is-out' : ''}`} style={{ '--i': i } as React.CSSProperties}>
-            {id ? <Avatar name={first(room, id)} size={52} id={id} /> : <span className="pg-free">+</span>}
-            <span className="pg-seat-name">{id ? first(room, id) : 'Free'}</span>
+          <span key={i} className={`gp-seat${id ? ' is-taken' : ''}${highlight && id === highlight ? ' is-hl' : ''}${outNow ? ' is-out' : ''}`} style={{ '--i': i } as React.CSSProperties}>
+            {id ? <Avatar name={first(room, id)} size={52} id={id} /> : <span className="gp-free">+</span>}
+            <span className="gp-seat-name">{id ? first(room, id) : 'Free'}</span>
           </span>
         );
       })}
@@ -43,12 +43,12 @@ function Lobby({ g, s, room, roomId, back }: P) {
   const seated = s.seats.includes(me());
   const go = (next: Party | null, text: string) => { if (next) sendParty(roomId, g, next, text).catch(e => say(errText(e))); };
   return (
-    <main className="screen on-desk ax-no-tabs no-tabs pg">
+    <main className="screen on-desk ax-no-tabs no-tabs gp">
       <Head title={g.game === 'chance' ? 'Chance · group' : 'Colour Rush · group'} fallback={back} />
-      <h1 className="pg-title">{g.game === 'chance' ? 'Rock, paper, scissors' : 'Colour Rush'}</h1>
-      <p className="t-body-s c-2 pg-sub">{g.game === 'chance' ? 'Everyone picks at once. Lose and you are out, until one is left.' : 'Match colour or number. Press Rush! at two cards. First to win two rounds takes it.'}</p>
+      <h1 className="gp-title">{g.game === 'chance' ? 'Rock, paper, scissors' : 'Colour Rush'}</h1>
+      <p className="t-body-s c-2 gp-sub">{g.game === 'chance' ? 'Everyone picks at once. Lose and you are out, until one is left.' : 'Match colour or number. Press Rush! at two cards. First to win two rounds takes it.'}</p>
       <Seats s={s} room={room} />
-      <p className="t-caption c-3 pg-count">{s.seats.length} of {s.max} in · {s.max - s.seats.length} {s.max - s.seats.length === 1 ? 'seat' : 'seats'} free</p>
+      <p className="t-caption c-3 gp-count">{s.seats.length} of {s.max} in · {s.max - s.seats.length} {s.max - s.seats.length === 1 ? 'seat' : 'seats'} free</p>
       <span className="spacer" />
       {!seated && s.seats.length < s.max && <button type="button" className="ax-btn" onClick={() => go(join(s), `${g.game === 'chance' ? 'Chance' : 'Colour Rush'} · ${first(room, me())} joined`)}>Take a seat</button>}
       {host && <button type="button" className="ax-btn" disabled={s.seats.length < 2} onClick={() => go(g.game === 'chance' ? beginChance(s) : dealRush(s), `${g.game === 'chance' ? 'Chance' : 'Colour Rush'} · game on`)}>{s.seats.length < 2 ? 'Waiting for one more' : `Start with ${s.seats.length}`}</button>}
@@ -95,17 +95,17 @@ function ChanceParty({ g, s, room, roomId, pending, back }: P) {
     : !playing ? (s.seats.includes(me()) ? 'You are out. Watch the rest.' : 'You are watching')
     : locked ? `Locked in. ${cur.locked.length} of ${alive.length} picked` : 'Make your pick';
   return (
-    <main className="screen on-desk ax-no-tabs no-tabs pg">
+    <main className="screen on-desk ax-no-tabs no-tabs gp">
       <Head title={`Chance · round ${rounds.length}`} fallback={back} />
       <Seats s={s} room={room} highlight={s.winner} />
       {last?.picks && (
-        <div className="pg-reveal" aria-live="polite">
+        <div className="gp-reveal" aria-live="polite">
           {Object.entries(last.picks).map(([id, p], i) => (
-            <span key={id} className={`pg-reveal-one${last.out?.includes(id) ? ' is-out' : ''}`} style={{ '--i': i } as React.CSSProperties}>
+            <span key={id} className={`gp-reveal-one${last.out?.includes(id) ? ' is-out' : ''}`} style={{ '--i': i } as React.CSSProperties}>
               <Icon name={`apps/i-${p}`} size={40} /><span className="t-caption ax-600">{first(room, id)}</span>
             </span>
           ))}
-          <p className="t-caption c-2 pg-reveal-note">{last.out?.length ? `${last.out.map(id => first(room, id)).join(', ')} out` : 'No one out, go again'}</p>
+          <p className="t-caption c-2 gp-reveal-note">{last.out?.length ? `${last.out.map(id => first(room, id)).join(', ')} out` : 'No one out, go again'}</p>
         </div>
       )}
       <h1 className="ax-moment-title is-24">{status}</h1>
@@ -130,7 +130,7 @@ function ChanceParty({ g, s, room, roomId, pending, back }: P) {
 
 const HEX: Record<Card['colour'], string> = { red: '#FF5A5F', blue: '#5AA9D6', yellow: '#FFB547', white: '#E5E5E8' };
 const CardFace = ({ c, small = false }: { c: Card; small?: boolean }) =>
-  <span className={`pg-card${small ? ' is-small' : ''}${c.colour === 'white' ? ' is-light' : ''}`} style={{ background: HEX[c.colour] }}>{c.n}</span>;
+  <span className={`gp-card${small ? ' is-small' : ''}${c.colour === 'white' ? ' is-light' : ''}`} style={{ background: HEX[c.colour] }}>{c.n}</span>;
 
 function RushParty({ g, s, room, roomId, pending, back }: P) {
   const [toast, say] = useToast();
@@ -145,28 +145,28 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
     go(r.next, r.next.winner ? `Colour Rush · ${first(room, r.next.winner)} wins` : r.next.roundWinner ? `Colour Rush · round ${s.round} to ${first(room, r.next.roundWinner)}` : 'Colour Rush · played', overOf(r.next));
   };
   return (
-    <main className="screen on-desk ax-no-tabs no-tabs pg">
+    <main className="screen on-desk ax-no-tabs no-tabs gp">
       <Head title={`Colour Rush · round ${s.round ?? 1}`} fallback={back} />
-      <div className="pg-table">
+      <div className="gp-table">
         {s.seats.map((id, i) => (
-          <span key={id} className={`pg-player${s.turn === id && !s.roundWinner ? ' is-turn' : ''}`} style={{ '--i': i } as React.CSSProperties}>
+          <span key={id} className={`gp-player${s.turn === id && !s.roundWinner ? ' is-turn' : ''}`} style={{ '--i': i } as React.CSSProperties}>
             <Avatar name={first(room, id)} size={40} id={id} />
             <span className="t-caption ax-600">{first(room, id)}</span>
             <span className="t-caption c-3">{(s.hands?.[id] ?? []).length} cards · {s.wins?.[id] ?? 0} won</span>
           </span>
         ))}
       </div>
-      <div className="pg-pile">{top && <CardFace c={top} />}<span className="t-caption c-2">{s.deck?.length ?? 0} in the deck</span></div>
+      <div className="gp-pile">{top && <CardFace c={top} />}<span className="t-caption c-2">{s.deck?.length ?? 0} in the deck</span></div>
       <h1 className="ax-moment-title is-24">
         {s.winner ? `${first(room, s.winner)} ${s.winner === me() ? 'win' : 'wins'}!` : s.roundWinner ? `Round to ${first(room, s.roundWinner)}` : myTurn ? 'Your turn' : `${first(room, s.turn ?? '')}'s turn`}
       </h1>
       {s.seats.includes(me()) && !s.winner && (
         <>
-          <div className="pg-hand">{mine.map(c => (
-            <button key={c.id} type="button" className={`pg-hand-card${myTurn && top && fits(c, top) ? ' is-ok' : ''}`} disabled={!myTurn || !top || !fits(c, top)} onClick={() => play(c)}><CardFace c={c} /></button>
+          <div className="gp-hand">{mine.map(c => (
+            <button key={c.id} type="button" className={`gp-hand-card${myTurn && top && fits(c, top) ? ' is-ok' : ''}`} disabled={!myTurn || !top || !fits(c, top)} onClick={() => play(c)}><CardFace c={c} /></button>
           ))}</div>
           {myTurn && (
-            <div className="pg-acts">
+            <div className="gp-acts">
               <button type="button" className="ax-btn ax-btn-soft" onClick={() => go(rushDraw(s), s.drew ? 'Colour Rush · passed' : 'Colour Rush · drew')}>{s.drew ? 'Pass' : 'Draw one'}</button>
               {mine.length === 2 && !s.rushed && <button type="button" className="ax-btn" onClick={() => go(rushCall(s), 'Colour Rush · Rush!')}>Rush!</button>}
             </div>
