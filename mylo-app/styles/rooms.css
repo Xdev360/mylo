@@ -899,3 +899,6 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-photo-close img, .r-photo-close svg{ filter:invert(1); }
 @keyframes r-photo-in{ from{ opacity:0; } to{ opacity:1; } }
 @media (prefers-reduced-motion: reduce){ .r-photo-scrim{ animation:none; } }
+/* Mylo AI wears the app icon in chat lists. */
+.r-mylo-face.is-icon{ background:none; }
+.r-mylo-face.is-icon img{ width:100%; height:100%; object-fit:cover; filter:none; }

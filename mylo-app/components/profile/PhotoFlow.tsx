@@ -50,7 +50,7 @@ export default function PhotoFlow({ open, onClose, hasPhoto, onPhoto, onMylo, on
         <div className="pf-rows">
           <SheetRow icon="profile/camera" label="Take a photo" onClick={() => camera.current?.click()} />
           <SheetRow icon="profile/photo" label="Choose from library" onClick={() => library.current?.click()} />
-          <SheetRow icon="profile/mylo-look" label="Use my Mylo look" onClick={() => { onClose(); void onMylo(); }} />
+          <SheetRow icon="profile/mylo-look" label="Use my Mylo look" sub="Then change his look" onClick={() => { onClose(); void onMylo(); }} />
           {hasPhoto && <SheetRow icon="profile/trash" label="Remove photo" danger chevron={false} onClick={() => { onClose(); void onRemove(); }} />}
         </div>
         {err && <p className="t-body-s pf-danger pf-photo-err" role="alert">{err}</p>}

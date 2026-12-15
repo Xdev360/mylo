@@ -72,14 +72,14 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
       {/* No room needed to chat: Mylo and private chats with friends come first. */}
       <div className="card list r-chatlist">
         <Link href="/ai" className="r-chatrow">
-          <span className="r-mylo-face"><img src="/figma/rooms/mylo-chat.svg" alt="" /></span>
+          <span className="r-mylo-face is-icon"><img src="/icon-192.png?v=20261214" alt="" /></span>
           <span className="r-chatrow-text">
             <span className="r-chatrow-name">Mylo <span className="r-ai-tag">AI</span></span>
             <span className="r-chatrow-last">Want me to plan your evening?</span>
           </span>
           <span className="r-chatrow-side"><span className="t-caption c-3">AI</span></span>
         </Link>
-        {people.filter(p => p.room.privateWith).map(({ room: pr, last: pl }) => (
+        {people.filter(p => p.room.privateWith).sort((x, y) => (Date.parse(y.last?.at ?? '') || 0) - (Date.parse(x.last?.at ?? '') || 0)).map(({ room: pr, last: pl }) => (
           <Link key={pr.id} href={`/chats/${pr.id}`} className="r-chatrow">
             <Avatar name={pr.name} size={48} id={pr.privateWith} />
             <span className="r-chatrow-text">
@@ -129,48 +129,55 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
       {tab === 'Chat' && (
         <div className="card list r-chatlist">
           <Link href="/ai" className="r-chatrow">
-            <span className="r-mylo-face"><img src="/figma/rooms/mylo-chat.svg" alt="" /></span>
+            <span className="r-mylo-face is-icon"><img src="/icon-192.png?v=20261214" alt="" /></span>
             <span className="r-chatrow-text">
               <span className="r-chatrow-name">Mylo <span className="r-ai-tag">AI</span></span>
               <span className="r-chatrow-last">Want me to plan your evening?</span>
             </span>
             <span className="r-chatrow-side"><span className="t-caption c-3">AI</span></span>
           </Link>
-          <Link href={`/chats/${room.id}`} className="r-chatrow" onClick={e => morphOpen(e.currentTarget)}>
-            <RoomTile room={room} className="r-chatrow-cover" />
-            <span className="r-chatrow-text">
-              <span className="r-chatrow-name">{room.members.length === 2 ? others[0]?.name || room.name : room.name}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
-              <span className="r-chatrow-last">{last ? preview(last) : 'No messages yet'}</span>
-            </span>
-            <span className="r-chatrow-side"><span className="t-caption c-3">{listTime(last?.at ?? room.createdAt)}</span></span>
-          </Link>
-          {/* A private chat with each member: its own chat, never mixed into the group. */}
-          {room.members.length > 2 && others.map(m => {
-            const pv = people.find(p => p.room.privateWith === m.id);
-            const body = <>
-              <Avatar name={m.name} size={48} id={m.id} />
-              <span className="r-chatrow-text">
-                <span className="r-chatrow-name">{m.name}</span>
-                <span className="r-chatrow-last">{pv?.last ? preview(pv.last) : 'Private chat · say hi'}</span>
-              </span>
-              <span className="r-chatrow-side"><span className="t-caption c-3">{pv?.last ? listTime(pv.last.at) : ''}</span></span>
-            </>;
-            return pv
-              ? <Link key={m.id} href={`/chats/${pv.room.id}`} className="r-chatrow">{body}</Link>
-              : <button key={m.id} type="button" className="r-chatrow" disabled={opening === m.id} aria-busy={opening === m.id || undefined}
-                        onClick={async () => { setOpening(m.id); try { const id = await rooms.openPrivate(room.id, m.id); router.push(`/chats/${id}`); } catch { setOpening(null); } }}>{body}</button>;
-          })}
-          {/* Private chats with friends who are not in this room. */}
-          {people.filter(p => p.room.privateWith && !room.members.some(m => m.id === p.room.privateWith)).map(({ room: pr, last: pl }) => (
-            <Link key={pr.id} href={`/chats/${pr.id}`} className="r-chatrow">
-              <Avatar name={pr.name} size={48} id={pr.privateWith} />
-              <span className="r-chatrow-text">
-                <span className="r-chatrow-name">{pr.name}</span>
-                <span className="r-chatrow-last">{pl ? preview(pl) : 'Private chat · say hi'}</span>
-              </span>
-              <span className="r-chatrow-side"><span className="t-caption c-3">{pl ? listTime(pl.at) : ''}</span></span>
-            </Link>
-          ))}
+          {/* Everything after Mylo goes newest first: the room's chat and every
+              private chat, so whoever just wrote rises to the top. */}
+          {(() => {
+            const at = (m?: Message, fallback?: string) => Date.parse(m?.at ?? fallback ?? '') || 0;
+            const rows: { key: string; at: number; node: React.ReactNode }[] = [];
+            rows.push({ key: room.id, at: at(last, room.createdAt), node: (
+              <Link key={room.id} href={`/chats/${room.id}`} className="r-chatrow" onClick={e => morphOpen(e.currentTarget)}>
+                <RoomTile room={room} className="r-chatrow-cover" />
+                <span className="r-chatrow-text">
+                  <span className="r-chatrow-name">{room.members.length === 2 ? others[0]?.name || room.name : room.name}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
+                  <span className="r-chatrow-last">{last ? preview(last) : 'No messages yet'}</span>
+                </span>
+                <span className="r-chatrow-side"><span className="t-caption c-3">{listTime(last?.at ?? room.createdAt)}</span></span>
+              </Link>) });
+            if (room.members.length > 2) for (const m of others) {
+              const pv = people.find(p => p.room.privateWith === m.id);
+              const body = <>
+                <Avatar name={m.name} size={48} id={m.id} />
+                <span className="r-chatrow-text">
+                  <span className="r-chatrow-name">{m.name}</span>
+                  <span className="r-chatrow-last">{pv?.last ? preview(pv.last) : 'Private chat · say hi'}</span>
+                </span>
+                <span className="r-chatrow-side"><span className="t-caption c-3">{pv?.last ? listTime(pv.last.at) : ''}</span></span>
+              </>;
+              rows.push({ key: m.id, at: at(pv?.last), node: pv
+                ? <Link key={m.id} href={`/chats/${pv.room.id}`} className="r-chatrow">{body}</Link>
+                : <button key={m.id} type="button" className="r-chatrow" disabled={opening === m.id} aria-busy={opening === m.id || undefined}
+                          onClick={async () => { setOpening(m.id); try { const id = await rooms.openPrivate(room.id, m.id); router.push(`/chats/${id}`); } catch { setOpening(null); } }}>{body}</button> });
+            }
+            for (const { room: pr, last: pl } of people.filter(p => p.room.privateWith && !room.members.some(m => m.id === p.room.privateWith))) {
+              rows.push({ key: pr.id, at: at(pl), node: (
+                <Link key={pr.id} href={`/chats/${pr.id}`} className="r-chatrow">
+                  <Avatar name={pr.name} size={48} id={pr.privateWith} />
+                  <span className="r-chatrow-text">
+                    <span className="r-chatrow-name">{pr.name}</span>
+                    <span className="r-chatrow-last">{pl ? preview(pl) : 'Private chat · say hi'}</span>
+                  </span>
+                  <span className="r-chatrow-side"><span className="t-caption c-3">{pl ? listTime(pl.at) : ''}</span></span>
+                </Link>) });
+            }
+            return rows.sort((x, y) => y.at - x.at).map(r => r.node);
+          })()}
         </div>
       )}
 

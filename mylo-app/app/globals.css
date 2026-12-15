@@ -770,7 +770,7 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 .lv-count{ font-size:24px; font-weight:600; line-height:30px; color:var(--ink); margin-top:4px; }
 .lv-sub{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:36px; }
 .lv-progress{ height:8px; border-radius:4px; background:var(--surface); overflow:hidden; margin-top:14px; }
-.lv-progress span{ display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, #7C5CFF, #E64980); transition:width .5s cubic-bezier(.34,1.2,.64,1); }
+.lv-progress span{ display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, #5BE584, #1FA463); transition:width .5s cubic-bezier(.34,1.2,.64,1); }
 .sc{ position:relative; flex:none; width:148px; height:148px; }
 .hero-card.is-desk.is-living .sc{ width:168px; height:168px; }
 .sc-layer{ position:absolute; inset:0; width:100%; height:100%; display:block; }
@@ -800,3 +800,9 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 @keyframes sc-screen{ 0%,100%{ opacity:1; } 50%{ opacity:.8; } }
 @keyframes sc-steam{ 0%{ opacity:0; transform:translateY(2px); } 40%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-4px); } }
 @media (prefers-reduced-motion: reduce){ .sc-sun, .sc-cloud, .sc-star, .sc-screen, .sc-steam{ animation:none; } }
+
+/* The Today card is its own surface. Light: white lifted by a shadow.
+   Dark: the same raised grey as the week strip, with a hairline, so it
+   never melts into the page. */
+:root[data-theme="dark"] .hero-card.is-living{ background:var(--surface); border:1px solid var(--line); box-shadow:0 10px 28px rgba(0,0,0,.35); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme]) .hero-card.is-living{ background:var(--surface); border:1px solid var(--line); box-shadow:0 10px 28px rgba(0,0,0,.35); } }

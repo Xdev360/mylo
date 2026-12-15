@@ -297,7 +297,7 @@ export default function ProfileView() {
 
       <PhotoFlow open={photoOpen} onClose={() => setPhotoOpen(false)} hasPhoto={hasPhoto}
                  onPhoto={onPhoto}
-                 onMylo={async () => { try { await save({ photo: 'mylo', myloLook: true }); toast.show('Photo updated'); } catch { toast.show('Could not save that photo'); } }}
+                 onMylo={async () => { try { await save({ photo: 'mylo', myloLook: true }); window.location.assign('/mylo'); } catch { toast.show('Could not save that photo'); } }}
                  onRemove={async () => { try { await save({ myloLook: false }); await savePhoto(null); toast.show('Photo removed'); } catch { toast.show('Could not remove that photo'); } }} />
       {toast.node}
     </>
