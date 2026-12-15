@@ -35,7 +35,7 @@ export default function WeekView() {
 
   const noteOf = (s: Slip) => notes[slipId(week.start, s.key)];
   const save = (s: Slip) => (n: SlipNote) => setNotes(all => ({ ...all, [slipId(week.start, s.key)]: n }));
-  const close = () => (canGoBack() ? goBack(router) : router.push('/ai'));
+  const close = () => (canGoBack() ? goBack(router) : router.replace('/ai'));
 
   return (
     <main className="screen on-desk ai-week">

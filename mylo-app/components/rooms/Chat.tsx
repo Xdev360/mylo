@@ -266,7 +266,9 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const sendWithReply = (m: Parameters<typeof msgs.send>[1], blob?: Blob) => { atBottom.current = true; msgs.send(room.id, { ...m, replyTo: reply ?? undefined }, blob).catch(oops); setReply(null); };
   const back = () => {
     if (canGoBack()) { goBack(router); morphBack(room.id, main.current); }
-    else router.push('/chats');
+    // No app history (opened from a notification): swap this screen for Chats,
+    // so the phone's own back never bounces between the two.
+    else router.replace('/chats');
   };
 
   const group = !room.privateWith && room.members.length > 2;

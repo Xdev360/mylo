@@ -12,7 +12,7 @@ export default function ScreenHeader({ title, fallback = '/today', actions }: { 
   return (
     <header className="screen-header">
       <button type="button" className="back-btn" aria-label="Back"
-              onClick={() => { if (canGoBack()) goBack(router); else router.push(fallback); }}>
+              onClick={() => { if (canGoBack()) goBack(router); else router.replace(fallback); }}>
         <Icon name="chevron-right" size={20} className="flip" />
       </button>
       {title && <h1 className="screen-header-title">{title}</h1>}

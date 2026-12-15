@@ -177,7 +177,7 @@ export default function AiChat() {
   }
   function newChat() { setCurrentId(null); setView('chat'); setMenu(false); setText(''); }
   function openChat(id: string) { setCurrentId(id); setView('chat'); setMenu(false); }
-  function back() { if (canGoBack()) goBack(router); else router.push('/today'); }
+  function back() { if (canGoBack()) goBack(router); else router.replace('/today'); }
   function spend() { setUsage(u => { const d = todayIso(); return { day: d, n: (u.day === d ? u.n : 0) + 1 }; }); }
 
   /* Hold to talk, slide left to cancel, slide up to lock; a tap records

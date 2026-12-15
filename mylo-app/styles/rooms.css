@@ -160,7 +160,7 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-msg.is-mine .r-bubble{ border-radius:20px 20px 6px 20px; background:var(--mine); color:var(--mine-ink); }
 .r-name{ font-size:12px; font-weight:600; line-height:14px; }
 .r-name.is-desk{ color:var(--text-2); }
-.r-text{ font-size:15px; line-height:18px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; }
+.r-text{ font-size:15px; line-height:22px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; }
 .r-meta{ display:inline-flex; align-items:center; gap:4px; font-size:12px; line-height:16px; color:var(--text-3); white-space:pre; }
 .r-msg.is-mine .r-meta{ color:color-mix(in srgb, var(--mine-ink) 60%, transparent); }
 .r-quote{ display:flex; flex-direction:column; gap:1px; padding:6px 10px; margin:0 -4px 2px; border-radius:10px; border-left:3px solid var(--q); background:color-mix(in srgb, currentColor 8%, transparent); text-align:left; max-width:100%; }

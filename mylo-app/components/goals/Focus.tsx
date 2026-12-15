@@ -98,7 +98,7 @@ function Timer() {
   return (
     <main className="screen on-desk g-focus g-no-tabs">
       <header className="g-focus-top">
-        <button type="button" className="icon-btn" aria-label="Close" onClick={() => (canGoBack() ? goBack(router) : router.push('/goals'))}><Icon name="goals/chevron-down" size={19} /></button>
+        <button type="button" className="icon-btn" aria-label="Close" onClick={() => (canGoBack() ? goBack(router) : router.replace('/goals'))}><Icon name="goals/chevron-down" size={19} /></button>
         <h1 className="g-h17">Focus</h1>
         <button type="button" className="icon-btn" aria-label={muted ? 'Sound on' : 'Sound off'} aria-pressed={!muted} onClick={() => setMuted(m => !m)}><Icon name="goals/music" size={19} /></button>
       </header>

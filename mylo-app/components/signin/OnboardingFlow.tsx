@@ -214,7 +214,7 @@ export default function OnboardingFlow() {
     if (target === 'badge' && !ob.goalId && !ob.goal) target = 'goal';
     if (!target) {
       // Out of the flow, the way the person came in.
-      if (canGoBack()) goBack(router); else { stampNav('pop'); router.push('/welcome'); }
+      if (canGoBack()) goBack(router); else { stampNav('pop'); router.replace('/welcome'); }
       return;
     }
     stampStep();

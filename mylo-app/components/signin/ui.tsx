@@ -25,7 +25,7 @@ export function Art({ name, w, h, className = '', style }: { name: string; w: nu
 
 export function BackButton({ fallback = '/welcome', close = false, onClick }: { fallback?: string; close?: boolean; onClick?: () => void }) {
   const router = useRouter();
-  const go = onClick ?? (() => (canGoBack() ? goBack(router) : router.push(fallback)));
+  const go = onClick ?? (() => (canGoBack() ? goBack(router) : router.replace(fallback)));
   return (
     <button type="button" className="si-back" aria-label={close ? 'Close' : 'Back'} onClick={go}>
       {close ? <Icon name="close" size={20} /> : <Icon name="chevron-right" size={20} className="flip" />}

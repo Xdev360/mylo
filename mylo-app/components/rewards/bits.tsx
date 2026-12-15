@@ -14,7 +14,7 @@ export function BackBtn({ fallback = '/rewards', light = false }: { fallback?: s
   const router = useRouter();
   return (
     <button type="button" className={`back-btn${light ? ' rw-on-dark' : ''}`} aria-label="Back"
-            onClick={() => (canGoBack() ? goBack(router) : router.push(fallback))}>
+            onClick={() => (canGoBack() ? goBack(router) : router.replace(fallback))}>
       <Icon name="chevron-right" size={20} className="flip" />
     </button>
   );

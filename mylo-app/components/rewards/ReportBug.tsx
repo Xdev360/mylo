@@ -21,7 +21,7 @@ export default function ReportBug({ username }: { username?: string }) {
   const [area, setArea] = useState<string | null>(null);
   const [detail, setDetail] = useState('');
   const [status, setStatus] = useState<Status>('idle');
-  const close = () => (canGoBack() ? goBack(router) : router.push('/settings'));
+  const close = () => (canGoBack() ? goBack(router) : router.replace('/settings'));
   const text = detail.trim();
   const ok = !!area && text.length >= 15 && text.length <= 2000 && status !== 'sending';
 

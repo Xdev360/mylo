@@ -25,7 +25,7 @@ export function WorldPage({ className = '', children, label, tabs = false }: { c
 
 export function useBack(fallback: string) {
   const router = useRouter();
-  return () => (canGoBack() ? goBack(router) : router.push(fallback));
+  return () => (canGoBack() ? goBack(router) : router.replace(fallback));
 }
 
 export function NavButton({ kind = 'back', onClick, href, label, className = '' }: { kind?: 'back' | 'close'; onClick?: () => void; href?: string; label?: string; className?: string }) {

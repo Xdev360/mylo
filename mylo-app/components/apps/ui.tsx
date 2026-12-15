@@ -89,7 +89,7 @@ export function CloseBtn({ onClick, href, label = 'Close' }: { onClick?: () => v
   const router = useRouter();
   return (
     <button type="button" className="back-btn" aria-label={label}
-            onClick={onClick ?? (() => (canGoBack() ? goBack(router) : router.push(href ?? '/apps')))}>
+            onClick={onClick ?? (() => (canGoBack() ? goBack(router) : router.replace(href ?? '/apps')))}>
       <Icon name="close" size={18} />
     </button>
   );
@@ -99,7 +99,7 @@ export function BackBtn({ fallback = '/apps' }: { fallback?: string }) {
   const router = useRouter();
   return (
     <button type="button" className="back-btn" aria-label="Back"
-            onClick={() => (canGoBack() ? goBack(router) : router.push(fallback))}>
+            onClick={() => (canGoBack() ? goBack(router) : router.replace(fallback))}>
       <Icon name="chevron-right" size={20} className="flip" />
     </button>
   );

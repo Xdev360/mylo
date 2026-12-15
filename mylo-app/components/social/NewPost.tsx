@@ -60,7 +60,7 @@ export default function NewPost() {
   const pickInput = useRef<HTMLInputElement>(null);
   const camInput = useRef<HTMLInputElement>(null);
 
-  const close = () => (canGoBack() ? goBack(router) : router.push('/feed'));
+  const close = () => (canGoBack() ? goBack(router) : router.replace('/feed'));
   const publish = (p: Omit<Post, 'id' | 'by' | 'at' | 'audience' | 'reactions' | 'comments' | 'reposts'>) => {
     const id = uid();
     const ok = setPosts(all => [{ id, by: me, at: Date.now(), audience: 'Friends', reactions: {}, comments: [], reposts: [], ...p }, ...all]);

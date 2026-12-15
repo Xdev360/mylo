@@ -19,7 +19,7 @@ export default function NewStory() {
   const [error, setError] = useState('');
   const pick = useRef<HTMLInputElement>(null);
   const toneNow = QUOTE_TONES.find(t => t.key === tone)!;
-  const close = () => (canGoBack() ? goBack(router) : router.push('/feed'));
+  const close = () => (canGoBack() ? goBack(router) : router.replace('/feed'));
   const ready = mode === 'text' ? !!text.trim() : !!photo;
 
   const share = async () => {

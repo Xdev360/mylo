@@ -115,7 +115,7 @@ export default function AddFriend() {
   return (
     <main className="screen on-desk sx-full sx-add">
       <header className="screen-header">
-        <button type="button" className="back-btn" aria-label="Close" onClick={() => (canGoBack() ? goBack(router) : router.push('/friends'))}><SIcon name="close" size={20} /></button>
+        <button type="button" className="back-btn" aria-label="Close" onClick={() => (canGoBack() ? goBack(router) : router.replace('/friends'))}><SIcon name="close" size={20} /></button>
         <h1 className="screen-header-title">Add a friend</h1>
         <div className="screen-header-actions" />
       </header>

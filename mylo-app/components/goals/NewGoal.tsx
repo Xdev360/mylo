@@ -81,7 +81,7 @@ function Form() {
     router.replace(`/goals/${id}`);
   }
 
-  const close = () => (canGoBack() ? goBack(router) : router.push('/goals'));
+  const close = () => (canGoBack() ? goBack(router) : router.replace('/goals'));
 
   return (
     <main className="screen on-desk g-form">

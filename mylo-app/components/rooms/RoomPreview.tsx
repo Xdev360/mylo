@@ -21,7 +21,7 @@ export default function RoomPreview({ id }: { id: string }) {
   if (!ready || !room) return <Gate signedOut={signedOut} error={error} retry={retry} />;
   const mine = isMember(room);
   const admin = adminName(room);
-  const back = () => (canGoBack() ? goBack(router) : router.push('/rooms/find'));
+  const back = () => (canGoBack() ? goBack(router) : router.replace('/rooms/find'));
   // Found by its code: ask with the code. Found in Find a room: ask by id.
   async function ask() {
     if (!room || busy) return;
