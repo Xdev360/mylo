@@ -1054,3 +1054,9 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-msg.is-mine .r-face-link.is-me{ order:2; }
 .r-face-link{ animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; }
 @media (prefers-reduced-motion: reduce){ .r-face-link{ animation:none; } }
+.r-game-foot{ position:relative; }
+.r-game-faces{ display:flex; margin-bottom:4px; }
+.r-game-faces > *{ border:2px solid var(--surface); border-radius:50%; }
+.r-game-faces > * + *{ margin-left:-8px; }
+.r-game-free, .ax-seat-free{ display:grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1.5px dashed var(--text-3) !important; color:var(--text-2); font-size:16px; font-weight:500; background:var(--bg); }
+.ax-seat-free{ flex:none; font-size:22px; }

@@ -5,6 +5,7 @@ import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import ChessBoard from '@/components/apps/ChessBoard';
 import { replay } from '@/components/apps/ChessGame';
+import { Avatar } from './ui';
 import { chanceScore, gameHref, isNetGame, nameIn, seatOf } from '@/lib/games-net';
 import { ME, gameTitle, type Message, type Room } from '@/lib/rooms';
 
@@ -38,7 +39,7 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
     const st = (g.state ?? {}) as { turn?: string; scores?: Record<string, number>; wins?: Record<string, number>; round?: number; winner?: string };
     const moverId = st.turn === 'g' ? g.guestId : g.hostId;
     const tally = g.game === 'scrabble' ? st.scores : st.wins;
-    const score = `${host} ${tally?.h ?? 0}, ${guest ?? 'open seat'} ${tally?.g ?? 0}`;
+    const score = `${host} ${tally?.h ?? 0}, ${guest ?? 'free seat'} ${tally?.g ?? 0}`;
     if (st.turn === 'g' && !g.guestId) { status = seat === 'host' ? `Waiting for someone to join · ${score}` : 'A seat is free, join in'; cta = seat === 'host' ? 'Open' : 'Join'; }
     else if (moverId === ME && !st.winner) { status = `Your turn · ${score}`; cta = 'Play'; }
     else if (st.winner) { status = `Round ${st.round ?? 1} done · ${score}`; cta = seat ? 'Open' : 'Watch'; }
@@ -50,7 +51,7 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
     status = `Round ${g.rounds?.length ?? 1} · ${host} ${s.h}, ${guest ?? '?'} ${s.g}`;
     cta = seat === null ? 'Watch' : mine ? 'Open' : seat === 'open' ? 'Join' : 'Pick';
   }
-  const players = guest ? `${host} vs ${guest}` : `${host} · open seat`;
+  const players = guest ? `${host} vs ${guest}` : `${host} · seat free, tap to join`;
   /* A finished game says how it went for whoever is looking: a gold crown and
      "You won" for the winner, a cross and "You lost" for the other player. */
   const played = seat === 'host' || seat === 'guest';
@@ -72,6 +73,11 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
         )}
       </div>
       <div className={`r-game-foot${you ? ' is-you' : ''}${result ? ` is-${result}` : ''}`}>
+        {/* Who's playing: both faces, or a free seat anyone in the room can take. */}
+        <span className="r-game-faces">
+          <Avatar name={nameIn(room, g.hostId)} size={26} id={g.hostId} />
+          {g.guestId ? <Avatar name={nameIn(room, g.guestId)} size={26} id={g.guestId} /> : <span className="r-game-free" aria-label="Free seat">+</span>}
+        </span>
         <span className="r-game-foot-h">{footer.split(' · ')[0]}</span>
         <span className="r-game-foot-s">{g.legacy ? 'Played in the old app' : result ? `${players} · ${g.over!.how}` : players}</span>
       </div>

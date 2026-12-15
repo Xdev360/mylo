@@ -12,7 +12,14 @@ import { ME, errText, gameTitle, useRoom, type ChancePick, type GamePlay, type R
 import * as C from './chess';
 import ChessBoard from './ChessBoard';
 import { replay, type Line } from './ChessGame';
-import { Avatar, Head, useToast } from './ui';
+import { Head, useToast } from './ui';
+import { Avatar as RoomAvatar } from '../rooms/ui';
+
+/* A player's real picture (photo or Mylo); an empty seat is a dashed circle you can take. */
+function Avatar({ name, size, id }: { name: string; size: number; me?: boolean; id?: string | null }) {
+  if (!id) return <span className="ax-seat-free" style={{ width: size, height: size }} aria-label="Free seat">+</span>;
+  return <RoomAvatar name={name} size={size} id={id} />;
+}
 
 /* Chess and Chance between two people in a room. The game lives in the
    room's messages (lib/games-net.ts): this screen reads the newest one for
@@ -87,7 +94,7 @@ function ChessNet({ g, room, roomId, pending, back }: P) {
   const seat = seatOf(g);
   const mine: C.Side | null = seat === 'host' ? 'w' : seat === 'guest' || seat === 'open' ? 'b' : null;
   const myTurn = !g.over && !pending && mine === pos.turn;
-  const white = nameIn(room, g.hostId), black = g.guestId ? nameIn(room, g.guestId) : 'Open seat';
+  const white = nameIn(room, g.hostId), black = g.guestId ? nameIn(room, g.guestId) : 'Free seat';
   const top = mine === 'b' ? { n: white, s: 'w' as C.Side } : { n: black, s: 'b' as C.Side };
   const bottom = mine === 'b' ? { n: seat === 'open' ? 'You (join as black)' : black, s: 'b' as C.Side } : { n: white, s: 'w' as C.Side };
 
@@ -130,7 +137,7 @@ function ChessNet({ g, room, roomId, pending, back }: P) {
     <main className="screen on-desk ax-no-tabs no-tabs ax-game">
       <Head title={`Chess · ${white} vs ${black}`} fallback={back} />
       <div className="ax-player">
-        <Avatar name={top.n} size={36} />
+        <Avatar name={top.n} size={36} id={top.s === 'w' ? g.hostId : g.guestId} />
         <span className="ax-player-text"><span className="t-body ax-600">{top.n}</span><span className="t-caption c-2">{top.s === 'w' ? 'White' : 'Black'}</span></span>
         {!g.over && pos.turn === top.s && <span className="ax-clock is-on">To move</span>}
       </div>
@@ -148,7 +155,7 @@ function ChessNet({ g, room, roomId, pending, back }: P) {
         )}
       </div>
       <div className="ax-player">
-        <Avatar name={bottom.n} size={36} me={!!mine} />
+        <Avatar name={bottom.n} size={36} id={bottom.s === 'w' ? g.hostId : (g.guestId ?? (seat === 'open' ? ME : null))} />
         <span className="ax-player-text"><span className="t-body ax-600">{mine ? 'You' : bottom.n}</span><span className="t-caption c-2">{bottom.s === 'w' ? 'White' : 'Black'}</span></span>
         {!g.over && pos.turn === bottom.s && <span className="ax-clock is-on">To move</span>}
       </div>
@@ -172,7 +179,7 @@ function ChanceNet({ g, room, roomId, pending, back }: P) {
   useSaveResult(g, room);
   const seat = seatOf(g);
   const host = g.hostId === ME ? 'You' : nameIn(room, g.hostId);
-  const guest = g.guestId === ME ? 'You' : g.guestId ? nameIn(room, g.guestId) : 'Open seat';
+  const guest = g.guestId === ME ? 'You' : g.guestId ? nameIn(room, g.guestId) : 'Free seat';
   const s = chanceScore(g);
   const rounds = g.rounds ?? [{}];
   const cur = rounds[rounds.length - 1] ?? {};
@@ -201,11 +208,11 @@ function ChanceNet({ g, room, roomId, pending, back }: P) {
     <main className="screen on-desk ax-no-tabs no-tabs ax-chance">
       <Head title="Chance · best of 3" fallback={back} />
       <div className="ax-versus">
-        <Avatar name={host} size={48} me={g.hostId === ME} />
+        <Avatar name={host} size={48} id={g.hostId} />
         <span className="ax-versus-side"><span className="t-body ax-600">{host}</span><span className="ax-score">{s.h}</span></span>
         <span className="ax-14 c-3">vs</span>
         <span className="ax-versus-side is-right"><span className="t-body ax-600">{guest}</span><span className="ax-score">{s.g}</span></span>
-        <Avatar name={guest} size={48} me={g.guestId === ME} />
+        <Avatar name={guest} size={48} id={g.guestId} />
       </div>
       {prev && prev.h && prev.g && (
         <div className="ax-reveal is-small" aria-live="polite">
@@ -249,7 +256,7 @@ function useTable<T>(g: GamePlay, room: Room, roomId: string) {
   const seat = seatOf(g);
   const me: 'h' | 'g' = seat === 'host' || seat === null ? 'h' : 'g';
   const watching = seat === null;
-  const vs = seat === 'host' ? (g.guestId ? nameIn(room, g.guestId) : 'Open seat') : nameIn(room, g.hostId);
+  const vs = seat === 'host' ? (g.guestId ? nameIn(room, g.guestId) : 'Free seat') : nameIn(room, g.hostId);
   const local = useMemo(() => fromSeats<T>((g.state ?? {}) as Record<string, unknown>, me), [g.state, me]);
   const latestRef = useRef(local);
   useEffect(() => { latestRef.current = local; }, [local]);
