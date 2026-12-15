@@ -54,7 +54,7 @@ const PATHS: [string, Feature][] = [
   ['/chest', 'chest'], ['/eggs', 'pets'], ['/pets', 'pets'], ['/rewards/pets', 'pets'], ['/rewards/nest', 'pets'],
   ['/feed', 'vibes'], ['/vibes', 'vibes'], ['/apps/rewards', 'rewards'],
   ['/house', 'house'], ['/visits', 'house'], ['/photo', 'house'], ['/rewards/gift', 'house'],
-  ['/widgets', 'extras'], ['/themes', 'extras'], ['/rewards/app-icon', 'extras']
+  ['/widgets', 'extras'], ['/rewards/app-icon', 'extras']
 ];
 export const featureOf = (path: string): Feature | null => PATHS.find(([p]) => path === p || path.startsWith(p + '/'))?.[1] ?? null;
 

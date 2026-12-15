@@ -13,6 +13,7 @@ import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
 import QuickTodo from './QuickTodo';
 import Race from './today/Race';
 import ProofSheet, { useProofRoom } from './today/Proof';
+import { confetti } from './today/Confetti';
 import { DailyMoments } from './goals/Moments';
 import { Roll, TICK_XP, XpPill, useBurst } from './goals/Tick';
 import { useToggleThing } from './goals/DayItems';
@@ -168,7 +169,11 @@ export default function TodayView() {
   // A task shared with a room asks for a photo of it done before it ticks.
   const proofRoom = useProofRoom();
   const [proofFor, setProofFor] = useState<DayThing | null>(null);
-  const land = (i: DayThing) => { toggleThing(i); if (!i.done) fire(i.id); };
+  const land = (i: DayThing) => {
+    toggleThing(i); if (!i.done) fire(i.id);
+    // The last one of the day: confetti that falls like confetti.
+    if (!i.done && d.mine.length > 1 && d.mine.filter(x => !x.done).length === 1) setTimeout(() => confetti(), 250);
+  };
   const tick = (i: DayThing) => { if (!i.done && i.room && proofRoom) { setProofFor(i); return; } land(i); };
   const { likely, name, profile } = useSession();
   const d = useDay();

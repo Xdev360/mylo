@@ -159,7 +159,7 @@ export function shuffleLook(look: Look): Look {
 
 /* ── App theme (T3) ────────────────────────────────────────────────────── */
 
-export const STAMPED = ['light', 'dark', 'blush', 'gym', 'study', 'ocean'] as const;
+export const STAMPED = ['light', 'dark', 'blush', 'gym', 'study', 'ocean', 'web', 'doomsday'] as const;
 export type ThemeChoice = 'system' | typeof STAMPED[number];
 export function stampTheme(t: ThemeChoice) {
   const root = document.documentElement;

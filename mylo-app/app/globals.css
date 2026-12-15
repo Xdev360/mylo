@@ -879,3 +879,51 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 .proof-note{ text-align:center; }
 .proof-err{ color:var(--red); text-align:center; }
 @media (prefers-reduced-motion: reduce){ .proof-tile, .proof-shot{ animation:none; } }
+
+/* ── Web: graphite with silver threads, a teal accent ── */
+:root[data-theme="web"]{
+  --bg:#0E1014; --surface:#171A20; --surface-2:#20242C; --line:#2A2F38;
+  --ink:#EEF2F6; --text-2:#A6AFBB; --text-3:#6B7380;
+  --green:#4CC38A; --amber:#F5B13D; --red:#FF7B6B; --blue:#6E9BFF;
+  --tint-green:#13261C; --tint-blue:#16213A; --tint-amber:#2A2214; --tint-red:#2C1814;
+  --primary:#2EE6C5; --on-primary:#071513; --tab-on:#20242C; --progress:#2EE6C5;
+  --hero:#0A0C10; --hero-card:#0A0C10; --glass:rgba(23,26,32,.6); --glass-stroke:rgba(220,227,234,.12);
+  color-scheme:dark;
+}
+/* ── Doomsday: ash and embers ── */
+:root[data-theme="doomsday"]{
+  --bg:#140E0C; --surface:#1E1613; --surface-2:#2A1F1A; --line:#3A2A23;
+  --ink:#F6EDE8; --text-2:#BBA79D; --text-3:#7C6A61;
+  --green:#6CC58E; --amber:#FFB24A; --red:#FF6B4A; --blue:#7FA2FF;
+  --tint-green:#162418; --tint-blue:#1A1E30; --tint-amber:#2E1F10; --tint-red:#30170F;
+  --primary:#FF6B2C; --on-primary:#1A0B05; --tab-on:#2A1F1A; --progress:#FF8A3D;
+  --hero:#0E0907; --hero-card:#0E0907; --glass:rgba(30,22,19,.62); --glass-stroke:rgba(255,190,150,.12);
+  color-scheme:dark;
+}
+:root[data-theme="web"] body{ background:var(--bg) url(/themes/web-bg.svg) right top / 100% auto no-repeat; isolation:isolate; }
+:root[data-theme="doomsday"] body{ background:var(--bg) url(/themes/doomsday-bg.svg) center bottom / 100% auto no-repeat; isolation:isolate; }
+:root[data-theme="web"] .hero-card.is-living, :root[data-theme="doomsday"] .hero-card.is-living{ background:var(--surface); border:1px solid var(--line); box-shadow:0 10px 28px rgba(0,0,0,.35); }
+:root[data-theme="web"] .hero-card.is-living .sc, :root[data-theme="doomsday"] .hero-card.is-living .sc{ filter:brightness(.85) saturate(.9); }
+
+/* The living layer behind every screen: a thread that sways from the corner,
+   or embers rising off the ground. Never in front, never in the way. */
+:root[data-theme="web"] body::before, :root[data-theme="doomsday"] body::before{ content:''; position:fixed; z-index:-1; pointer-events:none; }
+:root[data-theme="web"] body::before{ top:0; right:22%; width:14px; height:46vh; transform-origin:50% 0;
+  background:linear-gradient(#DCE3EA, #DCE3EA) center top / 1px calc(100% - 10px) no-repeat, radial-gradient(circle, #2EE6C5 0 4px, transparent 5px) center bottom / 14px 14px no-repeat;
+  opacity:.55; animation:th-sway 5.5s cubic-bezier(.45,0,.55,1) infinite alternate; }
+@keyframes th-sway{ from{ rotate:-5deg; } to{ rotate:5deg; } }
+:root[data-theme="doomsday"] body::before{ inset:0;
+  background-image:radial-gradient(circle, #FF8A3D 0 1.6px, transparent 2.4px), radial-gradient(circle, #FFB24A 0 1.2px, transparent 2px), radial-gradient(circle, #FF6B2C 0 2px, transparent 3px);
+  background-size:170px 260px, 230px 330px, 310px 410px; background-position:20px 0, 90px 40px, 160px 120px;
+  opacity:.5; animation:th-embers 18s linear infinite; }
+@keyframes th-embers{ to{ background-position:40px -260px, 70px -290px, 190px -290px; } }
+@media (prefers-reduced-motion: reduce){ :root[data-theme="web"] body::before, :root[data-theme="doomsday"] body::before{ animation:none; } }
+
+/* Springy touch everywhere you can tap a row or a card. */
+a.card, button.card, .r-chatrow, .lb-row, .pf-note, .pf-board, .task-row, .race-link, .th-card{ transition:transform .45s cubic-bezier(.34,1.56,.64,1); }
+a.card:active, button.card:active, .r-chatrow:active, .pf-note:active, .pf-board:active, .task-row:active{ transform:scale(.975); transition-duration:.12s; }
+/* Rows in a list arrive one after another, falling into place. */
+.r-chatlist > .r-chatrow{ animation:row-drop .55s cubic-bezier(.34,1.56,.64,1) both; }
+.r-chatlist > .r-chatrow:nth-child(2){ animation-delay:.04s; } .r-chatlist > .r-chatrow:nth-child(3){ animation-delay:.08s; } .r-chatlist > .r-chatrow:nth-child(4){ animation-delay:.12s; } .r-chatlist > .r-chatrow:nth-child(5){ animation-delay:.16s; } .r-chatlist > .r-chatrow:nth-child(n+6){ animation-delay:.2s; }
+@keyframes row-drop{ from{ opacity:0; transform:translateY(-10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce){ .r-chatlist > .r-chatrow{ animation:none; } }

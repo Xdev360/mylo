@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
 import { morph } from '@/components/apps/motion';
 import QuickTodo from '@/components/QuickTodo';
@@ -13,95 +12,101 @@ import { onDay, useStore } from '@/lib/store';
 import { useStreak } from '@/lib/goals';
 import { dayLetter, greeting, iso, longDate, thisWeek, todayIso } from '@/lib/dates';
 import { KEYS, useLook, usePhoneIsDark, useTheme, type ThemeChoice } from '@/lib/world';
-import { useTester } from '@/lib/apps';
 
-/* ── T3 App theme (879:192869) ─────────────────────────────────────────────
-   Classic and Dark really switch the app: the choice is kept and stamped as
-   data-theme on <html>. "Follow the phone" clears the stamp. The four drawn
-   themes unlock with levels, which the server gives, so they are previews. */
+/* ── T3 App theme library ─────────────────────────────────────────────────
+   Swipe through the themes; tap one and Use appears at once, pinned above the
+   tab bar, so nothing has to be scrolled to. The choice is kept and stamped as
+   data-theme on <html>; "Follow the phone" clears it. Every theme is open
+   while the app is free. */
 const APP_THEMES = [
-  { id: 'light', label: 'Classic', art: 'classic' },
-  { id: 'dark', label: 'Dark', art: 'dark' },
-  { id: 'blush', label: 'Blush', art: 'blush', locked: 'Blush unlocks at Kindle', preview: '/themes/blush' },
-  { id: 'gym', label: 'Gym', art: 'gym', locked: 'Gym unlocks as you level up', preview: '/themes/gym' },
-  { id: 'study', label: 'Study', art: 'study', locked: 'Study unlocks as you level up' },
-  { id: 'ocean', label: 'Ocean', art: 'ocean', locked: 'Ocean unlocks as you level up' }
+  { id: 'light', label: 'Classic', art: 'classic', note: 'Clean white with ink buttons' },
+  { id: 'dark', label: 'Dark', art: 'dark', note: 'Easy on the eyes at night' },
+  { id: 'web', label: 'Web', art: 'web', note: 'Graphite, silver threads and a thread that sways', fresh: true },
+  { id: 'doomsday', label: 'Doomsday', art: 'doomsday', note: 'Ash sky, cracked ground and rising embers', fresh: true },
+  { id: 'blush', label: 'Blush', art: 'blush', note: 'Soft pinks all through' },
+  { id: 'gym', label: 'Gym', art: 'gym', note: 'Warm stone and orange' },
+  { id: 'study', label: 'Study', art: 'study', note: 'Paper cream and deep blue' },
+  { id: 'ocean', label: 'Ocean', art: 'ocean', note: 'Sea blue and teal' }
 ] as const;
 
+function useRail(count: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const onScroll = () => { const el = ref.current; if (!el) return; const w = el.firstElementChild?.getBoundingClientRect().width ?? 1; setAt(Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / (w + 12))))); };
+  const go = (i: number) => { const el = ref.current?.children[i] as HTMLElement | undefined; el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); };
+  return { ref, at, onScroll, go };
+}
+
 export function AppTheme() {
-  return <WorldPage className="w-themes"><AppThemeBody /></WorldPage>;
+  return <WorldPage className="w-themes th-page"><AppThemeBody /></WorldPage>;
 }
 function AppThemeBody() {
-  const router = useRouter();
   const [theme, setTheme] = useTheme();
   const phoneDark = usePhoneIsDark();
   const shown = theme === 'system' ? (phoneDark ? 'dark' : 'light') : theme;
   const [pick, setPick] = useState<string>(shown);
-  const [tester] = useTester();
+  const rail = useRail(APP_THEMES.length);
   const t = APP_THEMES.find(x => x.id === pick) ?? APP_THEMES[0];
-  // Testers can wear every theme now; everyone else unlocks them by level.
-  const locked = !tester && 'locked' in t ? t.locked : null;
-  const inUse = !locked && theme !== 'system' && theme === t.id;
-  const act = () => {
-    if (locked) { if ('preview' in t) router.push(t.preview); return; }
-    // The whole app changes colour as one fade rather than a snap.
-    morph(() => setTheme(t.id as ThemeChoice));
-  };
+  const inUse = theme !== 'system' && theme === t.id;
+  const use = () => morph(() => setTheme(t.id as ThemeChoice));
   return (
     <>
-      <WorldHeader title="App theme" fallback="/settings" />
-      <div className="w-banner">
-        <Icon name={wi('crown')} size={24} className="w-purple" />
-        <span><span className="t-body-s c-ink w-block">Themes unlock as you level up</span><span className="t-caption c-2">No payment needed at launch</span></span>
-      </div>
+      <WorldHeader title="Themes" fallback="/settings" />
       <div className="w-follow">
         <span className="t-body c-ink w-grow">Follow the phone</span>
         <Switch on={theme === 'system'} label="Follow the phone" onChange={v => morph(() => { setTheme(v ? 'system' : (shown as 'light' | 'dark')); setPick(shown); })} />
       </div>
-      <div className="w-theme-grid" role="radiogroup" aria-label="App theme">
-        {APP_THEMES.map(x => (
-          <button key={x.id} type="button" role="radio" aria-checked={pick === x.id} className={`w-theme${pick === x.id ? ' is-on' : ''}`} onClick={() => setPick(x.id)}>
-            <span className="w-theme-art"><img src={`/figma/world/theme/app-${x.art}.svg`} alt="" /></span>
-            <span className="w-theme-label"><span className="t-body">{x.label}</span>{'locked' in x && !tester && <Icon name={wi('crown')} size={18} className="w-purple" />}</span>
+      <div className="th-rail" ref={rail.ref} onScroll={rail.onScroll} role="radiogroup" aria-label="App theme">
+        {APP_THEMES.map((x, i) => (
+          <button key={x.id} type="button" role="radio" aria-checked={pick === x.id} className={`th-card${pick === x.id ? ' is-on' : ''}`}
+                  onClick={() => { setPick(x.id); rail.go(i); }}>
+            <span className="th-art"><img src={`/figma/world/theme/app-${x.art}.svg`} alt="" />{'fresh' in x && <span className="th-new">New</span>}{theme === x.id && <span className="th-using">In use</span>}</span>
+            <span className="th-name">{x.label}</span>
+            <span className="th-note">{x.note}</span>
           </button>
         ))}
       </div>
-      <button type="button" className="btn-primary w-wide w-sticky" onClick={act} disabled={inUse || (!!locked && !('preview' in t))}>
-        {locked ?? (inUse ? 'In use' : `Use ${t.label}`)}
-      </button>
+      <div className="th-dots" aria-hidden>{APP_THEMES.map((x, i) => <span key={x.id} className={i === rail.at ? 'is-on' : ''} />)}</div>
+      <div className={`th-use${pick !== shown || !inUse ? ' is-up' : ''}`} aria-live="polite">
+        <span className="th-use-text"><span className="t-title-s">{t.label}</span><span className="t-caption c-2">{inUse ? 'You\u2019re using this one' : 'Tap Use to put it on'}</span></span>
+        <button type="button" className="btn-primary th-use-btn" onClick={use} disabled={inUse}>{inUse ? 'In use' : 'Use'}</button>
+      </div>
     </>
   );
 }
 
-/* ── T1 Chat theme (879:193054) ──────────────────────────────────────────
-   Kept as the default for chats; a room can pass its name to show who else
-   sees it (?name=). */
+/* ── T1 Chat theme library ──────────────────────────────────────────────
+   Same as the app themes: swipe, tap, and Use is there. A room can pass its
+   name to show who else sees it (?name=). */
 const CHAT_THEMES = [
   { id: 'default', label: 'Default' }, { id: 'midnight', label: 'Midnight' }, { id: 'blush', label: 'Blush' },
   { id: 'iron', label: 'Iron' }, { id: 'garden', label: 'Garden' }, { id: 'sunset', label: 'Sunset' }
 ];
 export function ChatTheme({ room }: { room?: string }) {
-  return <WorldPage className="w-themes"><ChatThemeBody room={room} /></WorldPage>;
+  return <WorldPage className="w-themes th-page"><ChatThemeBody room={room} /></WorldPage>;
 }
 function ChatThemeBody({ room }: { room?: string }) {
   const [saved, setSaved] = useLocal<string>(KEYS.chatTheme, 'default');
   const [pick, setPick] = useState(saved);
+  const rail = useRail(CHAT_THEMES.length);
   const t = CHAT_THEMES.find(x => x.id === pick)!;
   return (
     <>
       <WorldHeader title="Chat theme" fallback="/chats" />
       {room && <p className="t-body c-2 w-center w-lede">{room} sees it too.</p>}
-      <div className="w-theme-grid" role="radiogroup" aria-label="Chat theme">
-        {CHAT_THEMES.map(x => (
-          <button key={x.id} type="button" role="radio" aria-checked={pick === x.id} className={`w-theme is-chat${pick === x.id ? ' is-on' : ''}`} onClick={() => setPick(x.id)}>
-            <span className="w-theme-art"><img src={`/figma/world/theme/chat-${x.id}.svg`} alt="" /></span>
-            <span className="t-body w-center">{x.label}</span>
+      <div className="th-rail is-chat" ref={rail.ref} onScroll={rail.onScroll} role="radiogroup" aria-label="Chat theme">
+        {CHAT_THEMES.map((x, i) => (
+          <button key={x.id} type="button" role="radio" aria-checked={pick === x.id} className={`th-card is-chat${pick === x.id ? ' is-on' : ''}`} onClick={() => { setPick(x.id); rail.go(i); }}>
+            <span className="th-art"><img src={`/figma/world/theme/chat-${x.id}.svg`} alt="" />{saved === x.id && <span className="th-using">In use</span>}</span>
+            <span className="th-name">{x.label}</span>
           </button>
         ))}
       </div>
-      <button type="button" className="btn-primary w-wide w-sticky" onClick={() => setSaved(pick)} disabled={saved === pick}>
-        {saved === pick ? 'In use' : `Use ${t.label}`}
-      </button>
+      <div className="th-dots" aria-hidden>{CHAT_THEMES.map((x, i) => <span key={x.id} className={i === rail.at ? 'is-on' : ''} />)}</div>
+      <div className={`th-use${saved !== pick ? ' is-up' : ''}`} aria-live="polite">
+        <span className="th-use-text"><span className="t-title-s">{t.label}</span><span className="t-caption c-2">{saved === pick ? 'In this chat now' : room ? `${room} sees it too` : 'For your chats'}</span></span>
+        <button type="button" className="btn-primary th-use-btn" onClick={() => setSaved(pick)} disabled={saved === pick}>{saved === pick ? 'In use' : 'Use'}</button>
+      </div>
     </>
   );
 }
