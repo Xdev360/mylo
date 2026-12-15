@@ -6,7 +6,7 @@
      the saved copy only when there is no connection, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v8';
+const V = 'mylo-v9';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 
@@ -61,11 +61,21 @@ self.addEventListener('push', e => {
     // Closed or in the background: the phone's tray, and a count on the icon.
     self.__unread = (self.__unread || 0) + 1;
     if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(self.__unread).catch(() => {});
-    return self.registration.showNotification(m.title || 'Mylo', {
-      body: m.body || '', tag: m.tag || undefined, renotify: !!m.tag,
-      icon: '/icon-192.png?v=20261214', badge: '/badge-96.png', vibrate: [40, 60, 40],
-      timestamp: Date.now(), data: { url: m.url || '/today' }
-    });
+    // One notification per chat: new messages stack under it (the newest
+    // four lines and a count) instead of each one replacing the last.
+    const tag = m.tag || undefined;
+    const chat = tag && tag.startsWith('room-');
+    const show = lines => self.registration.showNotification(
+      chat && lines.length > 1 ? `${m.title || 'Mylo'} · ${lines.length} new` : (m.title || 'Mylo'), {
+        body: chat ? lines.slice(-4).join('\n') : (m.body || ''), tag, renotify: !!tag,
+        icon: '/icon-192.png?v=20261214', badge: '/badge-96.png', vibrate: [40, 60, 40],
+        timestamp: Date.now(), data: { url: m.url || '/today', lines }
+      });
+    if (!chat) return show([m.body || '']);
+    return self.registration.getNotifications({ tag }).then(old => {
+      const before = (old[0] && old[0].data && old[0].data.lines) || [];
+      return show([...before, m.body || ''].slice(-30));
+    }).catch(() => show([m.body || '']));
   }));
 });
 
