@@ -14,7 +14,7 @@ import { visible, type Cover, type Message, type Role, type Room, type StickerId
    storage (mylo.rooms.*), never shown next to server rooms. */
 
 export * from './rooms-core';
-export { errText } from './rooms-remote';
+export { errText, unreadOf } from './rooms-remote';
 
 const noSub = () => () => {};
 

@@ -12,7 +12,7 @@ import { Avatar, Gate, RIcon, RoomTile, morphOpen, useDesk } from './ui';
 import { NewRoomSheet, RoomCard } from './YourRooms';
 import { useStore } from '@/lib/store';
 import { todayIso } from '@/lib/dates';
-import { ME, lastMessage, listTime, preview, useRooms, type Message, type Room } from '@/lib/rooms';
+import { ME, lastMessage, listTime, preview, unreadOf, useRooms, type Message, type Room } from '@/lib/rooms';
 import { useWarm } from '@/components/NavMotion';
 import { useLocal } from '@/lib/local';
 
@@ -96,15 +96,17 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
           {(showArchived ? archivedRows : rows).map(({ room, last, pinned }, i) => {
             const isPrivate = !!room.privateWith;
             const others = room.members.filter(m => m.id !== ME);
+            const unread = unreadOf(room.id);
             return (
               <SwipeRow key={room.id} pinned={pinned} archived={showArchived} onPin={() => togglePin(room.id)} onArchive={() => toggleArchive(room.id)}>
-              <Link href={`/chats/${room.id}`} className="r-chatrow" style={{ '--i': i + 1 } as React.CSSProperties} onClick={e => morphOpen(e.currentTarget)}>
+              <Link href={`/chats/${room.id}`} className={`r-chatrow${unread ? ' is-unread' : ''}`} style={{ '--i': i + 1 } as React.CSSProperties} onClick={e => morphOpen(e.currentTarget)}>
                 {isPrivate ? <Avatar name={room.name} size={48} id={room.privateWith} /> : <RoomTile room={room} className="r-chatrow-cover" />}
                 <span className="r-chatrow-text">
                   <span className="r-chatrow-name">{!isPrivate && room.members.length === 2 ? others[0]?.name || room.name : room.name}{isPrivate && others[0]?.badge && <Seal size={14} colour={roleColour(others[0].badge)} label={others[0].badge === 'founder' ? 'Founder of Mylo' : 'Mylo tester'} />}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
                   <span className="r-chatrow-last">{last ? preview(last) : isPrivate ? 'Private chat · say hi' : `${room.members.length} people · say hi`}</span>
                 </span>
-                <span className="r-chatrow-side"><span className="t-caption c-3">{listTime(last?.at ?? room.createdAt)}</span>{pinned && <RIcon name="pin" size={14} className="c-3" />}</span>
+                <span className="r-chatrow-side"><span className={`t-caption ${unread ? 'r-new-time' : 'c-3'}`}>{listTime(last?.at ?? room.createdAt)}</span>
+                  {unread > 0 ? <span className="r-unread" aria-label={`${unread} new`}>{unread > 9 ? '9+' : unread}</span> : pinned && <RIcon name="pin" size={14} className="c-3" />}</span>
               </Link>
               </SwipeRow>
             );

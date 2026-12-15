@@ -989,3 +989,5 @@ a.card:active, button.card:active, .r-chatrow:active, .pf-note:active, .pf-board
 .todo-check.is-ghost{ border-style:dashed; opacity:.6; }
 .lb-you.is-gone{ animation:lb-out .5s cubic-bezier(.5,0,.75,0) both; pointer-events:none; }
 @keyframes lb-out{ from{ transform:none; opacity:1; } to{ transform:translateY(160%); opacity:0; } }
+.tab-icon{ position:relative; display:inline-flex; }
+.tab-badge{ position:absolute; top:-6px; right:-12px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#E5484D; color:#fff; font-size:11px; font-weight:600; line-height:18px; text-align:center; box-shadow:0 0 0 2px var(--bg); animation:bm-pop .45s cubic-bezier(.34,1.56,.64,1) both; }

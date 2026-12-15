@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { useSession } from './session';
 import { useDares } from './dares';
@@ -17,11 +17,19 @@ type FriendRow = Prof & { status: string; incoming: boolean; since: string };
 const nameOf = (p?: Prof | null) => p?.display_name?.trim() || p?.username || 'Someone';
 const WEEKS = 3;
 
+const CACHE = 'mylo.activity.cache.v1';
+
 export function useActivity(): Activity[] {
   const { user } = useSession();
   const uid = user?.id ?? null;
   const { dares } = useDares();
-  const [server, setServer] = useState<Activity[]>([]);
+  // Last time's list shows at once, so the page never opens blank; the
+  // fresh one replaces it when it lands.
+  const [server, setServerState] = useState<Activity[]>([]);
+  useLayoutEffect(() => {
+    try { const c = JSON.parse(localStorage.getItem(CACHE) ?? '[]') as Activity[]; if (c.length) setServerState(c); } catch { /* none yet */ }
+  }, []);
+  const setServer = (list: Activity[]) => { setServerState(list); try { localStorage.setItem(CACHE, JSON.stringify(list.slice(0, 60))); } catch { /* full */ } };
 
   useEffect(() => {
     if (!uid) return;

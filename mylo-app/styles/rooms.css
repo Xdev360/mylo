@@ -986,3 +986,9 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-search .r-filter{ margin-left:auto; display:grid; place-items:center; width:36px; height:36px; border-radius:12px; color:var(--text-2); flex:none; }
 .r-search .r-filter.is-on{ background:var(--ink); color:var(--bg); }
 .r-privacy{ margin-top:4px; } .r-privacy-note{ margin:-4px 4px 4px; }
+
+/* New messages: a black count, the time and the last line in ink. */
+.r-unread{ min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--ink); color:var(--bg); font-size:12px; font-weight:600; line-height:20px; text-align:center; animation:bm-pop .45s cubic-bezier(.34,1.56,.64,1) both; }
+.r-chatrow-side{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.r-new-time{ color:var(--ink); font-weight:600; }
+.r-chatrow.is-unread .r-chatrow-last{ color:var(--ink); font-weight:500; }

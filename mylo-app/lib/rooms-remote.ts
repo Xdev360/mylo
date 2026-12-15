@@ -193,6 +193,25 @@ function chatpref(spaceId: string, key: string): unknown {
   return v;
 }
 
+/* How many messages from other people came in after you last read this chat
+   (or last wrote in it). Counted over what is loaded; 0 if you're up to date. */
+export function unreadOf(spaceId: string): number {
+  if (!uid) return 0;
+  const chat = chatOf.get(spaceId) ?? spaceId;
+  const list = (rows.get(spaceId) ?? []).filter(r => !pl(r).msg_kind && !r._pending);
+  let seen = 0;
+  const refAt = (id: string) => { const r = list.find(x => x.id === id); return r ? Date.parse(r.created_at) : 0; };
+  for (const r of meta.get(spaceId) ?? []) {
+    const p = pl(r);
+    if (p.msg_kind === 'read' && r.from_id === uid && p.room === chat) seen = Math.max(seen, refAt(String(p.ref)) || Date.parse(r.created_at));
+  }
+  const local = lastRead.get(spaceId);
+  if (local) seen = Math.max(seen, refAt(local.ref));
+  for (const r of list) if (r.from_id === uid) seen = Math.max(seen, Date.parse(r.created_at));
+  if (!seen && list.length === 0) return 0;
+  return list.filter(r => r.from_id !== uid && Date.parse(r.created_at) > seen).length;
+}
+
 /* Founder (orange) and tester (green) seals next to names. */
 const badgeOf = (id: string): 'founder' | 'tester' | undefined => { const b = profiles.get(id)?.badge; return b === 'founder' || b === 'tester' ? b : undefined; };
 

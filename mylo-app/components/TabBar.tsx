@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Icon from './Icon';
 import { useStore } from '@/lib/store';
 import { SlidePill, useSlidePill } from './SlidePill';
+import { unreadOf, useRooms } from '@/lib/rooms';
 
 /* "TabBar · glass" (877:108718): Today · Goals · centre + · Chats · Apps.
    The + opens D1, the capture sheet. Phone and tablet only: from 1024 the
@@ -23,6 +24,9 @@ export default function TabBar() {
   const current = TABS.find(t => t?.match.some(m => path === m || path.startsWith(m + '/')))?.href ?? null;
   // The active pill glides between tabs; the bar itself never moves.
   const track = useSlidePill<HTMLElement>(current);
+  // New messages across every chat, counted on the Chats tab.
+  const { rooms, privates } = useRooms();
+  const unread = [...rooms, ...privates].reduce((n, r) => n + unreadOf(r.id), 0);
   return (
     <nav ref={track} className="tabbar slide-track" aria-label="Tabs">
       <SlidePill />
@@ -35,7 +39,7 @@ export default function TabBar() {
         const on = current === t.href;
         return (
           <Link key={i} href={t.href} className="tab" aria-current={on ? 'page' : undefined}>
-            <Icon name={t.icon} /><span>{t.label}</span>
+            <span className="tab-icon"><Icon name={t.icon} />{t.href === '/chats' && unread > 0 && <span className="tab-badge" aria-label={`${unread} new messages`}>{unread > 9 ? '9+' : unread}</span>}</span><span>{t.label}</span>
           </Link>
         );
       })}

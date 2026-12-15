@@ -149,7 +149,6 @@ export default function Notifications() {
     const t = setTimeout(() => setSeenAt(new Date().toISOString()), 1500);
     return () => clearTimeout(t);
   }, [hydrated, setSeenAt]);
-  if (!hydrated) return <main className="screen" aria-busy="true" />;
   const notes: Note[] = [...kept.filter(n => !n.id.startsWith('msg-')), ...activity.map(a => ({ ...a, read: !!shownSeen && a.at <= shownSeen }))];
 
   const sorted = [...notes].sort((a, b) => b.at.localeCompare(a.at));
