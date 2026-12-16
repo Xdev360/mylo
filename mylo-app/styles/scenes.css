@@ -37,16 +37,73 @@
   --progress:#FF6B74; --hero-card:rgba(22,32,72,.6); --glass:rgba(16,24,58,.55); --glass-stroke:rgba(255,255,255,.16); --check-line:#94A0BE;
   --card-glass:rgba(18,27,62,.55); --card-edge:rgba(255,255,255,.16); --on-hero:#F1F5FC; --on-hero-2:#B9C4DE; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
 }
-:root[data-theme="winter"] body{ background:var(--sky-3); }
-:root[data-theme="winter"] .screen{ background:transparent; }
+:root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) body{ background:var(--sky-3); }
+:root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) .screen{ background:transparent; }
+
+:root[data-theme="summer"][data-mode="light"], .thp[data-t="summer"][data-m="light"]{
+  --sky-1:#79C6F4; --sky-2:#B4E2FB; --sky-3:#E8F7FF; --land:url(/themes/summer-day.svg);
+  --bg:#E8F7FF; --surface:rgba(255,255,255,.6); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
+  --ink:#16301A; --text-2:#3E5A3B; --text-3:#5E7A5A; --primary:#E8590C; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
+  --progress:#E8590C; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.6); --glass-stroke:rgba(255,255,255,.85); --check-line:#5E7A5A;
+  --card-glass:rgba(255,255,255,.6); --card-edge:rgba(255,255,255,.85); --on-hero:#16301A; --on-hero-2:#3E5A3B; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+}
+:root[data-theme="summer"][data-mode="dark"], .thp[data-t="summer"][data-m="dark"]{
+  --sky-1:#08162E; --sky-2:#16294B; --sky-3:#213C5A; --land:url(/themes/summer-night.svg);
+  --bg:#1B3049; --surface:rgba(16,30,50,.55); --surface-2:rgba(16,30,50,.7); --line:rgba(255,255,255,.15);
+  --ink:#F3F7EE; --text-2:#BCCAB8; --text-3:#93A38F; --primary:#FFC94D; --on-primary:#2B1D00; --tab-on:rgba(255,255,255,.14);
+  --progress:#FFC94D; --hero-card:rgba(16,30,50,.55); --glass:rgba(16,30,50,.55); --glass-stroke:rgba(255,255,255,.15); --check-line:#93A38F;
+  --card-glass:rgba(16,30,50,.55); --card-edge:rgba(255,255,255,.15); --on-hero:#F3F7EE; --on-hero-2:#BCCAB8; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+}
+:root[data-theme="beach"][data-mode="light"], .thp[data-t="beach"][data-m="light"]{
+  --sky-1:#5EC0EC; --sky-2:#A3DDF6; --sky-3:#DFF5FD; --land:url(/themes/beach-day.svg);
+  --bg:#DFF5FD; --surface:rgba(255,255,255,.58); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
+  --ink:#0D2A36; --text-2:#355866; --text-3:#577986; --primary:#0B8FB3; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
+  --progress:#0B8FB3; --hero-card:rgba(255,255,255,.58); --glass:rgba(255,255,255,.58); --glass-stroke:rgba(255,255,255,.85); --check-line:#577986;
+  --card-glass:rgba(255,255,255,.58); --card-edge:rgba(255,255,255,.85); --on-hero:#0D2A36; --on-hero-2:#355866; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+}
+:root[data-theme="beach"][data-mode="dark"], .thp[data-t="beach"][data-m="dark"]{
+  --sky-1:#06122B; --sky-2:#112650; --sky-3:#1B3A66; --land:url(/themes/beach-night.svg);
+  --bg:#14305A; --surface:rgba(12,30,60,.55); --surface-2:rgba(12,30,60,.7); --line:rgba(255,255,255,.15);
+  --ink:#EEF7FB; --text-2:#B3C7D6; --text-3:#8CA2B4; --primary:#5ED3F3; --on-primary:#04202A; --tab-on:rgba(255,255,255,.14);
+  --progress:#5ED3F3; --hero-card:rgba(12,30,60,.55); --glass:rgba(12,30,60,.55); --glass-stroke:rgba(255,255,255,.15); --check-line:#8CA2B4;
+  --card-glass:rgba(12,30,60,.55); --card-edge:rgba(255,255,255,.15); --on-hero:#EEF7FB; --on-hero-2:#B3C7D6; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+}
+:root[data-theme="forest"][data-mode="light"], .thp[data-t="forest"][data-m="light"]{
+  --sky-1:#C8E3D0; --sky-2:#DFEFE1; --sky-3:#EEF6EB; --land:url(/themes/forest-day.svg);
+  --bg:#EEF6EB; --surface:rgba(255,255,255,.6); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
+  --ink:#13261A; --text-2:#3D5A44; --text-3:#5D7864; --primary:#2F7D45; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
+  --progress:#2F7D45; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.6); --glass-stroke:rgba(255,255,255,.85); --check-line:#5D7864;
+  --card-glass:rgba(255,255,255,.6); --card-edge:rgba(255,255,255,.85); --on-hero:#13261A; --on-hero-2:#3D5A44; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+}
+:root[data-theme="forest"][data-mode="dark"], .thp[data-t="forest"][data-m="dark"]{
+  --sky-1:#061410; --sky-2:#0E241B; --sky-3:#163327; --land:url(/themes/forest-night.svg);
+  --bg:#132B21; --surface:rgba(12,32,24,.55); --surface-2:rgba(12,32,24,.7); --line:rgba(255,255,255,.14);
+  --ink:#EEF6EE; --text-2:#AFC4B5; --text-3:#879C8D; --primary:#9BE07A; --on-primary:#0A1F12; --tab-on:rgba(255,255,255,.14);
+  --progress:#9BE07A; --hero-card:rgba(12,32,24,.55); --glass:rgba(12,32,24,.55); --glass-stroke:rgba(255,255,255,.14); --check-line:#879C8D;
+  --card-glass:rgba(12,32,24,.55); --card-edge:rgba(255,255,255,.14); --on-hero:#EEF6EE; --on-hero-2:#AFC4B5; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+}
+:root[data-theme="spring"][data-mode="light"], .thp[data-t="spring"][data-m="light"]{
+  --sky-1:#FFD9E7; --sky-2:#FFEDF3; --sky-3:#F3FAEC; --land:url(/themes/spring-day.svg);
+  --bg:#F3FAEC; --surface:rgba(255,255,255,.6); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
+  --ink:#2A1B22; --text-2:#5C4550; --text-3:#7E6570; --primary:#E64980; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
+  --progress:#E64980; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.6); --glass-stroke:rgba(255,255,255,.85); --check-line:#7E6570;
+  --card-glass:rgba(255,255,255,.6); --card-edge:rgba(255,255,255,.85); --on-hero:#2A1B22; --on-hero-2:#5C4550; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+}
+:root[data-theme="spring"][data-mode="dark"], .thp[data-t="spring"][data-m="dark"]{
+  --sky-1:#150F28; --sky-2:#251A40; --sky-3:#30264B; --land:url(/themes/spring-night.svg);
+  --bg:#2A2142; --surface:rgba(28,20,48,.55); --surface-2:rgba(28,20,48,.7); --line:rgba(255,255,255,.15);
+  --ink:#FBF0F5; --text-2:#CDB9C8; --text-3:#A592A4; --primary:#FF9EC1; --on-primary:#2A0F1C; --tab-on:rgba(255,255,255,.14);
+  --progress:#FF9EC1; --hero-card:rgba(28,20,48,.55); --glass:rgba(28,20,48,.55); --glass-stroke:rgba(255,255,255,.15); --check-line:#A592A4;
+  --card-glass:rgba(28,20,48,.55); --card-edge:rgba(255,255,255,.15); --on-hero:#FBF0F5; --on-hero-2:#CDB9C8; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+}
 
 /* Glass cards, with snow on the top edge and a holly sprig in the corner */
-:root[data-theme="winter"] :is(.card, .hero-card, .tabbar){
+:root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) :is(.card, .hero-card, .tabbar){
   background:var(--card-glass); border:1px solid var(--card-edge);
   -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%);
   box-shadow:0 10px 28px rgba(20,32,70,.14), inset 0 1px 0 rgba(255,255,255,.35);
 }
-:root[data-theme="winter"] .hero-card{ overflow:visible; }
+:root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) .hero-card{ overflow:visible; }
 :root[data-theme="winter"] :is(.card, .hero-card)::before{ content:''; position:absolute; z-index:2; left:12px; right:12px; top:-7px; height:15px;
   background:url(/themes/snow-cap.svg) 0 0 / 100% 100% no-repeat; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(20,32,70,.12)); }
 :root[data-theme="winter"][data-mode="dark"] :is(.card, .hero-card)::before{ filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)) brightness(.92); }
@@ -63,3 +120,27 @@
 .thp.has-scene .thp-hero{ color:var(--ink); }
 .thp.has-scene .thp-hero small{ color:var(--text-2); }
 .thp.has-scene .thp-bar{ background:rgba(127,140,170,.25); }
+
+/* Summer: a sunflower in the corner of the main cards */
+:root[data-theme="summer"] :is(.week-card, .card.list, .hero-card)::after{ content:''; position:absolute; z-index:3; right:12px; top:-11px; width:24px; height:24px;
+  background:url(/themes/sunflower.svg) center / contain no-repeat; pointer-events:none; animation:deco-sway 6s ease-in-out infinite alternate; }
+/* Beach: a starfish resting on the corner */
+:root[data-theme="beach"] :is(.week-card, .card.list, .hero-card)::after{ content:''; position:absolute; z-index:3; right:12px; top:-10px; width:22px; height:22px;
+  background:url(/themes/starfish.svg) center / contain no-repeat; pointer-events:none; rotate:12deg; }
+/* Forest: a vine along the top edge and a little wooden sign hanging off it */
+:root[data-theme="forest"] :is(.card, .hero-card)::before{ content:''; position:absolute; z-index:2; left:10px; right:10px; top:-6px; height:14px;
+  background:url(/themes/vine.svg) 0 0 / 100% 100% no-repeat; pointer-events:none; }
+:root[data-theme="forest"] :is(.week-card, .card.list, .hero-card)::after{ content:''; position:absolute; z-index:3; right:16px; top:-4px; width:34px; height:28px;
+  background:url(/themes/sign.svg) center top / contain no-repeat; pointer-events:none; transform-origin:50% 0; animation:deco-swing 4s ease-in-out infinite alternate; }
+/* Spring: a blossom branch over the corner */
+:root[data-theme="spring"] :is(.week-card, .card.list, .hero-card)::after{ content:''; position:absolute; z-index:3; right:8px; top:-10px; width:64px; height:19px;
+  background:url(/themes/blossom-branch.svg) center / contain no-repeat; pointer-events:none; }
+:root[data-mode="dark"] :is([data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) :is(.card, .hero-card)::after,
+:root[data-mode="dark"][data-theme="forest"] :is(.card, .hero-card)::before{ filter:brightness(.8) saturate(.85); }
+@keyframes deco-sway{ from{ rotate:-8deg; } to{ rotate:8deg; } }
+@keyframes deco-swing{ from{ rotate:-4deg; } to{ rotate:4deg; } }
+/* Forest leaves fall green */
+:root[data-theme="forest"] .r-live.is-amb.is-leaves i{ background:#5E9E45; }
+:root[data-theme="forest"] .r-live.is-amb.is-leaves i:nth-child(3n){ background:#7DBD5F; }
+:root[data-theme="forest"] .r-live.is-amb.is-leaves i:nth-child(4n){ background:#3E7E47; }
+@media (prefers-reduced-motion: reduce){ :root[data-theme] :is(.card, .hero-card)::after{ animation:none; } }

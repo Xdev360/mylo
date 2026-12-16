@@ -76,10 +76,15 @@ export type Message = {
   bubble?: string;
   /* An invite to the sender's house (components/world/Visits.tsx). */
   house?: { act: string; activity: string; when: string };
+  /* A planned game night: which game, when, and who said they're in. */
+  event?: { game: string; at: string; note?: string; going: string[] };
   /* What the reply quoted, as it was sent, for when that message is not loaded. */
   quote?: { id: string; authorId: string; text: string };
   editedAt?: string;
   deleted?: boolean;
+  /* When it was deleted for everyone: the bubble turns to dust, and the
+     little 'deleted' line it leaves goes away after DUST_AFTER. */
+  deletedAt?: string;
   hiddenFor?: string[];
   reactions?: Partial<Record<ReactionKey, string[]>>;
   /* Still on its way to the server. */
@@ -155,10 +160,11 @@ export const NAME_TONES = ['#E0A82E', '#E2594B', '#3E7BFA', '#2FA36B', '#7A5CD9'
 /* ── Little helpers the screens share ────────────────────────────────────── */
 
 /* What I see: not hidden for me, not past the room's disappearing time. */
-export function visible(list: Message[], room?: Room) {
+export const DUST_AFTER = 3 * 60_000;
+export function visible(list: Message[], room?: Room, now = Date.now()) {
   const ttl = room?.disappear === '24 hours' ? 864e5 : room?.disappear === '7 days' ? 6048e5 : 0;
-  const now = Date.now();
-  return list.filter(m => !m.hiddenFor?.includes(ME) && (!ttl || now - Date.parse(m.at) < ttl));
+  return list.filter(m => !m.hiddenFor?.includes(ME) && (!ttl || now - Date.parse(m.at) < ttl)
+    && !(m.deleted && now - Date.parse(m.deletedAt ?? m.at) > DUST_AFTER));
 }
 
 /* Your name as the profile has it, or "You" before there is one. */

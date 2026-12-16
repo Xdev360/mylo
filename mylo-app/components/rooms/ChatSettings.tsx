@@ -10,7 +10,7 @@ import { Avatar, Gate, PhotoPreview, RIcon, RoomBadge, Row, Toggle, useToast, Ro
 import Confirm from '@/components/system/Confirm';
 import { supabase } from '@/lib/supabase';
 import LiveWall, { isLive } from './LiveWall';
-import { CHAT_COLOURS, WALLPAPERS, caps, errText, people, rooms, useRoom, type Disappear, type Notify, type Room } from '@/lib/rooms';
+import { CHAT_COLOURS, WALLPAPERS, caps, errText, msgs, people, rooms, useRoom, type Disappear, type Notify, type Room } from '@/lib/rooms';
 
 /* CT18 · Chat settings: colour, wallpaper and the chat's switches. */
 
@@ -58,7 +58,7 @@ export function useGone(ready: boolean, room: unknown, to = '/chats') {
 
 export default function ChatSettings({ id }: { id: string }) {
   const { ready, signedOut, error, retry, room, all } = useRoom(id);
-  const [sheet, setSheet] = useState<null | 'notify' | 'disappear' | 'leave' | 'block'>(null);
+  const [sheet, setSheet] = useState<null | 'notify' | 'disappear' | 'leave' | 'block' | 'gamenight'>(null);
   const [peeking, setPeeking] = useState(false);
   const [toast, say] = useToast();
   useGone(ready, room && !room.peek ? room : null);
@@ -148,6 +148,7 @@ export default function ChatSettings({ id }: { id: string }) {
           <h3 className="cs-title">Room</h3>
           <div className="cs-card r-rows">
             <Row icon="room" label="Members" value={String(room.members.length)} href={`/rooms/${room.id}/members`} />
+            <Row icon="gamepad" label="Plan a game night" onClick={() => setSheet('gamenight')} />
             <Row icon="settings" label="Room settings" href={`/rooms/${room.id}`} />
           </div>
         </section>
@@ -167,11 +168,57 @@ export default function ChatSettings({ id }: { id: string }) {
                value={room.notify} onPick={(v: Notify) => set({ notify: v })} onClose={() => setSheet(null)} />
       <Choices open={sheet === 'disappear'} title="Disappearing messages" options={['Off', '24 hours', '7 days'] as const}
                value={room.disappear} onPick={(v: Disappear) => set({ disappear: v })} onClose={() => setSheet(null)} />
+      <GameNightSheet open={sheet === 'gamenight'} roomId={room.id} onClose={() => setSheet(null)} />
       <LeaveSheet room={room} open={sheet === 'leave'} onClose={() => setSheet(null)} />
       {peer && <Confirm open={sheet === 'block'} title={`Block ${peer.name}?`} body="They cannot see your profile or message you. They are not told."
                confirmLabel="Block" cancelLabel="Cancel" onCancel={() => setSheet(null)}
                onConfirm={() => { setSheet(null); void supabase().rpc('set_block', { p_other: peer.id, p_on: true }).then(({ error: e }) => { if (e) say('Could not block right now'); else { say(`${peer.name} blocked`); window.dispatchEvent(new Event('mylo:social-refresh')); } }); }} />}
       {toast}
     </main>
+  );
+}
+
+/* Plan a game night: the game, the day and time, a note. It lands in the
+   chat as a card everyone can say they're in on. */
+const NIGHT_GAMES = [['any', 'Any game'], ['chance', 'Chance'], ['rush', 'Colour Rush'], ['chess', 'Chess'], ['scrabble', 'Scrabble']] as const;
+const pad = (n: number) => String(n).padStart(2, '0');
+export function GameNightSheet({ open, roomId, onClose }: { open: boolean; roomId: string; onClose: () => void }) {
+  const router = useRouter();
+  const [game, setGame] = useState<string>('any');
+  const [day, setDay] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; });
+  const [time, setTime] = useState('20:00');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function plan() {
+    const at = new Date(`${day}T${time}:00`);
+    if (Number.isNaN(at.getTime())) { setErr('Pick a day and time'); return; }
+    if (at.getTime() < Date.now() - 60_000) { setErr('Pick a time that hasn\u2019t passed'); return; }
+    setBusy(true); setErr('');
+    try {
+      const title = NIGHT_GAMES.find(g => g[0] === game)?.[1] ?? 'Game night';
+      await msgs.send(roomId, { kind: 'text', text: `Game night: ${title}, ${at.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`, event: { game, at: at.toISOString(), note: note.trim() || undefined, going: [] } });
+      onClose(); router.push(`/chats/${roomId}`);
+    } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
+  }
+  return (
+    <Sheet open={open} onClose={onClose} title="Plan a game night" sub="Everyone in the room gets it, and says if they're in" labelId="gamenight">
+      <div className="r-night">
+        <div className="r-night-games" role="radiogroup" aria-label="Game">
+          {NIGHT_GAMES.map(([id, label]) => (
+            <button key={id} type="button" role="radio" aria-checked={game === id} className={`r-night-game${game === id ? ' is-on' : ''}`} onClick={() => setGame(id)}>
+              <img src={`/figma/apps/${id === 'any' ? 'app-games' : `app-${id}`}.svg`} alt="" />{label}
+            </button>
+          ))}
+        </div>
+        <div className="r-night-when">
+          <label className="r-night-field"><span>Day</span><input type="date" value={day} onChange={e => setDay(e.target.value)} /></label>
+          <label className="r-night-field"><span>Time</span><input type="time" value={time} onChange={e => setTime(e.target.value)} /></label>
+        </div>
+        <label className="r-night-field"><span>Note (optional)</span><input value={note} maxLength={120} placeholder="Loser picks the next game" onChange={e => setNote(e.target.value)} /></label>
+        {err && <p className="t-caption" role="alert" style={{ color: 'var(--red)' }}>{err}</p>}
+        <button type="button" className="btn-primary" onClick={plan} disabled={busy}>{busy ? 'Sending\u2026' : 'Send to the room'}</button>
+      </div>
+    </Sheet>
   );
 }

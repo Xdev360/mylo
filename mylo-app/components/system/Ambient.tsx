@@ -11,8 +11,12 @@ export const AMBIENT: Record<string, string | undefined> = {
   fireflies: 'fireflies', rain: 'rain', snow: 'snow', autumn: 'leaves', candle: 'glow', winter: 'snow'
 };
 /* Themes with a drawn place along the bottom (styles/scenes.css). */
-export const SCENES = new Set(['winter']);
-const read = () => document.documentElement.dataset.theme ?? '';
+export const SCENES = new Set(['winter', 'summer', 'beach', 'forest', 'spring']);
+/* Scenes with different weather by day and by night. */
+export const SCENE_FX: Record<string, [string, string]> = {
+  summer: ['motes', 'fireflies'], beach: ['motes', 'motes'], forest: ['leaves', 'fireflies'], spring: ['petals', 'petals']
+};
+const read = () => `${document.documentElement.dataset.theme ?? ''}|${document.documentElement.dataset.mode ?? ''}`;
 function subscribe(cb: () => void) {
   const m = new MutationObserver(cb);
   m.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
@@ -20,8 +24,8 @@ function subscribe(cb: () => void) {
 }
 
 export default function Ambient() {
-  const theme = useSyncExternalStore(subscribe, read, () => '');
-  const kind = AMBIENT[theme];
+  const [theme, mode] = useSyncExternalStore(subscribe, read, () => '|').split('|');
+  const kind = SCENE_FX[theme] ? SCENE_FX[theme][mode === 'dark' ? 1 : 0] : AMBIENT[theme];
   if (!kind) return null;
   return (
     <div className="amb-wrap" aria-hidden>

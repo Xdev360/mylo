@@ -66,3 +66,6 @@
 .st-who-name{ flex:1; font-weight:500; font-size:15px; }
 .st-who-heart{ color:#FF5A7A; }
 @media (prefers-reduced-motion: reduce){ .st-swipe-chev, .st-who-sheet{ animation:none; } }
+/* Every face in the rail is the same size, yours included. */
+.st-ring > *{ width:56px !important; height:56px !important; flex:none; }
+.st-ring > .face.is-mylo .mylo-face-pic-mylo{ width:78%; left:11%; top:4%; }

@@ -13,7 +13,7 @@ import { useStreak } from '@/lib/goals';
 import { dayLetter, greeting, iso, longDate, thisWeek, todayIso } from '@/lib/dates';
 import { KEYS, useLook, usePhoneIsDark, useTheme, type Mode, type StyleId } from '@/lib/world';
 import LiveWall from '@/components/rooms/LiveWall';
-import { AMBIENT, SCENES } from '@/components/system/Ambient';
+import { AMBIENT, SCENES, SCENE_FX } from '@/components/system/Ambient';
 
 /* ── T3 App theme library ─────────────────────────────────────────────────
    Every theme comes in light and dark. Pick Light, Dark or Auto (follows the
@@ -22,6 +22,10 @@ import { AMBIENT, SCENES } from '@/components/system/Ambient';
 const APP_THEMES: { id: StyleId; label: string; note: string; moving?: boolean; fresh?: boolean }[] = [
   { id: 'classic', label: 'Classic', note: 'Clean and calm, ink buttons' },
   { id: 'winter', label: 'Winter', note: 'A cabin in the snow, day and night', moving: true, fresh: true },
+  { id: 'summer', label: 'Summer', note: 'Sunflowers and a turning windmill', moving: true, fresh: true },
+  { id: 'beach', label: 'Beach', note: 'Palms, waves and a beach hut', moving: true, fresh: true },
+  { id: 'forest', label: 'Forest', note: 'Deep woods, a log cabin and a deer', moving: true, fresh: true },
+  { id: 'spring', label: 'Spring', note: 'Cherry blossom over a flower meadow', moving: true, fresh: true },
   { id: 'petals', label: 'Petals', note: 'Cherry blossom drifting down', moving: true, fresh: true },
   { id: 'fireflies', label: 'Fireflies', note: 'A meadow at dusk, little lights', moving: true, fresh: true },
   { id: 'rain', label: 'Rainy day', note: 'Soft rain on the window', moving: true, fresh: true },
@@ -38,7 +42,7 @@ const APP_THEMES: { id: StyleId; label: string; note: string; moving?: boolean; 
 
 /* A small Today screen wearing the theme. */
 export function ThemePreview({ id, dark }: { id: StyleId; dark: boolean }) {
-  const kind = AMBIENT[id];
+  const kind = SCENE_FX[id] ? SCENE_FX[id][dark ? 1 : 0] : AMBIENT[id];
   return (
     <span className={`thp${SCENES.has(id) ? ' has-scene' : ''}`} data-t={id} data-m={dark ? 'dark' : 'light'} aria-hidden>
       {kind && <LiveWall id={kind} amb small />}

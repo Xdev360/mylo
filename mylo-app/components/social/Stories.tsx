@@ -35,7 +35,7 @@ export function StoryRail({ className = '' }: { className?: string }) {
         )}
         {ready && others.map(g => (
           <button key={g.author} type="button" className="st-item" onClick={() => setOpen(list.indexOf(g))}>
-            <span className={`st-ring${g.unseen ? '' : ' is-seen'}`}><Avatar name={g.person.name} size={56} /></span>
+            <span className={`st-ring${g.unseen ? '' : ' is-seen'}`}><Avatar name={g.person.name} handle={g.person.handle} size={56} /></span>
             <span className="st-name">{firstName(g.person.name)}</span>
           </button>
         ))}

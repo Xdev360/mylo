@@ -66,7 +66,9 @@ export type Snapshot = {
   recent: StickerId[];
 };
 
-const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref'];
+const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref', 'rsvp'];
+/* Who said they're in for each game night, while messages are built. */
+let rsvpNow = new Map<string, Map<string, boolean>>();
 const PAGE = 50;
 const BUCKET = 'avatars';
 /* Where a Mylo room picture lives when the admin picks one of the scenes:
@@ -313,7 +315,7 @@ function gameWire(g: GamePlay): Json {
   };
 }
 
-function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<string> }, seen: Map<string, Set<string>>): Message | null {
+function toMessage(r: Row, spaceId: string, del: { all: Map<string, string>; mine: Set<string> }, seen: Map<string, Set<string>>): Message | null {
   const p = pl(r);
   if (p.msg_kind || p.type === 'theme_change') return null;
   // A message posted for Mylo (the Testers welcome) shows as Mylo, not the poster.
@@ -328,7 +330,7 @@ function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<s
     bubble: typeof p.bubble === 'string' && p.bubble ? p.bubble : undefined
   };
   if (del.mine.has(r.id)) base.hiddenFor = [ME];
-  if (del.all.has(r.id)) return { ...base, deleted: true };
+  if (del.all.has(r.id)) return { ...base, deleted: true, deletedAt: del.all.get(r.id) };
   const image = p.image && typeof p.image === 'object' ? p.image as Json : null;
   if (image) {
     const once = !!(p.once || p.streak);
@@ -366,13 +368,19 @@ function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<s
   if (kind === 'mood') return { ...base, text: `Feeling ${r.body || str(p.mood)}` };
   const house = p.house && typeof p.house === 'object' ? p.house as Json : null;
   if (house) return { ...base, text: r.body || '', house: { act: str(house.act), activity: str(house.activity), when: str(house.when) } };
+  const ev = p.event && typeof p.event === 'object' ? p.event as Json : null;
+  if (ev) {
+    const going = [...(rsvpNow.get(r.id) ?? new Map<string, boolean>())].filter(([, v]) => v).map(([id]) => asId(id));
+    return { ...base, text: r.body || '', event: { game: str(ev.game), at: str(ev.at), note: str(ev.note) || undefined, going } };
+  }
   return { ...base, text: r.body || 'Message' };
 }
 
 function buildMessages(): Record<string, Message[]> {
   const out: Record<string, Message[]> = {};
   for (const [spaceId, list] of rows) {
-    const del = { all: new Set<string>(), mine: new Set<string>() };
+    const del = { all: new Map<string, string>(), mine: new Set<string>() };
+    rsvpNow = new Map();
     const seen = new Map<string, Set<string>>();
     const reads = new Map<string, number>();
     const chat = chatOf.get(spaceId) ?? spaceId;
@@ -386,8 +394,11 @@ function buildMessages(): Record<string, Message[]> {
       } else if (p.msg_kind === 'msgdel' && ref) {
         if (p.scope === 'all') {
           const by = str(p.by) || m.from_id;
-          if (by === m.from_id && (!authors.has(ref) || authors.get(ref) === m.from_id)) del.all.add(ref);
+          if (by === m.from_id && (!authors.has(ref) || authors.get(ref) === m.from_id)) del.all.set(ref, m.created_at);
         } else if (m.from_id === uid) del.mine.add(ref);
+      } else if (p.msg_kind === 'rsvp' && ref) {
+        if (!rsvpNow.has(ref)) rsvpNow.set(ref, new Map());
+        rsvpNow.get(ref)!.set(m.from_id, p.in !== false);
       } else if (p.msg_kind === 'seenonce' && ref) {
         if (!seen.has(ref)) seen.set(ref, new Set());
         seen.get(ref)!.add(m.from_id);
@@ -476,7 +487,7 @@ async function loadMeta(spaceIds: string[]) {
   const cols = 'id, room_id, from_id, kind, body, payload, created_at';
   const [del, eph, read, theme] = await Promise.all([
     sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['msgdel', 'msgedit']).order('created_at', { ascending: true }).limit(2000),
-    sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['seenonce', 'chatpref']).gte('created_at', since).order('created_at', { ascending: true }).limit(2000),
+    sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['seenonce', 'chatpref', 'rsvp']).gte('created_at', since).order('created_at', { ascending: true }).limit(2000),
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'read').gte('created_at', since).order('created_at', { ascending: false }).limit(1000),
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'chatpref').eq('payload->>key', 'theme').order('created_at', { ascending: false }).limit(200)
   ]);
@@ -938,7 +949,7 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
   }
   let kind = 'text'; let body = ''; let payload: Json = {};
   // Your bubble style rides on each text you send, so everyone sees it.
-  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; if (m.house) payload = { ...(payload ?? {}), house: m.house }; }
+  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; if (m.house) payload = { ...(payload ?? {}), house: m.house }; if (m.event) payload = { ...(payload ?? {}), event: { game: m.event.game, at: m.event.at, note: m.event.note ?? null } }; }
   else if (m.kind === 'sticker') { const s = sticker(m.sticker!); kind = 'sticker'; body = s.label; payload = { sticker: s.id, label: s.label }; }
   else if (m.kind === 'cheer') { const c = cheer(m.cheer!); kind = 'cheer'; body = c.label; payload = { cheer: c.id, note: c.label }; }
   else if (m.kind === 'poll') {
@@ -1154,4 +1165,9 @@ export async function openPrivate(spaceId: string | null, otherId: string): Prom
   const key = id ? spaceOfChat.get(String(id)) ?? String(id) : '';
   if (!key) throw new Error('Could not open the chat. Try again.');
   return key;
+}
+
+/* "I'm in" (or out) for a game night. */
+export async function rsvp(spaceId: string, ref: string, going: boolean) {
+  await metaInsert(spaceId, { msg_kind: 'rsvp', ref, in: going });
 }

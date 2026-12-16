@@ -10,7 +10,7 @@ import GameCard from './GameCard';
 import { ArtIcon, Avatar, RIcon, StickerArt } from './ui';
 import { useRouter } from 'next/navigation';
 import { useVisits } from '@/lib/world';
-import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
+import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, msgs, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
 
 /* One message, every kind CT1 to CT15 draws: a text bubble (theirs on the
    left in grey, mine on the right in the chat colour), a sticker on its own,
@@ -39,7 +39,30 @@ export function Waveform({ bars, done = 0, count = 24, className = '' }: { bars:
   );
 }
 
-export default function Bubble({ m, room, quoted, desk, still, flash, enter, seen, player, onPlay, onSpeed, onHold, onPhoto, onVote, onReact, onQuote }: Props) {
+/* Deleted for everyone while you watch: the message turns to dust and blows
+   away, then the small 'deleted' line fades in (it leaves after a few minutes). */
+const DUST = Array.from({ length: 42 }, (_, i) => ({
+  x: ((i * 37) % 100) / 100, y: ((i * 61) % 100) / 100,
+  dx: 30 + ((i * 53) % 70), dy: -20 - ((i * 29) % 60), d: ((i * 17) % 10) / 22, s: 2 + ((i * 7) % 4)
+}));
+export default function Bubble(props: Props) {
+  const { m } = props;
+  // The last time this bubble was drawn alive, so it can turn to dust when deleted.
+  const [alive, setAlive] = useState<Message | null>(m.deleted ? null : m);
+  if (!m.deleted && alive !== m) setAlive(m);
+  if (!m.deleted || !alive) return <BubbleBody {...props} />;
+  return (
+    <div className="r-dust">
+      <div className="r-dust-old" aria-hidden><BubbleBody {...props} m={alive} still /></div>
+      <span className="r-dust-motes" aria-hidden>
+        {DUST.map((p, i) => <i key={i} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: p.s, height: p.s, '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, animationDelay: `${p.x * .55 + p.d}s` } as React.CSSProperties} />)}
+      </span>
+      <div className="r-dust-new" onAnimationEnd={e => { if (e.target === e.currentTarget) setAlive(null); }}><BubbleBody {...props} /></div>
+    </div>
+  );
+}
+
+function BubbleBody({ m, room, quoted, desk, still, flash, enter, seen, player, onPlay, onSpeed, onHold, onPhoto, onVote, onReact, onQuote }: Props) {
   const mine = m.authorId === ME;
   const el = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -93,6 +116,8 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
         <span>{mine ? 'You deleted this' : `${m.authorName} deleted this message`}</span>
       </div>
     );
+  } else if (m.kind === 'text' && m.event) {
+    body = <EventCard m={m} room={room} mine={mine} />;
   } else if (m.kind === 'text' && m.house) {
     body = <HouseCard m={m} mine={mine} />;
   } else if (m.kind === 'text') {
@@ -252,6 +277,45 @@ function Rich({ text, room }: { text: string; room: Room }) {
 }
 
 /* An invite to someone's house: what you'd do, when, and a way in. */
+/* A game night planned in the group: the game, when, who's in, and Play
+   once it's time. */
+const GAME_ART: Record<string, string> = { chess: 'app-chess', chance: 'app-chance', rush: 'app-rush', scrabble: 'app-scrabble', any: 'app-games' };
+function EventCard({ m, room, mine }: { m: Message; room: Room; mine: boolean }) {
+  const router = useRouter();
+  const e = m.event!;
+  const [clock] = useState(() => Date.now());
+  const at = Date.parse(e.at);
+  const going = e.going;
+  const amIn = going.includes(ME);
+  const live = clock >= at - 15 * 60_000;
+  const over = clock > at + 4 * 3600_000;
+  const when = new Date(at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const faces = going.map(id => room.members.find(x => x.id === id)).filter(Boolean).slice(0, 5);
+  const stop = (ev: React.PointerEvent | React.MouseEvent) => ev.stopPropagation();
+  return (
+    <div className="r-event">
+      <div className="r-event-top">
+        <img className="r-event-art" src={`/figma/apps/${GAME_ART[e.game] ?? 'app-games'}.svg`} alt="" />
+        <span className="r-event-text">
+          <span className="r-event-kicker">{over ? 'Game night was' : live ? 'Game night is on' : mine ? 'You planned a game night' : `${m.authorName.split(' ')[0]} planned a game night`}</span>
+          <span className="r-event-title">{e.game === 'any' ? 'Game night' : gameTitle(e.game)}</span>
+          <span className="r-event-when">{when}</span>
+        </span>
+      </div>
+      {e.note && <p className="r-event-note">{e.note}</p>}
+      <div className="r-event-foot">
+        <span className="r-event-going">
+          {faces.map(f => <Avatar key={f!.id} name={f!.name} id={f!.id} me={f!.id === ME} size={22} />)}
+          <span>{going.length ? `${going.length} in` : 'Nobody in yet'}</span>
+        </span>
+        {!over && (live
+          ? <button type="button" className="r-event-btn is-go" onPointerDown={stop} onClick={ev => { stop(ev); router.push(`/chats/${room.id}?play=${e.game === 'any' ? 'chance' : e.game}`); }}>Play now</button>
+          : <button type="button" className={`r-event-btn${amIn ? ' is-in' : ''}`} onPointerDown={stop} onClick={ev => { stop(ev); void msgs.rsvp(room.id, m.id, !amIn); }}>{amIn ? 'You\u2019re in' : 'I\u2019m in'}</button>)}
+      </div>
+    </div>
+  );
+}
+
 function HouseCard({ m, mine }: { m: Message; mine: boolean }) {
   const router = useRouter();
   const [, setVisits] = useVisits();

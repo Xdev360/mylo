@@ -55,12 +55,13 @@ export function useRoom(id: string) {
   }, [listReady, isOwn, known, spaceId]);
   const peekDone = r.snap.peekStatus[spaceId] === 'ready' || r.snap.peekStatus[spaceId] === 'error';
   const all = own ? r.messages[spaceId] ?? [] : [];
+  const clock = useMinuteClock();
   const status: remote.Status = own ? r.snap.roomStatus[spaceId] ?? 'loading' : 'ready';
   return {
     /* False while signed out or failed: screens check signedOut and error first. */
     ready: listReady && (!!room || peekDone),
     signedOut: r.signedOut, error: r.error, retry: r.retry,
-    room, messages: visible(all, room), all,
+    room, messages: visible(all, room, clock), all,
     status, roomError: r.snap.roomError[spaceId] ?? null, retryRoom: () => remote.retryRoom(spaceId),
     more: r.snap.more[spaceId] ?? false, loadingOlder: !!r.snap.older[spaceId],
     loadOlder: () => remote.loadOlder(spaceId)
@@ -118,6 +119,7 @@ export const msgs = {
   removeForMe: (roomId: string, id: string) => remote.removeForMe(roomId, id),
   vote: (roomId: string, id: string, option: number) => remote.vote(roomId, id, option),
   opened: (roomId: string, id: string) => remote.opened(roomId, id),
+  rsvp: (roomId: string, id: string, going: boolean) => remote.rsvp(roomId, id, going),
   markRead: (roomId: string) => remote.markRead(roomId),
   /* Pins are kept on this device: the server has no shared pin. */
   togglePin(roomId: string, id: string, pinned: string[]) {
@@ -131,3 +133,14 @@ export const voiceClips = {
   get: (clip: string) => (/^(https?:|blob:)/.test(clip) ? clip : undefined)
 };
 
+/* Ticks every 30 seconds, so a deleted message's line leaves on time. */
+let clockNow = Date.now();
+const clockSubs = new Set<() => void>();
+let clockTimer: ReturnType<typeof setInterval> | null = null;
+function useMinuteClock() {
+  return useSyncExternalStore(cb => {
+    clockSubs.add(cb);
+    if (!clockTimer) clockTimer = setInterval(() => { clockNow = Date.now(); clockSubs.forEach(f => f()); }, 30_000);
+    return () => { clockSubs.delete(cb); if (!clockSubs.size && clockTimer) { clearInterval(clockTimer); clockTimer = null; } };
+  }, () => clockNow, () => 0);
+}
