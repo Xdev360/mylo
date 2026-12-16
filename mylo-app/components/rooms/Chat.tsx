@@ -257,8 +257,6 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const editMsg = editing ? byId.get(editing) : undefined;
   const wp = wallpaper(room.wallpaper);
   const playingMsg = player.id ? byId.get(player.id) : undefined;
-  const others = room.members.filter(m => m.id !== ME).map(m => m.name);
-  const deskSub = others.length ? `${others.slice(0, 3).join(', ')}${others.length > 3 ? ` and ${others.length - 3} more` : ''} and you` : 'Only you';
 
   function play(m: Message) {
     const url = voiceClips.get(m.voice!.clip); if (!url) return;
@@ -338,7 +336,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const header = desk ? (
     <header className="r-chat-head is-desk">
       <RoomTile room={room} className="r-desk-cover" />
-      <Link href={`/rooms/${room.id}`} className="r-chat-title"><span className="r-chat-name">{room.name}<RoomSeal room={room} size={15} /></span><span className="r-chat-sub">{deskSub}</span></Link>
+      <Link href={`/rooms/${room.id}`} className="r-chat-title"><span className="r-chat-name">{room.name}<RoomSeal room={room} size={15} /></span></Link>
       <button type="button" className="r-head-icon" aria-label="Call" aria-disabled="true" title="Calls come later"><RIcon name="phone" size={20} /></button>
       <Link href={`/chats/${room.id}/settings`} className="r-head-icon" aria-label="Chat settings"><RIcon name="more" size={20} /></Link>
     </header>
