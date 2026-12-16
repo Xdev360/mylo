@@ -618,22 +618,36 @@ Rules:
 - Never promise a time for a fix. Never say a bug is fixed.`;
 
   const { raw } = await askModel(prompt, keys, 0.4, 400);
-  if (!raw) return { skipped: "model" };
-  let out: { reply?: string | null; log?: { title?: string; detail?: string } | null };
-  try { out = JSON.parse(raw); } catch { return { skipped: "json" }; }
+  let out: { reply?: string | null; log?: { title?: string; detail?: string } | null } = {};
+  if (raw) { try { out = JSON.parse(raw); } catch { await logError("room json", raw.slice(0, 300)); } }
+  else await logError("room model", "no reply for " + msgId);
   let bugId: string | null = null;
-  if (tag && out.log && out.log.title) {
-    const gh = await loadSecret("GITHUB_TOKEN");
-    const title = String(out.log.title).slice(0, 80);
-    const detail = String(out.log.detail || "").slice(0, 2000);
-    const issue = await githubIssue(gh, title,
-      `${tag === "bug" ? "Bug" : "Feature idea"} from @${people.find((x) => x.id === uid)?.username || "someone"} in ${space?.title} on Mylo.\n\n> ${text.slice(0, 1500).replace(/\n/g, "\n> ")}\n\n**Mylo's read:** ${detail}\n\n<!-- chat:${chat} message:${msgId} -->`,
-      tag === "bug" ? "mylo-bug" : "mylo-feature");
-    const row = ((await rest("mylo_bugs", {
-      method: "POST",
-      body: JSON.stringify({ kind: tag, reporter: uid, chat_id: chat, message_id: msgId, title, detail, report: text.slice(0, 2000), issue_number: issue }),
-    })) as Row[])[0];
-    bugId = String(row?.id || "");
+  // Every #bug or #feature in Testers is logged, so nothing gets lost. Mylo's
+  // read only shapes the title and detail; a thin report gets a follow-up question.
+  if (tag) {
+    const clean = text.replace(/(^|\s)#(bugs?|features?|ideas?)\b/gi, " ").replace(/@mylo\b/gi, "").replace(/\s+/g, " ").trim();
+    const title = String(out.log?.title || clean || (tag === "bug" ? "Bug report" : "Feature idea")).slice(0, 80);
+    const detail = String(out.log?.detail || clean).slice(0, 2000);
+    try {
+      const row = ((await rest("mylo_bugs", {
+        method: "POST",
+        body: JSON.stringify({ kind: tag, reporter: uid, chat_id: chat, message_id: msgId, title, detail, report: text.slice(0, 2000) }),
+      })) as Row[])[0];
+      bugId = String(row?.id || "");
+    } catch (e) { await logError("bug insert", String(e).slice(0, 300)); }
+    try {
+      const gh = await loadSecret("GITHUB_TOKEN");
+      const issue = await githubIssue(gh, title,
+        `${tag === "bug" ? "Bug" : "Feature idea"} from @${people.find((x) => x.id === uid)?.username || "someone"} in ${space?.title} on Mylo.\n\n> ${text.slice(0, 1500).replace(/\n/g, "\n> ")}\n\n**Mylo's read:** ${detail}\n\n<!-- chat:${chat} message:${msgId} -->`,
+        tag === "bug" ? "mylo-bug" : "mylo-feature");
+      if (issue && bugId) await rest(`mylo_bugs?id=eq.${bugId}`, { method: "PATCH", body: JSON.stringify({ issue_number: issue }) });
+    } catch (e) { await logError("bug issue", String(e).slice(0, 300)); }
+    if (!out.reply) {
+      const first = author.split(" ")[0];
+      out.reply = tag === "bug"
+        ? `Thanks ${first}! Logged it for the team.\n\nIf you can, tell me which screen and what you tapped, so they can find it fast.`
+        : `Love it, ${first}. Logged your idea for the team.`;
+    }
   }
   if (out.reply) await myloSays(chat, as, String(out.reply).slice(0, 700), msg);
   return { ok: true, bug: bugId };
@@ -724,7 +738,7 @@ Deno.serve(async (req) => {
       if (!(await take(me, "voice", 40))) return json({ error: "limit", text: "" });
       const keys = await loadKeys();
       if (!keys.gemini) return json({ error: "no-key", text: "" });
-      for (const model of ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-flash"]) {
+      for (const model of ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]) {
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keys.gemini}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
@@ -733,7 +747,7 @@ Deno.serve(async (req) => {
                 { inline_data: { mime_type: mime, data: audio } },
                 { text: "Write down exactly what the speaker says, in the language they speak, with normal punctuation. Nigerian English and Pidgin are common: keep their words as said. Output only the words. If nothing is said, output nothing." },
               ] }],
-              generationConfig: { temperature: 0, maxOutputTokens: 600, ...(model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+              generationConfig: { temperature: 0, maxOutputTokens: 600, ...(model.includes("2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
             }),
           });
           if (!r.ok) { await logError("transcribe " + model, `${r.status} ${(await r.text()).slice(0, 300)}`); continue; }
