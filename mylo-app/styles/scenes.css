@@ -98,7 +98,7 @@
 }
 
 /* Glass cards, with snow on the top edge and a holly sprig in the corner */
-:root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) :is(.card, .hero-card, .tabbar){
+:root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) :is(.card, .hero-card, .tabbar, .ax-tile){
   background:var(--card-glass); border:1px solid var(--card-edge);
   -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%);
   box-shadow:0 10px 28px rgba(20,32,70,.14), inset 0 1px 0 rgba(255,255,255,.35);

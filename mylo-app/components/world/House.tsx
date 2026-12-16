@@ -1,5 +1,6 @@
 'use client';
 
+import { SoloStage } from './LiveVisit';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -127,7 +128,10 @@ function RoomBody({ room }: { room: RoomId }) {
         <span className="spacer" />
         <KeysChip keys={owned} onClick={() => setKeys(true)} />
       </header>
-      <Scene art={art} look={look} at={ROOM_AT[room]} className="w-scene-room" mirror={room === 'bedroom' && house.flipped} label={`${look.name} in the ${r.label.toLowerCase()}`} />
+      {room === 'living' || room === 'bedroom' || room === 'gym' || room === 'garden'
+        ? <SoloStage room={room} art={room === 'living' ? 'living-night' : art} look={look} label={`${look.name} in the ${r.label.toLowerCase()}`} />
+        : <Scene art={art} look={look} at={ROOM_AT[room]} className="w-scene-room" label={`${look.name} in the ${r.label.toLowerCase()}`} />}
+      {room !== 'kitchen' && <Link href="/visits/invite" className="w-grey-btn w-wide w-invite-here">Invite someone to your {r.label.toLowerCase()}</Link>}
       {room === 'living' && <Treats house={house} setHouse={setHouse} />}
       {room === 'garden' && <Walk />}
       {room === 'bedroom' && (

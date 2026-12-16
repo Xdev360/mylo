@@ -369,11 +369,11 @@ function toMessage(r: Row, spaceId: string, del: { all: Map<string, string>; min
   }
   if (kind === 'mood') return { ...base, text: `Feeling ${r.body || str(p.mood)}` };
   const house = p.house && typeof p.house === 'object' ? p.house as Json : null;
-  if (house) return { ...base, text: r.body || '', house: { act: str(house.act), activity: str(house.activity), when: str(house.when) } };
+  if (house) return { ...base, text: r.body || '', house: { act: str(house.act), activity: str(house.activity), when: str(house.when), visit: str(house.visit) || undefined, room: str(house.room) || undefined } };
   const ev = p.event && typeof p.event === 'object' ? p.event as Json : null;
   if (ev) {
     const going = [...(rsvpNow.get(r.id) ?? new Map<string, boolean>())].filter(([, v]) => v).map(([id]) => asId(id));
-    return { ...base, text: r.body || '', event: { game: str(ev.game), at: str(ev.at), note: str(ev.note) || undefined, going } };
+    return { ...base, text: r.body || '', event: { game: str(ev.game), at: str(ev.at), note: str(ev.note) || undefined, title: str(ev.title) || undefined, going } };
   }
   return { ...base, text: r.body || 'Message' };
 }
@@ -959,7 +959,7 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
   }
   let kind = 'text'; let body = ''; let payload: Json = {};
   // Your bubble style rides on each text you send, so everyone sees it.
-  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; if (m.house) payload = { ...(payload ?? {}), house: m.house }; if (m.event) payload = { ...(payload ?? {}), event: { game: m.event.game, at: m.event.at, note: m.event.note ?? null } }; }
+  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; if (m.house) payload = { ...(payload ?? {}), house: m.house }; if (m.event) payload = { ...(payload ?? {}), event: { game: m.event.game, at: m.event.at, note: m.event.note ?? null, title: m.event.title ?? null } }; }
   else if (m.kind === 'sticker') { const s = sticker(m.sticker!); kind = 'sticker'; body = s.label; payload = { sticker: s.id, label: s.label }; }
   else if (m.kind === 'cheer') { const c = cheer(m.cheer!); kind = 'cheer'; body = c.label; payload = { cheer: c.id, note: c.label }; }
   else if (m.kind === 'poll') {

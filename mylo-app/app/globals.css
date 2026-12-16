@@ -954,3 +954,9 @@ a.card:active, button.card:active, .r-chatrow:active, .pf-note:active, .pf-board
 @keyframes lb-out{ from{ transform:none; opacity:1; } to{ transform:translateY(160%); opacity:0; } }
 .tab-icon{ position:relative; display:inline-flex; }
 .tab-badge{ position:absolute; top:-6px; right:-12px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#E5484D; color:#fff; font-size:11px; font-weight:600; line-height:18px; text-align:center; box-shadow:0 0 0 2px var(--bg); animation:bm-pop .45s cubic-bezier(.34,1.56,.64,1) both; }
+
+/* Settings > Language: Google's page translator runs quietly, no bar. */
+body{ top:0 !important; }
+.goog-te-banner-frame, iframe.skiptranslate, .skiptranslate > iframe, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd{ display:none !important; }
+.goog-text-highlight{ background:none !important; box-shadow:none !important; }
+font{ background:none !important; }

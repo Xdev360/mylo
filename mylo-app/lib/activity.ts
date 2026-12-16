@@ -76,6 +76,16 @@ export function useActivity(): Activity[] {
           out.push({ id: `rj:${r.id}`, title: `You're in ${r.title || 'a room'} now`, sub: 'Say hi in the chat', at: m.joined_at, href: `/chats/${r.id}`, icon: 'chat', tone: 'green' });
         }
       }
+      // Games and reminders scheduled in your chats (coming up, or just started).
+      const { data: evs } = await sb.from('messages').select('id,room_id,from_id,payload,created_at')
+        .not('payload->event', 'is', null).gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(40);
+      for (const e of (evs ?? []) as { id: string; room_id: string; from_id: string; payload: { event?: { game?: string; title?: string; at?: string }; msg_kind?: string }; created_at: string }[]) {
+        const ev = e.payload?.event; if (!ev?.at || e.payload.msg_kind) continue;
+        const at = Date.parse(ev.at); if (!(at > Date.now() - 3 * 3600_000)) continue;
+        const name = ev.game === 'reminder' ? ev.title || 'Reminder' : ev.game && ev.game !== 'any' ? `${ev.game[0].toUpperCase()}${ev.game.slice(1)} game` : 'Game night';
+        const when = new Date(at).toLocaleString('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+        out.push({ id: `ev:${e.id}`, title: at <= Date.now() ? `${name} has started` : `${name} is coming up`, sub: when, at: at <= Date.now() ? ev.at : e.created_at, href: '/chats', icon: 'bolt', tone: 'blue' });
+      }
       if (!live) return;
       setServer(out);
     };

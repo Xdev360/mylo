@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import ChessBoard from '@/components/apps/ChessBoard';
 import { replay } from '@/components/apps/ChessGame';
@@ -14,6 +14,9 @@ import { ME, gameTitle, type Message, type Room } from '@/lib/rooms';
 /* A game in the chat: the newest state of it, who is playing, whose turn it
    is, and a button into the game. */
 export default function GameCard({ m, room, still }: { m: Message; room: Room; still?: boolean }) {
+  // A long press opens the message menu (Delete game, for the host); the
+  // tap that ends it must not open the game too.
+  const pressed = useRef(0);
   const g = m.game!;
   const router = useRouter();
   // Have the game screen ready before the tap, so it opens at once.
@@ -102,7 +105,9 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
     <div className={`r-game-wrap${g.over ? ' is-over' : ''}`}>
       <span className="r-game-label"><img src={icon} alt="" width={18} height={18} />{gameTitle(g.game)}</span>
       {cta && !still
-        ? <Link href={href} className="r-game" aria-label={`${gameTitle(g.game)}: ${footer}. ${cta}`} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{card}</Link>
+        ? <Link href={href} className="r-game" aria-label={`${gameTitle(g.game)}: ${footer}. ${cta}`} onPointerDown={e => { pressed.current = e.timeStamp; }}
+                onClick={e => { e.stopPropagation(); if (e.timeStamp - pressed.current > 420) e.preventDefault(); }}
+                onContextMenu={e => e.preventDefault()}>{card}</Link>
         : <div className="r-game">{card}</div>}
     </div>
   );

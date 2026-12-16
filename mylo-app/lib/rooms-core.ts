@@ -75,9 +75,9 @@ export type Message = {
   /* The sender's bubble style (components/rooms/bubbles.tsx). */
   bubble?: string;
   /* An invite to the sender's house (components/world/Visits.tsx). */
-  house?: { act: string; activity: string; when: string };
+  house?: { act: string; activity: string; when: string; visit?: string; room?: string };
   /* A planned game night: which game, when, and who said they're in. */
-  event?: { game: string; at: string; note?: string; going: string[] };
+  event?: { game: string; at: string; note?: string; title?: string; going: string[] }; // game 'reminder' = a plain reminder
   /* What the reply quoted, as it was sent, for when that message is not loaded. */
   quote?: { id: string; authorId: string; text: string };
   editedAt?: string;

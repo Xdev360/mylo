@@ -7,12 +7,17 @@ import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
 import Mylo from './Mylo';
 import { NavButton, Scene, WorldHeader, WorldPage, useBack, useNow, wi } from './ui';
-import { ACTIVITIES, DEFAULT_LOOK, useHouse, useLook, useVisits, type Look, type Visit } from '@/lib/world';
+import { ACTIVITIES, DEFAULT_LOOK, roomArt, useHouse, useLook, useVisits, type Look, type Visit } from '@/lib/world';
+import { createVisit, useMyVisits, type VisitRoom } from '@/lib/house-visits';
+import { useSession } from '@/lib/session';
 import { ME, errText, msgs, rooms, useRooms } from '@/lib/rooms';
 import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
 import { Avatar } from '@/components/rooms/ui';
 
 /* The other person's Mylo, when the visit is with a real account. */
+const VISIT_ROOMS: { id: VisitRoom; label: string }[] = [
+  { id: 'living', label: 'Living room' }, { id: 'bedroom', label: 'Bedroom' }, { id: 'gym', label: 'Gym' }, { id: 'garden', label: 'Garden' }
+];
 const friendLook = (v?: Visit | null): Look => ({ ...DEFAULT_LOOK, ...((v?.friendId ? faceOf(v.friendId).look : null) as Partial<Look> | null ?? {}) });
 
 /* Visits need a friend on the other side. Friends come from the social
@@ -24,13 +29,13 @@ export function VisitsHome() {
   return <WorldPage className="w-visits" tabs><HomeBody /></WorldPage>;
 }
 function HomeBody() {
-  const router = useRouter();
   const [look] = useLook();
   const [house] = useHouse();
   const [visits] = useVisits();
   const knock = visits.find(v => v.status === 'knocking');
-  const over = visits.find(v => v.status === 'over');
-  useEffect(() => { if (over) router.replace('/visits/over'); }, [over, router]);
+  const { user } = useSession();
+  const uid = user?.id ?? null;
+  const live = useMyVisits(uid);
   const back = useBack('/house');
   return (
     <>
@@ -53,6 +58,13 @@ function HomeBody() {
         </div>
       )}
       <div className="w-k1-body">
+        {live.map(x => (
+          <Link key={x.id} href={`/visits/live/${x.id}`} className="card w-live-row">
+            <span className={`w-live-dot${x.status === 'live' ? '' : ' is-wait'}`} />
+            <span className="w-grow"><span className="t-body c-ink w-block">{x.activity}</span><span className="t-caption c-2">{x.host === uid ? 'At your house' : 'You are invited'} · {x.status === 'live' ? 'happening now' : 'not started'}</span></span>
+            <span className="w-mini is-dark">{x.host === uid ? 'Open' : 'Join'}</span>
+          </Link>
+        ))}
         <div className="card w-k1-card">
           <span className="t-title-s w-block">Living room</span>
           {house.treats.length > 0 && <span className="t-body-s c-2">{house.treats.length} treats ready to claim.</span>}
@@ -70,8 +82,10 @@ export function InviteOver() {
 }
 function InviteBody() {
   const router = useRouter();
+  const [house] = useHouse();
   const [, setVisits] = useVisits();
   const [act, setAct] = useState(ACTIVITIES[0].id);
+  const [room, setRoom] = useState<VisitRoom>('living');
   const [who, setWho] = useState<string[]>([]);
   const [when, setWhen] = useState<'now' | 'tonight' | 'pick'>('tonight');
   const [time, setTime] = useState('21:00');
@@ -88,14 +102,16 @@ function InviteBody() {
     const at = when === 'now' ? 'Now' : when === 'tonight' ? 'Tonight 21:00' : `Today ${time}`;
     setBusy(true); setErr('');
     try {
-      // The invite lands in your private chat with each of them, which also notifies them.
+      // One shared visit for everyone you asked; the invite lands in your
+      // private chat with each of them, which also notifies them.
+      const visit = await createVisit(room, a.label, who, room === 'bedroom' ? roomArt(house, 'bedroom') : undefined);
       for (const id of who) {
         const f = people.get(id)!;
         const chat = await rooms.openPrivate(f.space, id);
-        await msgs.send(chat, { kind: 'text', text: `Come over to my house! ${a.label}, ${at.toLowerCase()}.`, house: { act: a.id, activity: a.label, when: at } });
+        await msgs.send(chat, { kind: 'text', text: `Come over to my house! ${a.label}, ${at.toLowerCase()}.`, house: { act: a.id, activity: a.label, when: at, visit: visit.id, room } });
       }
       setVisits(v => [...v, ...who.map(id => ({ id: crypto.randomUUID(), friend: people.get(id)!.name.split(' ')[0], friendId: id, host: true, status: 'invited' as const, activity: a.label, when: at, messages: 0 }))]);
-      router.push('/visits');
+      router.push(`/visits/live/${visit.id}`);
     } catch (e) { setErr(errText(e)); setBusy(false); }
   };
   return (
@@ -104,10 +120,16 @@ function InviteBody() {
       <h2 className="t-title-s">What are you doing?</h2>
       <div className="w-act-grid" role="radiogroup" aria-label="What are you doing?">
         {ACTIVITIES.map(a => (
-          <button key={a.id} type="button" role="radio" aria-checked={act === a.id} className={`w-room w-act-card${act === a.id ? ' is-on' : ''}`} onClick={() => setAct(a.id)}>
-            <span className="w-room-art is-short"><img src={`/figma/world/room/${a.id === 'movie' ? 'tile-living-night' : a.id === 'study' ? 'tile-bedroom' : a.id === 'workout' ? 'tile-gym' : 'tile-garden'}.svg`} alt="" /></span>
+          <button key={a.id} type="button" role="radio" aria-checked={act === a.id} className={`w-room w-act-card${act === a.id ? ' is-on' : ''}`} onClick={() => { setAct(a.id); setRoom((a.room === 'kitchen' || a.room === 'photo' ? 'living' : a.room) as VisitRoom); }}>
+            <span className="w-room-art is-short"><img src={`/figma/world/room/${a.room === 'living' ? 'tile-living-night' : a.room === 'bedroom' ? 'tile-bedroom' : a.room === 'gym' ? 'tile-gym' : 'tile-garden'}.svg`} alt="" /></span>
             <span className="w-room-label is-tight"><span className="t-body c-ink">{a.label}</span><span className="t-caption c-3">{a.room === 'living' ? 'Living room' : a.room === 'bedroom' ? 'Bedroom' : a.room === 'gym' ? 'Gym' : 'Garden'}</span></span>
           </button>
+        ))}
+      </div>
+      <h2 className="t-title-s">Which room</h2>
+      <div className="w-chips" role="radiogroup" aria-label="Which room">
+        {VISIT_ROOMS.map(r => (
+          <button key={r.id} type="button" role="radio" aria-checked={room === r.id} className={`w-tab${room === r.id ? ' is-on' : ''}`} onClick={() => setRoom(r.id)}>{r.label}</button>
         ))}
       </div>
       <h2 className="t-title-s">Who</h2>
@@ -129,7 +151,7 @@ function InviteBody() {
           ? <input type="time" className="w-tab is-on w-time" value={time} onChange={e => setTime(e.target.value)} aria-label="Pick a time" autoFocus />
           : <button type="button" className="w-tab" onClick={() => setWhen('pick')}>Pick a time</button>}
       </div>
-      <p className="w-note"><Icon name={wi('done')} size={24} className="w-green" /><span className="t-body-s">Door opens when everyone finishes 3 tasks today</span></p>
+      <p className="w-note"><Icon name={wi('home')} size={24} className="w-green" /><span className="t-body-s">You all land in the same room. Walk around, sit, play a movie, talk.</span></p>
       <div className="spacer" />
       {err && <p className="t-body-s w-center" role="alert" style={{ color: '#E5484D' }}>{err}</p>}
       <button type="button" className="btn-primary w-wide" onClick={send} disabled={!who.length || busy}><Icon name={wi('send')} size={20} />{busy ? 'Sending…' : who.length > 1 ? `Send ${who.length} invites` : 'Send invite'}</button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, ViewTransition } from 'react';
+import { Suspense, ViewTransition, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import NavMotion from './NavMotion';
 
@@ -25,6 +25,15 @@ import CoverSync from './system/CoverSync';
 import Ambient from './system/Ambient';
 import { useStampedTheme } from '@/lib/world';
 import { TickProvider } from './goals/Tick';
+import { LANGUAGES, usePrefs } from '@/lib/system';
+import { applyLanguage } from '@/lib/translate';
+
+/* The language picked in Settings, applied on every open. */
+function useLanguage() {
+  const [prefs] = usePrefs();
+  const lang = LANGUAGES.find(l => l.label === prefs.language)?.lang ?? 'en-GB';
+  useEffect(() => { applyLanguage(lang); }, [lang]);
+}
 
 /* Every screen sits in here: the sidebar on a wide screen, the tab bar on a
    phone, the capture sheet either can open, the tick moment (C3) every list
@@ -32,6 +41,7 @@ import { TickProvider } from './goals/Tick';
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   useStampedTheme();
+  useLanguage();
   return (
     <SessionProvider>
     <StoreProvider>

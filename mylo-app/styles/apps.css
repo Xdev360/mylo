@@ -185,8 +185,11 @@
 .ax-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 3px; }
 @media (min-width:600px){ .ax-grid{ gap:12px; } }
 .ax-tile{
-  position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:104px; padding:14px 14px 2px; border-radius:22px;
-  background:var(--surface); text-align:left; transition:background-color .15s ease, scale .2s cubic-bezier(.34,1.56,.64,1);
+  position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:104px; padding:14px 14px 16px; border-radius:22px;
+  /* Glass, like the cards on Today: the theme shows through. */
+  background:color-mix(in srgb, var(--surface) 70%, transparent); border:1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); box-shadow:0 8px 22px rgba(20,32,70,.06);
+  text-align:left; transition:background-color .15s ease, scale .2s cubic-bezier(.34,1.56,.64,1);
 }
 .ax-tile:active{ scale:.97; }
 @media (hover:hover){ .ax-tile:hover{ background:var(--surface-2); } }

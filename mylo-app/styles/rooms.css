@@ -1295,3 +1295,6 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-link-sub{ font-size:13px; font-weight:500; line-height:17px; color:var(--text-2); }
 .r-link-host{ font-size:12px; font-weight:500; line-height:16px; color:var(--text-3); }
 @keyframes r-link-pulse{ 50%{ opacity:.55; } }
+.r-event-art.is-rem{ display:grid; place-items:center; border-radius:14px; background:color-mix(in srgb, var(--ink) 8%, var(--bg)); color:var(--ink); }
+.r-night-kind{ margin-bottom:4px; }
+.r-game{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }

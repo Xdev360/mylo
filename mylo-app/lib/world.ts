@@ -310,5 +310,7 @@ export const ACTIVITIES = [
   { id: 'movie', label: 'Movie night', room: 'living' as RoomId, art: 'living-night-photo' },
   { id: 'study', label: 'Study together', room: 'bedroom' as RoomId, art: 'bedroom' },
   { id: 'workout', label: 'Workout', room: 'gym' as RoomId, art: 'gym' },
-  { id: 'chill', label: 'Chill outside', room: 'garden' as RoomId, art: 'garden' }
+  { id: 'chill', label: 'Chill outside', room: 'garden' as RoomId, art: 'garden' },
+  { id: 'decorate', label: 'Decorate together', room: 'bedroom' as RoomId, art: 'bedroom' },
+  { id: 'hang', label: 'Hang out', room: 'living' as RoomId, art: 'living-night' }
 ];

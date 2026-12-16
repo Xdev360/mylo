@@ -37,6 +37,7 @@ export default function Checkins({ room }: { room: Room }) {
   const [idx, setIdx] = useState(0);
   const [out, setOut] = useState<{ id: string; dir: 1 | -1 } | null>(null);
   const [grid, setGrid] = useState(false);
+  const [done, setDone] = useState(false);
   const [burst, setBurst] = useState<{ k: number; key: ReactionKey } | null>(null);
   const [now] = useState(() => Date.now());
   const bursts = useRef(0);
@@ -75,7 +76,7 @@ export default function Checkins({ room }: { room: Room }) {
 
   const who = (uid: string) => (uid === me ? room.members.find(m => m.id === ME) : room.members.find(m => m.id === uid));
   const nameOf = (uid: string) => (uid === me ? 'You' : who(uid)?.name ?? 'Someone');
-  const cur = list?.length ? list[(out ? idx + 1 : idx) % list.length] : undefined;
+  const cur = list?.length && !done ? list[out ? idx + 1 : idx] : undefined;
   const mine = !!cur && cur.user_id === me;
   const curRx = useMemo(() => (cur ? rx.filter(r => r.proof_id === cur.id) : []), [rx, cur]);
 
@@ -86,7 +87,8 @@ export default function Checkins({ room }: { room: Room }) {
     navigator.vibrate?.(6);
     if (dir === 1) {
       setOut({ id: list[idx].id, dir });
-      window.setTimeout(() => { setIdx(next >= list.length ? 0 : next); setOut(null); }, 420);
+      // Past the last one: you're all caught up (no looping round).
+      window.setTimeout(() => { if (next >= list.length) setDone(true); else setIdx(next); setOut(null); }, 420);
     } else setIdx(next);
   };
 
@@ -102,17 +104,31 @@ export default function Checkins({ room }: { room: Room }) {
   if (list === null) body = <div className="ck-deck"><span className="ck-card is-wait" /></div>;
   else if (!list.length) body = (
     <div className="ck-empty">
-      <div className="ck-deck is-empty" aria-hidden><span className="ck-card" data-pos="2" /><span className="ck-card" data-pos="1" /><span className="ck-card"><RIcon name="camera" size={34} /></span></div>
-      <p className="t-title-s">No check-ins yet</p>
-      <p className="t-body-s c-2">Tick a task and snap it. Everyone in this room sees it here.</p>
+      <div className="ck-deck is-empty" aria-hidden>
+        <span className="ck-card" data-pos="2" /><span className="ck-card" data-pos="1" />
+        <span className="ck-card is-ghost"><span className="ck-faces">{room.members.slice(0, 4).map(m => <Avatar key={m.id} name={m.name} size={34} id={m.id === ME ? undefined : m.id} me={m.id === ME} />)}</span></span>
+      </div>
+      <p className="t-title-s">Nothing here yet</p>
+      <p className="t-body-s c-2">When anyone in {room.name} ticks a task with a photo, it lands here for everyone to see and react to.</p>
       <Link href="/today" className="r-pill-dark">Go to Today</Link>
+    </div>
+  );
+  else if (done && !grid) body = (
+    <div className="ck-empty ck-done">
+      <span className="ck-done-mark" aria-hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+      <p className="t-title-s">You&apos;re all caught up</p>
+      <p className="t-body-s c-2">You&apos;ve seen every check-in in {room.name}. New ones show up here as people tick their tasks.</p>
+      <div className="ck-done-row">
+        <button type="button" className="ck-ghost-btn" onClick={() => { setIdx(0); setDone(false); }}>See them again</button>
+        <Link href="/today" className="r-pill-dark">Go to Today</Link>
+      </div>
     </div>
   );
   else if (grid) body = (
     <div className="ck-grid">
       {list.map((c, i) => (
         <button key={c.id} type="button" className="ck-thumb" style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}
-                onClick={() => { setIdx(i); setGrid(false); }} aria-label={`${nameOf(c.user_id)}, ${ago(c.created_at, now)}`}>
+                onClick={() => { setIdx(i); setGrid(false); setDone(false); }} aria-label={`${nameOf(c.user_id)}, ${ago(c.created_at, now)}`}>
           <img src={c.photo_url} alt="" loading="lazy" />
           <span className="ck-thumb-who"><Avatar name={nameOf(c.user_id)} size={20} id={c.user_id === me ? undefined : c.user_id} me={c.user_id === me} /></span>
         </button>
@@ -126,9 +142,8 @@ export default function Checkins({ room }: { room: Room }) {
         {[2, 1, 0].map(pos => {
           // While one flies off, the rest have already moved up a place.
           const base = out ? idx + 1 : idx;
-          if (pos > 0 && list.length <= pos) return null;
-          const c = list[(base + pos) % list.length];
-          if (!c || (out && pos === 2 && list.length <= 3)) return null;
+          const c = list[base + pos];
+          if (!c) return null;
           return (
             <figure key={c.id} className="ck-card" data-pos={pos}>
               <img src={c.photo_url} alt={pos === 0 ? `${nameOf(c.user_id)}: ${c.title}` : ''} draggable={false} />

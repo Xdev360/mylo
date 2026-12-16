@@ -12,6 +12,7 @@ import { startParty } from '@/lib/games-party';
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
 import LiveWall, { isLive } from './LiveWall';
 import Checkins from './Checkins';
+import { GameNightSheet } from './ChatSettings';
 import '@/styles/checkins.css';
 import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar, RoomSeal } from './ui';
 import Skeleton from '../system/Skeleton';
@@ -95,7 +96,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
   // A game night's Play now lands here with ?play=: the game picker opens.
-  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game' | 'forward'>(() =>
+  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game' | 'forward' | 'schedule'>(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('play') ? 'game' : null);
   const [target, setTarget] = useState<Message | null>(null);
   const [add, setAdd] = useState<HTMLElement | null>(null);
@@ -482,8 +483,10 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Choose a photo', icon: 'photo', onClick: () => gallery.current?.click() },
         { label: 'Cheer', icon: 'party', onClick: () => { setTarget(null); setSheet('cheer'); } },
         { label: 'Poll', icon: 'icon-vote', onClick: () => setSheet('poll') },
-        { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') }
+        { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') },
+        { label: 'Schedule', icon: 'poll-clock', onClick: () => setSheet('schedule') }
       ]} />}
+      <GameNightSheet key={sheet === 'schedule' ? 'on' : 'off'} open={sheet === 'schedule'} roomId={room.id} onClose={() => setSheet(null)} />
       <PickGameSheet open={sheet === 'game'} onClose={() => setSheet(null)} room={room.name} only={NET_GAMES}
                      members={room.members.filter(x => x.id !== ME).map(x => ({ id: x.id, name: firstName(x.name) }))}
                      onPick={(game, invite) => {

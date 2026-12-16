@@ -111,3 +111,14 @@
 .ck-tick{ flex:none; width:16px; height:16px; border-radius:50%; background:#1FA463 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.1 4.8-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
 .ck-body{ padding-top:18px; }
 .ck-cap{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.ck-card.is-ghost{ background:color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+.ck-faces{ display:flex; }
+.ck-faces > *{ margin-left:-8px; box-shadow:0 0 0 2px var(--bg); border-radius:50%; }
+.ck-faces > *:first-child{ margin-left:0; }
+.ck-done{ margin-top:clamp(40px, 12dvh, 120px); animation:ck-fade .4s ease both; }
+.ck-done-mark{ display:grid; place-items:center; width:84px; height:84px; margin-bottom:10px; border-radius:50%; color:#fff; background:#1FA463;
+  box-shadow:0 12px 30px rgba(31,164,99,.35); animation:ck-pop .5s cubic-bezier(.34,1.56,.64,1) both; }
+.ck-done-row{ display:flex; gap:10px; margin-top:10px; }
+.ck-ghost-btn{ padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600; color:var(--ink);
+  background:color-mix(in srgb, var(--bg) 60%, transparent); border:1px solid color-mix(in srgb, var(--ink) 10%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+.ck-done .r-pill-dark{ margin-top:0; }

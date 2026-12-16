@@ -150,7 +150,7 @@ export default function ChatSettings({ id }: { id: string }) {
           <h3 className="cs-title">Room</h3>
           <div className="cs-card r-rows">
             <Row icon="room" label="Members" value={String(room.members.length)} href={`/rooms/${room.id}/members`} />
-            <Row icon="gamepad" label="Plan a game night" onClick={() => setSheet('gamenight')} />
+            <Row icon="gamepad" label="Schedule a game or reminder" onClick={() => setSheet('gamenight')} />
             <Row icon="settings" label="Room settings" href={`/rooms/${room.id}`} />
           </div>
         </section>
@@ -200,11 +200,16 @@ export function RenameSheet({ open, id, onClose }: { open: boolean; id: string; 
   );
 }
 
-export function GameNightSheet({ open, roomId, onClose }: { open: boolean; roomId: string; onClose: () => void }) {
+/* Schedule something for the room: a game, or any reminder (a study
+   session, a call). Everyone gets it in the chat and says if they're in;
+   at the time (and 10 minutes before) everyone gets a notification. */
+export function GameNightSheet({ open, roomId, onClose, start = 'game' }: { open: boolean; roomId: string; onClose: () => void; start?: 'game' | 'reminder' }) {
   const router = useRouter();
+  const [kind, setKind] = useState<'game' | 'reminder'>(start);
   const [game, setGame] = useState<string>('any');
+  const [title, setTitle] = useState('');
   const [day, setDay] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; });
-  const [time, setTime] = useState('20:00');
+  const [time, setTime] = useState('21:00');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -212,30 +217,41 @@ export function GameNightSheet({ open, roomId, onClose }: { open: boolean; roomI
     const at = new Date(`${day}T${time}:00`);
     if (Number.isNaN(at.getTime())) { setErr('Pick a day and time'); return; }
     if (at.getTime() < Date.now() - 60_000) { setErr('Pick a time that hasn\u2019t passed'); return; }
+    if (kind === 'reminder' && !title.trim()) { setErr('Say what it is'); return; }
     setBusy(true); setErr('');
     try {
-      const title = NIGHT_GAMES.find(g => g[0] === game)?.[1] ?? 'Game night';
-      await msgs.send(roomId, { kind: 'text', text: `Game night: ${title}, ${at.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`, event: { game, at: at.toISOString(), note: note.trim() || undefined, going: [] } });
+      const when = at.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      const name = kind === 'reminder' ? title.trim().slice(0, 60) : NIGHT_GAMES.find(g => g[0] === game)?.[1] ?? 'Game night';
+      await msgs.send(roomId, { kind: 'text', text: `${kind === 'reminder' ? 'Reminder' : 'Game night'}: ${name}, ${when}`,
+        event: { game: kind === 'reminder' ? 'reminder' : game, title: kind === 'reminder' ? name : undefined, at: at.toISOString(), note: note.trim() || undefined, going: [] } });
       onClose(); router.push(`/chats/${roomId}`);
     } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   }
   return (
-    <Sheet open={open} onClose={onClose} title="Plan a game night" sub="Everyone in the room gets it, and says if they're in" labelId="gamenight">
+    <Sheet open={open} onClose={onClose} title="Schedule" sub="Everyone here gets a reminder when it's time" labelId="gamenight">
       <div className="r-night">
-        <div className="r-night-games" role="radiogroup" aria-label="Game">
-          {NIGHT_GAMES.map(([id, label]) => (
-            <button key={id} type="button" role="radio" aria-checked={game === id} className={`r-night-game${game === id ? ' is-on' : ''}`} onClick={() => setGame(id)}>
-              <img src={`/figma/apps/${id === 'any' ? 'app-games' : `app-${id}`}.svg`} alt="" />{label}
-            </button>
-          ))}
+        <div className="r-seg r-night-kind" role="tablist" style={{ '--i': kind === 'game' ? 0 : 1, '--n': 2 } as React.CSSProperties}>
+          <button type="button" role="tab" aria-selected={kind === 'game'} className={kind === 'game' ? 'is-on' : ''} onClick={() => setKind('game')}>A game</button>
+          <button type="button" role="tab" aria-selected={kind === 'reminder'} className={kind === 'reminder' ? 'is-on' : ''} onClick={() => setKind('reminder')}>A reminder</button>
         </div>
+        {kind === 'game' ? (
+          <div className="r-night-games" role="radiogroup" aria-label="Game">
+            {NIGHT_GAMES.map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={game === id} className={`r-night-game${game === id ? ' is-on' : ''}`} onClick={() => setGame(id)}>
+                <img src={`/figma/apps/${id === 'any' ? 'app-games' : `app-${id}`}.svg`} alt="" />{label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <label className="r-night-field"><span>What is it</span><input value={title} maxLength={60} placeholder="Study session, gym, call" onChange={e => setTitle(e.target.value)} /></label>
+        )}
         <div className="r-night-when">
           <label className="r-night-field"><span>Day</span><input type="date" value={day} onChange={e => setDay(e.target.value)} /></label>
           <label className="r-night-field"><span>Time</span><input type="time" value={time} onChange={e => setTime(e.target.value)} /></label>
         </div>
-        <label className="r-night-field"><span>Note (optional)</span><input value={note} maxLength={120} placeholder="Loser picks the next game" onChange={e => setNote(e.target.value)} /></label>
+        <label className="r-night-field"><span>Note (optional)</span><input value={note} maxLength={120} placeholder={kind === 'game' ? 'Loser picks the next game' : 'Bring your notes'} onChange={e => setNote(e.target.value)} /></label>
         {err && <p className="t-caption" role="alert" style={{ color: 'var(--red)' }}>{err}</p>}
-        <button type="button" className="btn-primary" onClick={plan} disabled={busy}>{busy ? 'Sending\u2026' : 'Send to the room'}</button>
+        <button type="button" className="btn-primary" onClick={plan} disabled={busy}>{busy ? 'Sending\u2026' : 'Schedule it'}</button>
       </div>
     </Sheet>
   );

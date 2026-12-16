@@ -135,7 +135,7 @@ export function LanguageBody() {
   const [prefs, setPrefs] = usePrefs();
   const [q, setQ] = useState('');
   const shown = LANGUAGES.filter(l => l.label.toLowerCase().includes(q.trim().toLowerCase()));
-  const pick = (label: string, lang: string) => { setPrefs({ language: label }); setDocLang(lang); };
+  const pick = (label: string, lang: string) => { setPrefs({ language: label }); setDocLang(lang); /* AppShell applies it to the whole app (lib/translate) */ };
   return (
     <>
       <label className="sys-search">

@@ -291,13 +291,17 @@ function EventCard({ m, room, mine }: { m: Message; room: Room; mine: boolean })
   const when = new Date(at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const faces = going.map(id => room.members.find(x => x.id === id)).filter(Boolean).slice(0, 5);
   const stop = (ev: React.PointerEvent | React.MouseEvent) => ev.stopPropagation();
+  const rem = e.game === 'reminder';
+  const what = rem ? 'reminder' : 'game night';
+  const who = mine ? 'You' : m.authorName.split(' ')[0];
   return (
     <div className="r-event">
       <div className="r-event-top">
-        <img className="r-event-art" src={`/figma/apps/${GAME_ART[e.game] ?? 'app-games'}.svg`} alt="" />
+        {rem ? <span className="r-event-art is-rem" aria-hidden><RIcon name="poll-clock" size={26} /></span>
+          : <img className="r-event-art" src={`/figma/apps/${GAME_ART[e.game] ?? 'app-games'}.svg`} alt="" />}
         <span className="r-event-text">
-          <span className="r-event-kicker">{over ? 'Game night was' : live ? 'Game night is on' : mine ? 'You planned a game night' : `${m.authorName.split(' ')[0]} planned a game night`}</span>
-          <span className="r-event-title">{e.game === 'any' ? 'Game night' : gameTitle(e.game)}</span>
+          <span className="r-event-kicker">{over ? (rem ? 'This was' : 'Game night was') : live ? (rem ? 'Happening now' : 'Game night is on') : `${who} scheduled a ${what}`}</span>
+          <span className="r-event-title">{rem ? e.title || 'Reminder' : e.game === 'any' ? 'Game night' : gameTitle(e.game)}</span>
           <span className="r-event-when">{when}</span>
         </span>
       </div>
@@ -307,7 +311,7 @@ function EventCard({ m, room, mine }: { m: Message; room: Room; mine: boolean })
           {faces.map(f => <Avatar key={f!.id} name={f!.name} id={f!.id} me={f!.id === ME} size={22} />)}
           <span>{going.length ? `${going.length} in` : 'Nobody in yet'}</span>
         </span>
-        {!over && (live
+        {!over && (live && !rem
           ? <button type="button" className="r-event-btn is-go" onPointerDown={stop} onClick={ev => { stop(ev); router.push(`/chats/${room.id}?play=${e.game === 'any' ? 'chance' : e.game}`); }}>Play now</button>
           : <button type="button" className={`r-event-btn${amIn ? ' is-in' : ''}`} onPointerDown={stop} onClick={ev => { stop(ev); void msgs.rsvp(room.id, m.id, !amIn); }}>{amIn ? 'You\u2019re in' : 'I\u2019m in'}</button>)}
       </div>
@@ -319,8 +323,10 @@ function HouseCard({ m, mine }: { m: Message; mine: boolean }) {
   const router = useRouter();
   const [, setVisits] = useVisits();
   const h = m.house!;
-  const art = h.act === 'study' ? 'tile-bedroom' : h.act === 'workout' ? 'tile-gym' : h.act === 'chill' ? 'tile-garden' : 'tile-living-night';
+  const rm = h.room ?? (h.act === 'study' || h.act === 'decorate' ? 'bedroom' : h.act === 'workout' ? 'gym' : h.act === 'chill' ? 'garden' : 'living');
+  const art = rm === 'bedroom' ? 'tile-bedroom' : rm === 'gym' ? 'tile-gym' : rm === 'garden' ? 'tile-garden' : 'tile-living-night';
   const go = () => {
+    if (h.visit) { router.push(`/visits/live/${h.visit}`); return; }
     setVisits(vs => [...vs.filter(v => !(v.friendId === m.authorId && v.status === 'invited')),
       { id: crypto.randomUUID(), friend: m.authorName.split(' ')[0], friendId: m.authorId, status: 'invited' as const, activity: h.activity, when: h.when, messages: 0 }]);
     router.push('/visits/invited');
@@ -332,7 +338,7 @@ function HouseCard({ m, mine }: { m: Message; mine: boolean }) {
         <span className="r-house-kicker">{mine ? 'You sent a house invite' : `${m.authorName.split(' ')[0]} invited you over`}</span>
         <span className="r-house-title">{h.activity}</span>
         <span className="r-house-when">{h.when}</span>
-        {!mine && <button type="button" className="r-house-btn" onClick={go} onPointerDown={e => e.stopPropagation()}>See invite</button>}
+        {(!mine || h.visit) && <button type="button" className="r-house-btn" onClick={go} onPointerDown={e => e.stopPropagation()}>{h.visit ? (mine ? 'Open' : 'Join') : 'See invite'}</button>}
       </div>
     </div>
   );

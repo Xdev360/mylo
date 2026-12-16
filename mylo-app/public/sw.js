@@ -6,7 +6,7 @@
      the saved copy only when there is no connection, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v9';
+const V = 'mylo-v10';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 
@@ -61,21 +61,22 @@ self.addEventListener('push', e => {
     // Closed or in the background: the phone's tray, and a count on the icon.
     self.__unread = (self.__unread || 0) + 1;
     if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(self.__unread).catch(() => {});
-    // One notification per chat: new messages stack under it (the newest
-    // four lines and a count) instead of each one replacing the last.
+    // Every notification says the newest thing: who did what, just now. One
+    // per chat (the tag), so a new message replaces that chat's last one
+    // instead of piling old lines on top; the count rides in the title.
     const tag = m.tag || undefined;
     const chat = tag && tag.startsWith('room-');
-    const show = lines => self.registration.showNotification(
-      chat && lines.length > 1 ? `${m.title || 'Mylo'} · ${lines.length} new` : (m.title || 'Mylo'), {
-        body: chat ? lines.slice(-4).join('\n') : (m.body || ''), tag, renotify: !!tag,
-        icon: '/icon-192.png?v=20261214', badge: '/badge-96.png', vibrate: [40, 60, 40],
-        timestamp: Date.now(), data: { url: m.url || '/today', lines }
+    const show = n => self.registration.showNotification(
+      chat && n > 1 ? `${m.title || 'Mylo'} (${n} new)` : (m.title || 'Mylo'), {
+        body: m.body || '', tag, renotify: !!tag,
+        icon: '/icon-192.png?v=20261216', badge: '/badge-96.png', vibrate: [40, 60, 40],
+        timestamp: Date.now(), data: { url: m.url || '/today', n }
       });
-    if (!chat) return show([m.body || '']);
+    if (!chat) return show(1);
     return self.registration.getNotifications({ tag }).then(old => {
-      const before = (old[0] && old[0].data && old[0].data.lines) || [];
-      return show([...before, m.body || ''].slice(-30));
-    }).catch(() => show([m.body || '']));
+      const before = (old[0] && old[0].data && old[0].data.n) || 0;
+      return show(before + 1);
+    }).catch(() => show(1));
   }));
 });
 

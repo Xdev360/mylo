@@ -678,3 +678,6 @@ a.w-shelf-item:active{ scale:.96; }
 .w-who-person .w-who-face{ width:56px; height:56px; background:none; border-radius:50%; overflow:hidden; transition:box-shadow .2s ease, scale .25s cubic-bezier(.34,1.56,.64,1); }
 .w-who-person.is-on .w-who-face{ box-shadow:0 0 0 3px var(--bg, #fff), 0 0 0 5px var(--ink, #14141A); scale:1.04; }
 .w-who-name{ font-size:12px; font-weight:500; max-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.w-live-row{ display:flex; align-items:center; gap:12px; padding:14px 16px; }
+.w-live-row .w-live-dot{ width:10px; height:10px; flex:none; border-radius:50%; background:#1FA463; }
+.w-live-row .w-live-dot.is-wait{ background:#E0A82E; }
