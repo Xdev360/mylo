@@ -1,7 +1,9 @@
 'use client';
 import MyloFace from '@/components/world/MyloFace';
 import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
-import { COLOURS, type Look } from '@/lib/world';
+import { DEFAULT_LOOK, type Look } from '@/lib/world';
+import Mylo from '@/components/world/Mylo';
+import { useHydrated } from '@/lib/local';
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -123,44 +125,59 @@ export function RoomTile({ room, className = '' }: { room: Room; className?: str
   return <CoverArt cover={cover} name={room.name} className={className} />;
 }
 
-/* A sticker is drawn in the sender's own Mylo colour (pass `who`; leave it
-   out for your own picker), and moves the way its feeling does, with a few
-   little effects around it: hearts, tears, z's, confetti, sparkles. */
-const svgCache = new Map<string, string>();
-const svgWait = new Map<string, Promise<string>>();
-function stickerSvg(id: string) {
-  if (svgCache.has(id)) return Promise.resolve(svgCache.get(id)!);
-  if (!svgWait.has(id)) svgWait.set(id, fetch(`/figma/rooms/sticker-${id}.svg`).then(r => r.text()).then(t => { svgCache.set(id, t); return t; }));
-  return svgWait.get(id)!;
-}
+/* A sticker is the sender's own Mylo (their colour, outfit and extras)
+   pulling the face of the feeling, with a few effects around it: hearts,
+   tears from its eyes, z's, confetti, steam. Angry turns it red and queasy
+   turns it green, arms and all. A full-body style look falls back to the
+   drawn sticker. */
+type Recipe = { eyes: string; mouth: string; bits?: string[]; tint?: { body: string; shade: string }; wave?: boolean; wear?: string };
+const RECIPES: Record<string, Recipe> = {
+  angry: { eyes: 'cross', mouth: 'teeth', bits: ['anger'], tint: { body: '#FF7A6B', shade: '#E2483A' } },
+  love: { eyes: 'love', mouth: 'smile', bits: ['blush'] },
+  sad: { eyes: 'sad', mouth: 'frown' },
+  crying: { eyes: 'teary', mouth: 'wavy' },
+  laughing: { eyes: 'happy', mouth: 'laugh', bits: ['blush'] },
+  vomit: { eyes: 'closed', mouth: 'wavy', tint: { body: '#BDE7A1', shade: '#8CC86F' } },
+  shocked: { eyes: 'wide', mouth: 'ooh' },
+  cool: { eyes: 'cool', mouth: 'smirk', wear: 'shades' },
+  sleepy: { eyes: 'sleepy', mouth: 'yawn' },
+  party: { eyes: 'happy', mouth: 'beam', wear: 'party', bits: ['blush'] },
+  proud: { eyes: 'closed', mouth: 'grin', bits: ['blush'] },
+  thinking: { eyes: 'side', mouth: 'flat' },
+  dizzy: { eyes: 'dizzy', mouth: 'wavy' },
+  hi: { eyes: 'big', mouth: 'grin', wave: true, bits: ['blush'] },
+  letsgo: { eyes: 'starry', mouth: 'laugh', wave: true },
+  wink: { eyes: 'wink', mouth: 'tongue', bits: ['blush'] }
+};
 function myLookLocal(): Partial<Look> | null {
   try { return JSON.parse(localStorage.getItem('mylo.world.look.v1') ?? 'null'); } catch { return null; }
 }
-const FX: Record<string, number> = { love: 3, crying: 3, sad: 2, sleepy: 3, party: 6, proud: 4, thinking: 2, dizzy: 3, laughing: 3, letsgo: 3, angry: 3, shocked: 3, hi: 2, cool: 3, wink: 1, vomit: 2 };
+const FX: Record<string, number> = { love: 3, crying: 2, sad: 1, sleepy: 3, party: 6, proud: 4, thinking: 2, dizzy: 3, laughing: 3, letsgo: 3, angry: 3, shocked: 3, hi: 2, cool: 3, wink: 1, vomit: 2 };
 export function StickerArt({ id, cell, who }: { id: string; cell: number; who?: string }) {
   const s = sticker(id);
-  const w = Math.round(s.size * cell / 120);
-  const look = (!who || who === ME ? (typeof window === 'undefined' ? null : myLookLocal()) : faceOf(who).look) as Partial<Look> | null;
-  const c = COLOURS.find(x => x.id === look?.colour);
-  const tint = c && c.id !== 'cloud' ? c : null;
-  const [svg, setSvg] = useState<string | null>(tint ? svgCache.get(s.id) ?? null : null);
-  useEffect(() => {
-    if (!tint) return;
-    let live = true;
-    void stickerSvg(s.id).then(t => { if (live) setSvg(t); });
-    return () => { live = false; };
-  }, [tint, s.id]);
-  const painted = tint && svg
-    ? svg.replace(/(fill|stroke|stop-color)="(white|#fff|#ffffff)"/gi, `$1="${tint.body}"`).replace(/<svg /, `<svg width="${w}" height="${w}" role="img" aria-label="${s.label}" `)
-    : null;
+  const mounted = useHydrated();
+  const raw = (!mounted ? null : !who || who === ME ? myLookLocal() : faceOf(who).look) as Partial<Look> | null;
+  const look: Look = { ...DEFAULT_LOOK, ...(raw ?? {}) };
+  const r = RECIPES[s.id] ?? RECIPES.hi;
+  const w = Math.round(cell * 0.78);
+  const fx = cell >= 80 && FX[s.id] ? (
+    <span className="r-sticker-fx" aria-hidden>{Array.from({ length: FX[s.id] }, (_, i) => <i key={i} style={{ '--k': i } as React.CSSProperties} />)}</span>
+  ) : null;
+  if (look.style) {
+    const w2 = Math.round(s.size * cell / 120);
+    return (
+      <span className={`r-sticker is-${s.id}`} style={{ width: cell, height: cell }}>
+        <img src={`/figma/rooms/sticker-${s.id}.svg`} alt={s.label} width={w2} height={w2} draggable={false} />{fx}
+      </span>
+    );
+  }
+  const face: Look = { ...look, eyes: r.eyes, mouth: r.mouth, bits: r.bits ?? [], extras: r.wear ? [...look.extras.filter(e => e !== r.wear), r.wear] : look.extras };
   return (
-    <span className={`r-sticker is-${s.id}`} style={{ width: cell, height: cell }}>
-      {painted
-        ? <span className="r-sticker-svg" style={{ width: w, height: w }} dangerouslySetInnerHTML={{ __html: painted }} />
-        : <img src={`/figma/rooms/sticker-${s.id}.svg`} alt={s.label} width={w} height={w} draggable={false} />}
-      {cell >= 80 && FX[s.id] ? (
-        <span className="r-sticker-fx" aria-hidden>{Array.from({ length: FX[s.id] }, (_, i) => <i key={i} style={{ '--k': i } as React.CSSProperties} />)}</span>
-      ) : null}
+    <span className={`r-sticker is-${s.id} is-mylo`} style={{ width: cell, height: cell }} role="img" aria-label={s.label}>
+      <span className={`r-sticker-mylo${r.wave ? ' is-wave' : ''}`} style={{ width: w, height: w * 1.2 }}>
+        <Mylo look={face} tint={r.tint} shadow={false} />
+        {fx}
+      </span>
     </span>
   );
 }

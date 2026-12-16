@@ -556,3 +556,20 @@ body:has(.sx-editor){ background:#0B0B0E; }
 .sx-choose-tile.is-thought{ background:var(--tint-blue, #EAF1FF); }
 .sx-choose-tile.is-quote{ background:var(--tint-amber, #FFF3D6); }
 .sx-choose-tile.is-photo{ background:var(--tint-green, #E6F6EC); }
+/* The heart sat under its own row in some layouts, so taps missed it. */
+.sx-act-btn, .sx-act-n{ position:relative; z-index:1; }
+
+/* Thought posts on a patterned card (the same six drawn patterns as saved vibes). */
+.sx-pattern{ position:relative; overflow:hidden; border-radius:22px; isolation:isolate; }
+.sx-pattern.is-dots{ background:#F3EFE7; } .sx-pattern.is-sunburst{ background:#FFE9D6; } .sx-pattern.is-halftone{ background:#ECE7F7; }
+.sx-pattern.is-waves{ background:#E8F4FF; } .sx-pattern.is-stars{ background:#1F2550; color:#fff; } .sx-pattern.is-blobs{ background:#E6F6EC; }
+.sx-pattern-art{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; pointer-events:none; }
+.sx-thought-card{ margin-top:14px; min-height:180px; display:grid; place-items:center; padding:28px 22px; text-align:center; }
+.sx-thought-card .sx-thought{ margin:0; font-size:20px; font-weight:600; line-height:28px; }
+.sx-thought-field.sx-pattern{ padding:18px; min-height:200px; display:grid; align-content:center; }
+.sx-thought-field.sx-pattern textarea{ background:transparent; text-align:center; font-size:20px; font-weight:600; color:inherit; }
+.sx-pattern.is-stars textarea::placeholder{ color:rgba(255,255,255,.6); }
+.sx-patterns{ display:flex; gap:8px; padding:10px 0; overflow-x:auto; scrollbar-width:none; }
+.sx-pattern-chip{ flex:none; width:44px; height:44px; border-radius:14px; border:2px solid transparent; }
+.sx-pattern-chip.is-none{ background:var(--surface); }
+.sx-pattern-chip.is-on{ border-color:var(--ink, #14141A); }

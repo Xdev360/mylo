@@ -74,6 +74,7 @@ export type Post = {
   text: string;
   saidBy?: string; tone?: QuoteTone; size?: QuoteSize;              // quotes
   photos?: string[]; filter?: PhotoFilter; crop?: Crop; sticker?: ReactionKey; // photos (and a thought's sticker)
+  pattern?: string;                                                  // a thought's patterned card (apps VIBE_STYLES)
   reactions: Record<string, ReactionKey>; comments: Comment[]; reposts: string[];
 };
 export type Friend = Person & { addedAt: number; loved?: boolean; id?: string; photo?: string | null };
@@ -211,7 +212,7 @@ function parseRooms(raw: unknown): RoomLite[] {
 /* ── Small helpers ───────────────────────────────────────────────────────── */
 export const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 export const cleanHandle = (s: string) => s.toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._]/g, '').slice(0, 24);
-export const initial = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
+export const initial = (name: string) => (name.trim().replace(/^@/, '')[0] ?? '?').toUpperCase();
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 /* The four soft tints the feed draws avatars in, picked from the name. */

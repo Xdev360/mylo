@@ -17,10 +17,10 @@ export const ARMS = [
   'M83.3572 84.9015C87.3381 107.335 100.799 99.0404 87.8872 73.5668C86.377 78.5633 86.1715 84.3346 83.3572 84.9015Z'
 ];
 
-function Body({ colour, skin, shadow = true }: { colour: string; skin?: string | null; shadow?: boolean }) {
+function Body({ colour, skin, shadow = true, tint }: { colour: string; skin?: string | null; shadow?: boolean; tint?: { body: string; shade: string } }) {
   const id = useId().replace(/:/g, '');
-  const sk = skinOf(skin);
-  const c = sk ?? COLOURS.find(x => x.id === colour) ?? COLOURS[0];
+  const sk = tint ? null : skinOf(skin);
+  const c = tint ? { ...COLOURS[0], ...tint } : sk ?? COLOURS.find(x => x.id === colour) ?? COLOURS[0];
   const arm = sk?.arm ?? c.body;
   return (
     <svg className="mylo-layer" viewBox="0 0 300 360" aria-hidden>
@@ -56,8 +56,10 @@ function Wear({ id }: { id: string }) {
   );
 }
 
-export default function Mylo({ look, size, className = '', shadow = true, flip = false, label }: {
+export default function Mylo({ look, size, className = '', shadow = true, flip = false, label, tint }: {
   look: Look; size?: number; className?: string; shadow?: boolean; flip?: boolean; label?: string;
+  /* A one-off body colour (a red angry sticker, a green queasy one). */
+  tint?: { body: string; shade: string };
 }) {
   const style = look.style ? STYLES.find(s => s.id === look.style) : null;
   return (
@@ -68,7 +70,7 @@ export default function Mylo({ look, size, className = '', shadow = true, flip =
         <img key={style.id} className="mylo-layer mylo-style" src={`/figma/world/style/${style.art}.svg`} alt="" />
       ) : (
         <>
-          <Body colour={look.colour} skin={look.skin} shadow={shadow} />
+          <Body colour={look.colour} skin={look.skin} shadow={shadow} tint={tint} />
           <Face look={look} />
           {look.extras.filter(e => e !== look.outfit).map(e => <Wear key={e} id={e} />)}
           {look.outfit && <Wear id={look.outfit} />}

@@ -1,5 +1,6 @@
 'use client';
 
+import { VIBE_STYLES } from '@/lib/apps';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Avatar, SIcon } from './ui';
@@ -38,6 +39,7 @@ export default function NewPost() {
   const [kind, setKind] = useState<Kind>((['thought', 'quote', 'photo'] as const).find(k => k === params.get('kind')) ?? 'thought');
   const [text, setText] = useState('');
   const [sticker, setSticker] = useState<ReactionKey | undefined>();
+  const [pattern, setPattern] = useState<string | undefined>(undefined);
   const [stickers, setStickers] = useState(false);
   const [error, setError] = useState('');
   const area = useRef<HTMLTextAreaElement>(null);
@@ -235,7 +237,7 @@ export default function NewPost() {
   return (
     <main className="screen on-desk sx-full sx-newthought">
       <Head title="New thought" onClose={close} action="Post" disabled={!text.trim()}
-            onAction={() => publish({ kind: 'thought', text: text.trim(), sticker })} />
+            onAction={() => publish({ kind: 'thought', text: text.trim(), sticker, pattern })} />
       <div className="sx-me">
         <Avatar name={me.name} size={40} me />
         <div className="sx-me-text">
@@ -243,10 +245,21 @@ export default function NewPost() {
           <span className="sx-audience">Friends</span>
         </div>
       </div>
-      <label className="sx-thought-field">
+      <label className={`sx-thought-field${pattern ? ` sx-pattern is-${pattern}` : ''}`}>
+        {pattern && <img className="sx-pattern-art" src={`/figma/apps/vibe-${pattern}.svg`} alt="" />}
         <span className="sr-only">What is on your mind?</span>
         <textarea ref={area} autoFocus value={text} maxLength={MAX} onChange={e => setText(e.target.value)} placeholder="What is on your mind?" rows={5} />
       </label>
+      {/* A patterned card behind the words, or none. */}
+      <div className="sx-patterns" role="radiogroup" aria-label="Background">
+        <button type="button" role="radio" aria-checked={!pattern} className={`sx-pattern-chip is-none${!pattern ? ' is-on' : ''}`} onClick={() => setPattern(undefined)} aria-label="No background" />
+        {VIBE_STYLES.map(v => (
+          <button key={v} type="button" role="radio" aria-checked={pattern === v} aria-label={`${v} background`}
+                  className={`sx-pattern-chip sx-pattern is-${v}${pattern === v ? ' is-on' : ''}`} onClick={() => setPattern(v)}>
+            <img className="sx-pattern-art" src={`/figma/apps/vibe-${v}.svg`} alt="" />
+          </button>
+        ))}
+      </div>
       {sticker && (
         <button type="button" className="sx-thought-sticker is-edit" onClick={() => setSticker(undefined)} aria-label="Remove sticker">
           <img src={reactionArt(sticker)} alt="" />

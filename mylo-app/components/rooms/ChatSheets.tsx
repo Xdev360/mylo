@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Sheet from '../Sheet';
+import Icon from '../Icon';
 import Bubble from './Bubble';
 import { ArtIcon, Avatar, BareSheet, RIcon, StickerArt } from './ui';
 import { CHEERS, ME, REACTIONS, STICKERS, caps, stamp, type CheerId, type Message, type ReactionKey, type Room, type StickerId } from '@/lib/rooms';
@@ -10,7 +11,7 @@ import { CHEERS, ME, REACTIONS, STICKERS, caps, stamp, type CheerId, type Messag
    cheer cards (CT10), stickers (CT21), a new poll (CT23), delete (CT14),
    a photo before it goes (CT6), view once open (CT8) and the viewer (CT24). */
 
-export type MenuAction = 'reply' | 'edit' | 'copy' | 'pin' | 'info' | 'delete' | 'cheer' | 'report' | 'more';
+export type MenuAction = 'reply' | 'edit' | 'copy' | 'pin' | 'info' | 'delete' | 'cheer' | 'report' | 'more' | 'forward' | 'ask' | 'star' | 'speak' | 'translate';
 
 const EASE = 'cubic-bezier(.22,1,.36,1)';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,8 +52,7 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
     if (!pos || !s || reduced()) return;
     s.getAnimations({ subtree: true }).forEach(a => a.cancel());
     const copy = s.querySelector<HTMLElement>('.r-menu-copy');
-    const menu = null as HTMLElement | null;
-    document.querySelector<HTMLElement>('.r-actbar')?.animate([{ opacity: 0, transform: 'translateY(-24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.34,1.25,.64,1)' });
+    const menu = s.querySelector<HTMLElement>('.r-menu');
     copy?.animate([{ transform: `translateY(${pos.lift}px)` }, { transform: `translateY(${pos.lift * 0.1}px) scale(1.03)`, offset: 0.55 }, { transform: 'none' }], { duration: 340, easing: EASE });
     if (menu) {
       const mr = menu.getBoundingClientRect();
@@ -65,7 +65,7 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
   }, [pos, at, mine]);
   const leave = useLeave(() => [
     { el: veil.current, to: [{ opacity: 0 }] },
-    { el: document.querySelector<HTMLElement>('.r-actbar'), to: [{ opacity: 0, transform: 'translateY(-20px)' }] },
+    { el: stack.current?.querySelector('.r-menu') ?? null, to: [{ opacity: 0, transform: 'scale(.6)' }] },
     { el: stack.current?.querySelector('.r-reactbar') ?? null, to: [{ opacity: 0, transform: 'translateY(8px)' }] },
     { el: stack.current?.querySelector('.r-menu-copy') ?? null, to: [{ transform: `translateY(${pos?.lift ?? 0}px)` }] }
   ]);
@@ -76,36 +76,31 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const items: { a: MenuAction; label: string; icon: string; danger?: boolean; art?: boolean }[] = mine ? [
+  // WhatsApp's order: the everyday actions, Delete in red, then More for the rest.
+  const [more, setMore] = useState(false);
+  const isText = m.kind === 'text';
+  type Item = { a: MenuAction; label: string; icon: string; danger?: boolean; art?: boolean };
+  const first: Item[] = [
     { a: 'reply', label: 'Reply', icon: 'reply' },
-    ...(m.kind === 'text' ? [...(caps.edit ? [{ a: 'edit' as const, label: 'Edit', icon: 'pencil' }] : []), { a: 'copy' as const, label: 'Copy', icon: 'copy' }] : []),
-    { a: 'pin', label: room.pinned.includes(m.id) ? 'Unpin' : 'Pin', icon: 'pin' },
-    { a: 'info', label: 'Info', icon: 'eye' },
+    { a: 'forward', label: 'Forward', icon: 'send' },
+    ...(isText ? [{ a: 'copy' as const, label: 'Copy', icon: 'copy' }, { a: 'ask' as const, label: 'Ask Mylo', icon: '/ai/sparkle' }] : []),
+    ...(mine && isText && caps.edit ? [{ a: 'edit' as const, label: 'Edit', icon: 'pencil' }] : []),
+    ...(!mine ? [{ a: 'cheer' as const, label: 'Cheer this', icon: 'party' }] : []),
     { a: 'delete', label: 'Delete', icon: 'trash', danger: true, art: true }
-  ] : [
-    { a: 'reply', label: 'Reply', icon: 'reply' },
-    { a: 'cheer', label: 'Cheer this', icon: 'party' },
-    ...(m.kind === 'text' ? [{ a: 'copy' as const, label: 'Copy', icon: 'copy' }] : []),
-    { a: 'pin', label: room.pinned.includes(m.id) ? 'Unpin' : 'Pin', icon: 'pin' },
-    { a: 'report', label: 'Report', icon: 'flag', danger: true, art: true }
   ];
+  const rest: Item[] = [
+    { a: 'pin', label: room.pinned.includes(m.id) ? 'Unpin' : 'Pin', icon: 'pin' },
+    { a: 'star', label: 'Star', icon: 'star' },
+    ...(isText ? [{ a: 'speak' as const, label: 'Speak', icon: '/ai/headphones' }, { a: 'translate' as const, label: 'Translate', icon: '/system/globe' }] : []),
+    ...(mine ? [{ a: 'info' as const, label: 'Info', icon: 'eye' }] : []),
+    ...(!mine ? [{ a: 'report' as const, label: 'Report', icon: 'flag', danger: true, art: true }] : [])
+  ];
+  const items = more ? rest : first;
+  const ico = (i: Item) => i.icon.startsWith('/') ? <Icon name={i.icon.slice(1)} size={22} /> : i.art ? <ArtIcon name={i.icon} size={22} /> : <RIcon name={i.icon} size={22} />;
 
   return (
     <div className="r-menu-layer" role="dialog" aria-modal="true" aria-label="Message actions">
       <button ref={veil} type="button" className="r-menu-veil" aria-label="Close" onClick={close} />
-      {/* Long press: the actions sit in a bar across the top, WhatsApp style. */}
-      <div className="r-actbar" role="menu" aria-label="Message actions">
-        <button type="button" className="r-actbar-close" aria-label="Close" onClick={close}><RIcon name="close-np" size={20} /></button>
-        <div className="r-actbar-row">
-          {items.map(i => (
-            <button key={i.a} type="button" role="menuitem" className={i.danger ? 'is-danger' : ''}
-                    onClick={() => (i.a === 'copy' ? (onAction(i.a)) : leave(() => onAction(i.a)))}>
-              {i.art ? <ArtIcon name={i.icon} size={22} /> : <RIcon name={i.icon} size={22} />}
-              <span>{i.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
       <div ref={stack} className={`r-menu-stack${mine ? ' is-mine' : ''}`}
            style={pos ? { top: pos.top, left: pos.left, right: pos.right } : { visibility: 'hidden' }}>
         {caps.react && (
@@ -119,6 +114,19 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
           </div>
         )}
         <div className="r-menu-copy" style={{ width: pos?.w }}><Bubble m={m} room={room} still /></div>
+        <div className="r-menu" role="menu">
+          {more && <button type="button" role="menuitem" className="r-menu-back" onClick={() => setMore(false)}><span>Back</span><Icon name="social/back" size={20} /></button>}
+          {items.map(i => (
+            <button key={i.a} type="button" role="menuitem" className={i.danger ? 'is-danger' : ''}
+                    onClick={() => (i.a === 'copy' ? (onAction(i.a)) : leave(() => onAction(i.a)))}>
+              <span>{i.label}</span>{ico(i)}
+            </button>
+          ))}
+          {!more && <>
+            <span className="r-menu-gap" aria-hidden />
+            <button type="button" role="menuitem" className="r-menu-more" onClick={() => setMore(true)}><span>More…</span><RIcon name="more" size={22} /></button>
+          </>}
+        </div>
       </div>
     </div>
   );

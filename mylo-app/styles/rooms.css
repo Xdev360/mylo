@@ -1118,17 +1118,6 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-game-free, .ax-seat-free{ display:grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1.5px dashed var(--text-3) !important; color:var(--text-2); font-size:16px; font-weight:500; background:var(--bg); }
 .ax-seat-free{ flex:none; font-size:22px; }
 
-/* Long-press actions: a glass bar across the top of the screen. */
-.r-actbar{ position:fixed; z-index:3; top:calc(env(safe-area-inset-top) + 10px); left:12px; right:12px; display:flex; align-items:center; gap:6px;
-  padding:8px; border-radius:24px; background:color-mix(in srgb, var(--bg, #fff) 82%, transparent);
-  -webkit-backdrop-filter:blur(20px) saturate(1.4); backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 10px 30px rgba(15,15,26,.16); }
-.r-actbar-close{ flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--surface); }
-.r-actbar-row{ flex:1; display:flex; justify-content:space-around; gap:2px; overflow-x:auto; scrollbar-width:none; }
-.r-actbar-row::-webkit-scrollbar{ display:none; }
-.r-actbar-row button{ flex:1; min-width:52px; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:16px; font-size:11px; font-weight:500; color:var(--text); }
-.r-actbar-row button:active{ background:var(--surface); }
-.r-actbar-row button.is-danger{ color:#E5484D; }
-@media (min-width: 1024px){ .r-actbar{ left:50%; right:auto; translate:-50% 0; width:min(560px, 90vw); } }
 .r-link{ color:inherit; text-decoration:underline; text-underline-offset:2px; font-weight:500; word-break:break-all; }
 
 /* ── Moving chat themes (LiveWall) ──────────────────────────────────────
@@ -1199,3 +1188,48 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-house-title{ font-size:17px; font-weight:600; }
 .r-house-when{ font-size:13px; font-weight:500; color:var(--text-2); }
 .r-house-btn{ margin-top:10px; height:40px; border-radius:99px; background:var(--ink, #14141A); color:#fff; font-weight:600; font-size:14px; }
+
+/* Long press, WhatsApp style: the list under the lifted message, a gap, then More. */
+.r-menu-gap{ display:block; height:7px; margin:0 -18px; background:color-mix(in srgb, var(--text) 8%, transparent); }
+.r-menu-more span, .r-menu-back span{ font-weight:500; }
+.r-menu-back{ color:var(--text-2); }
+.r-fwd-list{ display:flex; flex-direction:column; gap:4px; max-height:60vh; overflow:auto; }
+.r-fwd-row{ display:flex; align-items:center; gap:12px; padding:8px 4px; border-radius:16px; text-align:left; }
+.r-fwd-row:active{ background:var(--surface); }
+.r-fwd-tile{ width:40px; height:40px; border-radius:14px; flex:none; overflow:hidden; }
+.r-fwd-name{ flex:1; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Stickers drawn as the sender's own Mylo. The wrapper is Mylo's 300 x 360
+   box, so the effects below sit on its face: tears start at the eyes. */
+.r-sticker.is-mylo{ position:relative; }
+.r-sticker-mylo{ position:relative; display:block; transform-origin:50% 92%; }
+.r-sticker-mylo .mylo{ width:100%; height:100%; display:block; }
+.r-sticker-mylo.is-wave .mylo-arm-up{ display:inline; animation:lm-wave .45s ease-in-out infinite alternate; }
+.r-sticker-mylo.is-wave .mylo-arm.is-r{ opacity:0; }
+.r-sticker.is-angry .r-sticker-mylo{ animation:st-shake .5s ease-in-out infinite; }
+.r-sticker.is-love .r-sticker-mylo{ animation:st-beat 1.1s ease-in-out infinite; }
+.r-sticker.is-sad .r-sticker-mylo{ animation:st-droop 2.6s ease-in-out infinite; }
+.r-sticker.is-crying .r-sticker-mylo{ animation:st-droop 2.6s ease-in-out infinite; }
+.r-sticker.is-laughing .r-sticker-mylo{ animation:st-laugh .7s ease-in-out infinite; }
+.r-sticker.is-vomit .r-sticker-mylo{ animation:st-wobble 1.4s ease-in-out infinite; }
+.r-sticker.is-dizzy .r-sticker-mylo{ animation:st-wobble 1.4s ease-in-out infinite; }
+.r-sticker.is-shocked .r-sticker-mylo{ animation:st-jump 1.2s cubic-bezier(.3,0,.5,1) infinite; }
+.r-sticker.is-letsgo .r-sticker-mylo{ animation:st-jump 1.2s cubic-bezier(.3,0,.5,1) infinite; }
+.r-sticker.is-cool .r-sticker-mylo{ animation:st-nod 1.6s ease-in-out infinite; }
+.r-sticker.is-wink .r-sticker-mylo{ animation:st-nod 1.6s ease-in-out infinite; }
+.r-sticker.is-sleepy .r-sticker-mylo{ animation:st-breathe 3.2s ease-in-out infinite; }
+.r-sticker.is-party .r-sticker-mylo{ animation:st-party 1s ease-in-out infinite; }
+.r-sticker.is-proud .r-sticker-mylo{ animation:st-puff 1.8s ease-in-out infinite; }
+.r-sticker.is-thinking .r-sticker-mylo{ animation:st-tilt 2.4s ease-in-out infinite; }
+.r-sticker.is-hi .r-sticker-mylo{ animation:st-bob 2.4s ease-in-out infinite; }
+.r-sticker.is-mylo .r-sticker-fx{ inset:0; }
+.is-mylo.is-crying .r-sticker-fx i, .is-mylo.is-sad .r-sticker-fx i{ top:61%; left:calc(36% + var(--k) * 25%); translate:-50% 0; }
+.is-mylo.is-sleepy .r-sticker-fx i{ top:20%; right:calc(2% + var(--k) * 6%); }
+.is-mylo.is-thinking .r-sticker-fx i{ top:22%; right:2%; }
+.is-mylo.is-angry .r-sticker-fx i{ top:24%; left:calc(30% + var(--k) * 20%); }
+.is-mylo.is-vomit .r-sticker-fx i{ top:76%; left:calc(46% + var(--k) * 8%); }
+.is-mylo.is-love .r-sticker-fx i{ top:28%; }
+.is-mylo.is-party .r-sticker-fx i{ top:22%; }
+.is-mylo.is-dizzy .r-sticker-fx{ transform-origin:50% 36%; }
+.is-mylo.is-dizzy .r-sticker-fx i{ top:calc(26% + var(--k) * 5%); }
+@media (prefers-reduced-motion: reduce){ .r-sticker-mylo, .r-sticker-mylo .mylo-arm-up{ animation:none !important; } }

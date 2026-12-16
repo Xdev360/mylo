@@ -44,3 +44,21 @@
 .st-new-input{ width:100%; }
 .st-new-input textarea{ width:100%; border:0; background:none; resize:none; text-align:center; font:inherit; font-size:24px; font-weight:600; line-height:1.3; color:inherit; outline:none; }
 .st-new-input textarea::placeholder{ color:inherit; opacity:.45; }
+
+/* Story: swipe up (or tap the counts) on your own story to see who saw it. */
+.st-swipe{ display:flex; align-items:center; gap:6px; background:var(--surface); padding:6px 12px 6px 10px; border-radius:99px; color:var(--text-2); position:relative; }
+.st-swipe-chev{ position:absolute; left:50%; top:-14px; width:12px; height:12px; border-left:2px solid currentColor; border-top:2px solid currentColor; rotate:45deg; translate:-50% 0; opacity:.8; animation:st-up 1.6s ease-in-out infinite; }
+@keyframes st-up{ 0%,100%{ transform:translateY(0); opacity:.4; } 50%{ transform:translateY(-4px); opacity:1; } }
+.st-who{ position:absolute; inset:0; z-index:5; }
+.st-who-veil{ position:absolute; inset:0; background:rgba(0,0,0,.35); }
+.st-who-sheet{ position:absolute; left:0; right:0; bottom:0; max-height:65%; overflow:auto; padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);
+  border-radius:28px 28px 0 0; background:var(--bg, #fff); color:var(--text, #14141A); animation:st-sheet .35s cubic-bezier(.34,1.2,.64,1); }
+@keyframes st-sheet{ from{ transform:translateY(100%); } }
+.st-who-grab{ display:block; width:40px; height:5px; margin:0 auto 12px; border-radius:99px; background:var(--line); }
+.st-who-title{ font-size:15px; font-weight:600; margin-bottom:8px; }
+.st-who-empty{ font-size:14px; color:var(--text-2); padding:12px 0; }
+.st-who-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.st-who-list li{ display:flex; align-items:center; gap:12px; }
+.st-who-name{ flex:1; font-weight:500; font-size:15px; }
+.st-who-heart{ color:#FF5A7A; }
+@media (prefers-reduced-motion: reduce){ .st-swipe-chev, .st-who-sheet{ animation:none; } }

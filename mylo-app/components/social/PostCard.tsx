@@ -118,7 +118,9 @@ export default function PostCard({ post, detail = false, onReactions, onShare, o
 
         <div className={`sx-post-body${detail ? '' : ' is-link'}`} onClick={open} role={detail ? undefined : 'link'}
              tabIndex={detail ? undefined : 0} onKeyDown={e => { if (e.key === 'Enter') open(); }}>
-          {post.kind === 'thought' && <p className="sx-thought">{post.text}</p>}
+          {post.kind === 'thought' && (post.pattern
+            ? <div className={`sx-pattern is-${post.pattern} sx-thought-card`}><img className="sx-pattern-art" src={`/figma/apps/vibe-${post.pattern}.svg`} alt="" /><p className="sx-thought">{post.text}</p></div>
+            : <p className="sx-thought">{post.text}</p>)}
           {post.kind === 'thought' && post.sticker && <img className="sx-thought-sticker" src={reactionArt(post.sticker)} alt="" />}
           {post.kind === 'quote' && <QuoteCard post={post} />}
           {post.kind === 'photo' && <>

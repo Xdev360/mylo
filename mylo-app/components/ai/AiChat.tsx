@@ -63,7 +63,12 @@ export default function AiChat() {
   const chat = chats.find(c => c.id === currentId) ?? null;
   const msgs = useMemo(() => chat?.msgs ?? [], [chat]);
   const [pending, setPending] = useState<string | null>(null);
-  const [text, setText] = useState('');
+  // "Ask Mylo" from a chat message arrives as ?ask=…, ready to send.
+  const [text, setText] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    const q = new URLSearchParams(window.location.search).get('ask');
+    return q ? `About this message: "${q.slice(0, 600)}"\n` : '';
+  });
   // /ai?limit opens on AI8, for screens elsewhere that run out of messages.
   const [view, setView] = useState<View>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('limit') ? 'limit' : 'chat'));
   const [menu, setMenu] = useState(false);

@@ -54,6 +54,8 @@ export function StoryViewer({ groups, start, onClose }: { groups: StoryGroup[]; 
   const [paused, setPaused] = useState(false);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [t, setT] = useState(0);
+  const [who, setWho] = useState(false);
+  const startY = useRef<number | null>(null);
   const raf = useRef(0);
   const s: Story | undefined = g?.stories[si];
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,7 +100,13 @@ export function StoryViewer({ groups, start, onClose }: { groups: StoryGroup[]; 
   const tone = toneOf(s.data.tone ?? s.data.post?.tone);
 
   return (
-    <div className="st-view" role="dialog" aria-modal="true" aria-label={`${g.person.name}'s story`}>
+    <div className="st-view" role="dialog" aria-modal="true" aria-label={`${g.person.name}'s story`}
+         onPointerDown={e => { startY.current = e.clientY; }}
+         onPointerUp={e => {
+           // Swipe up on your own story: who saw it and who liked it.
+           if (g.mine && startY.current !== null && startY.current - e.clientY > 60) { setWho(true); setPaused(true); }
+           startY.current = null;
+         }}>
       <div className="st-bars">
         {g.stories.map((x, i) => (
           <span key={x.id} className="st-bar"><span style={{ transform: `scaleX(${i < si ? 1 : i > si ? 0 : reduced ? 1 : Math.min(1, t / STEP)})` }} /></span>
@@ -133,8 +141,10 @@ export function StoryViewer({ groups, start, onClose }: { groups: StoryGroup[]; 
       <footer className="st-foot">
         {g.mine ? (
           <>
-            <span className="st-stat"><SIcon name="eye" size={18} />{s.views ?? 0} seen</span>
-            <span className="st-stat"><SIcon name="heart" size={18} />{s.likes ?? 0}</span>
+            <button type="button" className="st-stat st-swipe" onClick={() => { setWho(true); setPaused(true); }} aria-label="See who viewed and liked">
+              <span className="st-swipe-chev" aria-hidden />
+              <SIcon name="eye" size={18} />{s.views ?? 0} seen<SIcon name="heart" size={18} />{s.likes ?? 0}
+            </button>
             <button type="button" className="st-del" onClick={async () => { await deleteStory(s.id); onClose(); }}>Delete</button>
           </>
         ) : (
@@ -144,6 +154,25 @@ export function StoryViewer({ groups, start, onClose }: { groups: StoryGroup[]; 
           </button>
         )}
       </footer>
+      {who && g.mine && (
+        <div className="st-who" role="dialog" aria-label="Viewers">
+          <button type="button" className="st-who-veil" aria-label="Close" onClick={() => { setWho(false); setPaused(false); }} />
+          <section className="st-who-sheet">
+            <span className="st-who-grab" />
+            <p className="st-who-title">{s.views ?? 0} viewers · {s.likes ?? 0} likes</p>
+            {!(s.viewers ?? []).length && <p className="st-who-empty">Nobody has seen this one yet.</p>}
+            <ul className="st-who-list">
+              {(s.viewers ?? []).map(v => (
+                <li key={v.person.handle}>
+                  <Avatar name={v.person.name} size={40} handle={v.person.handle} />
+                  <span className="st-who-name">@{v.person.handle}</span>
+                  {v.liked && <span className="st-who-heart"><SIcon name="heart-on" size={20} /></span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

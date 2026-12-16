@@ -153,7 +153,7 @@ export function when(isoString: string) {
 }
 
 export const uid = () => crypto.randomUUID();
-export const initial = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
+export const initial = (name: string) => (name.trim().replace(/^@/, '')[0] ?? '?').toUpperCase();
 /* The avatar tints Figma cycles through. */
 const TINTS = ['var(--tint-amber)', 'var(--tint-green)', 'var(--tint-red)', 'var(--tint-blue)', 'var(--surface-2)'];
 export const tintFor = (name: string) => TINTS[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % TINTS.length];

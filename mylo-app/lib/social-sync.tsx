@@ -30,7 +30,7 @@ import {
 type Row = { id: string; author: string; kind: Post['kind']; text: string; data: Record<string, unknown>; created_at: string };
 type Prof = { id: string; username: string | null; display_name: string | null };
 
-const personOf = (p?: Prof): Person => ({ name: p?.display_name?.trim() || p?.username || 'Someone', handle: p?.username || p?.id.slice(0, 8) || 'someone' });
+const personOf = (p?: Prof): Person => ({ name: p?.username ? `@${p.username}` : p?.display_name?.trim() || 'Someone', handle: p?.username || p?.id.slice(0, 8) || 'someone' });
 /* Your look onto your account, so others see your Mylo. Tries again once. */
 async function saveLook(look: unknown) {
   if (!look || typeof look !== 'object') return;
@@ -194,7 +194,7 @@ export default function SocialSync() {
         return {
           id: r.id, kind: r.kind, by: personOf(byId.get(r.author)), at: Date.parse(r.created_at), audience: 'Friends', text: r.text,
           saidBy: d.saidBy as string | undefined, tone: d.tone as Post['tone'], size: d.size as Post['size'],
-          photos: d.photos as string[] | undefined, filter: d.filter as Post['filter'], crop: d.crop as Post['crop'], sticker: d.sticker as Post['sticker'],
+          photos: d.photos as string[] | undefined, filter: d.filter as Post['filter'], crop: d.crop as Post['crop'], sticker: d.sticker as Post['sticker'], pattern: d.pattern as string | undefined,
           reactions: rx, comments: cm, reposts: Array.isArray(d.reposts) ? d.reposts as string[] : []
         };
       });
@@ -239,7 +239,7 @@ export default function SocialSync() {
             pending.current.add(p.id);
             try {
               const photos = p.photos ? await Promise.all(p.photos.map((s, i) => uploadPhoto(s, i, id))) : undefined;
-              const data = { saidBy: p.saidBy, tone: p.tone, size: p.size, photos, filter: p.filter, crop: p.crop, sticker: p.sticker, reposts: [] };
+              const data = { saidBy: p.saidBy, tone: p.tone, size: p.size, photos, filter: p.filter, crop: p.crop, sticker: p.sticker, pattern: p.pattern, reposts: [] };
               const { error } = await sb.from('vibe_posts').insert({ id, kind: p.kind, text: p.text.slice(0, 500), data });
               if (error) throw error;
               await pull();
@@ -293,12 +293,20 @@ export default function SocialSync() {
     });
 
     void pull();
+    // New posts and likes arrive live; a short wait folds a burst into one pull.
+    let soon: ReturnType<typeof setTimeout> | null = null;
+    const nudge = () => { if (soon) clearTimeout(soon); soon = setTimeout(() => { soon = null; void pull(); }, 600); };
+    const live = sb.channel(`vibe-${uid}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vibe_posts' }, nudge)
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'vibe_posts' }, nudge)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vibe_reactions' }, nudge)
+      .subscribe();
     const t = window.setInterval(() => { if (document.visibilityState === 'visible') void pull(); }, 40000);
     const vis = () => { if (document.visibilityState === 'visible') void pull(); };
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('mylo:social-refresh', vis);
     return () => {
-      alive = false; clearInterval(t);
+      alive = false; clearInterval(t); if (soon) clearTimeout(soon); void sb.removeChannel(live);
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('mylo:social-refresh', vis);
       onSharedWrite(K.posts, null); onSharedWrite(K.friends, null); onSharedWrite(K.blocked, null);

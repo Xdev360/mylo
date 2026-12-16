@@ -14,11 +14,13 @@ export type StoryData = {
   text?: string; tone?: QuoteTone; photo?: string;
   post?: { id: string; kind: Post['kind']; text: string; saidBy?: string; tone?: QuoteTone; photo?: string; by: string };
 };
-export type Story = { id: string; author: string; kind: 'text' | 'photo' | 'post'; data: StoryData; at: number; seen: boolean; liked: boolean; views?: number; likes?: number };
+export type Story = { id: string; author: string; kind: 'text' | 'photo' | 'post'; data: StoryData; at: number; seen: boolean; liked: boolean; views?: number; likes?: number;
+  /* Your own story: who saw it and who liked it (likers first). */
+  viewers?: { person: Person; liked: boolean }[] };
 export type StoryGroup = { author: string; person: Person; mine: boolean; stories: Story[]; unseen: boolean };
 
 type Prof = { id: string; username: string | null; display_name: string | null };
-const personOf = (p?: Prof): Person => ({ name: p?.display_name?.trim() || p?.username || 'Someone', handle: p?.username || 'someone' });
+const personOf = (p?: Prof): Person => ({ name: p?.username ? `@${p.username}` : p?.display_name?.trim() || 'Someone', handle: p?.username || 'someone' });
 
 export function useStories() {
   const { user } = useSession();
@@ -33,7 +35,8 @@ export function useStories() {
     const list = (rows ?? []) as { id: string; author: string; kind: Story['kind']; data: StoryData; created_at: string }[];
     const ids = list.map(r => r.id);
     const { data: views } = ids.length ? await sb.from('story_views').select('story_id,user_id,liked').in('story_id', ids) : { data: [] };
-    const authors = [...new Set([uid, ...list.map(r => r.author)])];
+    const v0 = (views ?? []) as { user_id: string }[];
+    const authors = [...new Set([uid, ...list.map(r => r.author), ...v0.map(x => x.user_id)])];
     const { data: people } = await sb.rpc('people', { p_ids: authors });
     const byId = new Map(((people ?? []) as Prof[]).map(p => [p.id, p]));
     const v = (views ?? []) as { story_id: string; user_id: string; liked: boolean }[];
@@ -44,7 +47,8 @@ export function useStories() {
       const s: Story = {
         id: r.id, author: r.author, kind: r.kind, data: r.data ?? {}, at: Date.parse(r.created_at),
         seen: r.author === uid || !!mineV, liked: !!mineV?.liked,
-        ...(r.author === uid ? { views: others.length, likes: others.filter(x => x.liked).length } : {})
+        ...(r.author === uid ? { views: others.length, likes: others.filter(x => x.liked).length,
+          viewers: [...others].sort((a, b) => Number(b.liked) - Number(a.liked)).map(x => ({ person: personOf(byId.get(x.user_id)), liked: !!x.liked })) } : {})
       };
       if (!map.has(r.author)) map.set(r.author, { author: r.author, person: personOf(byId.get(r.author)), mine: r.author === uid, stories: [], unseen: false });
       const g = map.get(r.author)!;

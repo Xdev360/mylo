@@ -77,7 +77,7 @@ const still = () => typeof window !== 'undefined' && matchMedia('(prefers-reduce
 export default function Chat({ id, desk = false }: { id: string; desk?: boolean }) {
   const router = useRouter();
   const { ready, signedOut, error, retry, room, messages, all, status, retryRoom, more, loadingOlder, loadOlder } = useRoom(id);
-  const { recent } = useRooms();
+  const { recent, rooms: allRooms, privates: allPrivates } = useRooms();
   const [toast, say] = useToast();
   const [reply, setReply] = useState<string | null>(null);
   const sw = useRef<{ id: string; x: number; y: number; dx: number; on: boolean | null; el: HTMLDivElement } | null>(null);
@@ -85,7 +85,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const [view, setView] = useState<'Chat' | 'Today' | 'Board' | 'Bugs' | 'Ideas'>('Chat');
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
-  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game'>(null);
+  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game' | 'forward'>(null);
   const [target, setTarget] = useState<Message | null>(null);
   const [add, setAdd] = useState<HTMLElement | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
@@ -259,6 +259,31 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
     else if (a === 'cheer') { setTarget(m); setSheet('cheer'); }
     else if (a === 'report') router.push('/report-a-bug');
     else if (a === 'more') { setTarget(m); setSheet('react'); }
+    else if (a === 'forward') { setTarget(m); setSheet('forward'); }
+    else if (a === 'ask') router.push(`/ai?ask=${encodeURIComponent(m.text ?? '')}`);
+    else if (a === 'star') {
+      // Starred messages are kept on this device.
+      try {
+        const k = 'mylo.chats.starred.v1'; const list: string[] = JSON.parse(localStorage.getItem(k) ?? '[]');
+        const on = !list.includes(m.id); localStorage.setItem(k, JSON.stringify(on ? [...list, m.id] : list.filter(x => x !== m.id)));
+        say(on ? 'Starred' : 'Unstarred');
+      } catch { /* private mode */ }
+    }
+    else if (a === 'speak') {
+      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m.text ?? ''); u.rate = 1; speechSynthesis.speak(u); } catch { say('This phone cannot read aloud'); }
+    }
+    else if (a === 'translate') window.open(`https://translate.google.com/?sl=auto&tl=en&op=translate&text=${encodeURIComponent(m.text ?? '')}`, '_blank', 'noopener');
+  }
+  /* Forward: send the same message on to another chat. */
+  function forwardTo(to: string) {
+    const m = target; setSheet(null); setTarget(null);
+    if (!m) return;
+    const copy = m.kind === 'text' ? { kind: 'text' as const, text: m.text ?? '' }
+      : m.kind === 'sticker' ? { kind: 'sticker' as const, sticker: m.sticker }
+      : m.kind === 'photo' && m.photo?.src && !m.photo.once ? { kind: 'photo' as const, photo: { src: m.photo.src, once: false, caption: m.photo.caption, openedBy: [] } }
+      : null;
+    if (!copy) { say('This one can’t be forwarded yet'); return; }
+    msgs.send(to, copy).then(() => say('Forwarded'), oops);
   }
   async function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; e.target.value = '';
@@ -444,6 +469,17 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
                      onPick={() => { setSheet(null); setTarget(null); }} />
       <PollSheet open={sheet === 'poll'} onClose={() => setSheet(null)}
                  onSend={(q, a, b, closes) => { sendWithReply({ kind: 'poll', poll: { question: q, options: [{ label: a, votes: [] }, { label: b, votes: [] }], closesAt: closes.toISOString() } }); setSheet(null); }} />
+      <Sheet open={sheet === 'forward'} onClose={() => setSheet(null)} title="Forward to" labelId="fwd-sheet">
+        <div className="r-fwd-list">
+          {[...allPrivates, ...allRooms].filter(r => r.id !== room.id).map(r => (
+            <button key={r.id} type="button" className="r-fwd-row" onClick={() => forwardTo(r.id)}>
+              {r.privateWith ? <Avatar name={r.name} size={40} id={r.privateWith} /> : <RoomTile room={r} className="r-fwd-tile" />}
+              <span className="r-fwd-name">{r.name}</span>
+              <RIcon name="send" size={20} />
+            </button>
+          ))}
+        </div>
+      </Sheet>
       <DeleteSheet open={sheet === 'delete'} mine={canDeleteForAll(target)} onClose={() => setSheet(null)}
                    onEveryone={() => { msgs.removeForEveryone(room.id, target!.id).catch(oops); setSheet(null); }}
                    onMe={() => { msgs.removeForMe(room.id, target!.id).catch(oops); setSheet(null); }} />

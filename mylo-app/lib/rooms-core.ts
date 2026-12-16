@@ -210,7 +210,7 @@ export function dayLabel(iso: string) {
   return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 export const people = (r: Room) => r.members.length === 1 ? 'Only you' : `${r.members.length} people`;
-export const initial = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
+export const initial = (name: string) => (name.trim().replace(/^@/, '')[0] ?? '?').toUpperCase();
 export function tone(name: string, list = AVATAR_COLOURS) {
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return list[h % list.length];
