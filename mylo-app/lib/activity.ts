@@ -14,7 +14,7 @@ export type Activity = {
 };
 type Prof = { id: string; username: string | null; display_name: string | null };
 type FriendRow = Prof & { status: string; incoming: boolean; since: string };
-const nameOf = (p?: Prof | null) => (p?.username ? `@${p.username}` : p?.display_name?.trim() || 'Someone');
+const nameOf = (p?: Prof | null) => p?.display_name?.trim() || p?.username || 'Someone';
 const WEEKS = 3;
 
 const CACHE = 'mylo.activity.cache.v1';

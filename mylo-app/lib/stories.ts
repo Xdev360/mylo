@@ -20,7 +20,7 @@ export type Story = { id: string; author: string; kind: 'text' | 'photo' | 'post
 export type StoryGroup = { author: string; person: Person; mine: boolean; stories: Story[]; unseen: boolean };
 
 type Prof = { id: string; username: string | null; display_name: string | null };
-const personOf = (p?: Prof): Person => ({ name: p?.username ? `@${p.username}` : p?.display_name?.trim() || 'Someone', handle: p?.username || 'someone' });
+const personOf = (p?: Prof): Person => ({ name: p?.display_name?.trim() || p?.username || 'Someone', handle: p?.username || 'someone' });
 
 export function useStories() {
   const { user } = useSession();

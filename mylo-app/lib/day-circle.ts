@@ -24,7 +24,7 @@ export function useDayCircle(room?: string | null) {
       const me = u.user?.id;
       type Row = { user_id: string; username: string | null; display_name: string | null; avatar_url: string | null; look: Record<string, unknown> | null; done: number; total: number };
       setPeople(((res.data ?? []) as Row[]).map(r => ({
-        id: r.user_id, name: r.user_id === me ? 'You' : (r.username ? `@${r.username}` : r.display_name || 'Someone'), username: r.username ?? '',
+        id: r.user_id, name: r.user_id === me ? 'You' : (r.display_name || r.username || 'Someone'), username: r.username ?? '',
         photo: r.avatar_url, look: r.look, done: r.done, total: r.total, me: r.user_id === me
       })));
     };

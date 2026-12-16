@@ -13,7 +13,7 @@ import type { Challenge } from './apps';
 
 type Row = { id: string; from_user: string; to_user: string; title: string; proof: boolean; hours: number; status: string; proof_url: string | null; created_at: string; accepted_at: string | null; done_at: string | null };
 type Prof = { id: string; username: string | null; display_name: string | null };
-const nameOf = (p?: Prof) => (p?.username ? `@${p.username}` : p?.display_name?.trim() || 'Someone');
+const nameOf = (p?: Prof) => p?.display_name?.trim() || p?.username || 'Someone';
 const bump = () => window.dispatchEvent(new Event('mylo:dares'));
 
 export function useDares() {

@@ -30,7 +30,7 @@ import {
 type Row = { id: string; author: string; kind: Post['kind']; text: string; data: Record<string, unknown>; created_at: string };
 type Prof = { id: string; username: string | null; display_name: string | null };
 
-const personOf = (p?: Prof): Person => ({ name: p?.username ? `@${p.username}` : p?.display_name?.trim() || 'Someone', handle: p?.username || p?.id.slice(0, 8) || 'someone' });
+const personOf = (p?: Prof): Person => ({ name: p?.display_name?.trim() || p?.username || 'Someone', handle: p?.username || p?.id.slice(0, 8) || 'someone' });
 /* Your look onto your account, so others see your Mylo. Tries again once. */
 async function saveLook(look: unknown) {
   if (!look || typeof look !== 'object') return;
