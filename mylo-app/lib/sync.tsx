@@ -71,6 +71,10 @@ export default function Sync() {
         ]);
         if (error) throw error;
         pulledAt.current = Date.now();
+        // Read this device's things again now the account has answered: a tick
+        // made while the answer was on its way (say, after a proof photo on a
+        // slow line) must not be put back to how it was.
+        if (!foreign) ({ items: mine, metaAll: metas, journal: jr } = live.current);
         const server = new Map((rows ?? []).map(r => [r.id, r as Row]));
         const local = new Map(mine.map(i => [i.id, i]));
         const nextItems: Item[] = []; const nextMeta: Record<string, Meta> = { ...metas };
