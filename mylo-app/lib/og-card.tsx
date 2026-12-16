@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { OG } from '@/lib/og-assets';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/supabase';
 
 /* The profile preview drawn as a picture on the server (Figma
@@ -24,8 +24,8 @@ const FLOOR: Record<string, [string, string]> = {
 const SKY: Record<string, [string, string]> = { day: ['#BFE3FF', '#E8F5FF'], sunset: ['#FFB37A', '#FF7E6B'], night: ['#1B2350', '#33407A'], neon: ['#BFE3FF', '#E8F5FF'] };
 const LEVELS = ['spark', 'ember', 'kindle', 'flame', 'blaze', 'beacon', 'wildfire', 'supernova'];
 
-const asset = (f: string) => readFile(join(process.cwd(), 'assets/og', f));
-const dataUrl = async (f: string) => `data:image/png;base64,${(await asset(f)).toString('base64')}`;
+const asset = async (f: string) => Buffer.from(OG[f], 'base64');
+const dataUrl = async (f: string) => `data:image/png;base64,${OG[f]}`;
 
 export async function loadPreview(username: string): Promise<Row | null> {
   // Local checks only: a fixture in place of the network.
