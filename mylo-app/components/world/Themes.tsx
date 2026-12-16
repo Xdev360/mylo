@@ -26,18 +26,8 @@ const APP_THEMES: { id: StyleId; label: string; note: string; moving?: boolean; 
   { id: 'beach', label: 'Beach', note: 'Palms, waves and a beach hut', moving: true, fresh: true },
   { id: 'forest', label: 'Forest', note: 'Deep woods, a log cabin and a deer', moving: true, fresh: true },
   { id: 'spring', label: 'Spring', note: 'Cherry blossom over a flower meadow', moving: true, fresh: true },
-  { id: 'petals', label: 'Petals', note: 'Cherry blossom drifting down', moving: true, fresh: true },
-  { id: 'fireflies', label: 'Fireflies', note: 'A meadow at dusk, little lights', moving: true, fresh: true },
-  { id: 'rain', label: 'Rainy day', note: 'Soft rain on the window', moving: true, fresh: true },
-  { id: 'snow', label: 'Snowfall', note: 'Quiet snow, cool blues', moving: true, fresh: true },
-  { id: 'autumn', label: 'Autumn', note: 'Warm leaves tumbling past', moving: true, fresh: true },
-  { id: 'candle', label: 'Candlelight', note: 'Warm glow, slow and cosy', moving: true, fresh: true },
   { id: 'web', label: 'Spider web', note: 'Red webs and a spider on its thread', moving: true },
-  { id: 'doomsday', label: 'Doomsday', note: 'Ash and rising embers', moving: true },
   { id: 'blush', label: 'Blush', note: 'Soft pinks and floating hearts', moving: true },
-  { id: 'ocean', label: 'Ocean', note: 'Sea blues and rising bubbles', moving: true },
-  { id: 'study', label: 'Study', note: 'Paper cream, deep blue, lamp dust', moving: true },
-  { id: 'gym', label: 'Gym', note: 'Warm stone and orange' }
 ];
 
 /* A small Today screen wearing the theme. */

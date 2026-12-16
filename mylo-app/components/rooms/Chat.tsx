@@ -11,14 +11,15 @@ import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games-
 import { startParty } from '@/lib/games-party';
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
 import LiveWall, { isLive } from './LiveWall';
-import Instants from './Instants';
+import Checkins from './Checkins';
+import '@/styles/checkins.css';
 import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar, RoomSeal } from './ui';
 import Skeleton from '../system/Skeleton';
 import Sheet from '../Sheet';
 import AddToRoom from './AddToRoom';
 import { RoomBoard, RoomStrip, RoomToday } from './RoomPanels';
 import StatusScreen from '../system/StatusScreen';
-import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, people, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
+import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
 import { canGoBack, goBack } from '@/components/NavMotion';
 
 /* CT1 · Room chat, with everything that happens in it (CT2 to CT17, CT21,
@@ -83,7 +84,14 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const [reply, setReply] = useState<string | null>(null);
   const sw = useRef<{ id: string; x: number; y: number; dx: number; on: boolean | null; el: HTMLDivElement } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [view, setView] = useState<'Chat' | 'Today' | 'Board' | 'Instants'>('Chat');
+  type View = 'Chat' | 'Today' | 'Check-ins' | 'Board';
+  // A check-in notification lands here with ?view=checkins.
+  const [view, setViewNow] = useState<View>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'checkins' ? 'Check-ins' : 'Chat');
+  const [dir, setDir] = useState(1);
+  const ORDER: View[] = ['Chat', 'Today', 'Check-ins', 'Board'];
+  // Views slide in from the side they sit on in the tabs.
+  const setView = (v: View) => { setDir(ORDER.indexOf(v) >= ORDER.indexOf(view) ? 1 : -1); setViewNow(v); };
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
   // A game night's Play now lands here with ?play=: the game picker opens.
@@ -103,6 +111,29 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const main = useRef<HTMLElement>(null);
   const shown = ready && !!room && !room.peek;
   const inner = useRef<HTMLDivElement>(null);
+  /* Read avatars: when someone reads further down, their face drops from
+     where it was to the newer message with a little bounce, instead of
+     vanishing and popping up again. */
+  const readerAt = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const box = inner.current; if (!box) return;
+    const top = box.getBoundingClientRect().top;
+    const seen = new Map<string, number>();
+    box.querySelectorAll<HTMLElement>('.r-reader[data-rid]').forEach(el => {
+      const id = el.dataset.rid!, y = el.getBoundingClientRect().top - top;
+      seen.set(id, y);
+      const was = readerAt.current.get(id);
+      if (was === undefined || Math.abs(was - y) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      el.animate([
+        { transform: `translateY(${was - y}px)`, offset: 0 },
+        { transform: 'translateY(0)', offset: .62, easing: 'cubic-bezier(.3,0,.7,.4)' },
+        { transform: 'translateY(-5px)', offset: .8 },
+        { transform: 'translateY(0)', offset: 1 }
+      ], { duration: Math.min(900, 380 + Math.abs(was - y) * .5), easing: 'cubic-bezier(.45,0,.9,.6)' });
+    });
+    readerAt.current = seen;
+  });
+
   const { keys, born } = useThread(messages, id, ready && status === 'ready');
   const lastKey = keys[keys.length - 1];
   const firstId = messages[0]?.id;
@@ -318,7 +349,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
       </button>
       <Link href={`/chats/${room.id}/settings`} className="r-chat-title">
         {room.privateWith ? <Avatar name={room.name} size={40} id={room.privateWith} /> : <RoomBadge room={room} />}
-        <span className="r-chat-text"><span className="r-chat-name">{room.name}<RoomSeal room={room} size={15} /></span><span className="r-chat-sub">{people(room)}</span></span>
+        <span className="r-chat-text"><span className="r-chat-name">{room.name}<RoomSeal room={room} size={15} /></span></span>
       </Link>
       {group && admin
         ? <button type="button" className="r-head-icon" aria-label="Add people" onClick={() => setAdding(true)}><RIcon name="user-plus" size={24} /></button>
@@ -328,7 +359,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   );
   /* A room (not a private chat) gets Chat, Today and Instants above the
      thread (and its Board, outside Testers). Bugs and ideas live in Admin. */
-  const views = testers ? (['Chat', 'Today', 'Instants'] as const) : (['Chat', 'Today', 'Instants', 'Board'] as const);
+  const views: readonly View[] = testers ? ['Chat', 'Today', 'Check-ins'] : ['Chat', 'Today', 'Check-ins', 'Board'];
   const tabs = group && !desk ? (
     <div className="r-seg r-roomtabs" role="tablist" aria-label={room.name} style={{ '--i': (views as readonly string[]).indexOf(view), '--n': views.length } as React.CSSProperties}>
       {views.map(t => <button key={t} type="button" role="tab" aria-selected={view === t} className={view === t ? 'is-on' : ''} onClick={() => setView(t)}>{t}</button>)}
@@ -365,11 +396,13 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
       {wp && isLive(wp.id) && <LiveWall id={wp.id} />}
       {header}
       {tabs}
+      <div key={view} className="r-viewport" style={{ '--dir': dir } as React.CSSProperties} hidden={view === 'Chat'}>
       {view === 'Today' && <RoomToday room={room} onCheer={() => { setView('Chat'); setTarget(null); setSheet('cheer'); }}
                                       onNudge={p => { setView('Chat'); sendWithReply({ kind: 'text', text: `${p.name.split(' ')[0]}, nudge from me: ${p.total - p.done} left today. You've got this.` }); }} />}
       {view === 'Board' && <RoomBoard room={room} />}
-      {view === 'Instants' && <Instants room={room} />}
-      <div className="r-chatpane" hidden={view !== 'Chat'}>
+      {view === 'Check-ins' && <Checkins room={room} />}
+      </div>
+      <div className={`r-chatpane${view === 'Chat' ? ' is-back' : ''}`} style={{ '--dir': dir } as React.CSSProperties} hidden={view !== 'Chat'}>
       {group && !desk && !testers && <RoomStrip room={room} onOpen={() => setView('Today')} />}
       {playingMsg && (
         <div className="r-nowplaying">
@@ -414,7 +447,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
                       onQuote={qid => { document.getElementById(`m-${qid}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); setFlash(qid); setTimeout(() => setFlash(null), 1500); }} />
               {room.readReceipts && m.readers && m.readers.length > 0 && (
                 <div className="r-readers" aria-label={`Read by ${m.readers.map(r => r.name).join(', ')}`}>
-                  {m.readers.slice(0, 5).map(r => <span key={r.id} className="r-reader"><Avatar name={r.name} size={16} id={r.id} /></span>)}
+                  {m.readers.slice(0, 5).map(r => <span key={r.id} data-rid={r.id} className="r-reader"><Avatar name={r.name} size={16} id={r.id} /></span>)}
                   {m.readers.length > 5 && <span className="r-reader-more">+{m.readers.length - 5}</span>}
                 </div>
               )}
@@ -483,8 +516,8 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
           ))}
         </div>
       </Sheet>
-      <DeleteSheet open={sheet === 'delete'} mine={canDeleteForAll(target)} onClose={() => setSheet(null)}
-                   onEveryone={() => { msgs.removeForEveryone(room.id, target!.id).catch(oops); setSheet(null); }}
+      <DeleteSheet open={sheet === 'delete'} mine={canDeleteForAll(target)} game={target?.kind === 'game'} onClose={() => setSheet(null)}
+                   onEveryone={() => { (target?.kind === 'game' ? msgs.removeGame(room.id, target.id) : msgs.removeForEveryone(room.id, target!.id)).catch(oops); setSheet(null); }}
                    onMe={() => { msgs.removeForMe(room.id, target!.id).catch(oops); setSheet(null); }} />
       {draft && <PhotoDraft src={draft} onClose={() => setDraft(null)}
                             onSend={(o, caption) => { sendWithReply({ kind: 'photo', photo: { src: draft, once: o, caption: caption || undefined, openedBy: [] } }); setDraft(null); }} />}

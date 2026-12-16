@@ -1,8 +1,7 @@
 'use client';
 
 import { Seal, roleColour } from '../profile/bits';
-import { ProfileLinkCard } from '@/components/profile/ProfilePreview';
-import { profileLinkIn } from '@/lib/preview';
+import LinkCard, { hasMyloLink } from './LinkCard';
 import { Skinned } from './bubbles';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -121,16 +120,16 @@ function BubbleBody({ m, room, quoted, desk, still, flash, enter, seen, player, 
   } else if (m.kind === 'text' && m.house) {
     body = <HouseCard m={m} mine={mine} />;
   } else if (m.kind === 'text') {
-    const linked = profileLinkIn(m.text);
+    const linked = hasMyloLink(m.text);
     body = (
       <Skinned id={m.bubble}>
-      <div className="r-bubble">
+      <div className={`r-bubble${linked ? ' has-link' : ''}`}>
         {/* A private chat has just the two of you: no names over the messages. */}
         {!mine && !desk && !room.privateWith && who(<>{m.authorName}{seal}</>, 'r-name')}
         {!mine && desk && !room.privateWith && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
         {quote}
+        {linked && <LinkCard text={m.text} />}
         <span className="r-text"><Rich text={m.text ?? ''} room={room} /></span>
-        {linked && <ProfileLinkCard username={linked} />}
         {meta}
       </div>
       </Skinned>

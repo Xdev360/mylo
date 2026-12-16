@@ -86,7 +86,8 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
     ...(isText ? [{ a: 'copy' as const, label: 'Copy', icon: 'copy' }, { a: 'ask' as const, label: 'Ask Mylo', icon: '/ai/sparkle' }] : []),
     ...(mine && isText && caps.edit ? [{ a: 'edit' as const, label: 'Edit', icon: 'pencil' }] : []),
     ...(!mine ? [{ a: 'cheer' as const, label: 'Cheer this', icon: 'party' }] : []),
-    { a: 'delete', label: 'Delete', icon: 'trash', danger: true, art: true }
+    // Only the host can delete a game.
+    ...(m.kind === 'game' && m.game?.hostId !== ME ? [] : [{ a: 'delete' as const, label: m.kind === 'game' ? 'Delete game' : 'Delete', icon: 'trash', danger: true, art: true }])
   ];
   const rest: Item[] = [
     { a: 'pin', label: room.pinned.includes(m.id) ? 'Unpin' : 'Pin', icon: 'pin' },
@@ -274,14 +275,14 @@ export function PollSheet({ open, onClose, onSend }: { open: boolean; onClose: (
   );
 }
 
-export function DeleteSheet({ open, mine, onClose, onEveryone, onMe }: { open: boolean; mine: boolean; onClose: () => void; onEveryone: () => void; onMe: () => void }) {
+export function DeleteSheet({ open, mine, game = false, onClose, onEveryone, onMe }: { open: boolean; mine: boolean; game?: boolean; onClose: () => void; onEveryone: () => void; onMe: () => void }) {
   return (
-    <BareSheet open={open} onClose={onClose} label="Delete message?">
+    <BareSheet open={open} onClose={onClose} label={game ? 'Delete game?' : 'Delete message?'}>
       <div className="r-bare-body">
-        <h2 className="r-bare-title">Delete message?</h2>
-        <p className="r-bare-sub is-long">Delete for everyone removes it from the chat. People may have seen it already.</p>
-        {mine && <button type="button" className="r-btn-red" onClick={onEveryone}>Delete for everyone</button>}
-        <button type="button" className="r-btn-soft is-wide" onClick={onMe}>Delete for me</button>
+        <h2 className="r-bare-title">{game ? 'Delete this game?' : 'Delete message?'}</h2>
+        <p className="r-bare-sub is-long">{game ? 'It ends the game and removes it from the chat for everyone.' : 'Delete for everyone removes it from the chat. People may have seen it already.'}</p>
+        {mine && <button type="button" className="r-btn-red" onClick={onEveryone}>{game ? 'Delete game' : 'Delete for everyone'}</button>}
+        {!game && <button type="button" className="r-btn-soft is-wide" onClick={onMe}>Delete for me</button>}
         <button type="button" className="r-btn-text" onClick={onClose}>Cancel</button>
       </div>
     </BareSheet>

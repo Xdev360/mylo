@@ -1,5 +1,6 @@
 'use client';
 
+import { nick, loadNicknames, onNicknames } from './nicknames';
 import { myBubble } from '@/components/rooms/bubbles';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from './supabase';
@@ -66,7 +67,7 @@ export type Snapshot = {
   recent: StickerId[];
 };
 
-const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref', 'rsvp'];
+const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref', 'rsvp', 'gamedel'];
 /* Who said they're in for each game night, while messages are built. */
 let rsvpNow = new Map<string, Map<string, boolean>>();
 const PAGE = 50;
@@ -150,7 +151,8 @@ export function faceOf(id: string): { photo: string | null; look: Record<string,
   const p = profiles.get(id === ME ? uid ?? '' : id);
   return { photo: p?.avatar_url ?? null, look: p?.look ?? null };
 }
-const nameOf = (id: string) => { const p = profiles.get(id); return p?.display_name || p?.username || 'Someone'; };
+// A name you saved them as comes first (lib/nicknames).
+const nameOf = (id: string) => { const p = profiles.get(id); return nick(id) || p?.display_name || p?.username || 'Someone'; };
 const roleOf = (r: string | null | undefined): Role => (r === 'owner' || r === 'admin' ? r : 'member');
 const byTime = (a: { created_at: string }, b: { created_at: string }) => Date.parse(a.created_at) - Date.parse(b.created_at);
 
@@ -387,6 +389,7 @@ function buildMessages(): Record<string, Message[]> {
     const authors = new Map(list.map(r => [r.id, r.from_id]));
     // An edit is a meta row from the message's own author; the newest one wins.
     const edits = new Map<string, { text: string; at: string }>();
+    const gone = new Map<string, string>(); // games their host deleted
     for (const m of meta.get(spaceId) ?? []) {
       const p = pl(m); const ref = str(p.ref);
       if (p.msg_kind === 'msgedit' && ref && authors.get(ref) === m.from_id && typeof p.text === 'string') {
@@ -396,6 +399,8 @@ function buildMessages(): Record<string, Message[]> {
           const by = str(p.by) || m.from_id;
           if (by === m.from_id && (!authors.has(ref) || authors.get(ref) === m.from_id)) del.all.set(ref, m.created_at);
         } else if (m.from_id === uid) del.mine.add(ref);
+      } else if (p.msg_kind === 'gamedel' && typeof p.game === 'string') {
+        gone.set(`${p.game}:${str(p.gameId)}`, m.from_id);
       } else if (p.msg_kind === 'rsvp' && ref) {
         if (!rsvpNow.has(ref)) rsvpNow.set(ref, new Map());
         rsvpNow.get(ref)!.set(m.from_id, p.in !== false);
@@ -411,6 +416,7 @@ function buildMessages(): Record<string, Message[]> {
     out[spaceId] = list.map(r => {
       const p = pl(r);
       if (typeof p.game === 'string' && p.game && newest.get(`${p.game}:${str(p.gameId)}`) !== r.id) return null;
+      if (typeof p.game === 'string' && p.game && gone.get(`${p.game}:${str(p.gameId)}`) === str(p.host_id)) return null;
       const m = toMessage(r, spaceId, del, seen);
       const ed = m && m.kind === 'text' && !m.deleted ? edits.get(m.id) : undefined;
       if (m && ed) { m.text = ed.text; m.editedAt = ed.at; }
@@ -486,7 +492,7 @@ async function loadMeta(spaceIds: string[]) {
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const cols = 'id, room_id, from_id, kind, body, payload, created_at';
   const [del, eph, read, theme] = await Promise.all([
-    sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['msgdel', 'msgedit']).order('created_at', { ascending: true }).limit(2000),
+    sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['msgdel', 'msgedit', 'gamedel']).order('created_at', { ascending: true }).limit(2000),
     sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['seenonce', 'chatpref', 'rsvp']).gte('created_at', since).order('created_at', { ascending: true }).limit(2000),
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'read').gte('created_at', since).order('created_at', { ascending: false }).limit(1000),
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'chatpref').eq('payload->>key', 'theme').order('created_at', { ascending: false }).limit(200)
@@ -519,8 +525,12 @@ function chatRow(r: Row) {
   return true;
 }
 
+let nickWatch = false;
 async function loadList() {
   const g = gen;
+  // Saved names: fetch once a load, and redraw the lists when one changes.
+  if (!nickWatch && typeof window !== 'undefined') { nickWatch = true; onNicknames(() => reload()); }
+  void loadNicknames();
   try {
     const { data, error } = await sb()
       .from('room_members')
@@ -996,10 +1006,20 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
 }
 
 const serverId = (id: string) => !id.startsWith('tmp-');
+/* The host deletes a game: its card leaves the chat for everyone. */
+export async function removeGame(spaceId: string, id: string) {
+  const r = (rows.get(spaceId) ?? []).find(x => x.id === id);
+  const p = pl(r);
+  if (!r || typeof p.game !== 'string' || str(p.host_id) !== uid) throw new Error('Only the host can delete this game');
+  await metaInsert(spaceId, { msg_kind: 'gamedel', game: p.game, gameId: str(p.gameId) });
+}
 export async function removeForEveryone(spaceId: string, id: string) {
   const r = (rows.get(spaceId) ?? []).find(x => x.id === id);
   if (!r || !serverId(id) || r.from_id !== uid) return;
-  if (Date.now() - Date.parse(r.created_at) >= 10 * 60 * 1000) throw new Error('Too late to delete that for everyone');
+  // A game or game night stays the host's to delete at any time.
+  const p = pl(r);
+  const isGame = !!p.game || !!p.event || p.kind === 'game';
+  if (!isGame && Date.now() - Date.parse(r.created_at) >= 10 * 60 * 1000) throw new Error('Too late to delete that for everyone');
   await metaInsert(spaceId, { msg_kind: 'msgdel', ref: id, scope: 'all', by: r.from_id });
   setPrefs(spaceId, p => ({ ...p, pinned: (p.pinned ?? []).filter(x => x !== id) }));
 }

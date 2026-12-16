@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ScreenHeader from '../ScreenHeader';
 import Sheet from '../Sheet';
+import { nick, setNickname } from '@/lib/nicknames';
 import { Avatar, Gate, PhotoPreview, RIcon, RoomBadge, Row, Toggle, useToast, RoomSeal } from './ui';
 import Confirm from '@/components/system/Confirm';
 import { supabase } from '@/lib/supabase';
@@ -58,7 +59,7 @@ export function useGone(ready: boolean, room: unknown, to = '/chats') {
 
 export default function ChatSettings({ id }: { id: string }) {
   const { ready, signedOut, error, retry, room, all } = useRoom(id);
-  const [sheet, setSheet] = useState<null | 'notify' | 'disappear' | 'leave' | 'block' | 'gamenight'>(null);
+  const [sheet, setSheet] = useState<null | 'notify' | 'disappear' | 'leave' | 'block' | 'gamenight' | 'rename'>(null);
   const [peeking, setPeeking] = useState(false);
   const [toast, say] = useToast();
   useGone(ready, room && !room.peek ? room : null);
@@ -68,7 +69,7 @@ export default function ChatSettings({ id }: { id: string }) {
   const pinned = room.pinned.filter(p => all.some(m => m.id === p && !m.deleted));
   const set = (patch: Partial<Room>) => { rooms.update(room.id, patch).catch(e => say(errText(e))); };
   // CT18 shows City night, Forest and Sky; the one in use always comes first.
-  const row = ['fireflies', 'city', 'stars', 'forest', 'sky', 'sunrise', 'beach', 'space', 'bubbles', 'rain', 'blobs', 'petals'].map(id => WALLPAPERS.find(w => w.id === id)!);
+  const row = ['stars', 'city', 'forest', 'sky', 'sunrise', 'beach', 'space', 'petals', 'hearts', 'web'].map(id => WALLPAPERS.find(w => w.id === id)!);
   const current = row.find(w => w.id === room.wallpaper);
   const firstThree = (current ? [current, ...row.filter(w => w !== current)] : row).slice(0, 3);
 
@@ -135,6 +136,7 @@ export default function ChatSettings({ id }: { id: string }) {
       <section className="cs-sec">
         <h3 className="cs-title">Chat</h3>
         <div className="cs-card r-rows">
+          {peer && <Row icon="pencil" label="Save name as" value={nick(peer.id) || 'Their name'} onClick={() => setSheet('rename')} />}
           <Row icon="bell" label="Notifications" value={room.notify} onClick={() => setSheet('notify')} />
           <Row icon="pin" label="Pinned messages" value={String(pinned.length)} href={pinned.length ? `/chats/${room.id}#m-${pinned[pinned.length - 1]}` : `/chats/${room.id}`} />
           <Row icon="photo" label="Media and voice notes" value={String(media)} href={`/chats/${room.id}/media`} />
@@ -168,6 +170,7 @@ export default function ChatSettings({ id }: { id: string }) {
                value={room.notify} onPick={(v: Notify) => set({ notify: v })} onClose={() => setSheet(null)} />
       <Choices open={sheet === 'disappear'} title="Disappearing messages" options={['Off', '24 hours', '7 days'] as const}
                value={room.disappear} onPick={(v: Disappear) => set({ disappear: v })} onClose={() => setSheet(null)} />
+      {peer && <RenameSheet key={String(sheet === 'rename')} open={sheet === 'rename'} id={peer.id} onClose={() => setSheet(null)} />}
       <GameNightSheet open={sheet === 'gamenight'} roomId={room.id} onClose={() => setSheet(null)} />
       <LeaveSheet room={room} open={sheet === 'leave'} onClose={() => setSheet(null)} />
       {peer && <Confirm open={sheet === 'block'} title={`Block ${peer.name}?`} body="They cannot see your profile or message you. They are not told."
@@ -182,6 +185,21 @@ export default function ChatSettings({ id }: { id: string }) {
    chat as a card everyone can say they're in on. */
 const NIGHT_GAMES = [['any', 'Any game'], ['chance', 'Chance'], ['rush', 'Colour Rush'], ['chess', 'Chess'], ['scrabble', 'Scrabble']] as const;
 const pad = (n: number) => String(n).padStart(2, '0');
+/* Save someone under the name you know them by, like a phone contact. Only
+   you see it, everywhere in your Mylo. */
+export function RenameSheet({ open, id, onClose }: { open: boolean; id: string; onClose: () => void }) {
+  const [v, setV] = useState(() => nick(id));
+  return (
+    <Sheet open={open} onClose={onClose} title="Save name as" sub="Only you see this name" labelId="rename-contact">
+      <div className="r-night">
+        <label className="r-night-field"><span>Name</span><input value={v} maxLength={40} autoFocus placeholder="Their name" onChange={e => setV(e.target.value)} /></label>
+        <button type="button" className="btn-primary" onClick={() => { void setNickname(id, v); onClose(); }}>Save</button>
+        {nick(id) && <button type="button" className="r-night-reset" onClick={() => { void setNickname(id, ''); onClose(); }}>Use their own name</button>}
+      </div>
+    </Sheet>
+  );
+}
+
 export function GameNightSheet({ open, roomId, onClose }: { open: boolean; roomId: string; onClose: () => void }) {
   const router = useRouter();
   const [game, setGame] = useState<string>('any');

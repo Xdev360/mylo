@@ -140,6 +140,8 @@ export const WALLPAPERS = [
   { id: 'embers', label: 'Embers', locked: false }, { id: 'web', label: 'Spider web', locked: false }
 ] as const;
 export type WallpaperId = typeof WALLPAPERS[number]['id'];
+/* The ones offered when picking (old picks of the others still show). */
+export const PICK_WALLPAPERS: WallpaperId[] = ['sunrise', 'sky', 'forest', 'beach', 'city', 'space', 'stars', 'petals', 'hearts', 'web'];
 export const wallpaper = (id: string | null) => WALLPAPERS.find(w => w.id === id);
 
 export const SCENES = [
@@ -176,8 +178,10 @@ export function myName() {
 /* The current app lets you pull a message back for everyone for ten minutes
    after you sent it; after that it stands. */
 export const DELETE_FOR_ALL_MS = 10 * 60 * 1000;
+// A game is the host's to remove at any time; no one else can.
 export const canDeleteForAll = (m: Message | null | undefined) =>
-  !!m && m.authorId === ME && !m.deleted && !m.pending && Date.now() - Date.parse(m.at) < DELETE_FOR_ALL_MS;
+  !!m && !m.deleted && !m.pending && (m.kind === 'game' ? m.game?.hostId === ME
+    : m.authorId === ME && (!!m.event || Date.now() - Date.parse(m.at) < DELETE_FOR_ALL_MS));
 
 /* One line for a quote or a reply bar. */
 export function quoteText(m: Message) {
@@ -227,7 +231,8 @@ export function tone(name: string, list = AVATAR_COLOURS) {
 export const isAdmin = (r: Room) => r.members.some(m => m.id === ME && m.role !== 'member');
 export const isMember = (r: Room) => !r.peek && r.members.some(m => m.id === ME);
 export const adminName = (r: Room) => { const o = r.members.find(m => m.role === 'owner') ?? r.members[0]; return o?.id === ME ? 'You' : o?.name ?? ''; };
-export const joinLink = (r: Room) => `${typeof location === 'undefined' ? '' : location.origin}/rooms/join?code=${r.code}`;
+// Short, and its link preview is the room card (app/r/[code]).
+export const joinLink = (r: Room) => `${typeof location === 'undefined' ? '' : location.origin}/r/${r.code}`;
 
 /* Room streak: days in a row, up to today or yesterday, with a message in it. */
 export function roomStreak(list: Message[]) {

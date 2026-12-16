@@ -11,8 +11,8 @@ import {
   AiError, CHATS_KEY, DAILY, SLIPS_KEY, USAGE_KEY, ago, askMylo, fromGoal, pickMode, readWeek, slipId, useAddDrafts, useNow, usedToday,
   type Chat, type Draft, type Msg, type Slip, type SlipNote, type Usage
 } from '@/lib/ai';
-import { useVoice, useVoiceSupported, bars, type VoiceFail } from './useVoice';
-import { Listening, RecordingBar, VoiceNote, audioFor } from './VoiceBits';
+import { useDictation, useDictationSupported, type DictFail } from './useDictation';
+import { VoiceNote, audioFor } from './VoiceBits';
 import { DraftReview, PlanCards } from './Drafts';
 import { NoticedCard, NoticedSheet } from './Noticed';
 import Limit from './Limit';
@@ -31,12 +31,11 @@ const deskQuery = '(min-width:1024px)';
 const subDesk = (cb: () => void) => { const m = window.matchMedia(deskQuery); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
 const useDesk = () => useSyncExternalStore(subDesk, () => window.matchMedia(deskQuery).matches, () => false);
 
-const VOICE_HINT: Record<VoiceFail, string> = {
+const VOICE_HINT: Record<DictFail, string> = {
   blocked: 'Allow the mic to talk to Mylo.',
   nomic: 'No mic found.',
-  network: 'Voice needs a connection.',
-  empty: 'Mylo didn’t catch that. Try again a little closer.',
-  limit: 'That’s a lot of talking today. Type to Mylo until tomorrow.'
+  network: 'Could not write that down. Try again.',
+  empty: 'Didn\'t catch that. Try again.'
 };
 
 const STARTERS = ['Plan my evening', 'Help me start running', 'Make tomorrow lighter'];
@@ -73,26 +72,16 @@ export default function AiChat() {
   const [view, setView] = useState<View>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('limit') ? 'limit' : 'chat'));
   const [menu, setMenu] = useState(false);
   const [hint, setHint] = useState('');
-  const [locked, setLocked] = useState(false);
-  const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [noticed, setNoticed] = useState<Slip | null>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const voiceOk = useVoiceSupported();
+  const voiceOk = useDictationSupported();
 
   const week = useMemo(() => (now ? readWeek(items, new Date(now)) : null), [items, now]);
   const topSlip = week?.slips.find(s => s.missed >= 2) ?? null;
 
-  const voice = useVoice({
-    onDone: r => {
-      const id = crypto.randomUUID();
-      if (r.audio) audioFor.set(id, r.audio);
-      void send(r.text, { secs: r.secs, bars: r.bars }, undefined, id);
-    },
-    onFail: f => setHint(VOICE_HINT[f])
-  });
-  const recording = voice.state === 'recording';
-  const cancelVoice = voice.cancel;
+  const voice = useDictation({ text, setText, onFail: f => setHint(VOICE_HINT[f]) });
+  const recording = voice.listening;
 
   useEffect(() => {
     const el = scroller.current;
@@ -105,12 +94,12 @@ export default function AiChat() {
     return () => clearTimeout(t);
   }, [hint]);
 
+  // The box grows with what you say or type, up to a few lines, then scrolls.
   useEffect(() => {
-    if (!recording) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelVoice(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [recording, cancelVoice]);
+    const el = input.current; if (!el) return;
+    el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
+    if (recording) el.scrollTop = el.scrollHeight;
+  }, [text, recording]);
 
   const patchChat = (id: string, fn: (c: Chat) => Chat) => setChats(all => all.map(c => (c.id === id ? fn(c) : c)));
 
@@ -186,46 +175,16 @@ export default function AiChat() {
   function back() { if (canGoBack()) goBack(router); else router.replace('/today'); }
   function spend() { setUsage(u => { const d = todayIso(); return { day: d, n: (u.day === d ? u.n : 0) + 1 }; }); }
 
-  /* Hold to talk, slide left to cancel, slide up to lock; a tap records
-     hands-free. The finger can leave the button, so the window listens. */
-  function micDown(e: React.PointerEvent) {
-    if (e.button !== 0 || pending) return;
-    if (left <= 0) { setView('limit'); return; }
-    e.preventDefault();
-    const x0 = e.clientX, y0 = e.clientY, t0 = Date.now();
-    let done = false;
-    setLocked(false); setDrag({ x: 0, y: 0 }); setHint('');
-    voice.start();
-    const end = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', cancel);
-      setDrag({ x: 0, y: 0 });
-    };
-    const move = (ev: PointerEvent) => {
-      if (done) return;
-      const dx = ev.clientX - x0, dy = ev.clientY - y0;
-      if (dx < -110) { done = true; end(); voice.cancel(); return; }
-      if (dy < -80) { done = true; end(); setLocked(true); return; }
-      setDrag({ x: dx, y: dy });
-    };
-    const up = () => {
-      end();
-      if (done) return;
-      done = true;
-      if (Date.now() - t0 < 300) setLocked(true);
-      else void voice.stop();
-    };
-    const cancel = () => { end(); if (!done) { done = true; voice.cancel(); } };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', cancel);
+  /* Tap the mic and talk: the words appear in the box; tap again to stop,
+     then send when it reads right. */
+  function mic() {
+    if (pending) return;
+    if (voice.state === 'idle') { if (left <= 0) { setView('limit'); return; } setHint(''); voice.start(); }
+    else void voice.stop();
   }
-  function micKey(e: React.MouseEvent) {
-    // Enter or Space on the mic: hands-free from the start.
-    if (e.detail !== 0 || pending) return;
-    if (left <= 0) { setView('limit'); return; }
-    setLocked(true); voice.start();
+  async function submit() {
+    if (voice.state !== 'idle') await voice.stop();
+    void send(input.current?.value ?? text);
   }
 
   if (!hydrated) return <div className="ai-page" aria-busy="true" />;
@@ -404,16 +363,6 @@ export default function AiChat() {
               </div>
             )}
 
-            {voice.state === 'transcribing' && (
-              <div className="ai-me">
-                <VoiceNote id="live" secs={voice.secs} bars={bars(voice.live)} />
-                <div className="ai-transcribing" aria-label="Transcribing">
-                  <p>Transcribing</p><span /><span /><span />
-                </div>
-              </div>
-            )}
-
-            {recording && <Listening />}
           </div>
         </div>
 
@@ -425,34 +374,23 @@ export default function AiChat() {
 
         {hint && <p className="ai-hint" role="status">{hint}</p>}
 
-        {recording
-          ? <RecordingBar secs={voice.secs} live={voice.live} locked={locked} drag={drag} onSend={() => void voice.stop()} onCancel={voice.cancel} />
-          : (
-            <form className="ai-composer" onSubmit={e => { e.preventDefault(); void send(text); }}>
-              <div className="ai-field-pill">
-                <Icon name="ai/sparkle" size={22} className="c-3" />
-                <input ref={input} className="ai-text" aria-label="Message Mylo" value={text} onChange={e => setText(e.target.value)} enterKeyHint="send" autoComplete="off"
-                       placeholder={desk ? 'Ask Mylo to plan, draft a goal or talk it through' : 'Ask Mylo to plan something'} />
-                {voiceOk && (
-                  <button type="button" className="ai-mic-desk" aria-label="Talk to Mylo" disabled={!!pending || voice.state !== 'idle'}
-                          onPointerDown={micDown} onClick={micKey} onContextMenu={e => e.preventDefault()}>
-                    <Icon name="ai/mic-s" size={20} />
-                  </button>
-                )}
-                <button type="submit" className="ai-send-desk" aria-label="Send" disabled={!!pending || !text.trim()} aria-busy={!!pending}>
-                  <Icon name="ai/send" size={20} />
-                </button>
-              </div>
-              {voiceOk && !text.trim()
-                ? <button type="button" className="ai-mic" aria-label="Hold to talk to Mylo" disabled={!!pending || voice.state !== 'idle'}
-                          onPointerDown={micDown} onClick={micKey} onContextMenu={e => e.preventDefault()}>
-                    <Icon name="ai/mic" size={24} />
-                  </button>
-                : <button type="submit" className="ai-mic" aria-label="Send" disabled={!!pending || !text.trim()} aria-busy={!!pending}>
-                    <Icon name="ai/send" size={22} />
-                  </button>}
-            </form>
-          )}
+        <form className={`ai-composer${recording ? ' is-dictating' : ''}`} onSubmit={e => { e.preventDefault(); void submit(); }}>
+          <div className="ai-field-pill">
+            <Icon name="ai/sparkle" size={22} className="c-3" />
+            <textarea ref={input} rows={1} className="ai-text" aria-label="Message Mylo" value={text} onChange={e => setText(e.target.value)} enterKeyHint="send" autoComplete="off"
+                      onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && desk) { e.preventDefault(); void submit(); } }}
+                      placeholder={recording ? 'Listening' : desk ? 'Ask Mylo to plan, draft a goal or talk it through' : 'Ask Mylo to plan something'} />
+            {voiceOk && (
+              <button type="button" className={`ai-dict${recording ? ' is-on' : ''}`} aria-pressed={recording} aria-label={recording ? 'Stop listening' : 'Talk, and Mylo types it'}
+                      disabled={!!pending || voice.state === 'writing'} onClick={mic} style={{ '--lv': voice.level } as React.CSSProperties}>
+                {recording ? <span className="ai-dict-stop" /> : voice.state === 'writing' ? <span className="ai-dict-spin" /> : <Icon name="ai/mic-s" size={20} />}
+              </button>
+            )}
+          </div>
+          <button type="submit" className="ai-mic" aria-label="Send" disabled={!!pending || !text.trim()} aria-busy={!!pending}>
+            <Icon name="ai/send" size={22} />
+          </button>
+        </form>
       </section>
       {rail}
 

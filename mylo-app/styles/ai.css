@@ -169,11 +169,26 @@ body:has(.ai-week-limit) .tabbar{ display:none; }
   padding:14px 16px max(24px, calc(env(safe-area-inset-bottom) + 4px)); border-top:1px solid var(--line); background:var(--bg);
 }
 .ai-field-pill{
-  flex:1; min-width:0; display:flex; align-items:center; gap:8px; height:44px; padding:0 16px 0 14px;
+  flex:1; min-width:0; display:flex; align-items:flex-end; gap:8px; min-height:44px; padding:5px 5px 5px 14px;
   border-radius:22px; background:var(--surface); transition:box-shadow .15s ease;
 }
 .ai-field-pill:focus-within{ box-shadow:0 0 0 1px var(--text-3); }
-.ai-text{ flex:1; min-width:0; border:0; outline:none; background:none; color:var(--ink); font:inherit; font-size:15px; font-weight:500; line-height:18px; }
+.ai-text{ flex:1; min-width:0; align-self:center; border:0; outline:none; background:none; color:var(--ink); font:inherit; font-size:15px; font-weight:500; line-height:20px;
+  resize:none; padding:7px 0; max-height:132px; overflow-y:auto; scrollbar-width:none; }
+.ai-field-pill > .icon:first-child{ align-self:center; }
+.ai-composer{ align-items:flex-end; }
+/* Dictation: tap the mic, the words type themselves into the box. */
+.ai-dict{ position:relative; display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; color:var(--text-2); background:transparent;
+  transition:background .2s ease, color .2s ease, scale .2s cubic-bezier(.34,1.56,.64,1); }
+.ai-dict:active{ scale:.9; }
+.ai-dict:disabled{ opacity:.5; }
+.ai-dict.is-on{ background:var(--ink); color:var(--bg); }
+.ai-dict.is-on::before{ content:''; position:absolute; inset:-4px; border-radius:50%; border:2px solid var(--ink); opacity:.25;
+  scale:calc(1 + var(--lv, 0) * .35); transition:scale .09s linear; }
+.ai-dict-stop{ width:10px; height:10px; border-radius:2.5px; background:currentColor; }
+.ai-dict-spin{ width:16px; height:16px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:ai-spin .8s linear infinite; }
+@keyframes ai-spin{ to{ rotate:1turn; } }
+.ai-composer.is-dictating .ai-text::placeholder{ color:var(--text-2); }
 .ai-text::placeholder{ color:var(--text-3); }
 .ai-text:focus-visible{ outline:none; }
 .ai-mic{
@@ -368,7 +383,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   .ai-page{ flex-direction:row; }
   .ai-col{ max-width:none; margin:0; padding:32px 40px 24px; }
   .ai-col.is-plain{ padding-top:24px; }
-  .ai-head,.ai-mini,.ai-plan-cards,.ai-chips-inline,.ai-mic,.ai-phone-only,.ai-field-pill > .icon:first-child{ display:none; }
+  .ai-head,.ai-mini,.ai-plan-cards,.ai-chips-inline,.ai-phone-only,.ai-field-pill > .icon:first-child{ display:none; }
   .ai-desk-head{ display:flex; flex:none; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:20px; }
   .ai-desk-title{ margin-top:4px; font-size:28px; font-weight:600; line-height:36px; letter-spacing:-.02em; }
   .ai-new{
@@ -404,7 +419,8 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   .ai-hint{ text-align:left; padding:12px 0 0; }
 
   .ai-composer{ margin-top:20px; padding:0; border-top:0; background:none; }
-  .ai-field-pill{ height:60px; padding:8px 8px 8px 18px; gap:10px; border-radius:16px; }
+  .ai-field-pill{ min-height:60px; padding:8px 8px 8px 18px; gap:10px; border-radius:16px; align-items:center; }
+  .ai-mic{ height:60px; width:60px; border-radius:16px; }
   .ai-field-pill:focus-within{ box-shadow:0 0 0 1px var(--text-3); }
   .ai-mic-desk,.ai-send-desk{ display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:999px; transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease; }
   .ai-mic-desk{ background:var(--bg); color:var(--ink); }

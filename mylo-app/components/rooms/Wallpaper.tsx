@@ -6,7 +6,7 @@ import ScreenHeader from '../ScreenHeader';
 import { Gate, RIcon } from './ui';
 import { useGone } from './ChatSettings';
 import LiveWall, { isLive } from './LiveWall';
-import { WALLPAPERS, rooms, useRoom, type WallpaperId } from '@/lib/rooms';
+import { PICK_WALLPAPERS, WALLPAPERS, rooms, useRoom, type WallpaperId } from '@/lib/rooms';
 
 /* CT19 · Chat wallpaper. The locked ones come from chests. */
 export default function Wallpaper({ id }: { id: string }) {
@@ -23,7 +23,7 @@ export default function Wallpaper({ id }: { id: string }) {
       <div className="r-wallgrid" role="radiogroup" aria-label="Wallpaper">
         <button type="button" role="radio" aria-checked={!chosen} aria-label="Default background"
                 className={`r-wall is-default${!chosen ? ' is-on' : ''}`} onClick={() => setPick(null)}>Default</button>
-        {WALLPAPERS.map(w => (
+        {WALLPAPERS.filter((w, i, all) => PICK_WALLPAPERS.includes(w.id) && all.findIndex(x => x.id === w.id) === i).map(w => (
           <button key={w.id} type="button" role="radio" aria-checked={chosen === w.id} aria-label={w.locked ? `${w.label}, locked` : w.label}
                   aria-disabled={w.locked} className={`r-wall${chosen === w.id ? ' is-on' : ''}${w.locked ? ' is-locked' : ''}`}
                   onClick={() => { if (!w.locked) setPick(w.id); }}>
