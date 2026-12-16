@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { ME, type Room } from '@/lib/rooms';
-import { REACTIONS, reactionArt, type ReactionKey } from '@/lib/social';
 import { Avatar, RIcon } from './ui';
 
 /* Check-ins: the proof photos people in the room take when they tick a
@@ -23,8 +22,13 @@ const ago = (iso: string, now: number) => {
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   return `${Math.floor(s / 86400)}d`;
 };
-// Four reactions around the + that posts your own, as in Instants.
-const RING: ReactionKey[] = ['love', 'letsgo', 'proud', 'laughing', 'shocked'];
+// Five reactions in the Instants arc, as 3D art (Microsoft Fluent, MIT).
+type ReactionKey = 'hearteyes' | 'heart' | 'fire' | 'clap' | 'joy';
+const RING: { key: ReactionKey; label: string }[] = [
+  { key: 'hearteyes', label: 'Love it' }, { key: 'heart', label: 'Heart' }, { key: 'fire', label: 'Fire' },
+  { key: 'clap', label: 'Well done' }, { key: 'joy', label: 'Haha' }
+];
+const reactionArt = (k: string) => `/figma/rooms/rx-${RING.some(r => r.key === k) ? k : 'heart'}.png`;
 
 export default function Checkins({ room }: { room: Room }) {
   const [list, setList] = useState<Row[] | null>(null);
@@ -154,7 +158,7 @@ export default function Checkins({ room }: { room: Room }) {
               {curRx.slice(0, 8).map(r => (
                 <span key={`${r.user_id}-${r.emoji}`} className="ck-seen-one" title={nameOf(r.user_id)}>
                   <Avatar name={nameOf(r.user_id)} size={34} id={r.user_id} />
-                  <img src={reactionArt(r.emoji as ReactionKey)} alt={r.emoji} />
+                  <img src={reactionArt(r.emoji)} alt={r.emoji} />
                 </span>
               ))}
             </div>
@@ -162,11 +166,11 @@ export default function Checkins({ room }: { room: Room }) {
         </div>
       ) : cur && (
         <div className="ck-ring" key={`r-${cur.id}`}>
-          {RING.map((k, i) => {
+          {RING.map(({ key: k, label }, i) => {
             const on = curRx.some(r => r.user_id === me && r.emoji === k);
             return (
               <button key={k} type="button" className={`ck-orb is-${i}${on ? ' is-on' : ''}`} aria-pressed={on}
-                      aria-label={REACTIONS.find(r => r.key === k)?.label} onClick={() => void react(k)}>
+                      aria-label={label} onClick={() => void react(k)}>
                 <img src={reactionArt(k)} alt="" />
               </button>
             );
