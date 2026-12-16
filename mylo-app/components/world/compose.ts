@@ -1,5 +1,6 @@
 'use client';
 
+import { crispImage, savePicture } from '@/lib/picture';
 import { ARMS, BODY } from './Mylo';
 import { armShade, lightSvg, lookFace, skinOf } from '@/lib/mylo-parts';
 import { COLOURS, STYLES, WEAR, type Look } from '@/lib/world';
@@ -7,9 +8,8 @@ import { COLOURS, STYLES, WEAR, type Look } from '@/lib/world';
 /* Draws a saved look (and what is behind it) into a picture, for "Share my
    Mylo" and for saving a photo: the same Figma parts the screens use, laid
    on a canvas. */
-function load(src: string) {
-  return new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-}
+/* SVGs painted at full detail, so a saved Mylo is sharp (lib/picture). */
+const load = (src: string) => crispImage(src, 2400);
 /* The body as one picture: arms, colour or skin, the light that makes it
    round and a built face. Matches components/world/Mylo.tsx. */
 /* `lite` swaps the blurred light for gradients: much cheaper, for the many
@@ -47,7 +47,7 @@ export async function drawMylo(ctx: CanvasRenderingContext2D, look: Look, x: num
 }
 
 /* `bg` is a gradient pair or a picture under /figma, drawn to cover. */
-export async function lookPicture(look: Look, bg: { from: string; to: string } | string, size = 1080, extra?: (ctx: CanvasRenderingContext2D, s: number) => Promise<void> | void) {
+export async function lookPicture(look: Look, bg: { from: string; to: string } | string, size = 2160, extra?: (ctx: CanvasRenderingContext2D, s: number) => Promise<void> | void) {
   const cv = document.createElement('canvas');
   cv.width = size; cv.height = size;
   const ctx = cv.getContext('2d')!;
@@ -69,12 +69,9 @@ export async function lookPicture(look: Look, bg: { from: string; to: string } |
 /* Shares the picture where the device can, and saves it where it cannot. */
 export async function shareOrSave(blob: Blob, name: string, share = true) {
   const file = new File([blob], name, { type: 'image/png' });
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (share && nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file] }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
+  // Share sends it to an app; Save puts it with your photos.
+  if (share && !/iPad|iPhone|iPod/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  await savePicture(blob, name);
 }

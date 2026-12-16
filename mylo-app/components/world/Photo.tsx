@@ -149,7 +149,7 @@ function DoneBody({ id }: { id: string }) {
   useEffect(() => { if (!p) router.replace('/photo'); }, [p, router]);
   if (!p) return null;
   const date = new Date(p.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const picture = () => lookPicture(p.look, `/figma/world/room/${artOf(p.bg)}.svg`, 1080, async (ctx, s) => {
+  const picture = () => lookPicture(p.look, `/figma/world/room/${artOf(p.bg)}.svg`, 2160, async (ctx, s) => {
     await drawMylo(ctx, { ...p.look, face: p.face }, s * 0.3, s * 0.36, s * 0.4);
     ctx.font = `600 ${s * 0.03}px system-ui, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.textAlign = 'right';
     ctx.fillText(p.frame === 'Date' ? `${date} · Mylo` : 'Mylo', s * 0.96, s * 0.96);

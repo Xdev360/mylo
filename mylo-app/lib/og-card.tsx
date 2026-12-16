@@ -172,7 +172,7 @@ export async function renderPreview(username: string, kind: 'og' | 'card') {
   }
 
   // Portrait card, 2x the 340-wide card on the share screen.
-  const k = 2, W = 340 * k;
+  const k = 3, W = 340 * k;
   const bio = r?.bio ?? null;
   const H = (150 + 46 + (bio ? 72 : 50) + 78 + (proofs.length ? 168 : 0) + 58 + 22 + 22) * k;
   if (!r) return new Response('Not found', { status: 404 });

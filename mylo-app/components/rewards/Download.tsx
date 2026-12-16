@@ -1,5 +1,6 @@
 'use client';
 
+import { savePicture } from '@/lib/picture';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import ScreenHeader from '@/components/ScreenHeader';
@@ -104,17 +105,13 @@ export default function Download(props: DownloadProps) {
   async function render(): Promise<Blob | null> {
     if (!scene) return null;
     const c = document.createElement('canvas');
-    c.width = format.w; c.height = format.h;
-    drawScene(c.getContext('2d')!, format.w, format.h, bg, scene);
+    // Twice the format's size, so it stays sharp when zoomed or reposted.
+    c.width = format.w * 2; c.height = format.h * 2;
+    drawScene(c.getContext('2d')!, format.w * 2, format.h * 2, bg, scene);
     return new Promise(ok => c.toBlob(b => ok(b), 'image/png'));
   }
   const fileName = () => `${spec?.file ?? 'mylo'}-${format.id}.png`;
-  function save(blob: Blob) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = fileName();
-    document.body.appendChild(a); a.click(); a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }
+  function save(blob: Blob) { void savePicture(blob, fileName(), spec?.title); }
   async function download() { setBusy(true); try { const b = await render(); if (b) save(b); } finally { setBusy(false); } }
   async function share() {
     setBusy(true);

@@ -14,6 +14,7 @@ import type { Preview } from '@/lib/preview';
 import { copyText, useToast } from './bits';
 import { useCoverPhoto, useRoom } from './ProfileView';
 import { PreviewCard } from './ProfilePreview';
+import { savePicture } from '@/lib/picture';
 
 /* P24 · Share profile, redrawn as a mini copy of your profile (Figma
    "01 · Profile preview"). Save image and Story hand over the same card,
@@ -55,9 +56,8 @@ export default function ShareCard() {
     if (!p.username || !user) { toast.show(user ? 'Add a username first' : 'Sign in to save your card'); return; }
     try {
       const f = await file();
-      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast.show('Image saved');
+      const r = await savePicture(f, f.name, 'Add me on Mylo');
+      if (r === 'saved') toast.show('Saved to your photos');
     } catch { toast.show('Could not make the image'); }
   }
   async function story() {

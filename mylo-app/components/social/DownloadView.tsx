@@ -39,7 +39,7 @@ const query = (o: TemplateOpts) => `?f=${FORMATS[o.format].slug}&bg=${o.bg}&n=${
 const fileName = (o: TemplateOpts) => `mylo-${FORMATS[o.format].slug}.png`;
 
 async function makeFile(post: Post, by: Post['by'], o: TemplateOpts) {
-  return toBlob(await renderTemplate(post, by, o, 1080));
+  return toBlob(await renderTemplate(post, by, o, 2160));
 }
 
 const THUMB = { w: 56, h: 100 };
