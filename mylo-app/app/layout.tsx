@@ -10,6 +10,7 @@ import AppShell from '@/components/AppShell';
 const figtree = Figtree({ subsets: ['latin'], weight: ['500', '600'], display: 'swap', variable: '--font-figtree' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://app.staymylo.com'),
   title: 'Mylo',
   description: 'Goals with your people.',
   appleWebApp: { capable: true, title: 'Mylo', statusBarStyle: 'default' },

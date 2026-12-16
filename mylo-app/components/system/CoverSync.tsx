@@ -5,6 +5,9 @@ import { useLocal } from '@/lib/local';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { DEFAULT_ROOM, type RoomState } from '@/components/profile/room-data';
+import { useStreak } from '@/lib/goals';
+import { levelOf, useXp } from '@/lib/rewards';
+import { useProfile } from '@/lib/profile';
 
 /* The profile cover lives on the device (the room you dressed, or a photo);
    this copies it to the account (profiles.cover) so friends see the same
@@ -40,5 +43,27 @@ export default function CoverSync() {
     }, 1200);
     return () => clearTimeout(t);
   }, [user, room, photo]);
+  useCardSync(user?.id ?? null);
   return null;
+}
+
+/* The numbers a shared profile link shows (profiles.card): streak (only if
+   you show it on your profile), level and XP. Sent when they change. */
+function useCardSync(uid: string | null) {
+  const streak = useStreak();
+  const xp = useXp();
+  const { profile } = useProfile();
+  const sent = useRef('');
+  useEffect(() => {
+    if (!uid) return;
+    const l = levelOf(xp);
+    const card = { streak: profile.showStreak ? streak : null, level: { id: l.level.id, name: l.level.name, number: l.number }, xp };
+    const key = JSON.stringify(card);
+    if (key === sent.current) return;
+    const t = setTimeout(async () => {
+      const { error } = await supabase().from('profiles').update({ card: { ...card, at: new Date().toISOString() } }).eq('id', uid);
+      if (!error) sent.current = key;
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [uid, streak, xp, profile.showStreak]);
 }

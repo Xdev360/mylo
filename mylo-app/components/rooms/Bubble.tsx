@@ -1,6 +1,8 @@
 'use client';
 
 import { Seal, roleColour } from '../profile/bits';
+import { ProfileLinkCard } from '@/components/profile/ProfilePreview';
+import { profileLinkIn } from '@/lib/preview';
 import { Skinned } from './bubbles';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -94,6 +96,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
   } else if (m.kind === 'text' && m.house) {
     body = <HouseCard m={m} mine={mine} />;
   } else if (m.kind === 'text') {
+    const linked = profileLinkIn(m.text);
     body = (
       <Skinned id={m.bubble}>
       <div className="r-bubble">
@@ -102,6 +105,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
         {!mine && desk && !room.privateWith && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
         {quote}
         <span className="r-text"><Rich text={m.text ?? ''} room={room} /></span>
+        {linked && <ProfileLinkCard username={linked} />}
         {meta}
       </div>
       </Skinned>
