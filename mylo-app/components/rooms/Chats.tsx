@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import Chat from './Chat';
-import { Avatar, Gate, RIcon, RoomTile, morphOpen, useDesk } from './ui';
+import { Avatar, Gate, RIcon, RoomTile, morphOpen, useDesk, RoomSeal } from './ui';
 import { NewRoomSheet, RoomCard } from './YourRooms';
 import { useStore } from '@/lib/store';
 import { todayIso } from '@/lib/dates';
@@ -101,7 +101,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
               <Link href={`/chats/${room.id}`} className={`r-chatrow${unread ? ' is-unread' : ''}`} style={{ '--i': i + 1 } as React.CSSProperties} onClick={e => morphOpen(e.currentTarget)}>
                 {isPrivate ? <Avatar name={room.name} size={48} id={room.privateWith} /> : <RoomTile room={room} className="r-chatrow-cover" />}
                 <span className="r-chatrow-text">
-                  <span className="r-chatrow-name">{!isPrivate && room.members.length === 2 ? others[0]?.name || room.name : room.name}{isPrivate && others[0]?.badge && <Seal size={14} colour={roleColour(others[0].badge)} label={others[0].badge === 'founder' ? 'Founder of Mylo' : 'Mylo tester'} />}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
+                  <span className="r-chatrow-name">{!isPrivate && room.members.length === 2 ? others[0]?.name || room.name : room.name}<RoomSeal room={room} size={14} />{isPrivate && others[0]?.badge && <Seal size={14} colour={roleColour(others[0].badge)} label={others[0].badge === 'founder' ? 'Founder of Mylo' : 'Mylo tester'} />}{room.muted && <RIcon name="bell" size={14} className="c-3 r-muted" />}</span>
                   <span className="r-chatrow-last">{last ? preview(last) : isPrivate ? 'Private chat · say hi' : `${room.members.length} people · say hi`}</span>
                 </span>
                 <span className="r-chatrow-side"><span className={`t-caption ${unread ? 'r-new-time' : 'c-3'}`}>{listTime(last?.at ?? room.createdAt)}</span>
@@ -128,11 +128,7 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
       )}
 
       {tab === 'Rooms' && (
-        <section className="r-yours is-inline" aria-label="Your rooms">
-          <div className="r-yours-head">
-            <h2 className="r-h3">Your rooms</h2>
-            <button type="button" className="r-pill-dark" onClick={() => setCreating(true)}>New room</button>
-          </div>
+        <section className="r-yours is-inline" aria-label="Rooms">
           {list.map(({ room }) => (
             <RoomCard key={room.id} room={room} list={messages[room.id] ?? []} href={`/chats/${room.id}`}
                       action={<Link href={`/chats/${room.id}`} className="r-pill-soft" onClick={e => { const card = e.currentTarget.closest<HTMLElement>('.r-roomcard'); if (card) morphOpen(card); }}>Open</Link>} />
@@ -176,7 +172,7 @@ function Desk({ id, list }: { id?: string; list: { room: Room; last?: Message }[
           <button key={room.id} type="button" className={`r-desk-row${room.id === id ? ' is-on' : ''}`} aria-current={room.id === id ? 'page' : undefined}
                   onClick={() => router.push(`/chats/${room.id}`)}>
             <RoomTile room={room} className="r-desk-cover" />
-            <span className="r-desk-row-text"><span className="r-desk-row-name">{room.name}</span><span className="r-desk-row-last">{last ? preview(last) : room.about || 'No messages yet'}</span></span>
+            <span className="r-desk-row-text"><span className="r-desk-row-name">{room.name}<RoomSeal room={room} size={13} /></span><span className="r-desk-row-last">{last ? preview(last) : room.about || 'No messages yet'}</span></span>
             <span className="r-desk-row-time">{listTime(last?.at ?? room.createdAt)}</span>
           </button>
         ))}

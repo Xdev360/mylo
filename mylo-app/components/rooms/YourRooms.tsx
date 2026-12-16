@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Sheet from '../Sheet';
 import { canGoBack } from '../NavMotion';
-import { Avatars, CoverArt, Gate, RIcon, morphOpen, useToast } from './ui';
+import { Avatars, CoverArt, Gate, RIcon, morphOpen, useToast, RoomSeal } from './ui';
 import { useLocal } from '@/lib/local';
 import { ME, errText, roomStreak, rooms, useRooms, type Message, type Room } from '@/lib/rooms';
 
@@ -25,7 +25,7 @@ export function RoomCard({ room, list, action, href, find = false }: { room: Roo
         {tag && <span className="r-tag-amber">{tag}</span>}
       </Link>
       <div className="r-roomcard-body">
-        <Link href={href} className="r-roomcard-name">{room.name}</Link>
+        <Link href={href} className="r-roomcard-name">{room.name}<RoomSeal room={room} size={16} /></Link>
         {room.about && <p className="r-roomcard-about">{room.about}</p>}
         <div className="r-roomcard-foot">
           <Avatars members={room.members} />

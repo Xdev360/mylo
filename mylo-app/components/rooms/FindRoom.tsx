@@ -58,7 +58,7 @@ export default function FindRoom() {
         return (
           <RoomCard key={r.id} room={r} list={messages[r.id] ?? []} href={mine ? `/rooms/${r.id}` : `/rooms/${r.id}/preview`} find
                     action={mine ? <Link href={`/chats/${r.id}`} className="r-pill-soft">Open</Link>
-                                 : <Link href={`/rooms/${r.id}/preview`} className="r-pill-dark">{r.asked ? 'Request sent' : 'Ask to join'}</Link>} />
+                                 : <Link href={`/rooms/${r.id}/preview`} className="r-pill-dark">{r.members.length >= r.capacity ? 'Full' : 'Join'}</Link>} />
         );
       })}
     </main>

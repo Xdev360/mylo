@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ScreenHeader from '../ScreenHeader';
 import Sheet from '../Sheet';
-import { Avatar, Gate, PhotoPreview, RIcon, RoomBadge, Row, Toggle, useToast } from './ui';
+import { Avatar, Gate, PhotoPreview, RIcon, RoomBadge, Row, Toggle, useToast, RoomSeal } from './ui';
 import Confirm from '@/components/system/Confirm';
 import { supabase } from '@/lib/supabase';
 import LiveWall, { isLive } from './LiveWall';
@@ -94,7 +94,7 @@ export default function ChatSettings({ id }: { id: string }) {
           ? <button type="button" className="r-avatar-tap" aria-label={`See ${peer.name}'s picture`} onClick={() => setPeeking(true)}><Avatar name={peer.name} size={88} id={peer.id} /></button>
           : <RoomBadge room={room} size={88} />}
         {peer && <PhotoPreview id={peer.id} name={peer.name} open={peeking} onClose={() => setPeeking(false)} />}
-        <h2 className="r-settings-name">{room.name}</h2>
+        <h2 className="r-settings-name">{room.name}<RoomSeal room={room} size={20} /></h2>
         <p className="t-body-s c-2">{peer?.username ? `@${peer.username}` : people(room)}  ·  since {since}</p>
       </section>
 

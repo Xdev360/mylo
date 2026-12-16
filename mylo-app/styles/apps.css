@@ -28,9 +28,9 @@
 
 /* Icons that are drawn ink-on-light and need flipping in the dark. */
 .ax-on-ink{ filter:invert(1); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ax-dark-invert{ filter:invert(1); } :root:not([data-theme="light"]) .ax-on-ink{ filter:none; } }
-:root[data-theme="dark"] .ax-dark-invert{ filter:invert(1); }
-:root[data-theme="dark"] .ax-on-ink{ filter:none; }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .ax-dark-invert{ filter:invert(1); } :root:not([data-mode="light"]) .ax-on-ink{ filter:none; } }
+:root[data-mode="dark"] .ax-dark-invert{ filter:invert(1); }
+:root[data-mode="dark"] .ax-on-ink{ filter:none; }
 
 /* Buttons: primary ink, secondary surface, 52 high (handoff §3). */
 .ax-btn{
@@ -382,19 +382,19 @@
 .ax-stile span{ position:absolute; right:1px; bottom:0; font-size:clamp(4px, 1.3vw, 5.5px); font-weight:500; color:#8E8E93; }
 .ax-sq2.is-new .ax-stile{ box-shadow:inset 0 0 0 1.5px #0F0F12; }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) .ax-sboard{ background:#2A2A2F; }
-  :root:not([data-theme="light"]) .ax-sq2{ background:#1F1F23; }
-  :root:not([data-theme="light"]) .ax-sq2.is-dl{ background:#313137; color:#A3A3AC; }
-  :root:not([data-theme="light"]) .ax-sq2.is-tl{ background:#4A4A52; color:#F5F5F7; }
-  :root:not([data-theme="light"]) .ax-sq2.is-dw{ background:#6C6C75; }
-  :root:not([data-theme="light"]) .ax-sq2.is-tw{ background:#A3A3AC; color:#0F0F12; }
+  :root:not([data-mode="light"]) .ax-sboard{ background:#2A2A2F; }
+  :root:not([data-mode="light"]) .ax-sq2{ background:#1F1F23; }
+  :root:not([data-mode="light"]) .ax-sq2.is-dl{ background:#313137; color:#A3A3AC; }
+  :root:not([data-mode="light"]) .ax-sq2.is-tl{ background:#4A4A52; color:#F5F5F7; }
+  :root:not([data-mode="light"]) .ax-sq2.is-dw{ background:#6C6C75; }
+  :root:not([data-mode="light"]) .ax-sq2.is-tw{ background:#A3A3AC; color:#0F0F12; }
 }
-:root[data-theme="dark"] .ax-sboard{ background:#2A2A2F; }
-:root[data-theme="dark"] .ax-sq2{ background:#1F1F23; }
-:root[data-theme="dark"] .ax-sq2.is-dl{ background:#313137; color:#A3A3AC; }
-:root[data-theme="dark"] .ax-sq2.is-tl{ background:#4A4A52; color:#F5F5F7; }
-:root[data-theme="dark"] .ax-sq2.is-dw{ background:#6C6C75; }
-:root[data-theme="dark"] .ax-sq2.is-tw{ background:#A3A3AC; color:#0F0F12; }
+:root[data-mode="dark"] .ax-sboard{ background:#2A2A2F; }
+:root[data-mode="dark"] .ax-sq2{ background:#1F1F23; }
+:root[data-mode="dark"] .ax-sq2.is-dl{ background:#313137; color:#A3A3AC; }
+:root[data-mode="dark"] .ax-sq2.is-tl{ background:#4A4A52; color:#F5F5F7; }
+:root[data-mode="dark"] .ax-sq2.is-dw{ background:#6C6C75; }
+:root[data-mode="dark"] .ax-sq2.is-tw{ background:#A3A3AC; color:#0F0F12; }
 .ax-rack{ display:flex; justify-content:center; gap:6px; min-height:64px; padding:10px; border-radius:16px; background:var(--surface); }
 .ax-rtile, .ax-letters .ax-rtile{
   position:relative; display:grid; place-items:center; width:40px; height:44px; flex:none; border-radius:8px; background:#fff; color:#0F0F12;

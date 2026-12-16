@@ -129,7 +129,10 @@ export const WALLPAPERS = [
   // Moving themes (components/rooms/LiveWall.tsx).
   { id: 'fireflies', label: 'Fireflies', locked: false }, { id: 'bubbles', label: 'Bubbles', locked: false },
   { id: 'rain', label: 'Rainy day', locked: false }, { id: 'stars', label: 'Starry night', locked: false },
-  { id: 'blobs', label: 'Lava lamp', locked: false }, { id: 'petals', label: 'Petals', locked: false }
+  { id: 'blobs', label: 'Lava lamp', locked: false }, { id: 'petals', label: 'Petals', locked: false },
+  { id: 'snow', label: 'Snowfall', locked: false }, { id: 'leaves', label: 'Autumn leaves', locked: false },
+  { id: 'glow', label: 'Candlelight', locked: false }, { id: 'hearts', label: 'Hearts', locked: false },
+  { id: 'embers', label: 'Embers', locked: false }, { id: 'web', label: 'Spider web', locked: false }
 ] as const;
 export type WallpaperId = typeof WALLPAPERS[number]['id'];
 export const wallpaper = (id: string | null) => WALLPAPERS.find(w => w.id === id);

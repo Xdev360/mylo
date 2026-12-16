@@ -97,7 +97,8 @@ export const rooms = {
     if ('pinned' in patch) local.pinned = patch.pinned;
     if (Object.keys(local).length) remote.setPrefs(id, local);
     if (patch.name !== undefined) await remote.rename(id, patch.name);
-    if (patch.about !== undefined || patch.findable !== undefined) await remote.setListing(id, { about: patch.about, findable: patch.findable });
+    if (patch.findable !== undefined || patch.capacity !== undefined) await remote.setPrivacy(id, patch.findable, patch.capacity);
+    if (patch.about !== undefined) await remote.setListing(id, { about: patch.about });
     if (patch.cover) await remote.setCover(id, patch.cover as Cover);
     if (patch.muted !== undefined) await remote.setMuted(id, patch.muted);
     // The theme is the room's, not this device's: everyone in the chat gets it.

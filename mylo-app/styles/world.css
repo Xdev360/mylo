@@ -4,8 +4,8 @@
    come from the tokens in globals.css so both themes follow.
    ────────────────────────────────────────────────────────────────────────── */
 :root{ --w-tint-purple:#F1ECFD; --w-purple:#7A5CD9; --w-ring:#F5A524; --w-pink:#E8457A; --w-top:calc(env(safe-area-inset-top) + 20px); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --w-tint-purple:#221A33; --w-purple:#A58BFF; } }
-:root[data-theme="dark"]{ --w-tint-purple:#221A33; --w-purple:#A58BFF; }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]){ --w-tint-purple:#221A33; --w-purple:#A58BFF; } }
+:root[data-mode="dark"]{ --w-tint-purple:#221A33; --w-purple:#A58BFF; }
 @media (min-width:1024px){ :root{ --w-top:40px; } .w-hero, .w-k3-scene{ margin:0; border-radius:28px; overflow:hidden; } .w-style-panel{ margin:-28px 0 0; } }
 
 /* Small helpers. */
@@ -340,8 +340,8 @@ button:disabled{ cursor:default; }
 .w-lock{ color:#fff; isolation:isolate; }
 .w-stars{ position:fixed; inset:0; background:#1E2340 url(/figma/world/stars.svg) center top / 393px auto repeat; z-index:-1; }
 /* WG2 · Dark keeps the stars on the near-black page; K7 stays navy in both. */
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .w-lock.is-widgets .w-stars{ background-color:#161618; } }
-:root[data-theme="dark"] .w-lock.is-widgets .w-stars{ background-color:#161618; }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .w-lock.is-widgets .w-stars{ background-color:#161618; } }
+:root[data-mode="dark"] .w-lock.is-widgets .w-stars{ background-color:#161618; }
 .w-float-nav{ position:absolute; top:var(--w-top); left:20px; z-index:2; }
 .w-float-nav.is-light{ background:rgba(255,255,255,.92); color:#0F0F12; border-color:transparent; }
 .w-lock-date{ margin-top:38px; text-align:center; font-size:15px; font-weight:500; line-height:21px; }
@@ -410,8 +410,8 @@ button:disabled{ cursor:default; }
 /* ── Widgets ─────────────────────────────────────────────────────────── */
 .w-widgets{ padding-top:calc(var(--w-top) + 8px); gap:18px; isolation:isolate; }
 .w-blobs{ position:fixed; inset:0; z-index:-1; background:#CFC7E8 url(/figma/world/blobs.svg) center/cover; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .w-blobs{ background-color:#161618; } }
-:root[data-theme="dark"] .w-blobs{ background-color:#161618; }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .w-blobs{ background-color:#161618; } }
+:root[data-mode="dark"] .w-blobs{ background-color:#161618; }
 .w-wg{ position:relative; display:flex; flex-direction:column; overflow:hidden; border-radius:24px; background:rgba(255,255,255,.92); color:#0F0F12; padding:16px; }
 .w-wg .c-2{ color:#6B6B73; } .w-wg .c-ink{ color:#0F0F12; }
 .w-wg-row{ display:grid; grid-template-columns:repeat(2, minmax(0, 164px)); gap:21px; }
@@ -451,8 +451,8 @@ button:disabled{ cursor:default; }
 .w-skin > *{ position:relative; }
 .w-skin-blush{ --bg:#FFF5F8; --surface:#FFFFFF; --surface-2:#FDE3EC; --line:#F6D3DF; --primary:#E8457A; --on-primary:#fff; --hero:#E8457A; --progress:#E8457A; --tint-amber:#FDE3EC; --amber:#E8457A; }
 .w-skin-gym{ --bg:#121316; --surface:#1B1C20; --surface-2:#2A2B31; --line:#2E3036; --ink:#F5F5F7; --text-2:#A6A7AE; --text-3:#6E6F76; --primary:#D4FF3A; --on-primary:#121316; --hero:#1B1C20; --progress:#D4FF3A; --tint-amber:#2A2B1A; --amber:#D4FF3A; --green:#D4FF3A; color-scheme:dark; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .w-skin-blush{ --bg:#170F12; --surface:#22171B; --surface-2:#3A2229; --line:#3D2730; --ink:#F5F5F7; --text-2:#B8A4AB; --text-3:#7D6870; --tint-amber:#3A2229; } }
-:root[data-theme="dark"] .w-skin-blush{ --bg:#170F12; --surface:#22171B; --surface-2:#3A2229; --line:#3D2730; --ink:#F5F5F7; --text-2:#B8A4AB; --text-3:#7D6870; --tint-amber:#3A2229; }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .w-skin-blush{ --bg:#170F12; --surface:#22171B; --surface-2:#3A2229; --line:#3D2730; --ink:#F5F5F7; --text-2:#B8A4AB; --text-3:#7D6870; --tint-amber:#3A2229; } }
+:root[data-mode="dark"] .w-skin-blush{ --bg:#170F12; --surface:#22171B; --surface-2:#3A2229; --line:#3D2730; --ink:#F5F5F7; --text-2:#B8A4AB; --text-3:#7D6870; --tint-amber:#3A2229; }
 .w-skin-pattern{ position:fixed !important; inset:0; z-index:0; background:var(--bg) center top/393px auto repeat; pointer-events:none; }
 .w-skin-blush .w-skin-pattern{ background-image:url(/figma/world/theme/pattern-blush.svg); }
 .w-skin-gym .w-skin-pattern{ background-image:url(/figma/world/theme/pattern-gym.svg); }

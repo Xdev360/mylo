@@ -11,7 +11,7 @@ import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games-
 import { startParty } from '@/lib/games-party';
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
 import LiveWall, { isLive } from './LiveWall';
-import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar } from './ui';
+import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar, RoomSeal } from './ui';
 import Skeleton from '../system/Skeleton';
 import Sheet from '../Sheet';
 import AddToRoom from './AddToRoom';
@@ -304,7 +304,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const header = desk ? (
     <header className="r-chat-head is-desk">
       <RoomTile room={room} className="r-desk-cover" />
-      <Link href={`/rooms/${room.id}`} className="r-chat-title"><span className="r-chat-name">{room.name}</span><span className="r-chat-sub">{deskSub}</span></Link>
+      <Link href={`/rooms/${room.id}`} className="r-chat-title"><span className="r-chat-name">{room.name}<RoomSeal room={room} size={15} /></span><span className="r-chat-sub">{deskSub}</span></Link>
       <button type="button" className="r-head-icon" aria-label="Call" aria-disabled="true" title="Calls come later"><RIcon name="phone" size={20} /></button>
       <Link href={`/chats/${room.id}/settings`} className="r-head-icon" aria-label="Chat settings"><RIcon name="more" size={20} /></Link>
     </header>
@@ -315,7 +315,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
       </button>
       <Link href={`/chats/${room.id}/settings`} className="r-chat-title">
         {room.privateWith ? <Avatar name={room.name} size={40} id={room.privateWith} /> : <RoomBadge room={room} />}
-        <span className="r-chat-text"><span className="r-chat-name">{room.name}</span><span className="r-chat-sub">{people(room)}</span></span>
+        <span className="r-chat-text"><span className="r-chat-name">{room.name}<RoomSeal room={room} size={15} /></span><span className="r-chat-sub">{people(room)}</span></span>
       </Link>
       {group && admin
         ? <button type="button" className="r-head-icon" aria-label="Add people" onClick={() => setAdding(true)}><RIcon name="user-plus" size={24} /></button>

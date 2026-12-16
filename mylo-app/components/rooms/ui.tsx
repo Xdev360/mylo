@@ -119,6 +119,19 @@ export function RoomBadge({ room, size = 40 }: { room: Room; size?: number }) {
 
 /* A room in a list (CT0 rows, DT5 rows): its letter on the room's colour, or
    its photo. Mylo rooms (scenes) are for the cards and the hero, not rows. */
+/* The Testers room's gold badge, next to its name everywhere it shows. */
+export function RoomSeal({ room, size = 16 }: { room: Pick<Room, 'name' | 'privateWith'>; size?: number }) {
+  if (room.privateWith || room.name !== 'Testers') return null;
+  return (
+    <svg width={size} height={size} viewBox="0 0 22 22" role="img" aria-label="Official Mylo testers room" className="r-room-seal" style={{ flex: 'none' }}>
+      <defs><linearGradient id="r-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFD75E" /><stop offset=".55" stopColor="#F2B01E" /><stop offset="1" stopColor="#D98E0B" /></linearGradient></defs>
+      <path d="M11 0l2.888 2.108 3.575-.009 1.1 3.401 2.896 2.099L20.35 11l1.109 3.401-2.896 2.099-1.1 3.4-3.575-.008L11 22l-2.888-2.108-3.575.009-1.1-3.401L.541 14.401 1.65 11 .541 7.599 3.437 5.5l1.1-3.401 3.575.009L11 0z"
+            fill="url(#r-gold)" stroke="#D98E0B" strokeWidth={0.8} strokeLinejoin="round" />
+      <path d="M6.967 11.275l2.75 2.658 5.316-5.5" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export const roomColour = (room: Room) => room.cover.kind === 'colour' ? room.cover.colour : tone(room.name, COVER_COLOURS);
 export function RoomTile({ room, className = '' }: { room: Room; className?: string }) {
   const cover: Cover = room.cover.kind === 'photo' ? room.cover : { kind: 'colour', colour: roomColour(room) };

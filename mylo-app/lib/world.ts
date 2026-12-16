@@ -13,6 +13,7 @@ import { EYES, MOUTHS, SKINS } from './mylo-parts';
 export const KEYS = {
   look: 'mylo.world.look.v1',
   theme: 'mylo.world.theme.v1',
+  mode: 'mylo.world.mode.v1',
   chatTheme: 'mylo.world.chat-theme.v1',
   egg: 'mylo.world.egg.v1',
   house: 'mylo.world.house.v1',
@@ -157,28 +158,52 @@ export function shuffleLook(look: Look): Look {
   };
 }
 
-/* ── App theme (T3) ────────────────────────────────────────────────────── */
-
-export const STAMPED = ['light', 'dark', 'blush', 'gym', 'study', 'ocean', 'web', 'doomsday'] as const;
-export type ThemeChoice = 'system' | typeof STAMPED[number];
-export function stampTheme(t: ThemeChoice) {
+/* ── App theme (T3) ────────────────────────────────────────────────────
+   A theme is a style (Classic, Web, Petals ...) worn in light or dark.
+   The style is stamped as data-theme, the light or dark as data-mode, on
+   <html>; Auto follows the phone and changes with it. Classic keeps its old
+   stamps (data-theme="light"/"dark", none when following the phone). */
+export const APP_STYLES = ['classic', 'web', 'doomsday', 'blush', 'gym', 'study', 'ocean', 'petals', 'fireflies', 'rain', 'snow', 'autumn', 'candle'] as const;
+export type StyleId = typeof APP_STYLES[number];
+export type Mode = 'system' | 'light' | 'dark';
+/* Old saves held 'light', 'dark' or 'system' in the theme key. */
+export function readTheme(): { style: StyleId; mode: Mode } {
+  let style: StyleId = 'classic', mode: Mode = 'system';
+  try {
+    const t = JSON.parse(localStorage.getItem(KEYS.theme) ?? 'null');
+    const m = JSON.parse(localStorage.getItem(KEYS.mode) ?? 'null');
+    if ((APP_STYLES as readonly string[]).includes(t)) style = t;
+    if (t === 'light' || t === 'dark') mode = t;
+    if (m === 'light' || m === 'dark' || m === 'system') mode = m;
+  } catch { /* storage blocked */ }
+  return { style, mode };
+}
+const phoneDark = () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+export function stampTheme(style: StyleId, mode: Mode) {
   const root = document.documentElement;
-  if ((STAMPED as readonly string[]).includes(t)) root.dataset.theme = t;
-  else delete root.dataset.theme;
+  const dark = mode === 'dark' || (mode === 'system' && phoneDark());
+  root.dataset.mode = dark ? 'dark' : 'light';
+  if (style === 'classic') { if (mode === 'system') delete root.dataset.theme; else root.dataset.theme = mode; }
+  else root.dataset.theme = style;
 }
 export function useTheme() {
-  const [theme, setTheme] = useLocal<ThemeChoice>(KEYS.theme, 'system');
-  const set = useCallback((t: ThemeChoice) => { setTheme(t); stampTheme(t); }, [setTheme]);
-  return [theme, set] as const;
+  const [stored, setStored] = useLocal<string>(KEYS.theme, 'classic');
+  const [modeStored, setModeStored] = useLocal<Mode | null>(KEYS.mode, null);
+  const style: StyleId = (APP_STYLES as readonly string[]).includes(stored) ? (stored as StyleId) : 'classic';
+  const mode: Mode = modeStored ?? (stored === 'light' || stored === 'dark' ? stored : 'system');
+  const setStyle = useCallback((x: StyleId) => { setStored(x); setModeStored(mode); stampTheme(x, mode); }, [setStored, setModeStored, mode]);
+  const setMode = useCallback((m: Mode) => { setModeStored(m); setStored(style); stampTheme(style, m); }, [setModeStored, setStored, style]);
+  return { style, mode, setStyle, setMode };
 }
-/* Keeps a stored choice stamped on every world screen, even before the
-   shared layout learns to do it before the first paint. */
+/* Keeps the stamps right on every screen, and follows the phone in Auto. */
 export function useStampedTheme() {
   useEffect(() => {
-    try {
-      const t = JSON.parse(localStorage.getItem(KEYS.theme) ?? 'null');
-      if ((STAMPED as readonly string[]).includes(t)) document.documentElement.dataset.theme = t;
-    } catch { /* storage blocked */ }
+    const apply = () => { const t = readTheme(); stampTheme(t.style, t.mode); };
+    apply();
+    const m = window.matchMedia('(prefers-color-scheme: dark)');
+    m.addEventListener('change', apply);
+    window.addEventListener('storage', apply);
+    return () => { m.removeEventListener('change', apply); window.removeEventListener('storage', apply); };
   }, []);
 }
 const media = () => window.matchMedia('(prefers-color-scheme: dark)');

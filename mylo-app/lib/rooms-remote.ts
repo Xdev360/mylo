@@ -41,11 +41,11 @@ type Row = {
 type RoomRow = {
   id: string; code: string | null; kind: string | null; title: string | null; avatar_url: string | null;
   created_at: string; parent_room_id: string | null; group_room_id: string | null; created_by: string | null;
-  discoverable?: boolean | null; blurb?: string | null; category?: string | null; open_slots?: number | null;
+  discoverable?: boolean | null; blurb?: string | null; category?: string | null; open_slots?: number | null; max_members?: number | null;
 };
 type MemberRow = { room_id: string; user_id: string; role: string | null; joined_at: string | null; archived_at: string | null };
 type Profile = { id: string; badge?: string | null; username?: string | null; display_name?: string | null; character?: string | null; avatar_url?: string | null; look?: Record<string, unknown> | null };
-type Peek = { id: string; title?: string | null; blurb?: string | null; category?: string | null; avatar_url?: string | null; member_count?: number | null; faces?: string[] | null; open_slots?: number | null; created_at?: string | null; code?: string };
+type Peek = { id: string; title?: string | null; blurb?: string | null; category?: string | null; avatar_url?: string | null; member_count?: number | null; faces?: string[] | null; open_slots?: number | null; created_at?: string | null; code?: string; max_members?: number | null };
 type Prefs = { colour?: string; wallpaper?: WallpaperId | null; notify?: Notify; readReceipts?: boolean; pinned?: string[] };
 
 export type Status = 'loading' | 'ready' | 'error';
@@ -239,7 +239,7 @@ function buildRoom(s: RoomRow): Room {
   return {
     id: s.id, name: s.title || 'Room', about: s.blurb ?? '', code: s.code ?? '', createdAt: s.created_at,
     cover: coverOf(s.id, s.avatar_url), category: s.category ?? undefined,
-    members, requests: requestsBy.get(s.id) ?? [], capacity: s.title === 'Testers' ? Math.max(20, n) : n < 5 ? 5 : n + 1,
+    members, requests: requestsBy.get(s.id) ?? [], capacity: roomCap(s.title, s.max_members),
     joinPolicy: 'Ask to join', findable: !!s.discoverable,
     colour: CHAT_COLOURS[0], wallpaper: roomTheme(s.id) ?? p.wallpaper ?? null, notify: p.notify ?? 'All messages',
     muted: !!chatpref(s.id, 'mute'), readReceipts: p.readReceipts ?? true, disappear: 'Off',
@@ -268,6 +268,10 @@ function buildRooms(): Room[] {
   ];
 }
 
+/* How many fit (rooms.max_members, as room_cap() in the database): 10 unless
+   the admin picks another size; Testers holds at least 20. */
+const roomCap = (title: string | null | undefined, max: number | null | undefined) => (title === 'Testers' ? Math.max(20, max ?? 20) : max ?? 10);
+
 function peekRoom(p: Peek): Room {
   const count = Math.max(0, Number(p.member_count) || 0);
   const faces = (p.faces ?? []).filter(Boolean);
@@ -277,7 +281,7 @@ function peekRoom(p: Peek): Room {
   return {
     id: p.id, name: p.title || 'Room', about: p.blurb ?? '', code: p.code ?? '', createdAt: p.created_at ?? '',
     cover: coverOf(p.id, p.avatar_url), category: p.category ?? undefined,
-    members, requests: [], capacity: p.open_slots ? count + p.open_slots : Math.max(5, count),
+    members, requests: [], capacity: p.max_members ?? roomCap(p.title ?? null, null),
     joinPolicy: 'Ask to join', findable: true, colour: CHAT_COLOURS[0], wallpaper: null,
     notify: 'All messages', muted: false, readReceipts: true, disappear: 'Off', pinned: [],
     asked: myReq.get(p.id) === 'pending', peek: true
@@ -774,11 +778,25 @@ export async function joinByCode(code: string): Promise<{ status: 'joined' | 'pe
   return { status: 'pending', id: req?.room_id ?? '' };
 }
 
-export async function requestById(id: string) {
+/* Public rooms let you straight in while there is space. */
+export async function requestById(id: string): Promise<'joined' | 'pending'> {
   if (!uid) throw new Error('Sign in first');
-  const { error } = await sb().rpc('request_join_room', { p_room_id: id });
+  const { data, error } = await sb().rpc('request_join_room', { p_room_id: id });
   if (error) fail(error);
+  const req = (Array.isArray(data) ? data[0] : data) as { status?: string } | null;
+  if (req?.status === 'approved') { await loadList(); return 'joined'; }
   myReq.set(id, 'pending');
+  emit();
+  return 'pending';
+}
+
+/* Public (in Find a room, anyone joins until full) or private (hidden, key or invite only). */
+export async function setPrivacy(spaceId: string, want?: boolean, max?: number) {
+  const open = want ?? !!spaces.get(spaceId)?.discoverable;
+  const { error } = await sb().rpc('set_room_privacy', { p_room_id: spaceId, p_public: open, p_max: max ?? null });
+  if (error) fail(error);
+  const s = spaces.get(spaceId);
+  if (s) spaces.set(spaceId, { ...s, discoverable: open, max_members: max ?? s.max_members ?? null });
   emit();
 }
 

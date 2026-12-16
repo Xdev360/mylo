@@ -9,9 +9,9 @@
   --si-brand:#0F0F12; --si-ray:rgba(244,244,248,.9);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --si-push:rgba(31,31,35,.8); --si-push-icon:#26262B; --si-brand:#26262B; --si-ray:rgba(244,244,248,.14); }
+  :root:not([data-mode="light"]){ --si-push:rgba(31,31,35,.8); --si-push-icon:#26262B; --si-brand:#26262B; --si-ray:rgba(244,244,248,.14); }
 }
-:root[data-theme="dark"]{ --si-push:rgba(31,31,35,.8); --si-push-icon:#26262B; --si-brand:#26262B; --si-ray:rgba(244,244,248,.14); }
+:root[data-mode="dark"]{ --si-push:rgba(31,31,35,.8); --si-push-icon:#26262B; --si-brand:#26262B; --si-ray:rgba(244,244,248,.14); }
 
 /* These screens are the whole screen: no tab bar, no sidebar. */
 body:has(.si-root) .tabbar,

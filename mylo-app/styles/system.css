@@ -306,8 +306,8 @@ button.sys-install-step:active{ scale:.98; }
 .sys-dialog p{ margin-top:12px; padding:0 4px; font-size:15px; font-weight:500; line-height:23px; color:var(--text-2); }
 .sys-dialog-actions{ display:flex; flex-direction:column; gap:8px; margin-top:22px; }
 .sys-dialog .sys-btn{ height:50px; }
-:root[data-theme="dark"] .sys-dim{ background:rgba(0,0,0,.6); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .sys-dim{ background:rgba(0,0,0,.6); } }
+:root[data-mode="dark"] .sys-dim{ background:rgba(0,0,0,.6); }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .sys-dim{ background:rgba(0,0,0,.6); } }
 
 /* ── Skeletons, S19–S22 ───────────────────────────────────────────────── */
 .sk{ display:block; background:var(--surface-2); border-radius:8px; animation:sk-pulse 1.4s ease-in-out infinite; }

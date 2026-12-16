@@ -8,7 +8,7 @@ import RoomPreview from './RoomPreview';
 import { Choices, LeaveSheet, useGone } from './ChatSettings';
 import { PopMenu } from './ChatSheets';
 import { RoomCard } from './YourRooms';
-import { Avatars, CoverArt, Gate, RIcon, Row, Toggle, useToast, Fold } from './ui';
+import { Avatars, CoverArt, Gate, RIcon, Row, useToast, Fold, RoomSeal } from './ui';
 import { COVER_COLOURS, SCENES, adminName, caps, errText, isAdmin, isMember, roomStreak, rooms, shrinkPhoto, useRoom, wallpaper, type Cover, type Message, type Notify, type Room } from '@/lib/rooms';
 
 
@@ -129,7 +129,7 @@ function NameSheet({ room, open, onClose, onError }: { room: Room; open: boolean
 export default function RoomSettings({ id }: { id: string }) {
   const router = useRouter();
   const { ready, signedOut, error, retry, room, all } = useRoom(id);
-  const [sheet, setSheet] = useState<null | 'picture' | 'name' | 'notify' | 'join' | 'leave'>(null);
+  const [sheet, setSheet] = useState<null | 'picture' | 'name' | 'notify' | 'join' | 'leave' | 'size'>(null);
   const [moving, setMoving] = useState<Exclude<Cover, { kind: 'colour' }> | null>(null);
   const [more, setMore] = useState<HTMLElement | null>(null);
   const [toast, say] = useToast();
@@ -157,7 +157,7 @@ export default function RoomSettings({ id }: { id: string }) {
             </>
           : <span className="r-glass-pill is-left"><RIcon name="lock-16" size={16} />Only admins can change the picture</span>}
       </div>
-      <h1 className="r-roomset-name">{room.name}</h1>
+      <h1 className="r-roomset-name">{room.name}<RoomSeal room={room} size={22} /></h1>
       {room.about && <p className="t-body c-2">{room.about}</p>}
       <div className="r-roomset-people">
         <Avatars members={room.members} />
@@ -182,8 +182,22 @@ export default function RoomSettings({ id }: { id: string }) {
         <Fold title="Joining">
         <div className="card list r-group">
           {caps.joinPolicy && <Row tile="plain" icon="user-plus" label="Who can join" value={room.joinPolicy} onClick={() => setSheet('join')} />}
-          <Row tile="plain" icon="compass" label="Show in Find a room" right={<Toggle label="Show in Find a room" on={room.findable} onChange={v => set({ findable: v })} />} />
-          <Row tile="plain" icon="shield" label="Join requests" value={room.requests.length ? `${room.requests.length} waiting` : 'None'} href={`/rooms/${room.id}/requests`} />
+        </div>
+        <div className="r-privacy" role="radiogroup" aria-label="Who can find this room">
+          {([[true, 'Public', 'compass', 'Shows in Find a room. Anyone can join until it is full.'],
+             [false, 'Private', 'lock-24', 'Hidden. People join with the room key or an invite.']] as const).map(([open, label, icon, sub]) => (
+            <button key={label} type="button" role="radio" aria-checked={room.findable === open} className={`r-privacy-opt${room.findable === open ? ' is-on' : ''}`}
+                    onClick={() => { if (room.findable !== open) set({ findable: open }); }}>
+              <span className="r-privacy-ic"><RIcon name={icon} size={20} /></span>
+              <span className="r-privacy-t"><b>{label}</b><span>{sub}</span></span>
+              <span className="r-privacy-dot" aria-hidden />
+            </button>
+          ))}
+        </div>
+        <div className="card list r-group">
+          {room.findable
+            ? <Row tile="plain" icon="room-22" label="Room size" value={`${room.capacity} people`} onClick={() => setSheet('size')} />
+            : <Row tile="plain" icon="shield" label="Join requests" value={room.requests.length ? `${room.requests.length} waiting` : 'None'} href={`/rooms/${room.id}/requests`} />}
         </div>
         </Fold>
       </>}
@@ -201,6 +215,9 @@ export default function RoomSettings({ id }: { id: string }) {
                value={room.notify} onPick={(v: Notify) => set({ notify: v })} onClose={() => setSheet(null)} />
       <Choices open={sheet === 'join'} title="Who can join" options={['Ask to join', 'Anyone with the code'] as const}
                value={room.joinPolicy} onPick={v => set({ joinPolicy: v })} onClose={() => setSheet(null)} />
+      <Choices open={sheet === 'size'} title="Room size" sub="When it is full, nobody else can join from Find a room"
+               options={['5', '10', '15', '20', '30', '50'] as const} value={String(room.capacity) as '10'}
+               onPick={v => set({ capacity: Math.max(Number(v), room.members.length) })} onClose={() => setSheet(null)} />
       <LeaveSheet room={room} open={sheet === 'leave'} onClose={() => setSheet(null)} />
       {more && <PopMenu anchor={more} up={false} onClose={() => setMore(null)} items={[
         { label: 'Open chat', icon: 'chat-20', onClick: () => router.push(`/chats/${room.id}`) },

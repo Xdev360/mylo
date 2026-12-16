@@ -656,8 +656,8 @@ button.g-jtag:active{ scale:.95; }
 .g-lock-mid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding-bottom:40px; }
 .g-lock-disc{ display:grid; place-items:center; width:120px; height:120px; margin-bottom:22px; border-radius:50%; background:var(--surface); border:1px solid var(--line); }
 .g-lock-disc img{ filter:var(--g-lock-filter, none); }
-:root[data-theme="dark"] .g-lock-disc img{ filter:invert(1); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .g-lock-disc img{ filter:invert(1); } }
+:root[data-mode="dark"] .g-lock-disc img{ filter:invert(1); }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .g-lock-disc img{ filter:invert(1); } }
 .g-pin{ display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:16px; }
 .g-pin-input{ width:180px; text-align:center; letter-spacing:.6em; font-size:20px; }
 .g-lock-btns{ display:flex; flex-direction:column; gap:10px; }

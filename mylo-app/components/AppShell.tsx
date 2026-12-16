@@ -22,6 +22,8 @@ import PullRefresh from './system/PullRefresh';
 import Notifier from './system/Notifier';
 import UsernameGate from './system/UsernameGate';
 import CoverSync from './system/CoverSync';
+import Ambient from './system/Ambient';
+import { useStampedTheme } from '@/lib/world';
 import { TickProvider } from './goals/Tick';
 
 /* Every screen sits in here: the sidebar on a wide screen, the tab bar on a
@@ -29,6 +31,7 @@ import { TickProvider } from './goals/Tick';
    shares, the offline bar (S27) and the browser's install offer (S10, S11). */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  useStampedTheme();
   return (
     <SessionProvider>
     <StoreProvider>
@@ -47,6 +50,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <MyloBanner />
         <UsernameGate />
         <CoverSync />
+        <Ambient />
         <ProofSheet />
         <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">

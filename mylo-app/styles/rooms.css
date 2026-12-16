@@ -270,8 +270,8 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-menu button{ display:flex; align-items:center; justify-content:space-between; gap:12px; height:48px; font-size:15px; line-height:18px; color:var(--ink); text-align:left; }
 .r-menu button + button{ border-top:1px solid var(--line); }
 .r-menu button.is-danger{ color:var(--red); }
-:root[data-theme="dark"] .r-menu, :root[data-theme="dark"] .r-reactbar{ background:var(--surface); }
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .r-menu, :root:not([data-theme="light"]) .r-reactbar{ background:var(--surface); } }
+:root[data-mode="dark"] .r-menu, :root[data-mode="dark"] .r-reactbar{ background:var(--surface); }
+@media (prefers-color-scheme:dark){ :root:not([data-mode="light"]) .r-menu, :root:not([data-mode="light"]) .r-reactbar{ background:var(--surface); } }
 .r-pop{ position:absolute; animation:r-pop .18s cubic-bezier(.22,1,.36,1); }
 
 /* Sheets without the title row: CT10, CT14, CT21. */
@@ -564,8 +564,8 @@ body:has(.r-find, .r-join, .r-sent, .r-requests, .r-members, .r-roomset, .r-move
 .r-jump span{ padding-left:4px; }
 .r-jump-arrow{ rotate:180deg; color:var(--ink); }
 .r-jump:active{ scale:.94; }
-:root[data-theme="dark"] .r-jump{ background:var(--surface); }
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .r-jump{ background:var(--surface); } }
+:root[data-mode="dark"] .r-jump{ background:var(--surface); }
+@media (prefers-color-scheme:dark){ :root:not([data-mode="light"]) .r-jump{ background:var(--surface); } }
 
 /* The composer grows with what you type, up to five lines. */
 .r-input{ height:auto; min-height:40px; align-items:flex-end; }
@@ -1120,58 +1120,6 @@ a.r-name, a.r-author{ text-decoration:none; }
 
 .r-link{ color:inherit; text-decoration:underline; text-underline-offset:2px; font-weight:500; word-break:break-all; }
 
-/* ── Moving chat themes (LiveWall) ──────────────────────────────────────
-   The scene paints behind the chat; each <i> is one drifting thing, placed
-   by --x/--y and varied by --s (size) and --d (delay). */
-.r-chat.has-live{ isolation:isolate; background:transparent; }
-.r-live{ position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; display:block; }
-.r-wall .r-live{ z-index:0; }
-.r-wall-moving{ position:absolute; left:6px; bottom:6px; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:600; background:rgba(255,255,255,.85); color:#14141A; }
-.r-live i{ position:absolute; display:block; left:calc(var(--x) * 100%); top:calc(var(--y) * 100%); }
-
-.r-live.is-fireflies{ background:radial-gradient(120% 80% at 50% 110%, #1E3B34 0%, #12202B 55%, #0B1220 100%); }
-.r-live.is-fireflies i{ width:calc(4px + var(--s) * 5px); height:calc(4px + var(--s) * 5px); border-radius:50%; background:#FFE58A;
-  box-shadow:0 0 10px 3px rgba(255,220,110,.55); animation:lw-firefly calc(6s + var(--s) * 6s) ease-in-out infinite, lw-glow calc(1.6s + var(--d) * 2s) ease-in-out infinite;
-  animation-delay:calc(var(--d) * -8s), calc(var(--d) * -3s); }
-@keyframes lw-firefly{ 0%,100%{ translate:0 0; } 25%{ translate:18px -24px; } 50%{ translate:-12px -40px; } 75%{ translate:-22px -12px; } }
-@keyframes lw-glow{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
-
-.r-live.is-bubbles{ background:linear-gradient(180deg, #DDF0FF 0%, #BFE0FA 60%, #A8D3F5 100%); }
-.r-live.is-bubbles i{ top:105%; width:calc(10px + var(--s) * 34px); aspect-ratio:1; border-radius:50%;
-  background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.25) 30%, rgba(255,255,255,.08) 70%);
-  border:1.5px solid rgba(255,255,255,.7); animation:lw-rise calc(9s + var(--s) * 8s) linear infinite; animation-delay:calc(var(--d) * -16s); }
-@keyframes lw-rise{ 0%{ transform:translate(0, 0); } 50%{ transform:translate(14px, -60vh); } 100%{ transform:translate(-8px, -125vh); } }
-
-.r-live.is-rain{ background:linear-gradient(180deg, #5E6B7D 0%, #7D8A9B 50%, #A3AEBB 100%); }
-.r-live.is-rain i{ top:-10%; width:1.5px; height:calc(14px + var(--s) * 18px); border-radius:2px; background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.75));
-  rotate:12deg; animation:lw-fall calc(.7s + var(--s) * .6s) linear infinite; animation-delay:calc(var(--d) * -1.4s); }
-@keyframes lw-fall{ to{ transform:translate(-26vh, 125vh); } }
-
-.r-live.is-stars{ background:radial-gradient(140% 90% at 50% 0%, #2A2366 0%, #15123A 55%, #0A0920 100%); }
-.r-live.is-stars i{ width:calc(1.5px + var(--s) * 2.5px); aspect-ratio:1; border-radius:50%; background:#fff; box-shadow:0 0 6px rgba(255,255,255,.8);
-  animation:lw-twinkle calc(1.8s + var(--s) * 3s) ease-in-out infinite; animation-delay:calc(var(--d) * -4s); }
-.r-live.is-stars i:nth-child(13){ width:90px; height:1.5px; border-radius:2px; background:linear-gradient(90deg, rgba(255,255,255,0), #fff); box-shadow:none;
-  left:70%; top:12%; rotate:-28deg; animation:lw-shoot 7s ease-in infinite; }
-@keyframes lw-twinkle{ 0%,100%{ opacity:.2; scale:.7; } 50%{ opacity:1; scale:1.2; } }
-@keyframes lw-shoot{ 0%,86%{ opacity:0; transform:translateX(0); } 88%{ opacity:1; } 100%{ opacity:0; transform:translateX(-60vw); } }
-
-.r-live.is-blobs{ background:linear-gradient(160deg, #FFE7F0 0%, #F3E6FF 50%, #E2F1FF 100%); }
-.r-live.is-blobs i{ width:calc(40% + var(--s) * 30%); aspect-ratio:1; border-radius:50%; filter:blur(28px); opacity:.75;
-  left:calc(var(--x) * 70% - 15%); top:calc(var(--y) * 70% - 10%); animation:lw-blob calc(14s + var(--s) * 10s) ease-in-out infinite alternate; animation-delay:calc(var(--d) * -12s); }
-.r-live.is-blobs i:nth-child(1){ background:#FF9EC4; } .r-live.is-blobs i:nth-child(2){ background:#B79CFF; }
-.r-live.is-blobs i:nth-child(3){ background:#8CCBFF; } .r-live.is-blobs i:nth-child(4){ background:#FFD27A; }
-@keyframes lw-blob{ 0%{ transform:translate(0, 0) scale(1); } 50%{ transform:translate(20%, 15%) scale(1.15); } 100%{ transform:translate(-15%, 25%) scale(.9); } }
-
-.r-live.is-petals{ background:linear-gradient(180deg, #FFF1F4 0%, #FFE3EA 60%, #FFD6E1 100%); }
-.r-live.is-petals i{ top:-8%; width:calc(8px + var(--s) * 8px); height:calc(6px + var(--s) * 5px); border-radius:80% 0 80% 0; background:#FF9EB8;
-  animation:lw-petal calc(7s + var(--s) * 6s) linear infinite; animation-delay:calc(var(--d) * -12s); }
-@keyframes lw-petal{ 0%{ transform:translate(0, 0) rotate(0); } 25%{ transform:translate(30px, 30vh) rotate(120deg); } 50%{ transform:translate(-10px, 60vh) rotate(220deg); }
-  75%{ transform:translate(26px, 90vh) rotate(320deg); } 100%{ transform:translate(0, 120vh) rotate(420deg); } }
-
-/* Thumbnails move too, a touch slower and smaller. */
-.r-live.is-small i{ scale:.6; }
-@media (prefers-reduced-motion: reduce){ .r-live i{ animation:none !important; } }
-
 /* Bubble skins come alive a little: the character or charm on a skin bobs
    and sways, each one on its own beat. */
 .r-skin-deco{ animation:skin-bob 2.8s ease-in-out infinite; transform-origin:50% 100%; }
@@ -1233,3 +1181,20 @@ a.r-name, a.r-author{ text-decoration:none; }
 .is-mylo.is-dizzy .r-sticker-fx{ transform-origin:50% 36%; }
 .is-mylo.is-dizzy .r-sticker-fx i{ top:calc(26% + var(--k) * 5%); }
 @media (prefers-reduced-motion: reduce){ .r-sticker-mylo, .r-sticker-mylo .mylo-arm-up{ animation:none !important; } }
+
+/* Public or private (room settings, admins) */
+.r-privacy{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.r-privacy-opt{ display:flex; align-items:center; gap:12px; width:100%; padding:14px; border-radius:18px; border:1.5px solid var(--line); background:var(--bg);
+  font:inherit; color:var(--ink); text-align:left; cursor:pointer; transition:border-color .2s, background .2s; }
+.r-privacy-opt.is-on{ border-color:var(--ink); background:var(--surface); }
+.r-privacy-ic{ flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--surface); }
+.r-privacy-opt.is-on .r-privacy-ic{ background:var(--ink); color:var(--bg); }
+.r-privacy-t{ display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+.r-privacy-t b{ font-weight:600; font-size:15px; }
+.r-privacy-t span{ font-size:13px; color:var(--text-2); line-height:18px; }
+.r-privacy-dot{ flex:none; width:20px; height:20px; border-radius:50%; border:2px solid var(--line); }
+.r-privacy-opt.is-on .r-privacy-dot{ border:6px solid var(--ink); }
+.r-room-seal{ margin-left:5px; vertical-align:-2px; display:inline-block; }
+.r-chatrow-name .r-room-seal, .r-chat-name .r-room-seal{ margin-left:4px; }
+
+.r-chat.has-live{ isolation:isolate; background:transparent; }

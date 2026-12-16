@@ -406,8 +406,8 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 
 /* ── P24 · Share profile card ──────────────────────────────────────────── */
 .pf-share{ --sp:var(--surface); --sc:var(--bg); --sl:var(--surface); align-items:center; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pf-share{ --sp:var(--bg); --sc:var(--surface); --sl:var(--surface-2); } }
-:root[data-theme="dark"] .pf-share{ --sp:var(--bg); --sc:var(--surface); --sl:var(--surface-2); }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .pf-share{ --sp:var(--bg); --sc:var(--surface); --sl:var(--surface-2); } }
+:root[data-mode="dark"] .pf-share{ --sp:var(--bg); --sc:var(--surface); --sl:var(--surface-2); }
 .pf-share::before{ content:''; position:fixed; inset:0; z-index:-1; background:var(--sp); }
 .pf-share > .screen-header{ align-self:stretch; }
 .pf-share .back-btn{ background:var(--sp); }

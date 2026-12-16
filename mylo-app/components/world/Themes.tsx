@@ -6,28 +6,52 @@ import Icon from '@/components/Icon';
 import { morph } from '@/components/apps/motion';
 import QuickTodo from '@/components/QuickTodo';
 import Mylo from './Mylo';
-import { Switch, WorldHeader, WorldPage, wi } from './ui';
+import { WorldHeader, WorldPage, wi } from './ui';
 import { useLocal } from '@/lib/local';
 import { onDay, useStore } from '@/lib/store';
 import { useStreak } from '@/lib/goals';
 import { dayLetter, greeting, iso, longDate, thisWeek, todayIso } from '@/lib/dates';
-import { KEYS, useLook, usePhoneIsDark, useTheme, type ThemeChoice } from '@/lib/world';
+import { KEYS, useLook, usePhoneIsDark, useTheme, type Mode, type StyleId } from '@/lib/world';
+import LiveWall from '@/components/rooms/LiveWall';
+import { AMBIENT } from '@/components/system/Ambient';
 
 /* ── T3 App theme library ─────────────────────────────────────────────────
-   Swipe through the themes; tap one and Use appears at once, pinned above the
-   tab bar, so nothing has to be scrolled to. The choice is kept and stamped as
-   data-theme on <html>; "Follow the phone" clears it. Every theme is open
-   while the app is free. */
-const APP_THEMES = [
-  { id: 'light', label: 'Classic', art: 'classic', note: 'Clean white with ink buttons' },
-  { id: 'dark', label: 'Dark', art: 'dark', note: 'Easy on the eyes at night' },
-  { id: 'web', label: 'Web', art: 'web', note: 'Graphite, silver threads and a thread that sways', fresh: true },
-  { id: 'doomsday', label: 'Doomsday', art: 'doomsday', note: 'Ash sky, cracked ground and rising embers', fresh: true },
-  { id: 'blush', label: 'Blush', art: 'blush', note: 'Soft pinks all through' },
-  { id: 'gym', label: 'Gym', art: 'gym', note: 'Warm stone and orange' },
-  { id: 'study', label: 'Study', art: 'study', note: 'Paper cream and deep blue' },
-  { id: 'ocean', label: 'Ocean', art: 'ocean', note: 'Sea blue and teal' }
-] as const;
+   Every theme comes in light and dark. Pick Light, Dark or Auto (follows the
+   phone) at the top; swipe the themes, each a small live Today screen in
+   that theme with its moving layer; tap one and Use is pinned above the tabs. */
+const APP_THEMES: { id: StyleId; label: string; note: string; moving?: boolean; fresh?: boolean }[] = [
+  { id: 'classic', label: 'Classic', note: 'Clean and calm, ink buttons' },
+  { id: 'petals', label: 'Petals', note: 'Cherry blossom drifting down', moving: true, fresh: true },
+  { id: 'fireflies', label: 'Fireflies', note: 'A meadow at dusk, little lights', moving: true, fresh: true },
+  { id: 'rain', label: 'Rainy day', note: 'Soft rain on the window', moving: true, fresh: true },
+  { id: 'snow', label: 'Snowfall', note: 'Quiet snow, cool blues', moving: true, fresh: true },
+  { id: 'autumn', label: 'Autumn', note: 'Warm leaves tumbling past', moving: true, fresh: true },
+  { id: 'candle', label: 'Candlelight', note: 'Warm glow, slow and cosy', moving: true, fresh: true },
+  { id: 'web', label: 'Spider web', note: 'Red webs and a spider on its thread', moving: true },
+  { id: 'doomsday', label: 'Doomsday', note: 'Ash and rising embers', moving: true },
+  { id: 'blush', label: 'Blush', note: 'Soft pinks and floating hearts', moving: true },
+  { id: 'ocean', label: 'Ocean', note: 'Sea blues and rising bubbles', moving: true },
+  { id: 'study', label: 'Study', note: 'Paper cream, deep blue, lamp dust', moving: true },
+  { id: 'gym', label: 'Gym', note: 'Warm stone and orange' }
+];
+
+/* A small Today screen wearing the theme. */
+export function ThemePreview({ id, dark }: { id: StyleId; dark: boolean }) {
+  const kind = AMBIENT[id];
+  return (
+    <span className="thp" data-t={id} data-m={dark ? 'dark' : 'light'} aria-hidden>
+      {kind && <LiveWall id={kind} amb small />}
+      <span className="thp-date">Wednesday</span>
+      <span className="thp-hello">Good evening</span>
+      <span className="thp-hero"><small>Today</small><b>3 of 5</b><span className="thp-bar"><span /></span></span>
+      <span className="thp-row"><span className="thp-dot is-on" />Morning run</span>
+      <span className="thp-row"><span className="thp-dot is-on" />Read 20 pages</span>
+      <span className="thp-row"><span className="thp-dot" />Call mum</span>
+      <span className="thp-btn">Add</span>
+      <span className="thp-tabs"><i /><i /><i /><i /></span>
+    </span>
+  );
+}
 
 function useRail(count: number) {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,35 +65,36 @@ export function AppTheme() {
   return <WorldPage className="w-themes th-page"><AppThemeBody /></WorldPage>;
 }
 function AppThemeBody() {
-  const [theme, setTheme] = useTheme();
+  const { style, mode, setStyle, setMode } = useTheme();
   const phoneDark = usePhoneIsDark();
-  const shown = theme === 'system' ? (phoneDark ? 'dark' : 'light') : theme;
-  const [pick, setPick] = useState<string>(shown);
+  const dark = mode === 'dark' || (mode === 'system' && phoneDark);
+  const [pick, setPick] = useState<StyleId>(style);
   const rail = useRail(APP_THEMES.length);
   const t = APP_THEMES.find(x => x.id === pick) ?? APP_THEMES[0];
-  const inUse = theme !== 'system' && theme === t.id;
-  const use = () => morph(() => setTheme(t.id as ThemeChoice));
+  const inUse = style === t.id;
   return (
     <>
       <WorldHeader title="Themes" fallback="/settings" />
-      <div className="w-follow">
-        <span className="t-body c-ink w-grow">Follow the phone</span>
-        <Switch on={theme === 'system'} label="Follow the phone" onChange={v => morph(() => { setTheme(v ? 'system' : (shown as 'light' | 'dark')); setPick(shown); })} />
+      <div className="th-mode" role="radiogroup" aria-label="Light or dark" style={{ '--i': ['light', 'dark', 'system'].indexOf(mode) } as React.CSSProperties}>
+        {([['light', 'Light'], ['dark', 'Dark'], ['system', 'Auto']] as const).map(([m, label]) => (
+          <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? 'is-on' : ''} onClick={() => morph(() => setMode(m as Mode))}>{label}</button>
+        ))}
       </div>
+      <p className="t-caption c-2 w-center th-mode-note">{mode === 'system' ? `Auto follows your phone. ${phoneDark ? 'Dark' : 'Light'} right now.` : `Every theme in ${mode}.`}</p>
       <div className="th-rail" ref={rail.ref} onScroll={rail.onScroll} role="radiogroup" aria-label="App theme">
         {APP_THEMES.map((x, i) => (
           <button key={x.id} type="button" role="radio" aria-checked={pick === x.id} className={`th-card${pick === x.id ? ' is-on' : ''}`}
                   onClick={() => { setPick(x.id); rail.go(i); }}>
-            <span className="th-art"><img src={`/figma/world/theme/app-${x.art}.svg`} alt="" />{'fresh' in x && <span className="th-new">New</span>}{theme === x.id && <span className="th-using">In use</span>}</span>
-            <span className="th-name">{x.label}</span>
+            <span className="th-art is-live"><ThemePreview id={x.id} dark={dark} />{x.fresh && <span className="th-new">New</span>}{style === x.id && <span className="th-using">In use</span>}</span>
+            <span className="th-name">{x.label}{x.moving && <span className="th-moving">Moving</span>}</span>
             <span className="th-note">{x.note}</span>
           </button>
         ))}
       </div>
       <div className="th-dots" aria-hidden>{APP_THEMES.map((x, i) => <span key={x.id} className={i === rail.at ? 'is-on' : ''} />)}</div>
-      <div className={`th-use${pick !== shown || !inUse ? ' is-up' : ''}`} aria-live="polite">
-        <span className="th-use-text"><span className="t-title-s">{t.label}</span><span className="t-caption c-2">{inUse ? 'You\u2019re using this one' : 'Tap Use to put it on'}</span></span>
-        <button type="button" className="btn-primary th-use-btn" onClick={use} disabled={inUse}>{inUse ? 'In use' : 'Use'}</button>
+      <div className={`th-use${!inUse ? ' is-up' : ''}`} aria-live="polite">
+        <span className="th-use-text"><span className="t-title-s">{t.label}</span><span className="t-caption c-2">{inUse ? 'You\u2019re using this one' : `Tap Use to put it on, in ${mode === 'system' ? 'light and dark' : mode}`}</span></span>
+        <button type="button" className="btn-primary th-use-btn" onClick={() => morph(() => setStyle(t.id))} disabled={inUse}>{inUse ? 'In use' : 'Use'}</button>
       </div>
     </>
   );

@@ -76,8 +76,8 @@ body:has(.screen.rw) .tabbar{ display:none; }
 .rw-week-day{ display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff; color:var(--wk-off,#A3A3AB); font-size:13px; font-weight:600; }
 .rw-week-day.is-on{ background:#7A5CD9; color:var(--wk-on,#fff); }
 /* The dark frames keep the lilac card and set every letter on it in ink. */
-:root[data-theme="dark"] .rw-week{ --wk-label:#17171A; --wk-off:#17171A; --wk-on:#17171A; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rw-week{ --wk-label:#17171A; --wk-off:#17171A; --wk-on:#17171A; } }
+:root[data-mode="dark"] .rw-week{ --wk-label:#17171A; --wk-off:#17171A; --wk-on:#17171A; }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .rw-week{ --wk-label:#17171A; --wk-off:#17171A; --wk-on:#17171A; } }
 .rw-week-bar{ position:relative; height:8px; margin-top:16px; border-radius:4px; background:#fff; overflow:hidden; }
 .rw-week-bar > span{ position:absolute; inset:0 auto 0 0; border-radius:4px; background:#7A5CD9; transition:width .5s ease; }
 
@@ -141,8 +141,8 @@ a.rw-tile:active,button.rw-tile:active{ scale:.97; }
 .rw-desk-card.is-rare{ background:var(--tint-blue); }
 .rw-desk-card.is-epic{ background:#F1EAFE; }
 .rw-desk-card.is-legendary{ background:var(--tint-amber); }
-:root[data-theme="dark"] .rw-desk-card.is-epic{ background:#221A36; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rw-desk-card.is-epic{ background:#221A36; } }
+:root[data-mode="dark"] .rw-desk-card.is-epic{ background:#221A36; }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .rw-desk-card.is-epic{ background:#221A36; } }
 .rw-desk-card-name{ font-size:13px; font-weight:600; line-height:17px; }
 .rw-desk-card-r{ font-size:12px; line-height:16px; color:var(--text-2); }
 .rw-desk-card.is-not{ justify-content:center; align-self:start; min-height:95px; background:var(--surface-2); }
@@ -415,8 +415,8 @@ body:has(.rw-night) .tabbar,body:has(.rw-reveal) .tabbar,body:has(.rw-levelup) .
 
 /* ── L3 / L4 · badges ───────────────────────────────────────────────── */
 .rw-pinned{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px 0 20px; border-radius:28px; background:linear-gradient(180deg,#FDE6EF,rgba(253,230,239,0)); text-align:center; }
-:root[data-theme="dark"] .rw-pinned{ background:linear-gradient(180deg,#3A2030,rgba(58,32,48,0)); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rw-pinned{ background:linear-gradient(180deg,#3A2030,rgba(58,32,48,0)); } }
+:root[data-mode="dark"] .rw-pinned{ background:linear-gradient(180deg,#3A2030,rgba(58,32,48,0)); }
+@media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .rw-pinned{ background:linear-gradient(180deg,#3A2030,rgba(58,32,48,0)); } }
 .rw-bgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px 12px; }
 .rw-bcell{ display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; min-width:0; }
 button.rw-bcell{ transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
