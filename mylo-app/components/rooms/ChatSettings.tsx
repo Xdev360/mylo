@@ -9,6 +9,7 @@ import Sheet from '../Sheet';
 import { Avatar, Gate, PhotoPreview, RIcon, RoomBadge, Row, Toggle, useToast } from './ui';
 import Confirm from '@/components/system/Confirm';
 import { supabase } from '@/lib/supabase';
+import LiveWall, { isLive } from './LiveWall';
 import { CHAT_COLOURS, WALLPAPERS, caps, errText, people, rooms, useRoom, type Disappear, type Notify, type Room } from '@/lib/rooms';
 
 /* CT18 · Chat settings: colour, wallpaper and the chat's switches. */
@@ -67,7 +68,7 @@ export default function ChatSettings({ id }: { id: string }) {
   const pinned = room.pinned.filter(p => all.some(m => m.id === p && !m.deleted));
   const set = (patch: Partial<Room>) => { rooms.update(room.id, patch).catch(e => say(errText(e))); };
   // CT18 shows City night, Forest and Sky; the one in use always comes first.
-  const row = ['city', 'forest', 'sky', 'sunrise', 'beach', 'space'].map(id => WALLPAPERS.find(w => w.id === id)!);
+  const row = ['fireflies', 'city', 'stars', 'forest', 'sky', 'sunrise', 'beach', 'space', 'bubbles', 'rain', 'blobs', 'petals'].map(id => WALLPAPERS.find(w => w.id === id)!);
   const current = row.find(w => w.id === room.wallpaper);
   const firstThree = (current ? [current, ...row.filter(w => w !== current)] : row).slice(0, 3);
 
@@ -122,7 +123,7 @@ export default function ChatSettings({ id }: { id: string }) {
               {firstThree.slice(0, 2).map(w => (
                 <button key={w.id} type="button" aria-label={w.label} aria-pressed={room.wallpaper === w.id}
                         className={`r-wall${room.wallpaper === w.id ? ' is-on' : ''}`} onClick={() => set({ wallpaper: room.wallpaper === w.id ? null : w.id })}>
-                  <img src={`/figma/rooms/wall-${w.id}.svg`} alt="" />
+                  {isLive(w.id) ? <LiveWall id={w.id} small /> : <img src={`/figma/rooms/wall-${w.id}.svg`} alt="" />}
                 </button>
               ))}
               <Link href={`/chats/${room.id}/wallpaper`} className="r-wall is-more" aria-label="All wallpapers"><RIcon name="chev" size={24} /></Link>

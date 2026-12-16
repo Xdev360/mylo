@@ -1,12 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import '@/styles/rooms.css';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
 import Mylo from './Mylo';
 import { NavButton, Scene, WorldHeader, WorldPage, useBack, useNow, wi } from './ui';
-import { ACTIVITIES, DEFAULT_LOOK, useHouse, useLook, useVisits, type Visit } from '@/lib/world';
+import { ACTIVITIES, DEFAULT_LOOK, useHouse, useLook, useVisits, type Look, type Visit } from '@/lib/world';
+import { ME, errText, msgs, rooms, useRooms } from '@/lib/rooms';
+import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
+import { Avatar } from '@/components/rooms/ui';
+
+/* The other person's Mylo, when the visit is with a real account. */
+const friendLook = (v?: Visit | null): Look => ({ ...DEFAULT_LOOK, ...((v?.friendId ? faceOf(v.friendId).look : null) as Partial<Look> | null ?? {}) });
 
 /* Visits need a friend on the other side. Friends come from the social
    area and the server; with none yet every screen here shows its own
@@ -68,13 +75,28 @@ function InviteBody() {
   const [who, setWho] = useState<string[]>([]);
   const [when, setWhen] = useState<'now' | 'tonight' | 'pick'>('tonight');
   const [time, setTime] = useState('21:00');
-  /* Friends live with the social area; none are on the device yet. */
-  const friends: string[] = [];
-  const send = () => {
-    if (!who.length) return;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  /* Who you can invite: anyone you share a chat or room with. */
+  const { rooms: myRooms, privates } = useRooms();
+  const people = new Map<string, { id: string; name: string; space: string }>();
+  for (const r of [...privates, ...myRooms]) for (const m of r.members) if (m.id !== ME && m.id !== MYLO_ID && !people.has(m.id)) people.set(m.id, { id: m.id, name: m.name, space: r.id });
+  const friends = [...people.values()];
+  const send = async () => {
+    if (!who.length || busy) return;
     const a = ACTIVITIES.find(x => x.id === act)!;
-    setVisits(v => [...v, ...who.map(f => ({ id: crypto.randomUUID(), friend: f, status: 'invited' as const, activity: a.label, when: when === 'now' ? 'Now' : `Tonight ${time}`, messages: 0 }))]);
-    router.push('/visits');
+    const at = when === 'now' ? 'Now' : when === 'tonight' ? 'Tonight 21:00' : `Today ${time}`;
+    setBusy(true); setErr('');
+    try {
+      // The invite lands in your private chat with each of them, which also notifies them.
+      for (const id of who) {
+        const f = people.get(id)!;
+        const chat = await rooms.openPrivate(f.space, id);
+        await msgs.send(chat, { kind: 'text', text: `Come over to my house! ${a.label}, ${at.toLowerCase()}.`, house: { act: a.id, activity: a.label, when: at } });
+      }
+      setVisits(v => [...v, ...who.map(id => ({ id: crypto.randomUUID(), friend: people.get(id)!.name.split(' ')[0], friendId: id, host: true, status: 'invited' as const, activity: a.label, when: at, messages: 0 }))]);
+      router.push('/visits');
+    } catch (e) { setErr(errText(e)); setBusy(false); }
   };
   return (
     <>
@@ -91,8 +113,11 @@ function InviteBody() {
       <h2 className="t-title-s">Who</h2>
       <div className="w-who">
         {friends.map(f => (
-          <button key={f} type="button" className={`w-who-face${who.includes(f) ? ' is-on' : ''}`} aria-pressed={who.includes(f)}
-                  onClick={() => setWho(w => (w.includes(f) ? w.filter(x => x !== f) : [...w, f]))}>{f[0]}</button>
+          <button key={f.id} type="button" className={`w-who-person${who.includes(f.id) ? ' is-on' : ''}`} aria-pressed={who.includes(f.id)}
+                  onClick={() => setWho(w => (w.includes(f.id) ? w.filter(x => x !== f.id) : [...w, f.id]))}>
+            <span className="w-who-face"><Avatar name={f.name} size={52} id={f.id} /></span>
+            <span className="w-who-name">{f.name.split(' ')[0]}</span>
+          </button>
         ))}
         <Link href="/friends/add" className="w-who-face is-add" aria-label="Add friends"><Icon name={wi('plus')} size={22} /></Link>
       </div>
@@ -106,7 +131,8 @@ function InviteBody() {
       </div>
       <p className="w-note"><Icon name={wi('done')} size={24} className="w-green" /><span className="t-body-s">Door opens when everyone finishes 3 tasks today</span></p>
       <div className="spacer" />
-      <button type="button" className="btn-primary w-wide" onClick={send} disabled={!who.length}><Icon name={wi('send')} size={20} />Send invite</button>
+      {err && <p className="t-body-s w-center" role="alert" style={{ color: '#E5484D' }}>{err}</p>}
+      <button type="button" className="btn-primary w-wide" onClick={send} disabled={!who.length || busy}><Icon name={wi('send')} size={20} />{busy ? 'Sending…' : who.length > 1 ? `Send ${who.length} invites` : 'Send invite'}</button>
     </>
   );
 }
@@ -194,7 +220,7 @@ function OverBody() {
     <>
       <Scene art="living-night" look={look} at={[0.102, 0.52, 0.35]} className="w-k3-scene">
         {/* The visitor, where K3 stands them; a plain Mylo until friends' looks come from the server. */}
-        <span className="w-scene-mylo" style={{ left: '53.4%', top: '52%', width: '35.1%' }} aria-hidden><Mylo look={DEFAULT_LOOK} /></span>
+        <span className="w-scene-mylo" style={{ left: '53.4%', top: '52%', width: '35.1%' }} aria-hidden><Mylo look={friendLook(v)} /></span>
         {said && <p className="w-bubble is-me w-k3-bubble">{said}</p>}
       </Scene>
       <div className="w-k3-top">
@@ -225,10 +251,17 @@ function ReceivedBody() {
   const router = useRouter();
   const [look] = useLook();
   const [visits, setVisits] = useVisits();
-  const v = visits.find(x => x.status === 'invited');
+  const v = visits.find(x => x.status === 'invited' && !x.host);
   useEffect(() => { if (!v) router.replace('/visits'); }, [v, router]);
   if (!v) return null;
-  const answer = (yes: boolean) => { setVisits(vs => yes ? vs : vs.filter(x => x.id !== v.id)); router.push('/visits'); };
+  const answer = (yes: boolean) => {
+    // A real invite: say so in your chat with them, then go over (or not).
+    if (v.friendId) {
+      void rooms.openPrivate(null, v.friendId).then(chat => msgs.send(chat, { kind: 'text', text: yes ? `I'm in! See you at your house for ${v.activity.toLowerCase()}.` : `Can't make it this time. Another day?` })).catch(() => {});
+    }
+    setVisits(vs => yes ? vs.map(x => x.id === v.id ? { ...x, status: 'over' as const, startedAt: new Date().toISOString() } : x) : vs.filter(x => x.id !== v.id));
+    router.push(yes ? '/visits/over' : '/visits');
+  };
   return (
     <>
       <img className="w-k6-bg" src="/figma/world/room/living-night.svg" alt="" />
@@ -237,7 +270,7 @@ function ReceivedBody() {
       <section className="w-usekey-sheet" aria-labelledby="k6-title">
         <span className="grabber w-grabber" />
         <div className="w-k6-head">
-          <span className="w-k6-face"><Mylo look={look} /></span>
+          <span className="w-k6-face"><Mylo look={v.friendId ? friendLook(v) : look} /></span>
           <span><h1 id="k6-title" className="w-title-m">{v.friend} invited you over</h1><span className="t-body-s c-2">{v.activity} · {v.when.toLowerCase()}</span></span>
         </div>
         <button type="button" className="btn-primary w-wide" onClick={() => answer(true)}><Icon name={wi('check')} size={20} />I am in</button>

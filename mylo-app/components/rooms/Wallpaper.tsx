@@ -5,6 +5,7 @@ import { useState } from 'react';
 import ScreenHeader from '../ScreenHeader';
 import { Gate, RIcon } from './ui';
 import { useGone } from './ChatSettings';
+import LiveWall, { isLive } from './LiveWall';
 import { WALLPAPERS, rooms, useRoom, type WallpaperId } from '@/lib/rooms';
 
 /* CT19 · Chat wallpaper. The locked ones come from chests. */
@@ -26,7 +27,7 @@ export default function Wallpaper({ id }: { id: string }) {
           <button key={w.id} type="button" role="radio" aria-checked={chosen === w.id} aria-label={w.locked ? `${w.label}, locked` : w.label}
                   aria-disabled={w.locked} className={`r-wall${chosen === w.id ? ' is-on' : ''}${w.locked ? ' is-locked' : ''}`}
                   onClick={() => { if (!w.locked) setPick(w.id); }}>
-            <img src={`/figma/rooms/wall-${w.id}.svg`} alt="" />
+            {isLive(w.id) ? <><LiveWall id={w.id} small /><span className="r-wall-moving">Moving</span></> : <img src={`/figma/rooms/wall-${w.id}.svg`} alt="" />}
             {w.locked && <span className="r-wall-lock"><RIcon name="lock" size={24} /></span>}
           </button>
         ))}

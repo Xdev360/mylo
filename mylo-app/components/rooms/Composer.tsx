@@ -57,7 +57,8 @@ export default function Composer({ room, reply, editing, desk, onCancel, onSend,
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { onHint('This browser cannot record voice notes.'); return; }
     pending.current = 'starting';
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    // Voice notes: cleaned-up mic (echo and noise cut, level kept steady), mono, 48 kHz.
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 } }); }
     catch { pending.current = 'none'; setPhase('idle'); onHint('Allow the microphone to send voice notes.'); return; }
     if ((pending.current as string) === 'cancelled') { stream.getTracks().forEach(t => t.stop()); pending.current = 'none'; return; }
     pending.current = 'none';
@@ -65,7 +66,9 @@ export default function Composer({ room, reply, editing, desk, onCancel, onSend,
     const an = ctx.createAnalyser(); an.fftSize = 512;
     ctx.createMediaStreamSource(stream).connect(an);
     const buf = new Uint8Array(an.fftSize);
-    const mr = new MediaRecorder(stream);
+    const type = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported?.(t));
+    // 96 kbps: clear voice without heavy files.
+    const mr = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 96000 });
     const chunks: Blob[] = [];
     mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     mr.start();

@@ -66,7 +66,7 @@ export type Snapshot = {
   recent: StickerId[];
 };
 
-const META = ['msgdel', 'seenonce', 'read', 'chatpref'];
+const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref'];
 const PAGE = 50;
 const BUCKET = 'avatars';
 /* Where a Mylo room picture lives when the admin picks one of the scenes:
@@ -360,6 +360,8 @@ function toMessage(r: Row, spaceId: string, del: { all: Set<string>; mine: Set<s
     };
   }
   if (kind === 'mood') return { ...base, text: `Feeling ${r.body || str(p.mood)}` };
+  const house = p.house && typeof p.house === 'object' ? p.house as Json : null;
+  if (house) return { ...base, text: r.body || '', house: { act: str(house.act), activity: str(house.activity), when: str(house.when) } };
   return { ...base, text: r.body || 'Message' };
 }
 
@@ -371,9 +373,13 @@ function buildMessages(): Record<string, Message[]> {
     const reads = new Map<string, number>();
     const chat = chatOf.get(spaceId) ?? spaceId;
     const authors = new Map(list.map(r => [r.id, r.from_id]));
+    // An edit is a meta row from the message's own author; the newest one wins.
+    const edits = new Map<string, { text: string; at: string }>();
     for (const m of meta.get(spaceId) ?? []) {
       const p = pl(m); const ref = str(p.ref);
-      if (p.msg_kind === 'msgdel' && ref) {
+      if (p.msg_kind === 'msgedit' && ref && authors.get(ref) === m.from_id && typeof p.text === 'string') {
+        edits.set(ref, { text: p.text, at: m.created_at });
+      } else if (p.msg_kind === 'msgdel' && ref) {
         if (p.scope === 'all') {
           const by = str(p.by) || m.from_id;
           if (by === m.from_id && (!authors.has(ref) || authors.get(ref) === m.from_id)) del.all.add(ref);
@@ -391,6 +397,8 @@ function buildMessages(): Record<string, Message[]> {
       const p = pl(r);
       if (typeof p.game === 'string' && p.game && newest.get(`${p.game}:${str(p.gameId)}`) !== r.id) return null;
       const m = toMessage(r, spaceId, del, seen);
+      const ed = m && m.kind === 'text' && !m.deleted ? edits.get(m.id) : undefined;
+      if (m && ed) { m.text = ed.text; m.editedAt = ed.at; }
       if (m && m.authorId === ME && !m.pending) {
         const t = Date.parse(m.at);
         m.seenBy = [...reads].filter(([, at]) => at >= t).map(([id]) => nameOf(id));
@@ -463,7 +471,7 @@ async function loadMeta(spaceIds: string[]) {
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const cols = 'id, room_id, from_id, kind, body, payload, created_at';
   const [del, eph, read, theme] = await Promise.all([
-    sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'msgdel').order('created_at', { ascending: true }).limit(2000),
+    sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['msgdel', 'msgedit']).order('created_at', { ascending: true }).limit(2000),
     sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['seenonce', 'chatpref']).gte('created_at', since).order('created_at', { ascending: true }).limit(2000),
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'read').gte('created_at', since).order('created_at', { ascending: false }).limit(1000),
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'chatpref').eq('payload->>key', 'theme').order('created_at', { ascending: false }).limit(200)
@@ -912,7 +920,7 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
   }
   let kind = 'text'; let body = ''; let payload: Json = {};
   // Your bubble style rides on each text you send, so everyone sees it.
-  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; }
+  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; if (m.house) payload = { ...(payload ?? {}), house: m.house }; }
   else if (m.kind === 'sticker') { const s = sticker(m.sticker!); kind = 'sticker'; body = s.label; payload = { sticker: s.id, label: s.label }; }
   else if (m.kind === 'cheer') { const c = cheer(m.cheer!); kind = 'cheer'; body = c.label; payload = { cheer: c.id, note: c.label }; }
   else if (m.kind === 'poll') {
@@ -965,6 +973,15 @@ export async function removeForEveryone(spaceId: string, id: string) {
   if (Date.now() - Date.parse(r.created_at) >= 10 * 60 * 1000) throw new Error('Too late to delete that for everyone');
   await metaInsert(spaceId, { msg_kind: 'msgdel', ref: id, scope: 'all', by: r.from_id });
   setPrefs(spaceId, p => ({ ...p, pinned: (p.pinned ?? []).filter(x => x !== id) }));
+}
+/* Fix a typo: your own text message, within a day of sending it. */
+export async function editMessage(spaceId: string, id: string, text: string) {
+  const r = (rows.get(spaceId) ?? []).find(x => x.id === id);
+  const t = text.trim();
+  if (!r || !serverId(id) || r.from_id !== uid || !t) return;
+  if ((r.kind || 'text') !== 'text') return;
+  if (Date.now() - Date.parse(r.created_at) >= 24 * 3600 * 1000) throw new Error('Too late to edit that one');
+  await metaInsert(spaceId, { msg_kind: 'msgedit', ref: id, text: t.slice(0, 4000) });
 }
 export async function removeForMe(spaceId: string, id: string) {
   if (!serverId(id)) return;

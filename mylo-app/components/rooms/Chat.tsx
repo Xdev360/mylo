@@ -10,6 +10,7 @@ import PickGameSheet from '../apps/PickGameSheet';
 import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games-net';
 import { startParty } from '@/lib/games-party';
 import { CheerSheet, DeleteSheet, ImageViewer, MessageMenu, OnceViewer, PhotoDraft, PollSheet, PopMenu, ReactionSheet, StickerSheet, type MenuAction } from './ChatSheets';
+import LiveWall, { isLive } from './LiveWall';
 import { Gate, RIcon, RoomBadge, RoomTile, StickerArt, morphBack, useToast, Avatar } from './ui';
 import Skeleton from '../system/Skeleton';
 import Sheet from '../Sheet';
@@ -331,7 +332,8 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
 
   const days = messages.map(m => dayLabel(m.at));
   return (
-    <main ref={main} className={`r-chat${desk ? ' is-desk' : ''}${wp ? ' has-wall' : ''}`} style={wp ? { backgroundImage: `url(/figma/rooms/bg-${wp.id}.svg)` } : undefined}>
+    <main ref={main} className={`r-chat${desk ? ' is-desk' : ''}${wp ? ' has-wall' : ''}${wp && isLive(wp.id) ? ' has-live' : ''}`} style={wp && !isLive(wp.id) ? { backgroundImage: `url(/figma/rooms/bg-${wp.id}.svg)` } : undefined}>
+      {wp && isLive(wp.id) && <LiveWall id={wp.id} />}
       {header}
       {tabs}
       {view === 'Today' && <RoomToday room={room} onCheer={() => { setView('Chat'); setTarget(null); setSheet('cheer'); }}
@@ -403,7 +405,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
       <Composer room={room} desk={desk} reply={replying} editing={editMsg}
                 onCancel={() => { setReply(null); setEditing(null); }}
                 onSend={text => sendWithReply({ kind: 'text', text })}
-                onSave={() => setEditing(null)}
+                onSave={t => { if (editing) msgs.edit(room.id, editing, t).catch(oops); setEditing(null); }}
                 onAdd={el => setAdd(el)} onSticker={() => setSheet('sticker')} onHint={say}
                 onVoice={(blob, seconds, bars) => {
                   const step = Math.max(1, Math.floor(bars.length / 48));

@@ -113,6 +113,7 @@ type Outgoing = Omit<Message, 'id' | 'roomId' | 'authorId' | 'authorName' | 'at'
 export const msgs = {
   send: (roomId: string, m: Outgoing, blob?: Blob) => remote.send(roomId, m, blob),
   removeForEveryone: (roomId: string, id: string) => remote.removeForEveryone(roomId, id),
+  edit: (roomId: string, id: string, text: string) => remote.editMessage(roomId, id, text),
   removeForMe: (roomId: string, id: string) => remote.removeForMe(roomId, id),
   vote: (roomId: string, id: string, option: number) => remote.vote(roomId, id, option),
   opened: (roomId: string, id: string) => remote.opened(roomId, id),

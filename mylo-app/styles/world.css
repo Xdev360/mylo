@@ -672,3 +672,9 @@ a.w-shelf-item:active{ scale:.96; }
 .th-card.is-on{ transform:translateY(-3px); }
 .th-dots{ display:none; }
 @media (min-width:1024px){ .th-rail, .th-rail.is-chat{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+/* Invite: the people you share chats with, a face and a first name each. */
+.w-who{ flex-wrap:wrap; }
+.w-who-person{ display:flex; flex-direction:column; align-items:center; gap:4px; width:60px; background:none; border:0; padding:0; }
+.w-who-person .w-who-face{ width:56px; height:56px; background:none; border-radius:50%; overflow:hidden; transition:box-shadow .2s ease, scale .25s cubic-bezier(.34,1.56,.64,1); }
+.w-who-person.is-on .w-who-face{ box-shadow:0 0 0 3px var(--bg, #fff), 0 0 0 5px var(--ink, #14141A); scale:1.04; }
+.w-who-name{ font-size:12px; font-weight:500; max-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

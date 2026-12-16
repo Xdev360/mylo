@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import GameCard from './GameCard';
 import { ArtIcon, Avatar, RIcon, StickerArt } from './ui';
+import { useRouter } from 'next/navigation';
+import { useVisits } from '@/lib/world';
 import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
 
 /* One message, every kind CT1 to CT15 draws: a text bubble (theirs on the
@@ -89,12 +91,15 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
         <span>{mine ? 'You deleted this' : `${m.authorName} deleted this message`}</span>
       </div>
     );
+  } else if (m.kind === 'text' && m.house) {
+    body = <HouseCard m={m} mine={mine} />;
   } else if (m.kind === 'text') {
     body = (
       <Skinned id={m.bubble}>
       <div className="r-bubble">
-        {!mine && !desk && who(<>{m.authorName}{seal}</>, 'r-name')}
-        {!mine && desk && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
+        {/* A private chat has just the two of you: no names over the messages. */}
+        {!mine && !desk && !room.privateWith && who(<>{m.authorName}{seal}</>, 'r-name')}
+        {!mine && desk && !room.privateWith && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
         {quote}
         <span className="r-text"><Rich text={m.text ?? ''} room={room} /></span>
         {meta}
@@ -102,12 +107,12 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
       </Skinned>
     );
   } else if (m.kind === 'sticker') {
-    body = <div className="r-sticker-msg">{quote}<StickerArt id={m.sticker!} cell={108} /></div>;
+    body = <div className="r-sticker-msg">{quote}<StickerArt id={m.sticker!} cell={108} who={m.authorId} /></div>;
   } else if (m.kind === 'cheer') {
     const c = cheer(m.cheer!);
     body = (
       <div className="r-cheer" style={{ '--from': c.from, '--to': c.to } as React.CSSProperties}>
-        <StickerArt id={c.sticker} cell={112} />
+        <StickerArt id={c.sticker} cell={112} who={m.authorId} />
         <span className="r-cheer-label">{c.label}</span>
         <span className="r-cheer-from">from {mine ? 'you' : m.authorName}</span>
       </div>
@@ -210,7 +215,7 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
             })}
           </div>
         )}
-        {bare && !mine && !desk && who(m.authorName, 'r-author')}
+        {bare && !mine && !desk && !room.privateWith && who(m.authorName, 'r-author')}
         {bare && m.kind !== 'poll' && m.kind !== 'photo' && mine && pinned && <span className="r-author"><RIcon name="pin" size={12} /></span>}
       </div>
     </div>
@@ -221,10 +226,17 @@ export default function Bubble({ m, room, quoted, desk, still, flash, enter, see
    profile) and **this** in bold. Everything else stays plain. */
 function Rich({ text, room }: { text: string; room: Room }) {
   const mine = room.members.find(x => x.id === ME)?.username?.toLowerCase();
-  const parts = text.split(/(@[a-z0-9_.]+|\*\*[^*\n]+\*\*)/gi);
+  // Links (with or without https), @tags and **bold** each get their own piece.
+  const parts = text.split(/(https?:\/\/[^\s<]+|www\.[^\s<]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|ng|app|io|co|org|net|dev|xyz|me|ai|so|gg|tv|ly|link|site|store|shop)(?:\/[^\s<]*)?|@[a-z0-9_.]+|\*\*[^*\n]+\*\*)/gi);
   return <>{parts.map((p, i) => {
     if (i % 2 === 0) return p;
     if (p.startsWith('**')) return <b key={i}>{p.slice(2, -2)}</b>;
+    if (!p.startsWith('@')) {
+      const tail = p.match(/[.,!?;:)\]]+$/)?.[0] ?? '';
+      const url = tail ? p.slice(0, -tail.length) : p;
+      const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      return <span key={i}><a href={href} target="_blank" rel="noopener noreferrer" className="r-link" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{url}</a>{tail}</span>;
+    }
     const handle = p.slice(1).toLowerCase().replace(/\.$/, '');
     const who = room.members.find(x => x.username?.toLowerCase() === handle);
     if (handle === 'mylo') return <b key={i} className="r-mention">{p}</b>;
@@ -233,4 +245,28 @@ function Rich({ text, room }: { text: string; room: Room }) {
       ? <b key={i} className="r-mention is-me">{p}</b>
       : <Link key={i} href={`/u/${who.username}`} className="r-mention" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{p}</Link>;
   })}</>;
+}
+
+/* An invite to someone's house: what you'd do, when, and a way in. */
+function HouseCard({ m, mine }: { m: Message; mine: boolean }) {
+  const router = useRouter();
+  const [, setVisits] = useVisits();
+  const h = m.house!;
+  const art = h.act === 'study' ? 'tile-bedroom' : h.act === 'workout' ? 'tile-gym' : h.act === 'chill' ? 'tile-garden' : 'tile-living-night';
+  const go = () => {
+    setVisits(vs => [...vs.filter(v => !(v.friendId === m.authorId && v.status === 'invited')),
+      { id: crypto.randomUUID(), friend: m.authorName.split(' ')[0], friendId: m.authorId, status: 'invited' as const, activity: h.activity, when: h.when, messages: 0 }]);
+    router.push('/visits/invited');
+  };
+  return (
+    <div className="r-house">
+      <img className="r-house-art" src={`/figma/world/room/${art}.svg`} alt="" />
+      <div className="r-house-body">
+        <span className="r-house-kicker">{mine ? 'You sent a house invite' : `${m.authorName.split(' ')[0]} invited you over`}</span>
+        <span className="r-house-title">{h.activity}</span>
+        <span className="r-house-when">{h.when}</span>
+        {!mine && <button type="button" className="r-house-btn" onClick={go} onPointerDown={e => e.stopPropagation()}>See invite</button>}
+      </div>
+    </div>
+  );
 }

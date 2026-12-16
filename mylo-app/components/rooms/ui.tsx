@@ -1,7 +1,7 @@
 'use client';
 import MyloFace from '@/components/world/MyloFace';
 import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
-import type { Look } from '@/lib/world';
+import { COLOURS, type Look } from '@/lib/world';
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -123,12 +123,44 @@ export function RoomTile({ room, className = '' }: { room: Room; className?: str
   return <CoverArt cover={cover} name={room.name} className={className} />;
 }
 
-export function StickerArt({ id, cell }: { id: string; cell: number }) {
+/* A sticker is drawn in the sender's own Mylo colour (pass `who`; leave it
+   out for your own picker), and moves the way its feeling does, with a few
+   little effects around it: hearts, tears, z's, confetti, sparkles. */
+const svgCache = new Map<string, string>();
+const svgWait = new Map<string, Promise<string>>();
+function stickerSvg(id: string) {
+  if (svgCache.has(id)) return Promise.resolve(svgCache.get(id)!);
+  if (!svgWait.has(id)) svgWait.set(id, fetch(`/figma/rooms/sticker-${id}.svg`).then(r => r.text()).then(t => { svgCache.set(id, t); return t; }));
+  return svgWait.get(id)!;
+}
+function myLookLocal(): Partial<Look> | null {
+  try { return JSON.parse(localStorage.getItem('mylo.world.look.v1') ?? 'null'); } catch { return null; }
+}
+const FX: Record<string, number> = { love: 3, crying: 3, sad: 2, sleepy: 3, party: 6, proud: 4, thinking: 2, dizzy: 3, laughing: 3, letsgo: 3, angry: 3, shocked: 3, hi: 2, cool: 3, wink: 1, vomit: 2 };
+export function StickerArt({ id, cell, who }: { id: string; cell: number; who?: string }) {
   const s = sticker(id);
   const w = Math.round(s.size * cell / 120);
+  const look = (!who || who === ME ? (typeof window === 'undefined' ? null : myLookLocal()) : faceOf(who).look) as Partial<Look> | null;
+  const c = COLOURS.find(x => x.id === look?.colour);
+  const tint = c && c.id !== 'cloud' ? c : null;
+  const [svg, setSvg] = useState<string | null>(tint ? svgCache.get(s.id) ?? null : null);
+  useEffect(() => {
+    if (!tint) return;
+    let live = true;
+    void stickerSvg(s.id).then(t => { if (live) setSvg(t); });
+    return () => { live = false; };
+  }, [tint, s.id]);
+  const painted = tint && svg
+    ? svg.replace(/(fill|stroke|stop-color)="(white|#fff|#ffffff)"/gi, `$1="${tint.body}"`).replace(/<svg /, `<svg width="${w}" height="${w}" role="img" aria-label="${s.label}" `)
+    : null;
   return (
     <span className={`r-sticker is-${s.id}`} style={{ width: cell, height: cell }}>
-      <img src={`/figma/rooms/sticker-${s.id}.svg`} alt={s.label} width={w} height={w} draggable={false} />
+      {painted
+        ? <span className="r-sticker-svg" style={{ width: w, height: w }} dangerouslySetInnerHTML={{ __html: painted }} />
+        : <img src={`/figma/rooms/sticker-${s.id}.svg`} alt={s.label} width={w} height={w} draggable={false} />}
+      {cell >= 80 && FX[s.id] ? (
+        <span className="r-sticker-fx" aria-hidden>{Array.from({ length: FX[s.id] }, (_, i) => <i key={i} style={{ '--k': i } as React.CSSProperties} />)}</span>
+      ) : null}
     </span>
   );
 }

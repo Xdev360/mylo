@@ -275,6 +275,8 @@ export function usePhotos() {
 export type Visit = {
   id: string; friend: string; status: 'knocking' | 'invited' | 'over' | 'ended';
   activity: string; when: string; startedAt?: string; endedAt?: string; messages: number; note?: string;
+  /* The other person's account id, when the visit came from a real invite. */
+  friendId?: string; host?: boolean;
 };
 export function useVisits() {
   return useLocal<Visit[]>(KEYS.visits, []);

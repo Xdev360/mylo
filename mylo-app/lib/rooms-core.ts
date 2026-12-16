@@ -74,6 +74,8 @@ export type Message = {
   replyTo?: string;
   /* The sender's bubble style (components/rooms/bubbles.tsx). */
   bubble?: string;
+  /* An invite to the sender's house (components/world/Visits.tsx). */
+  house?: { act: string; activity: string; when: string };
   /* What the reply quoted, as it was sent, for when that message is not loaded. */
   quote?: { id: string; authorId: string; text: string };
   editedAt?: string;
@@ -91,7 +93,7 @@ export type Message = {
 /* What the server can carry today. Edits, reactions, disappearing messages,
    instant joins and colour room pictures have no table or RPC behind them,
    so their controls stay hidden until one exists. */
-export const caps = { edit: false, react: false, disappear: false, joinPolicy: false, coverColour: false, cancelRequest: false } as const;
+export const caps = { edit: true, react: false, disappear: false, joinPolicy: false, coverColour: false, cancelRequest: false } as const;
 
 /* ── Catalogues, from the frames ─────────────────────────────────────────── */
 export const STICKERS = [
@@ -123,7 +125,11 @@ export const WALLPAPERS = [
   { id: 'forest', label: 'Forest', locked: false }, { id: 'beach', label: 'Beach', locked: false },
   { id: 'city', label: 'City night', locked: false }, { id: 'snow', label: 'Snow', locked: true },
   { id: 'space', label: 'Space', locked: false }, { id: 'aurora', label: 'Aurora', locked: true },
-  { id: 'golden', label: 'Golden hour', locked: true }
+  { id: 'golden', label: 'Golden hour', locked: true },
+  // Moving themes (components/rooms/LiveWall.tsx).
+  { id: 'fireflies', label: 'Fireflies', locked: false }, { id: 'bubbles', label: 'Bubbles', locked: false },
+  { id: 'rain', label: 'Rainy day', locked: false }, { id: 'stars', label: 'Starry night', locked: false },
+  { id: 'blobs', label: 'Lava lamp', locked: false }, { id: 'petals', label: 'Petals', locked: false }
 ] as const;
 export type WallpaperId = typeof WALLPAPERS[number]['id'];
 export const wallpaper = (id: string | null) => WALLPAPERS.find(w => w.id === id);

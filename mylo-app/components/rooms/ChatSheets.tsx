@@ -51,7 +51,8 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
     if (!pos || !s || reduced()) return;
     s.getAnimations({ subtree: true }).forEach(a => a.cancel());
     const copy = s.querySelector<HTMLElement>('.r-menu-copy');
-    const menu = s.querySelector<HTMLElement>('.r-menu');
+    const menu = null as HTMLElement | null;
+    document.querySelector<HTMLElement>('.r-actbar')?.animate([{ opacity: 0, transform: 'translateY(-24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.34,1.25,.64,1)' });
     copy?.animate([{ transform: `translateY(${pos.lift}px)` }, { transform: `translateY(${pos.lift * 0.1}px) scale(1.03)`, offset: 0.55 }, { transform: 'none' }], { duration: 340, easing: EASE });
     if (menu) {
       const mr = menu.getBoundingClientRect();
@@ -64,7 +65,7 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
   }, [pos, at, mine]);
   const leave = useLeave(() => [
     { el: veil.current, to: [{ opacity: 0 }] },
-    { el: stack.current?.querySelector('.r-menu') ?? null, to: [{ opacity: 0, transform: 'scale(.6)' }] },
+    { el: document.querySelector<HTMLElement>('.r-actbar'), to: [{ opacity: 0, transform: 'translateY(-20px)' }] },
     { el: stack.current?.querySelector('.r-reactbar') ?? null, to: [{ opacity: 0, transform: 'translateY(8px)' }] },
     { el: stack.current?.querySelector('.r-menu-copy') ?? null, to: [{ transform: `translateY(${pos?.lift ?? 0}px)` }] }
   ]);
@@ -92,6 +93,19 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
   return (
     <div className="r-menu-layer" role="dialog" aria-modal="true" aria-label="Message actions">
       <button ref={veil} type="button" className="r-menu-veil" aria-label="Close" onClick={close} />
+      {/* Long press: the actions sit in a bar across the top, WhatsApp style. */}
+      <div className="r-actbar" role="menu" aria-label="Message actions">
+        <button type="button" className="r-actbar-close" aria-label="Close" onClick={close}><RIcon name="close-np" size={20} /></button>
+        <div className="r-actbar-row">
+          {items.map(i => (
+            <button key={i.a} type="button" role="menuitem" className={i.danger ? 'is-danger' : ''}
+                    onClick={() => (i.a === 'copy' ? (onAction(i.a)) : leave(() => onAction(i.a)))}>
+              {i.art ? <ArtIcon name={i.icon} size={22} /> : <RIcon name={i.icon} size={22} />}
+              <span>{i.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
       <div ref={stack} className={`r-menu-stack${mine ? ' is-mine' : ''}`}
            style={pos ? { top: pos.top, left: pos.left, right: pos.right } : { visibility: 'hidden' }}>
         {caps.react && (
@@ -105,15 +119,6 @@ export function MessageMenu({ m, el, at, room, onClose, onReact, onAction }: {
           </div>
         )}
         <div className="r-menu-copy" style={{ width: pos?.w }}><Bubble m={m} room={room} still /></div>
-        <div className="r-menu" role="menu">
-          {items.map(i => (
-            <button key={i.a} type="button" role="menuitem" className={i.danger ? 'is-danger' : ''}
-                    onClick={() => (i.a === 'copy' ? (onAction(i.a)) : leave(() => onAction(i.a)))}>
-              <span>{i.label}</span>
-              {i.art ? <ArtIcon name={i.icon} size={22} /> : <RIcon name={i.icon} size={22} />}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
