@@ -1,0 +1,65 @@
+/* ── Scene themes (Winter first): an illustrated place along the bottom of
+   the screen, a sky that slowly shifts above it, weather drifting over it,
+   and glass cards with a touch of the place on them. Day is the light
+   mode, night the dark. Drawn in public/themes/<theme>-day|night.svg. ── */
+.amb-scene{ position:absolute; inset:0; }
+.amb-sky{ position:absolute; inset:0; background:linear-gradient(180deg, var(--sky-1), var(--sky-2) 55%, var(--sky-3)); background-size:100% 160%;
+  animation:sky-breathe 18s ease-in-out infinite alternate; }
+@keyframes sky-breathe{ from{ background-position:0 0; } to{ background-position:0 100%; } }
+.amb-land{ position:absolute; left:0; right:0; bottom:0; height:min(46vh, 430px); background:var(--land) center bottom / cover no-repeat; }
+@media (min-width:1024px){ .amb-land{ height:46vh; background-size:cover; } }
+.amb-stars{ position:absolute; inset:0 0 40% 0; opacity:0; background-image:
+  radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent), radial-gradient(1px 1px at 28% 8%, #fff 50%, transparent),
+  radial-gradient(1.4px 1.4px at 44% 24%, #fff 50%, transparent), radial-gradient(1px 1px at 63% 12%, #fff 50%, transparent),
+  radial-gradient(1.2px 1.2px at 78% 28%, #fff 50%, transparent), radial-gradient(1px 1px at 90% 10%, #fff 50%, transparent),
+  radial-gradient(1px 1px at 8% 40%, #fff 50%, transparent), radial-gradient(1.3px 1.3px at 54% 42%, #fff 50%, transparent),
+  radial-gradient(1px 1px at 36% 50%, #fff 50%, transparent), radial-gradient(1px 1px at 84% 46%, #fff 50%, transparent);
+  animation:star-twinkle 4s ease-in-out infinite alternate; }
+:root[data-mode="dark"] .amb-stars{ opacity:.8; }
+@keyframes star-twinkle{ from{ filter:brightness(.6); } to{ filter:brightness(1.3); } }
+.amb-moon{ position:absolute; right:14%; top:9%; width:44px; height:44px; border-radius:50%; display:none;
+  background:radial-gradient(circle at 38% 36%, #FFFDF2, #F3EBCB 70%); box-shadow:0 0 30px 10px rgba(255,246,210,.25); }
+:root[data-mode="dark"] .amb-moon{ display:block; }
+.amb-scene + .r-live.is-amb{ opacity:1; }
+
+/* Winter */
+:root[data-theme="winter"][data-mode="light"], .thp[data-t="winter"][data-m="light"]{
+  --sky-1:#AEB9D3; --sky-2:#C7CFE1; --sky-3:#DCE1EC; --land:url(/themes/winter-day.svg);
+  --bg:#DCE1EC; --surface:rgba(255,255,255,.55); --surface-2:rgba(255,255,255,.72); --line:rgba(255,255,255,.78);
+  --ink:#14203A; --text-2:#46536F; --text-3:#66728C; --primary:#C42E3A; --on-primary:#fff; --tab-on:rgba(255,255,255,.75);
+  --progress:#C42E3A; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.5); --glass-stroke:rgba(255,255,255,.85); --check-line:#66728C;
+  --card-glass:rgba(255,255,255,.55); --card-edge:rgba(255,255,255,.8); --on-hero:#14203A; --on-hero-2:#46536F; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+}
+:root[data-theme="winter"][data-mode="dark"], .thp[data-t="winter"][data-m="dark"]{
+  --sky-1:#070C22; --sky-2:#111B44; --sky-3:#1E2A5C; --land:url(/themes/winter-night.svg);
+  --bg:#141E45; --surface:rgba(22,32,72,.55); --surface-2:rgba(34,46,92,.7); --line:rgba(255,255,255,.14);
+  --ink:#F1F5FC; --text-2:#B9C4DE; --text-3:#94A0BE; --primary:#FF5A64; --on-primary:#fff; --tab-on:rgba(255,255,255,.14);
+  --progress:#FF6B74; --hero-card:rgba(22,32,72,.6); --glass:rgba(16,24,58,.55); --glass-stroke:rgba(255,255,255,.16); --check-line:#94A0BE;
+  --card-glass:rgba(18,27,62,.55); --card-edge:rgba(255,255,255,.16); --on-hero:#F1F5FC; --on-hero-2:#B9C4DE; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+}
+:root[data-theme="winter"] body{ background:var(--sky-3); }
+:root[data-theme="winter"] .screen{ background:transparent; }
+
+/* Glass cards, with snow on the top edge and a holly sprig in the corner */
+:root[data-theme="winter"] :is(.card, .hero-card, .tabbar){
+  background:var(--card-glass); border:1px solid var(--card-edge);
+  -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:0 10px 28px rgba(20,32,70,.14), inset 0 1px 0 rgba(255,255,255,.35);
+}
+:root[data-theme="winter"] .hero-card{ overflow:visible; }
+:root[data-theme="winter"] :is(.card, .hero-card)::before{ content:''; position:absolute; z-index:2; left:12px; right:12px; top:-7px; height:15px;
+  background:url(/themes/snow-cap.svg) 0 0 / 100% 100% no-repeat; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(20,32,70,.12)); }
+:root[data-theme="winter"][data-mode="dark"] :is(.card, .hero-card)::before{ filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)) brightness(.92); }
+:root[data-theme="winter"] :is(.week-card, .card.list, .hero-card)::after{ content:''; position:absolute; z-index:3; right:10px; top:-12px; width:30px; height:20px;
+  background:url(/themes/holly.svg) center / contain no-repeat; pointer-events:none; }
+:root[data-theme="winter"] .tabbar::before{ content:''; position:absolute; left:26px; right:26px; top:-6px; height:12px;
+  background:url(/themes/snow-cap.svg) 0 0 / 100% 100% no-repeat; pointer-events:none; }
+@media (prefers-reduced-motion: reduce){ .amb-sky, .amb-stars{ animation:none; } }
+
+/* The theme's preview card on the Themes page */
+.thp.has-scene{ background:linear-gradient(180deg, var(--sky-1), var(--sky-2) 55%, var(--sky-3)); }
+.thp.has-scene::after{ content:''; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:52%; background:var(--land) center bottom / cover no-repeat; }
+.thp.has-scene .thp-hero, .thp.has-scene .thp-row, .thp.has-scene .thp-tabs{ background:var(--card-glass); border:1px solid var(--card-edge); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+.thp.has-scene .thp-hero{ color:var(--ink); }
+.thp.has-scene .thp-hero small{ color:var(--text-2); }
+.thp.has-scene .thp-bar{ background:rgba(127,140,170,.25); }

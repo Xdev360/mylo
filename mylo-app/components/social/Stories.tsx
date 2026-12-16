@@ -20,15 +20,16 @@ export function StoryRail({ className = '' }: { className?: string }) {
       <nav className={`st-rail ${className}`} aria-label="Stories">
         {mine ? (
           <span className="st-item">
-            <button type="button" className="st-ring is-seen" onClick={() => setOpen(0)} aria-label="Watch your story">
+            <button type="button" className={`st-ring${mine.unseen ? '' : ' is-seen'}`} onClick={() => setOpen(0)} aria-label="Watch your story">
               <Avatar name={mine.person.name} size={56} me solid />
             </button>
             <Link href="/stories/new" className="st-plus" aria-label="Add to your story"><SIcon name="plus" size={14} /></Link>
             <span className="st-name">Your story</span>
           </span>
         ) : (
-          <Link href="/stories/new" className="st-item">
-            <span className="st-ring is-add"><SIcon name="plus" size={22} /></span>
+          <Link href="/stories/new" className="st-item" aria-label="Add to your story">
+            <span className="st-ring is-none"><Avatar name="You" size={56} me solid /></span>
+            <span className="st-plus" aria-hidden><SIcon name="plus" size={14} /></span>
             <span className="st-name">Your story</span>
           </Link>
         )}

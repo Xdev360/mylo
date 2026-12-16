@@ -163,7 +163,7 @@ export function shuffleLook(look: Look): Look {
    The style is stamped as data-theme, the light or dark as data-mode, on
    <html>; Auto follows the phone and changes with it. Classic keeps its old
    stamps (data-theme="light"/"dark", none when following the phone). */
-export const APP_STYLES = ['classic', 'web', 'doomsday', 'blush', 'gym', 'study', 'ocean', 'petals', 'fireflies', 'rain', 'snow', 'autumn', 'candle'] as const;
+export const APP_STYLES = ['classic', 'web', 'doomsday', 'blush', 'gym', 'study', 'ocean', 'petals', 'fireflies', 'rain', 'snow', 'autumn', 'candle', 'winter'] as const;
 export type StyleId = typeof APP_STYLES[number];
 export type Mode = 'system' | 'light' | 'dark';
 /* Old saves held 'light', 'dark' or 'system' in the theme key. */
