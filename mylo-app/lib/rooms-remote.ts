@@ -947,8 +947,8 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
     rows.set(spaceId, (rows.get(spaceId) ?? []).filter(r => r.id !== temp.id && r.id !== row.id));
     mergeRows(spaceId, [{ ...row, _preview: temp._preview }]);
     emit();
-    // Mylo only hears messages meant for it: @mylo, or #bug and #feature in the Testers room.
-    if (m.kind === 'text' && (toMylo || /mylo|#(bugs?|features?|ideas?)\b/i.test(body))) {
+    // Mylo only hears an @mylo tag (or #bug / #feature), and answers only in Testers.
+    if (m.kind === 'text' && (toMylo || /@mylo\b|#(bugs?|features?|ideas?)\b/i.test(body))) {
       void sb().functions.invoke('mylo', { body: { mode: 'room', message_id: row.id } }).catch(() => {});
     }
   } catch (e) {

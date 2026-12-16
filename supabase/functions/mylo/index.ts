@@ -566,7 +566,9 @@ async function roomTurn(auth: string, body: Row, keys: Keys): Promise<Row> {
     : room;
   const testers = String(space?.title || "") === "Testers";
   const text = String(msg.body || "");
-  let named = /(^|[^a-z])@?mylo([^a-z]|$)/i.test(text);
+  // Only an @mylo tag calls Mylo (saying its name doesn't), and only in Testers.
+  if (!testers) return { skipped: "not testers" };
+  let named = /(^|[^a-z0-9_])@mylo\b/i.test(text);
   // A reply to one of Mylo's own messages is talking to Mylo.
   const rp = ((msg.payload || {}) as Row).reply as Row | undefined;
   if (!named && rp?.id) {
@@ -722,7 +724,7 @@ Deno.serve(async (req) => {
       if (!(await take(me, "voice", 40))) return json({ error: "limit", text: "" });
       const keys = await loadKeys();
       if (!keys.gemini) return json({ error: "no-key", text: "" });
-      for (const model of ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]) {
+      for (const model of ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-flash"]) {
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keys.gemini}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
@@ -731,7 +733,7 @@ Deno.serve(async (req) => {
                 { inline_data: { mime_type: mime, data: audio } },
                 { text: "Write down exactly what the speaker says, in the language they speak, with normal punctuation. Nigerian English and Pidgin are common: keep their words as said. Output only the words. If nothing is said, output nothing." },
               ] }],
-              generationConfig: { temperature: 0, maxOutputTokens: 600 },
+              generationConfig: { temperature: 0, maxOutputTokens: 600, ...(model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
             }),
           });
           if (!r.ok) { await logError("transcribe " + model, `${r.status} ${(await r.text()).slice(0, 300)}`); continue; }

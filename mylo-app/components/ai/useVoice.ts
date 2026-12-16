@@ -91,7 +91,8 @@ export function useVoice({ onDone, onFail }: { onDone: (r: VoiceResult) => void;
         s.raf = requestAnimationFrame(loop);
       } catch { /* no level: flat bars */ }
       const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t));
-      const recorder = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+      // A voice-sized bitrate keeps the upload small, so the words come back faster.
+      const recorder = type ? new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
       recorder.ondataavailable = ev => { if (ev.data.size) s.chunks.push(ev.data); };
       recorder.start(250);
       s.recorder = recorder;
