@@ -156,6 +156,10 @@ export function JournalSaved() {
    each night's Mylo, and the latest entries. ?day=<date> opens that entry. */
 const TINT: Record<Mood, string> = { rough: 'var(--tint-red)', tired: 'var(--tint-blue)', okay: 'var(--tint-amber)', good: 'var(--tint-green)', great: 'var(--tint-green)' };
 const FELT: Record<Mood, string> = { rough: 'You had a rough day', tired: 'You felt tired', okay: 'You felt okay', good: 'You felt good', great: 'You felt great' };
+/* A different question each night, so the page never asks the same thing twice in a row. */
+const PROMPTS = ['What made you smile today?', 'What did you finish today?', 'Who made today better?', 'What would you do again?', 'What drained you today?',
+  'One thing you learned today', 'What are you looking forward to tomorrow?', 'What did you do for yourself today?', 'Where did your time go today?', 'What are you proud of today?'];
+const promptFor = (day: string) => PROMPTS[[...day].reduce((n, c) => n + c.charCodeAt(0), 0) % PROMPTS.length];
 const timeOf = (at: string) => new Date(at).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
 
 export function JournalView() {
@@ -206,6 +210,7 @@ function Home() {
         <section className="jx-tonight" aria-labelledby="jx-tonight-h">
           <span className="jx-sub">{longDay(new Date())}</span>
           <h2 id="jx-tonight-h" className="jx-h2 is-20">How was today?</h2>
+          <p className="jx-prompt">Tonight&apos;s question: {promptFor(today)}</p>
           <div className="jx-quick" role="group" aria-label="Pick how today felt">
             {MOODS.map(m => (
               <Link key={m.id} href={`/journal/new?mood=${m.id}`} className="jx-quick-m"><img src={sticker(m.id)} alt="" width={46} height={55} /><span>{m.label}</span></Link>
@@ -234,6 +239,11 @@ function Home() {
             return <Link key={k} href={e ? `/journal?day=${k}` : `/journal/new?day=${k}`} className="jx-day" aria-label={label}>{inner}</Link>;
           })}
         </div>
+        {loggedInMonth > 0 && (
+          <div className="jx-mix" aria-label="Moods this month">
+            {MOODS.map(m => { const n = cells.filter(c => c && journal[iso(c)]?.mood === m.id).length; return n ? <span key={m.id} style={{ flex: n, background: TINT[m.id] }} title={`${m.label}: ${n}`} /> : null; })}
+          </div>
+        )}
         <p className="jx-month-foot">{loggedInMonth ? `${loggedInMonth} ${loggedInMonth === 1 ? 'night' : 'nights'} written this month` : 'Nothing written this month yet'}</p>
       </section>
 

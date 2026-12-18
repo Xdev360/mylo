@@ -855,3 +855,34 @@ span.jx-tag{ min-height:32px; cursor:default; }
 .g-plan-card.is-wait .g-chips{ justify-content:center; }
 @keyframes g-doze{ 50%{ scale:1.03 .98; } }
 @media (prefers-reduced-motion: reduce){ .g-plan-mylo{ animation:none; } }
+
+/* Journal, refreshed: glass cards, a mood grid instead of empty rings, a nightly question. */
+.jx-home .jx-tonight, .jx-home .jx-month, .jx-home .jx-stat, .jx-home .jx-entry{
+  background:color-mix(in srgb, var(--surface) 72%, transparent); border:1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+  backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%); box-shadow:0 8px 24px rgba(20,32,70,.06); }
+.jx-prompt{ margin:2px 0 6px; font-size:14px; font-weight:500; line-height:20px; color:var(--text-2); }
+.jx-home .jx-days{ row-gap:8px; }
+.jx-home .jx-disc{ width:34px; height:34px; border-radius:11px; border:0; background:color-mix(in srgb, var(--ink) 5%, transparent); }
+.jx-home .jx-disc.is-on{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.5); }
+.jx-home .jx-disc.is-today{ border:0; box-shadow:inset 0 0 0 1.5px var(--ink); }
+.jx-home .jx-day.is-future .jx-disc{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
+.jx-home .jx-day:not(.is-future):hover .jx-disc{ background:color-mix(in srgb, var(--ink) 10%, transparent); }
+.jx-home .jx-dn{ font-size:11px; }
+.jx-mix{ display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px; }
+.jx-mix span{ min-width:6px; }
+
+/* Milestones, refreshed: glass cards and a worked example when empty. */
+.mx-hero, .mx-card{ background:color-mix(in srgb, var(--surface) 72%, transparent) !important; border:1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+  backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%); box-shadow:0 8px 24px rgba(20,32,70,.06); }
+.mx-item.is-next .mx-card{ box-shadow:0 14px 34px rgba(20,32,70,.12); border-color:color-mix(in srgb, var(--ink) 14%, transparent); }
+.mx-demo{ list-style:none; margin:8px 0 0; padding:16px; width:100%; max-width:340px; display:flex; flex-direction:column; gap:10px; border-radius:22px; text-align:left;
+  background:color-mix(in srgb, var(--surface) 72%, transparent); border:1px solid var(--line); }
+.mx-demo li{ display:flex; align-items:center; gap:12px; font-size:14px; font-weight:500; animation:mx-demo-in .4s ease both; }
+.mx-demo li.is-later{ color:var(--text-3); }
+.mx-demo li small{ margin-left:auto; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; background:var(--ink); color:var(--bg); }
+.mx-demo-dot{ display:grid; place-items:center; width:26px; height:26px; flex:none; border-radius:50%; font-size:12px; font-weight:600; background:var(--surface-2); color:var(--text-2); }
+.mx-demo li.is-done .mx-demo-dot{ background:#1FA463; color:#fff; }
+.mx-demo li.is-next .mx-demo-dot{ box-shadow:inset 0 0 0 2px var(--ink); color:var(--ink); background:transparent; }
+.mx-demo-cap{ font-size:12px; font-weight:500; color:var(--text-3); }
+@keyframes mx-demo-in{ from{ opacity:0; translate:0 6px; } }
+@media (prefers-reduced-motion: reduce){ .mx-demo li{ animation:none; } }

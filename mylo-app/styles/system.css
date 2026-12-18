@@ -463,3 +463,11 @@ a.dt8-row:hover, button.dt8-row:hover, label.dt8-row:hover{ background:var(--sur
 .sys-nudge-sub{ font-size:12px; font-weight:500; line-height:16px; color:var(--text-2); }
 .sys-nudge-btn{ flex:none; height:32px; padding:0 14px; border-radius:16px; display:grid; place-items:center; background:var(--ink); color:var(--bg); font-size:13px; font-weight:600; text-decoration:none; }
 .sys-nudge-x{ all:unset; flex:none; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; color:var(--text-3); cursor:pointer; }
+
+/* Change password: the 6-digit code from the email. */
+.sys-otp{ position:relative; display:block; margin-top:18px; }
+.sys-otp input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; }
+.sys-otp-boxes{ display:flex; gap:8px; justify-content:center; pointer-events:none; }
+.sys-otp-boxes i{ display:grid; place-items:center; width:46px; height:56px; border-radius:14px; font-style:normal; font-size:22px; font-weight:600;
+  background:var(--surface); border:1.5px solid var(--line); transition:border-color .15s ease; }
+.sys-otp-boxes i.is-at{ border-color:var(--ink); }

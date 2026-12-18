@@ -16,7 +16,7 @@ export default function GameScreen({ game }: { game: GameId }) {
   const params = useSearchParams();
   const invite = params.get('invite');
   const play = params.get('play'), gid = params.get('g');
-  if (play && gid && isNetGame(game)) return <NetGameScreen game={game} roomId={play} gameId={gid} />;
+  if (play && gid && isNetGame(game)) return <NetGameScreen game={game} roomId={play} gameId={gid} replay={params.get('replay') === '1'} />;
   if (invite) return <InviteWaiting game={game} who={invite} room={params.get('room') ?? ''} />;
   if (game === 'chess') return <ChessGame />;
   if (game === 'scrabble') return <ScrabbleGame />;

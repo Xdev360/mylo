@@ -1,5 +1,6 @@
 'use client';
 
+import { startTour } from './Tour';
 import { enablePush } from '@/lib/push';
 import '@/styles/system.css';
 import Link from 'next/link';
@@ -160,6 +161,7 @@ export function HelpBody() {
   return (
     <>
       <Group>
+        <Row icon="system/sparkle" label="Take the tour again" sub="A quick look around the app" onClick={startTour} chevron />
         <Row icon="system/book" label="Help centre" sub="Answers to common questions" href={`${SITE}/help`} external chevron />
         <Row icon="system/alert" label="Report a bug" sub="Something not working?" href="/report-a-bug" chevron />
         <Row icon="system/sparkle" label="Suggest a feature" sub="Tell us what to build next" href={`${SITE}/roadmap`} external chevron />

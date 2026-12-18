@@ -1,5 +1,6 @@
 'use client';
 
+import { SOON, SoonIcon } from './Soon';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -110,6 +111,19 @@ export default function AppsHub() {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      <section className="ax-place" aria-labelledby="ax-soon-h">
+        <h2 id="ax-soon-h" className="ax-h2">Coming soon</h2>
+        <div className="ax-grid">
+          {SOON.map(t => (
+            <Link key={t.id} href={`/apps/soon/${t.id}`} className="ax-tile">
+              <SoonIcon id={t.id} />
+              <span className="ax-tile-text"><span className="ax-tile-title">{t.title}</span><span className="ax-tile-sub">{t.sub}</span></span>
+              <span className="ax-soon-chip">Soon</span>
+            </Link>
+          ))}
         </div>
       </section>
 

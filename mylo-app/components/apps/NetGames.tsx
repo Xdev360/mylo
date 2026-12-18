@@ -27,7 +27,7 @@ function Avatar({ name, size, id }: { name: string; size: number; me?: boolean; 
    room's messages (lib/games-net.ts): this screen reads the newest one for
    its gameId and every move sends the next. The room's live updates bring
    the other player's moves in. */
-export default function NetGameScreen({ game, roomId, gameId }: { game: NetGame; roomId: string; gameId: string }) {
+export default function NetGameScreen({ game, roomId, gameId, replay: rewatch = false }: { game: NetGame; roomId: string; gameId: string; replay?: boolean }) {
   const { ready, signedOut, room, all, status } = useRoom(roomId);
   const msg = latest(all, gameId);
   const back = `/chats/${roomId}`;
@@ -41,6 +41,7 @@ export default function NetGameScreen({ game, roomId, gameId }: { game: NetGame;
   );
   if (!room || !msg?.game) return <Gone title={gameTitle(game)} back={room ? back : '/games'} text="This game is not in this chat any more." />;
   const props = { g: msg.game, room, roomId, pending: !!msg.pending, back };
+  if (rewatch) return <Replay {...props} steps={all.filter(m => m.kind === 'game' && m.game?.gameId === gameId && !m.deleted).map(m => m.game!)} />;
   const party = partyOf(msg.game);
   if (party) return <PartyScreen {...props} s={party} />;
   return game === 'chess' ? <ChessNet {...props} /> : game === 'chance' ? <ChanceNet {...props} /> : game === 'scrabble' ? <ScrabbleNet {...props} /> : <RushNet {...props} />;
@@ -170,7 +171,7 @@ function ChessNet({ g, room, roomId, pending, back }: P) {
         <BackLink href={back} className="ax-action"><Icon name="apps/i-chat" size={24} />Chat</BackLink>
         {!g.over && mine && seat !== 'open' && <button type="button" className="ax-action" onClick={resign}><Icon name="apps/i-flag" size={24} />{g.guestId ? 'Resign' : 'Call off'}</button>}
       </div>
-      {g.over && <div className="ax-net-over"><Rematch g={g} roomId={roomId} /></div>}
+      {g.over && <div className="ax-net-over"><Rematch g={g} roomId={roomId} /><ReplayLink g={g} roomId={roomId} /></div>}
       {toast}
     </main>
   );
@@ -292,6 +293,7 @@ function ScrabbleNet({ g, room, roomId, back }: P) {
   };
   return <>
     <ScrabblePlay key={g.gameId} save={t.local} setSave={setSave} net={{ vs: t.vs, watching: t.watching, back, onRematch: t.rematch }} />
+    {g.over && <div className="ax-replay-float"><ReplayLink g={g} roomId={roomId} /></div>}
     {t.toast}
   </>;
 }
@@ -308,6 +310,7 @@ function RushNet({ g, room, roomId, back }: P) {
   };
   return <>
     <RushPlay key={`${g.gameId}-${t.local.round}`} save={t.local} setSave={setSave} net={{ vs: t.vs, watching: t.watching, back, onRematch: t.rematch }} />
+    {g.over && <div className="ax-replay-float"><ReplayLink g={g} roomId={roomId} /></div>}
     {t.toast}
   </>;
 }
@@ -323,5 +326,77 @@ function SlowLoad({ back }: { back: string }) {
       <button type="button" className="ax-btn" onClick={() => location.reload()}>Try again</button>
       <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
     </div>
+  );
+}
+
+/* ── Watching a finished match again ────────────────────────────────────────
+   Every move of a game is a message in the room, so the whole match can be
+   played back, move by move, as often as anyone likes. */
+export function ReplayLink({ g, roomId }: { g: GamePlay; roomId: string }) {
+  if (g.game === 'chance' || partyOf(g)) return null;
+  return <Link href={`${gameHref(roomId, g)}&replay=1`} className="ax-btn ax-btn-soft"><Icon name="apps/i-repeat" size={22} />Watch the match</Link>;
+}
+
+function Replay({ g, room, back, roomId, steps }: P & { steps: GamePlay[] }) {
+  const chess = g.game === 'chess';
+  const line = useMemo(() => (g.line ?? []) as Line, [g.line]);
+  // Chess steps through its moves; Scrabble and Colour Rush through each table sent.
+  const count = chess ? line.length + 1 : Math.max(1, steps.length);
+  const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  useEffect(() => {
+    if (!playing) return;
+    const t = setTimeout(() => { if (i >= count - 1) setPlaying(false); else setI(i + 1); }, chess ? 900 : 1600);
+    return () => clearTimeout(t);
+  }, [playing, i, count, chess]);
+  const host = nameIn(room, g.hostId), guest = nameIn(room, g.guestId);
+  const result = g.over ? (g.over.winner === null ? g.over.how : `${g.over.winner === ME ? 'You' : nameIn(room, g.over.winner)} won · ${g.over.how}`) : 'Not finished yet';
+
+  let view: React.ReactNode = null;
+  if (chess) {
+    const { pos, last } = replay(line.slice(0, i) as Line);
+    view = <div className="ax-board-wrap"><ChessBoard board={pos.board} last={last} name="ax-chess-replay" label={`Move ${i} of ${line.length}`} /></div>;
+  } else if (partyOf(g) || g.game === 'chance') {
+    view = <p className="ax-14 c-2 ax-center" style={{ marginTop: 40 }}>Replays are for Chess, Scrabble and Colour Rush.</p>;
+  } else {
+    const snap = steps[Math.min(i, steps.length - 1)] ?? g;
+    const st = fromSeats<Record<string, unknown>>((snap.state ?? {}) as Record<string, unknown>, 'h');
+    const noop = () => {};
+    view = g.game === 'scrabble'
+      ? <ScrabblePlay key={`r-${i}`} save={st as unknown as ScrabbleSave} setSave={noop} net={{ vs: guest, watching: true, back }} />
+      : <RushPlay key={`r-${i}`} save={st as unknown as RushSave} setSave={noop} net={{ vs: guest, watching: true, back }} />;
+  }
+
+  return (
+    <main className={`screen on-desk ax-no-tabs no-tabs ax-game ax-replay${chess ? '' : ' is-embed'}`}>
+      {chess && <Head title={`Replay · ${host} vs ${guest}`} fallback={back} />}
+      {chess && (
+        <div className="ax-player">
+          <Avatar name={host} size={32} id={g.hostId} /><span className="ax-player-text"><span className="t-body ax-600">{host}</span><span className="t-caption c-2">White</span></span>
+          <span className="ax-replay-vs">vs</span>
+          <Avatar name={guest} size={32} id={g.guestId} /><span className="ax-player-text"><span className="t-body ax-600">{guest}</span><span className="t-caption c-2">Black</span></span>
+        </div>
+      )}
+      {view}
+      <div className="ax-replay-bar" role="group" aria-label="Replay controls">
+        <span className="ax-replay-tag"><Icon name="apps/i-repeat" size={18} />Replay · {result}</span>
+        <input type="range" min={0} max={count - 1} value={i} aria-label="Move" onChange={e => { setPlaying(false); setI(Number(e.target.value)); }} />
+        <div className="ax-replay-btns">
+          <button type="button" aria-label="Back one" onClick={() => { setPlaying(false); setI(Math.max(0, i - 1)); }} disabled={i === 0}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <button type="button" className="is-main" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (!playing && i >= count - 1) setI(0); setPlaying(p => !p); }}>
+            {playing
+              ? <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg>
+              : <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>}
+          </button>
+          <button type="button" aria-label="Forward one" onClick={() => { setPlaying(false); setI(Math.min(count - 1, i + 1)); }} disabled={i >= count - 1}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+          </button>
+        </div>
+        <span className="ax-replay-count">{chess ? `Move ${i} of ${line.length}` : `Turn ${i + 1} of ${count}`}</span>
+        <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
+      </div>
+    </main>
   );
 }

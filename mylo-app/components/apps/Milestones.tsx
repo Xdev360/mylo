@@ -79,8 +79,17 @@ export default function Milestones() {
         <section className="mx-empty">
           <img src="/figma/apps/mylo-ai.svg" alt="" width={110} height={132} />
           <h2 className="jx-h2 is-20">Milestones live on a goal</h2>
-          <p className="jx-sub">Make a goal like Run a 10K, then mark the moments on the way: 3K, 5K, 7K.</p>
-          <Link href="/goals/new" className="jx-btn is-dark">New goal</Link>
+          <p className="jx-sub">A milestone is a moment you can see coming on the way to a goal. Each one you hit gets ticked green and can carry a treat.</p>
+          <ol className="mx-demo" aria-label="For example, Run a 10K">
+            {[['3K without stopping', 'done'], ['5K in under 35 min', 'done'], ['7K long run', 'next'], ['Race day 10K', 'later']].map(([t, st], i) => (
+              <li key={t} className={`is-${st}`} style={{ animationDelay: `${i * 90}ms` }}>
+                <span className="mx-demo-dot">{st === 'done' ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg> : i + 1}</span>
+                <span>{t}</span>{st === 'next' && <small>Next</small>}
+              </li>
+            ))}
+          </ol>
+          <p className="mx-demo-cap">Example: Run a 10K</p>
+          <Link href="/goals/new" className="jx-btn is-dark">Make a goal</Link>
         </section>
       ) : <>
         <section className="mx-hero">
@@ -94,7 +103,7 @@ export default function Milestones() {
 
         {list.length === 0 ? (
           <section className="mx-empty is-small">
-            <p className="jx-sub">Break {goal.title} into three to five moments you can see coming.</p>
+            <p className="jx-sub">Break {goal.title} into three to five moments you can see coming. Tap plus to add the first one.</p>
           </section>
         ) : (
           <ol className="mx-line">

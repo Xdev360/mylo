@@ -158,30 +158,44 @@ function Secret({ id, label, value, onChange, autoComplete, focus, next, invalid
   );
 }
 
-/* ST8. Checks the current password by signing in with it, then sets the new one. */
+/* ST8. Changing the password needs a 6-digit code sent to the account's
+   email, so someone holding an unlocked phone can't change it. Works for
+   Google accounts too (that sets a password for the first time). */
 export function ChangePassword() {
   const router = useRouter();
   const { user } = useNeedsAccount();
-  const [cur, setCur] = useState('');
+  const [step, setStep] = useState<'start' | 'code' | 'new'>('start');
+  const [code, setCode] = useState('');
   const [pw, setPw] = useState('');
   const [again, setAgain] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [wait, setWait] = useState(0);
   const s = strength(pw);
   const mismatch = again.length > 0 && again !== pw && (again.length >= pw.length || !pw.startsWith(again));
   const short = pw.length > 0 && pw.length < 8;
-  const reused = pw.length > 0 && pw === cur;
-  const ok = cur.length > 0 && pw.length >= 8 && again === pw && !reused;
+  const ok = pw.length >= 8 && again === pw && code.length === 6;
+  const email = user?.email ?? '';
+  const masked = email.replace(/^(.)(.*)(.@.*)$/, (_m, a: string, mid: string, b: string) => a + '•'.repeat(Math.min(6, mid.length)) + b);
 
-  const save = async () => {
-    if (!user?.email || busy || !ok) return;
+  useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait(w => w - 1), 1000); return () => clearTimeout(t); }, [wait]);
+
+  const send = async () => {
+    if (busy || wait > 0) return;
     setBusy(true); setErr('');
     try {
-      const sb = supabase();
-      const check = await sb.auth.signInWithPassword({ email: user.email, password: cur });
-      if (check.error) throw new Error(/invalid login|credentials/i.test(check.error.message) ? 'That current password is not right.' : message(check.error));
-      const { error } = await sb.auth.updateUser({ password: pw });
+      const { error } = await supabase().auth.reauthenticate();
       if (error) throw error;
+      setStep('code'); setWait(60);
+    } catch (e) { setErr(message(e)); }
+    setBusy(false);
+  };
+  const save = async () => {
+    if (busy || !ok) return;
+    setBusy(true); setErr('');
+    try {
+      const { error } = await supabase().auth.updateUser({ password: pw, nonce: code });
+      if (error) throw new Error(/nonce|otp|token|expired|invalid/i.test(error.message) ? 'That code is wrong or has expired. Send a new one.' : message(error));
       flash('Password changed');
       leave(router, '/settings');
     } catch (e) { setErr(message(e)); setBusy(false); }
@@ -189,25 +203,37 @@ export function ChangePassword() {
 
   return (
     <Page title="Change password">
-      <form style={{ display: 'contents' }} onSubmit={e => { e.preventDefault(); if (ok) void save(); }}>
-        <input type="email" autoComplete="username" value={user?.email ?? ''} readOnly hidden />
-        <Secret id="sys-cur" label="Current password" value={cur} onChange={v => { setCur(v); setErr(''); }} autoComplete="current-password" focus next="sys-new" />
-        <Secret id="sys-new" label="New password" value={pw} onChange={setPw} autoComplete="new-password" next="sys-again" invalid={reused} />
-        <div className="sys-strength" aria-hidden>
-          {[1, 2, 3, 4].map(i => <span key={i} style={i <= s ? { background: LEVELS[s].color } : undefined} />)}
-        </div>
-        {pw && (
-          <p className="sys-strength-label" style={{ color: reused ? 'var(--red)' : short ? 'var(--text-2)' : LEVELS[s].color }} aria-live="polite">
-            {reused ? 'Pick a password you have not used here.' : short ? `${LEVELS[s].label} At least 8 characters.`.trim() : LEVELS[s].label}
-          </p>
-        )}
-        <Secret id="sys-again" label="Confirm new password" value={again} onChange={setAgain} autoComplete="new-password" invalid={mismatch} />
-        {mismatch && <p className="sys-error" role="alert">These do not match yet.</p>}
-        {err && <p className="sys-error" role="alert">{err}</p>}
+      <form style={{ display: 'contents' }} onSubmit={e => { e.preventDefault(); if (step === 'start') void send(); else if (step === 'code' && code.length === 6) setStep('new'); else if (ok) void save(); }}>
+        <input type="email" autoComplete="username" value={email} readOnly hidden />
+        {step === 'start' && <>
+          <p className="sys-hint" style={{ marginTop: 8 }}>To keep your account safe, we send a 6-digit code to <b>{masked}</b> first. Only someone who can open that email can change the password.</p>
+          {err && <p className="sys-error" role="alert">{err}</p>}
+          <div className="sys-actions"><button type="submit" className="sys-btn" disabled={busy || !email}>{busy ? 'Sending' : 'Send me a code'}</button></div>
+        </>}
+        {step === 'code' && <>
+          <p className="sys-hint" style={{ marginTop: 8 }}>Enter the 6-digit code we sent to <b>{masked}</b>. Check spam if it isn&apos;t there in a minute.</p>
+          <label className="sys-otp">
+            <span className="sr-only">Code</span>
+            <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={6} value={code} autoFocus
+                   onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }} />
+            <span className="sys-otp-boxes" aria-hidden>{Array.from({ length: 6 }, (_, i) => <i key={i} className={i === code.length ? 'is-at' : ''}>{code[i] ?? ''}</i>)}</span>
+          </label>
+          {err && <p className="sys-error" role="alert">{err}</p>}
+          <p className="sys-hint">{wait > 0 ? `Send again in ${wait}s` : <button type="button" className="sys-link" onClick={() => void send()}>Send a new code</button>}</p>
+          <div className="sys-actions"><button type="submit" className="sys-btn" disabled={code.length !== 6}>Continue</button></div>
+        </>}
+        {step === 'new' && <>
+          <Secret id="sys-new" label="New password" value={pw} onChange={setPw} autoComplete="new-password" focus next="sys-again" />
+          <div className="sys-strength" aria-hidden>
+            {[1, 2, 3, 4].map(i => <span key={i} style={i <= s ? { background: LEVELS[s].color } : undefined} />)}
+          </div>
+          {pw && <p className="sys-strength-label" style={{ color: short ? 'var(--text-2)' : LEVELS[s].color }} aria-live="polite">{short ? `${LEVELS[s].label} At least 8 characters.`.trim() : LEVELS[s].label}</p>}
+          <Secret id="sys-again" label="Confirm new password" value={again} onChange={setAgain} autoComplete="new-password" invalid={mismatch} />
+          {mismatch && <p className="sys-error" role="alert">These do not match yet.</p>}
+          {err && <p className="sys-error" role="alert">{err}</p>}
+          <div className="sys-actions"><button type="submit" className="sys-btn" disabled={busy || !ok}>{busy ? 'Saving' : 'Save password'}</button></div>
+        </>}
         <p className="sys-hint" style={{ marginTop: 26 }}>Forgot it? Log out and use <Link href="/reset">Reset password</Link>.</p>
-        <div className="sys-actions">
-          <button type="submit" className="sys-btn" disabled={busy || !ok}>Save password</button>
-        </div>
       </form>
     </Page>
   );
