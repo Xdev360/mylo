@@ -85,7 +85,6 @@ function fonts() {
 const fontOpts = () => ({ fontFiles: fonts(), loadSystemFonts: false, defaultFontFamily: 'Figtree' });
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const b64 = (s: string) => Buffer.from(s).toString('base64');
 
 /* How wide a line of text is, measured with the real font. */
 function textWidth(s: string, size: number, weight: number) {
@@ -136,7 +135,7 @@ function sceneSvg(kind: HeroKind, name: string | null, look: Partial<Look> | nul
 <g fill="#C8CBD6" fill-opacity="0.55">${dots}</g>
 <ellipse cx="${s.mylo.cx}" cy="${s.mylo.bottom - 6}" rx="${mw * 0.72}" ry="${mw * 0.16}" fill="#FFFFFF" fill-opacity="0.95" filter="url(#glow)"/>
 <ellipse cx="${s.mylo.cx}" cy="${s.mylo.bottom - 4}" rx="${mw * 0.42}" ry="${mw * 0.05}" fill="#1D1D22" fill-opacity="0.10" filter="url(#floor)"/>
-<image x="${mx}" y="${my}" width="${mw}" height="${mh}" href="data:image/svg+xml;base64,${b64(mylo)}"/>
+${mylo.replace(/^<svg[^>]*>/, `<svg x="${mx}" y="${my}" width="${mw}" height="${mh}" viewBox="0 0 300 360">`)}
 ${sparkles}
 ${chips}
 </g>
