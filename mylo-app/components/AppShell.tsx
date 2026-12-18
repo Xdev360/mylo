@@ -26,6 +26,7 @@ import Ambient from './system/Ambient';
 import { useStampedTheme } from '@/lib/world';
 import { TickProvider } from './goals/Tick';
 import Tour from './system/Tour';
+import EmailReact from './system/EmailReact';
 import { LANGUAGES, usePrefs } from '@/lib/system';
 import { applyLanguage } from '@/lib/translate';
 
@@ -49,6 +50,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <TickProvider>
         <NavMotion />
         <Tour />
+        <EmailReact />
         {/* Marks each route change, so the page moves as one (see globals.css). */}
         <ViewTransition key={path}><span className="vt-tick" aria-hidden /></ViewTransition>
         <OfflineBanner />

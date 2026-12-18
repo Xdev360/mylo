@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import '@/styles/tour.css';
+import Mylo from '@/components/world/Mylo';
+import { useLook } from '@/lib/world';
 
 /* A first-time walkthrough: a soft spotlight moves over the parts of the
    app with a note on what each does. Next / Back, or skip it any time.
@@ -30,6 +32,7 @@ export default function Tour() {
   const [on, setOn] = useState(false);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<DOMRect | null>(null);
+  const [look] = useLook();
 
   useEffect(() => {
     const check = () => {
@@ -86,6 +89,7 @@ export default function Tour() {
     <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title">
       {hole ? <span className="tour-hole" style={hole} /> : <span className="tour-dim" />}
       <div className={`tour-tip${hole ? '' : ' is-center'}`} style={tipStyle} key={i}>
+        {!hole && <span className="tour-mylo wave-mylo"><Mylo look={look} size={96} /></span>}
         <p className="tour-step">{i + 1} of {STEPS.length}</p>
         <h2 id="tour-title" className="tour-title">{s.title}</h2>
         <p className="tour-text">{s.text}</p>

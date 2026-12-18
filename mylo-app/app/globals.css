@@ -960,3 +960,17 @@ body{ top:0 !important; }
 .goog-te-banner-frame, iframe.skiptranslate, .skiptranslate > iframe, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd{ display:none !important; }
 .goog-text-highlight{ background:none !important; box-shadow:none !important; }
 font{ background:none !important; }
+
+/* A reaction tapped in a Mylo email, landing in the app. */
+.email-react{ position:fixed; z-index:150; left:50%; top:max(18px, env(safe-area-inset-top)); translate:-50% 0; display:flex; align-items:center; gap:10px;
+  padding:10px 18px 10px 10px; border-radius:999px; font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap;
+  background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 12px 32px rgba(15,15,26,.16);
+  animation:email-react 3.7s cubic-bezier(.34,1.56,.64,1) both; }
+.email-react img{ animation:email-react-pop .6s cubic-bezier(.34,1.56,.64,1) both .2s; }
+@keyframes email-react{ 0%{ opacity:0; translate:-50% -20px; } 10%, 88%{ opacity:1; translate:-50% 0; } 100%{ opacity:0; translate:-50% -12px; } }
+@keyframes email-react-pop{ from{ scale:.3; rotate:-20deg; } }
+@media (prefers-reduced-motion: reduce){ .email-react, .email-react img{ animation:none; } }
+/* Your Mylo waving hello (tour, check-ins). */
+.wave-mylo .mylo-arm-up{ display:inline; animation:lm-wave .5s ease-in-out infinite alternate; }
+.wave-mylo .mylo-arm.is-r{ opacity:0; }
+@media (prefers-reduced-motion: reduce){ .wave-mylo .mylo-arm-up{ animation:none; rotate:18deg; } }

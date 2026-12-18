@@ -13,7 +13,7 @@ type Row = {
   username: string; display_name: string | null; avatar_url: string | null; badge: string | null; bio: string | null;
   cover: { room?: { wall?: string; floor?: string; window?: string; light?: string }; photo?: string | null } | null;
   card: { streak?: number | null; level?: { id: string; name: string; number: number } | null; xp?: number | null } | null;
-  verified: boolean | null; proofs: Proof[] | null;
+  verified: boolean | null; proofs: Proof[] | null; look?: Record<string, unknown> | null;
 };
 
 const WALL: Record<string, string> = { plain: '#EDEAE4', sage: '#DDE7DA', navy: '#2E3A5C', brick: '#C9785A', panels: '#D9C2A1', tiles: '#E8EEF2', stripes: '#E9E3F0', concrete: '#C9C9CC' };

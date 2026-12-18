@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
+import Mylo from '@/components/world/Mylo';
+import { useLook } from '@/lib/world';
 import { ME, type Room } from '@/lib/rooms';
 import { Avatar, RIcon } from './ui';
 
@@ -38,6 +40,7 @@ export default function Checkins({ room }: { room: Room }) {
   const [out, setOut] = useState<{ id: string; dir: 1 | -1 } | null>(null);
   const [grid, setGrid] = useState(false);
   const [done, setDone] = useState(false);
+  const [look] = useLook();
   const [burst, setBurst] = useState<{ k: number; key: ReactionKey } | null>(null);
   const [now] = useState(() => Date.now());
   const bursts = useRef(0);
@@ -106,7 +109,7 @@ export default function Checkins({ room }: { room: Room }) {
     <div className="ck-empty">
       <div className="ck-deck is-empty" aria-hidden>
         <span className="ck-card" data-pos="2" /><span className="ck-card" data-pos="1" />
-        <span className="ck-card is-ghost"><span className="ck-faces">{room.members.slice(0, 4).map(m => <Avatar key={m.id} name={m.name} size={34} id={m.id === ME ? undefined : m.id} me={m.id === ME} />)}</span></span>
+        <span className="ck-card is-ghost"><span className="ck-empty-mylo wave-mylo"><Mylo look={look} size={84} /></span><span className="ck-faces">{room.members.slice(0, 4).map(m => <Avatar key={m.id} name={m.name} size={34} id={m.id === ME ? undefined : m.id} me={m.id === ME} />)}</span></span>
       </div>
       <p className="t-title-s">Nothing here yet</p>
       <p className="t-body-s c-2">When anyone in {room.name} ticks a task with a photo, it lands here for everyone to see and react to.</p>
@@ -115,7 +118,7 @@ export default function Checkins({ room }: { room: Room }) {
   );
   else if (done && !grid) body = (
     <div className="ck-empty ck-done">
-      <span className="ck-done-mark" aria-hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+      <span className="ck-done-mylo wave-mylo" aria-hidden><Mylo look={{ ...look, face: 'happy', eyes: null, mouth: null }} size={110} /><span className="ck-done-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span></span>
       <p className="t-title-s">You&apos;re all caught up</p>
       <p className="t-body-s c-2">You&apos;ve seen every check-in in {room.name}. New ones show up here as people tick their tasks.</p>
       <div className="ck-done-row">
