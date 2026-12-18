@@ -1,30 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Changing your password?</title></head>
-<body style="margin:0;padding:0;background:#F4F4F6;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your code to change your Mylo password</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F4F6;padding:32px 12px;">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 30px rgba(15,15,26,.06);">
-<tr><td style="padding:32px 32px 8px 32px;">
-<img src="https://app.staymylo.com/icon-192.png" width="48" height="48" alt="Mylo" style="display:block;border-radius:12px;">
-</td></tr>
-<tr><td style="padding:20px 32px 0 32px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#ECEEF4;border-radius:22px;padding:14px 0 0 0;">
-<img src="https://app.staymylo.com/email/mylo-wave.gif" width="150" height="180" alt="Mylo waving hello" style="display:block;width:150px;height:180px;border:0;">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
+<title>Confirm it is you</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&display=swap" rel="stylesheet">
+<style>@media (max-width:620px){.card td{padding-left:24px!important;padding-right:24px!important}.card h1{font-size:26px!important;line-height:32px!important}}</style>
+</head>
+<body style="margin:0;padding:0;background:#FFFFFF;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your code to change your Mylo password.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;"><tr><td align="center" style="padding:28px 10px;">
+<table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border:1px solid #EEEFF3;border-radius:36px;box-shadow:0 24px 64px rgba(15,15,31,.08),0 2px 6px rgba(15,15,31,.04);">
+<tr><td style="padding:40px 48px 24px 48px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="vertical-align:middle;"><img src="https://app.staymylo.com/icon-192.png" width="28" height="28" alt="" style="display:block;border-radius:9px;border:0;"></td>
+<td style="vertical-align:middle;padding-left:8px;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:20px;font-weight:600;color:#0F0F12;">Mylo</td>
+</tr></table></td></tr>
+<tr><td style="padding:0 48px 28px 48px;"><img src="{{ if .Data.username }}https://app.staymylo.com/mail/hero/password.gif?u={{ .Data.username }}{{ else }}https://app.staymylo.com/mail/hero/password.gif{{ end }}" width="504" height="210" alt="Mylo waving" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:28px;"></td></tr>
+<tr><td style="padding:0 48px 28px 48px;">
+<h1 style="margin:0 0 12px 0;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:30px;line-height:37px;font-weight:600;color:#0F0F12;">Confirm it is you</h1>
+<p style="margin:0;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;font-weight:500;color:#5E5E69;">You asked to change your Mylo password. Type this code in Mylo to finish.</p></td></tr>
+<tr><td style="padding:0 48px 28px 48px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#FFFFFF;border:1px solid #E7E8EE;border-radius:20px;box-shadow:0 8px 22px rgba(15,15,31,.08);padding:16px 22px 16px 32px;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:38px;line-height:44px;letter-spacing:14px;font-weight:600;color:#0F0F12;">{{ .Token }}</td></tr></table></td></tr>
+<tr><td style="padding:0 48px 28px 48px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#FFF9EC;border-radius:20px;padding:16px 18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="36" style="width:36px;vertical-align:top;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="36" height="36" align="center" style="width:36px;height:36px;background:#FFFFFF;border-radius:12px;"><img src="https://app.staymylo.com/email/i/shield-amber.png" width="18" height="18" alt="" style="display:block;border:0;"></td></tr></table></td>
+<td style="vertical-align:top;padding-left:14px;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><p style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:#0F0F12;">Not you?</p><p style="margin:2px 0 0 0;font-size:13px;line-height:19px;font-weight:500;color:#5E5E69;">Ignore this email and your password stays the same. Do not share this code with anyone.</p></td>
+</tr></table></td></tr></table></td></tr>
+<tr><td style="padding:8px 48px 44px 48px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle;"><img src="https://app.staymylo.com/icon-192.png" width="22" height="22" alt="" style="display:block;border-radius:7px;border:0;"></td><td style="vertical-align:middle;padding-left:8px;font-size:14px;line-height:18px;font-weight:600;color:#0F0F12;">Mylo</td></tr></table>
+<p style="margin:10px 0 0 0;font-size:12px;line-height:18px;font-weight:500;color:#8A8A94;"><a href="https://app.staymylo.com/report-a-bug" style="color:#8A8A94;text-decoration:none;">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://app.staymylo.com/settings" style="color:#8A8A94;text-decoration:none;">Settings</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://www.staymylo.com" style="color:#8A8A94;text-decoration:none;">staymylo.com</a></p>
+<p style="margin:8px 0 0 0;font-size:12px;line-height:18px;font-weight:500;color:#A3A3AD;">You are getting this because you have a Mylo account. Mylo by Wintech Studio, Lagos.</p>
 </td></tr></table></td></tr>
-<tr><td style="padding:16px 32px 0 32px;font-family:Figtree,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0F0F12;">
-<h1 style="margin:0 0 10px 0;font-size:24px;line-height:30px;font-weight:600;">Changing your password?</h1>
-<p style="margin:0;font-size:15px;line-height:23px;color:#55555F;font-weight:500;">Someone asked to change the password on your Mylo account. If that was you, type this code into Mylo.</p>
-</td></tr>
-<tr><td style="padding:24px 32px 0 32px;font-family:Figtree,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<p style="margin:0 0 8px 0;font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:#8A8A94;font-weight:600;">Security code</p>
-<div style="background:#F4F4F6;border-radius:16px;padding:18px 0;text-align:center;font-size:34px;line-height:40px;letter-spacing:10px;font-weight:600;color:#0F0F12;font-family:'SF Mono',Menlo,Consolas,monospace;">{{ .Token }}</div>
-<p style="margin:10px 0 0 0;font-size:13px;line-height:20px;color:#8A8A94;font-weight:500;">It works for 1 hour. Never share it with anyone, not even someone saying they are from Mylo.</p>
-</td></tr>
-<tr><td style="padding:24px 32px 32px 32px;font-family:Figtree,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<p style="margin:0;font-size:13px;line-height:20px;color:#8A8A94;font-weight:500;">Wasn't you? Ignore this email and your password stays the same. Anyone with your unlocked phone still can't change it without this code.</p>
-</td></tr>
 </table>
-<p style="margin:18px 0 0 0;font-family:Figtree,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#8A8A94;">Mylo by Wintech Studio · <a href="https://www.staymylo.com" style="color:#8A8A94;">staymylo.com</a></p>
 </td></tr></table>
 </body></html>
