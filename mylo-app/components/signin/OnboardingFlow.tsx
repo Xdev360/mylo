@@ -9,7 +9,7 @@ import { useHydrated } from '@/lib/local';
 import { useSession } from '@/lib/session';
 import {
   PROGRESS_STEPS, STEP_META, isBlocked, isStep, needsAge, nextStep, prevStep, stepIndex, stepPath, useOnboarding,
-  type Onboarding, type Step, type StepMeta
+  ONBOARDING_KEY, type Onboarding, type Step, type StepMeta
 } from '@/lib/signin';
 import Age from './Age';
 import { Time, Want, Who } from './steps/Pick';
@@ -100,7 +100,7 @@ export default function OnboardingFlow() {
   const router = useRouter();
   const path = usePathname();
   const hydrated = useHydrated();
-  const { session, loading } = useSession();
+  const { session, loading, profile } = useSession();
   const signedIn = !!session;
   const [ob, update] = useOnboarding();
   const seg = path.split('/')[2] ?? '';
@@ -165,6 +165,22 @@ export default function OnboardingFlow() {
   const blocked = hydrated && isBlocked();
   const mustAge = hydrated && !!cur && cur !== 'age' && (blocked || needsAge(cur, ob));
   const skipSave = hydrated && !loading && signedIn && cur === 'save';
+  /* Signing up with an email (or Google) that already has a Mylo account
+     signs you in to it. The steps after "Save" (username, look, photo...)
+     are for brand-new accounts only, so an account that already existed
+     goes straight to the app with nothing changed. */
+  const uid = session?.user?.id ?? null;
+  const created = session?.user?.created_at ? Date.parse(session.user.created_at) : 0;
+  const pastSave = !!cur && stepIndex(cur) > stepIndex('save');
+  const own = !uid || ob.claimedBy === uid;
+  const fresh = !!uid && profile !== null && profile !== undefined && profile.username_set !== true && Date.now() - created < 30 * 60_000;
+  const existing = hydrated && !loading && signedIn && pastSave && !own && !fresh && profile !== null && profile !== undefined;
+  useEffect(() => { if (hydrated && pastSave && uid && !own && fresh) update({ claimedBy: uid }); }, [hydrated, pastSave, uid, own, fresh, update]);
+  useEffect(() => {
+    if (!existing) return;
+    try { localStorage.removeItem(ONBOARDING_KEY); sessionStorage.removeItem('mylo.onboarding.trail'); } catch { /* blocked */ }
+    router.replace('/today?account=existing');
+  }, [existing, router]);
   useEffect(() => {
     if (mustAge) { jump.current = true; stampStep(); router.replace(stepPath('age')); }
     else if (skipSave) { jump.current = true; stampStep(); router.replace(stepPath('username')); }

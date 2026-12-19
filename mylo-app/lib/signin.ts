@@ -24,6 +24,9 @@ export type Onboarding = {
   photo: string | null;
   nudges: 'on' | 'off' | null;
   done: boolean;
+  /** The account this onboarding belongs to: set when it made a brand-new
+      account, so steps after "Save" never edit an account that already existed. */
+  claimedBy?: string | null;
   /** The step the person was last on, so coming back picks up there. */
   at: Step | null;
 };

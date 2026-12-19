@@ -63,7 +63,10 @@ export default function SocialSync() {
       if (!alive) return;
       let own = false;
       try { own = !!localStorage.getItem('mylo.world.look.v1'); } catch { /* blocked */ }
-      if (!own && data?.look && typeof data.look === 'object') setLook(l => ({ ...l, ...(data.look as object) }));
+      // The account's Mylo wins over a copy left on this phone, so a fix or a
+      // change made on another device is never undone by an old local copy.
+      const remote = data?.look && typeof data.look === 'object' && Object.keys(data.look as object).length ? data.look as object : null;
+      if (remote) setLook(l => ({ ...l, ...remote }));
       else if (own) { try { void saveLook(JSON.parse(localStorage.getItem('mylo.world.look.v1') ?? 'null')); } catch { /* next change sends it */ } }
       lookReady.current = uid;
     });
