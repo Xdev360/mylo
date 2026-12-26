@@ -4,6 +4,7 @@ import { VIBE_STYLES } from '@/lib/apps';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Avatar, SIcon } from './ui';
+import { Photos } from './PostCard';
 import {
   CROPS, FILTERS, fileToDataUrl, QUOTE_TONES, REACTIONS, reactionArt, uid, useMe, usePosts,
   type Crop, type PhotoFilter, type Post, type QuoteSize, type QuoteTone, type ReactionKey
@@ -15,6 +16,7 @@ import { canGoBack, goBack } from '@/components/NavMotion';
    edited (VF9). Post hands over to the feed, which shows it going up (VF10a). */
 type Kind = 'thought' | 'quote' | 'photo';
 const MAX = 280;
+const MOST = 10;
 
 function Head({ title, onClose, action, disabled, onAction, dark = false }: {
   title: string; onClose: () => void; action: string; disabled: boolean; onAction: () => void; dark?: boolean;
@@ -53,7 +55,6 @@ export default function NewPost() {
   const [library, setLibrary] = useState<string[]>([]);
   const [picked, setPicked] = useState<number[]>([]);
   const [focus, setFocus] = useState(0);
-  const [multi, setMulti] = useState(false);
   const [step, setStep] = useState<'pick' | 'edit'>('pick');
   const [tool, setTool] = useState<'Crop' | 'Filter' | 'Text' | 'Sticker'>('Filter');
   const [filter, setFilter] = useState<PhotoFilter>('Normal');
@@ -74,18 +75,18 @@ export default function NewPost() {
     if (!files?.length) return;
     setBusy(true);
     try {
-      const urls = await Promise.all([...files].filter(f => f.type.startsWith('image/')).slice(0, 12).map(f => fileToDataUrl(f)));
+      const urls = await Promise.all([...files].filter(f => f.type.startsWith('image/')).slice(0, MOST).map(f => fileToDataUrl(f)));
       if (!urls.length) return;
       const n = urls.length;
       setLibrary(lib => [...urls, ...lib]);
-      setPicked(p => multi ? [...urls.map((_, i) => i), ...p.map(i => i + n)].slice(0, 4) : [0]);
+      // In the order they were picked, after the ones already in.
+      setPicked(p => [...p.map(i => i + n), ...urls.map((_, i) => i)].slice(0, MOST));
       setFocus(0);
     } catch { setError('That photo could not be opened.'); } finally { setBusy(false); }
   };
   const tapTile = (i: number) => {
     setFocus(i);
-    if (!multi) { setPicked([i]); return; }
-    setPicked(p => p.includes(i) ? p.filter(x => x !== i) : p.length >= 4 ? p : [...p, i]);
+    setPicked(p => p.includes(i) ? p.filter(x => x !== i) : p.length >= MOST ? p : [...p, i]);
   };
 
   if (!hydrated) return <main className="screen on-desk sx-full" aria-busy="true" />;
@@ -93,16 +94,26 @@ export default function NewPost() {
   /* ── VF9 · Photo edit ─────────────────────────────────────────────────── */
   if (kind === 'photo' && step === 'edit') {
     const src = library[picked[0] ?? focus];
-    const ratio = CROPS[crop];
+    const shots = picked.map(i => library[i]);
     return (
       <main className="screen on-desk sx-full sx-editor">
-        <Head title="" dark onClose={() => setStep('pick')} action="Next" disabled={false}
-              onAction={() => publish({ kind: 'photo', text: text.trim(), photos: picked.map(i => library[i]), filter, crop, sticker })} />
-        <div className="sx-edit-frame" style={{ aspectRatio: ratio ? String(ratio) : '353 / 430' }}>
-          {src && <img src={src} alt="" style={{ filter: FILTERS[filter] }} />}
+        <Head title="" dark onClose={() => setStep('pick')} action="Share" disabled={!shots.length}
+              onAction={() => publish({ kind: 'photo', text: text.trim(), photos: shots, filter, crop, sticker })} />
+        <div className="sx-edit-frame">
+          <Photos key={picked.join()} post={{ photos: shots, filter, crop, sticker, text: '' }} />
           {text && <p className="sx-edit-text">{text}</p>}
-          {sticker && <img className="sx-photo-sticker" src={reactionArt(sticker)} alt="" />}
-          {picked.length > 1 && <span className="sx-count">1/{picked.length}</span>}
+        </div>
+        <input ref={pickInput} type="file" accept="image/*" multiple hidden onChange={e => { void addFiles(e.target.files); e.target.value = ''; }} />
+        {/* The order they go up in. Tap one to bring it to the front. */}
+        <div className="sx-strip">
+          {picked.map((i, k) => (
+            <span key={i} className="sx-strip-t">
+              <img src={library[i]} alt="" />
+              <button type="button" className="sx-strip-move" aria-label={k ? `Move photo ${k + 1} to the front` : 'First photo'} onClick={() => setPicked(p => [i, ...p.filter(x => x !== i)])} />
+              {picked.length > 1 && <button type="button" aria-label={`Remove photo ${k + 1}`} onClick={() => setPicked(p => p.filter(x => x !== i))}><SIcon name="close" size={12} /></button>}
+            </span>
+          ))}
+          {picked.length < MOST && <button type="button" className="sx-strip-add" aria-label="Add more photos" onClick={() => pickInput.current?.click()}>+</button>}
         </div>
         <div className="sx-tools" role="tablist" aria-label="Edit">
           {([['Crop', 'scissors'], ['Filter', 'palette'], ['Text', 'pencil'], ['Sticker', 'sticker']] as const).map(([t, ic]) => (
@@ -160,11 +171,10 @@ export default function NewPost() {
         <button type="button" className="sx-pick-preview" onClick={() => !preview && pickInput.current?.click()} aria-label={preview ? 'Selected photo' : 'Pick photos'}>
           {preview ? <img src={preview} alt="" /> : <span className="sx-pick-empty"><SIcon name="photo" size={40} />{busy && <span className="t-body-s">…</span>}</span>}
         </button>
+        {library.length > 0 && <p className="sx-pick-tip">{picked.length > 1 ? `${picked.length} photos. People swipe through them in this order.` : 'Pick up to 10. People swipe through them.'}</p>}
         <div className="sx-pick-bar">
           <button type="button" className="sx-chip-plain" onClick={() => pickInput.current?.click()}>Recents</button>
           <span className="spacer" />
-          <button type="button" className={`sx-round${multi ? ' is-dark' : ''}`} aria-pressed={multi} aria-label="Pick more than one"
-                  onClick={() => { setMulti(m => !m); setPicked(p => p.slice(0, 1)); }}><SIcon name="layers" /></button>
           <button type="button" className="sx-round" aria-label="Take a photo" onClick={() => camInput.current?.click()}><SIcon name="camera" /></button>
         </div>
         {library.length > 0 && (
@@ -174,7 +184,7 @@ export default function NewPost() {
               return (
                 <button key={i} type="button" className={`sx-pick-tile${focus === i ? ' is-focus' : ''}`} aria-pressed={n >= 0} aria-label={`Photo ${i + 1}`} onClick={() => tapTile(i)}>
                   <img src={src} alt="" />
-                  <span className={`sx-pick-mark${n >= 0 ? ' is-on' : ''}`}>{n >= 0 && multi ? n + 1 : n >= 0 ? <SIcon name="check" size={12} /> : null}</span>
+                  <span className={`sx-pick-mark${n >= 0 ? ' is-on' : ''}`}>{n >= 0 ? n + 1 : null}</span>
                 </button>
               );
             })}

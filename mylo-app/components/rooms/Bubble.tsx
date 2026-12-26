@@ -8,6 +8,8 @@ import { useRef, useState } from 'react';
 import GameCard from './GameCard';
 import { ArtIcon, Avatar, RIcon, StickerArt } from './ui';
 import { useRouter } from 'next/navigation';
+import { insideNow, useHouseVisit, useNow } from '@/lib/house-visits';
+import { myId as realId } from '@/lib/rooms-remote';
 import { useVisits } from '@/lib/world';
 import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, msgs, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
 
@@ -323,6 +325,10 @@ function HouseCard({ m, mine }: { m: Message; mine: boolean }) {
   const router = useRouter();
   const [, setVisits] = useVisits();
   const h = m.house!;
+  const [visit] = useHouseVisit(h.visit ?? '');
+  const now = useNow();
+  const over = !!h.visit && (visit === null || visit?.status === 'ended');
+  const inside = insideNow(visit, now).filter(id => id !== ME && id !== realId());
   const rm = h.room ?? (h.act === 'study' || h.act === 'decorate' ? 'bedroom' : h.act === 'workout' ? 'gym' : h.act === 'chill' ? 'garden' : 'living');
   const art = rm === 'bedroom' ? 'tile-bedroom' : rm === 'gym' ? 'tile-gym' : rm === 'garden' ? 'tile-garden' : 'tile-living-night';
   const go = () => {
@@ -337,8 +343,8 @@ function HouseCard({ m, mine }: { m: Message; mine: boolean }) {
       <div className="r-house-body">
         <span className="r-house-kicker">{mine ? 'You sent a house invite' : `${m.authorName.split(' ')[0]} invited you over`}</span>
         <span className="r-house-title">{h.activity}</span>
-        <span className="r-house-when">{h.when}</span>
-        {(!mine || h.visit) && <button type="button" className="r-house-btn" onClick={go} onPointerDown={e => e.stopPropagation()}>{h.visit ? (mine ? 'Open' : 'Join') : 'See invite'}</button>}
+        <span className="r-house-when">{over ? 'This one is over' : inside.length ? <><i className="r-house-dot" />{mine || inside.length > 1 ? `${inside.length === 1 ? 'They are' : `${inside.length} people are`} inside now` : `${m.authorName.split(' ')[0]} is inside now`}</> : h.when}</span>
+        {(!mine || h.visit) && !over && <button type="button" className="r-house-btn" onClick={go} onPointerDown={e => e.stopPropagation()}>{h.visit ? (inside.length ? 'Go in' : mine ? 'Open' : 'Join') : 'See invite'}</button>}
       </div>
     </div>
   );

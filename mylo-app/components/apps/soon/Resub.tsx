@@ -1,34 +1,43 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRooms, ME, isAdmin, type Room } from '@/lib/rooms';
 import { Avatar } from '@/components/rooms/ui';
+import { CHECKED, SERVICES, inNaira, priceText, shareText } from '@/lib/resub-plans';
 import { Btn, Dock, Footer, I, MyloMove, P, Pill, Ring, Row, Screen, Seg, Soon, Stats, Tile, Toggle, Top, Round, naira, useStack } from './kit';
 
-/* Resub (v3, 38:413): the admin side (plans, a new plan, the split, invite,
+/* Resub (v3, 38:413): the admin side (plans, pick a service, pick its plan with
+   the real price, the split, invite,
    the plan with who paid, get paid, activity) and the member side (the
    invite, paying your share, you're in, your plans, the plan, due soon).
-   Both sides run on the same plan you set up here, with your own room. */
-type S = 'home' | 'new' | 'setup' | 'invite' | 'plan' | 'payout' | 'activity' | 'm-invite' | 'm-pay' | 'm-in' | 'm-home' | 'm-plan' | 'm-due';
-const SERVICES: [string, string, string][] = [['N', '#D81F26', 'Netflix'], ['S', '#1DB954', 'Spotify Family'], ['Y', '#FF2A2A', 'YouTube Premium'], ['A', '#111114', 'Apple One'], ['D', '#0B3BA8', 'Disney+'], ['P', '#00A8E1', 'Prime Video']];
+   Both sides run on the same plan you set up here, with your own room. Only a
+   room's admin can set a plan up; everyone else sees the member side. */
+type S = 'home' | 'new' | 'pick' | 'setup' | 'invite' | 'plan' | 'payout' | 'activity' | 'm-invite' | 'm-pay' | 'm-in' | 'm-home' | 'm-plan' | 'm-due';
+/* Services by index, as the screens keep it; -1 is something you named. */
 const Svc = ({ i, size = 44 }: { i: number; size?: number }) => {
-  const [l, c] = i >= 0 ? SERVICES[i] : ['+', '#6D4AE0'];
-  return <span className="sv-svc" style={{ width: size, height: size, background: c, fontSize: size * 0.42 }}>{l}</span>;
+  const v = SERVICES[i];
+  return <span className="sv-svc" style={{ width: size, height: size, background: v?.bg ?? '#6D4AE0', fontSize: size * 0.42 }}>{v ? <img src={`/brands/${v.id}.svg`} alt="" style={{ width: size * v.mark, height: size * v.mark }} /> : '+'}</span>;
 };
 const DAY = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
 export default function Resub() {
   const nav = useStack<S>('home');
   const { rooms } = useRooms();
-  const groups = rooms.filter(r => r.members.length > 1);
+  const all = rooms.filter(r => r.members.length > 1);
+  // Plans can only be set up in rooms you run.
+  const groups = all.filter(isAdmin);
+  const runs = groups.length > 0;
   const [roomId, setRoomId] = useState<string | null>(null);
-  const room: Room | undefined = groups.find(r => r.id === roomId) ?? groups[0];
+  const room: Room | undefined = groups.find(r => r.id === roomId) ?? groups[0] ?? all[0];
   const people = room?.members ?? [];
-  const adminName = room ? (room.members.find(m => isAdmin(room) ? m.id === ME : m.id !== ME)?.name ?? 'Your admin') : 'Your admin';
+  const adminName = room ? ((isAdmin(room) ? room.members.find(m => m.id === ME) : room.members.find(m => m.role !== 'member'))?.name ?? 'Your admin') : 'Your admin';
   // The plan made in this preview, shared by both sides.
   const [svc, setSvc] = useState(0);
   const [other, setOther] = useState('');
+  const [planId, setPlanId] = useState('');
   const [price, setPrice] = useState('');
+  const [editing, setEditing] = useState(false);
   const [custom, setCustom] = useState(false);
   const [count, setCount] = useState(0);
   const [dueDay, setDueDay] = useState(5);
@@ -40,15 +49,21 @@ export default function Resub() {
   const [method, setMethod] = useState(0); const [payAuto, setPayAuto] = useState(true);
   const [copied, setCopied] = useState(false);
   const [flash, setFlash] = useState('');
-  const n = count || Math.max(2, people.length);
-  const total = Number(price.replace(/[^\d.]/g, '')) || 0;
+  const service = svc >= 0 ? SERVICES[svc] : null;
+  const plan = service?.plans.find(p => p.id === planId) ?? null;
+  const most = Math.max(2, plan?.max ?? 12);
+  const n = Math.min(most, count || Math.max(2, people.length));
+  // What one bill costs; a plan with one account per person is a bill each.
+  const bill = Number(price.replace(/[^\d.]/g, '')) || 0;
+  const each = plan?.share === 'each';
+  const total = each ? bill * n : bill;
   const share = total / n;
-  const name = svc >= 0 ? SERVICES[svc][2] : other.trim() || 'Your plan';
+  const name = service ? `${service.name}${plan && plan.name !== service.name ? ` ${plan.name}` : ''}` : other.trim() || 'Your plan';
   const log = (t: string, who = 'Y') => setEvents(e => [{ t, s: name, who }, ...e]);
   const note = (t: string) => { setFlash(t); setTimeout(() => setFlash(''), 1800); };
   const link = `app.staymylo.com/r/${(room?.id ?? 'room').slice(0, 6)}`;
   const role = nav.top.startsWith('m-') ? 1 : 0;
-  const switchRole = (i: number) => nav.tab(i ? (made ? 'm-invite' : 'm-home') : 'home');
+  const switchRole = (i: number) => nav.tab(i ? (made && !paid.has(ME) ? 'm-invite' : 'm-home') : 'home');
   const dockA = <Dock items={[[P.home, 'Plans'], [P.bell, 'Activity'], [P.users, 'Me']]} on={nav.top === 'activity' ? 1 : nav.top === 'payout' ? 2 : 0} onTab={i => nav.tab(i === 0 ? 'home' : i === 1 ? 'activity' : 'payout')} />;
   const dockM = <Dock items={[[P.home, 'Plans'], [P.bell, 'Due'], [P.users, 'Me']]} on={nav.top === 'm-due' ? 1 : 0} onTab={i => nav.tab(i === 1 ? 'm-due' : 'm-home')} />;
   const roleSeg = <Seg items={['I run it', 'I\u2019m in it']} on={role} onPick={switchRole} />;
@@ -57,26 +72,45 @@ export default function Resub() {
   // ── Admin side ──
   if (nav.top === 'new') return (
     <Screen tone="resub">
-      <Top title="New plan" close onBack={nav.back} />
+      <Top title="New plan" sub="Step 1 of 4" close onBack={nav.back} />
       <h2 className="sv-h2">What are you sharing?</h2>
-      <div className="sv-grid2">{SERVICES.map((s, i) => (
-        <button key={s[2]} type="button" className={`sv-pick${svc === i ? ' is-on' : ''}`} onClick={() => setSvc(i)}><Svc i={i} size={40} /><b>{s[2]}</b></button>
+      <div className="sv-grid2">{SERVICES.map((v, i) => (
+        <button key={v.id} type="button" className={`sv-pick is-svc${svc === i ? ' is-on' : ''}`} onClick={() => { setSvc(i); setPlanId(''); setPrice(''); nav.go('pick'); }}><Svc i={i} size={44} /><span><b>{v.name}</b><small>{v.about}</small></span></button>
       ))}</div>
-      <button type="button" className={`sv-card sv-rowbtn${svc === -1 ? ' is-on' : ''}`} onClick={() => setSvc(-1)}><Tile d={P.plus} kind="white" /><b>Something else</b></button>
+      <button type="button" className={`sv-card sv-rowbtn${svc === -1 ? ' is-on' : ''}`} onClick={() => { setSvc(-1); setPlanId(''); setPrice(''); }}><Tile d={P.plus} kind="white" /><b>Something else</b></button>
       {svc === -1 && <label className="sv-field"><span>Name it</span><input value={other} onChange={e => setOther(e.target.value)} maxLength={30} placeholder="What is it called?" /></label>}
-      <Footer><Btn onClick={() => nav.go('setup')} disabled={svc === -1 && !other.trim()}>Continue</Btn></Footer>
+      {svc === -1 && <Footer><Btn onClick={() => nav.go('setup')} disabled={!other.trim()}>Continue</Btn></Footer>}
+    </Screen>
+  );
+  if (nav.top === 'pick' && service) return (
+    <Screen tone="resub">
+      <Top title={service.name} sub="Step 2 of 4" onBack={nav.back} />
+      <div className="sv-svc-head"><Svc i={svc} size={64} /><div><h2 className="sv-h2">Pick a plan</h2><p>{service.about}</p></div></div>
+      <div className="sv-plans" role="radiogroup" aria-label={`${service.name} plans`}>{service.plans.map(p => (
+        <button key={p.id} type="button" role="radio" aria-checked={planId === p.id} className={`sv-plan${planId === p.id ? ' is-on' : ''}`} onClick={() => { setPlanId(p.id); setPrice(String(inNaira(p))); setCount(0); }}>
+          <span className="sv-plan-top"><b>{p.name}</b><span className="sv-plan-price"><b>{priceText(p)}</b><small>{p.share === 'each' ? 'each / month' : '/ month'}</small></span></span>
+          {p.cur === 'USD' && <small className="sv-plan-about">about {naira(inNaira(p))}</small>}
+          <ul>{p.gives.map(g => <li key={g}><I d={P.check} size={14} />{g}</li>)}</ul>
+          <span className="sv-plan-share"><I d={P.users} size={14} />{shareText(p)}</span>
+        </button>
+      ))}</div>
+      <p className="sv-note">{service.note ? `${service.note} ` : ''}Prices checked {CHECKED}. {service.name} can change them.</p>
+      <Footer><Btn onClick={() => nav.go('setup')} disabled={!plan}>Continue</Btn></Footer>
     </Screen>
   );
   if (nav.top === 'setup') return (
     <Screen tone="resub">
-      <Top title={name} sub="Step 2 of 3" onBack={nav.back} />
-      <label className="sv-price"><small>Monthly price</small><span><em>{'\u20a6'}</em><input inputMode="numeric" value={price} onChange={e => setPrice(e.target.value.replace(/[^\d]/g, '').slice(0, 8))} placeholder="0" aria-label="Monthly price" /></span></label>
+      <Top title="Split it" sub="Step 3 of 4" onBack={nav.back} />
+      {plan && !editing
+        ? <div className="sv-card is-white"><Row lead={<Svc i={svc} />} title={name} sub={`${naira(bill)}${each ? ' each' : ''} a month`} right={<button type="button" className="sv-pill" onClick={() => setEditing(true)}>Edit price</button>} /></div>
+        : <label className="sv-price"><small>{each ? 'Monthly price for one person' : 'Monthly price'}</small><span><em>{'\u20a6'}</em><input inputMode="numeric" value={price} onChange={e => setPrice(e.target.value.replace(/[^\d]/g, '').slice(0, 8))} placeholder="0" aria-label="Monthly price" /></span></label>}
       <Seg items={['Split evenly', 'Custom']} on={custom ? 1 : 0} onPick={i => setCustom(i === 1)} />
       {groups.length > 1 && <div className="sv-chips">{groups.map(r => <button key={r.id} type="button" className={r.id === room?.id ? 'is-on' : ''} onClick={() => { setRoomId(r.id); setCount(0); }}>{r.name}</button>)}</div>}
-      <div className="sv-card sv-stepper"><div><b>People</b><small>Including you</small></div>
+      <div className="sv-card sv-stepper"><div><b>People</b><small>{plan && plan.max < 12 ? `Up to ${most} on this plan` : 'Including you'}</small></div>
         <button type="button" className="sv-round is-white" aria-label="Fewer people" onClick={() => setCount(Math.max(2, n - 1))}><I d={P.minus} /></button><b className="sv-num-m">{n}</b>
-        <button type="button" className="sv-round is-white" aria-label="More people" onClick={() => setCount(Math.min(12, n + 1))}><I d={P.plus} /></button></div>
-      <div className="sv-dark is-row"><div className="sv-grow"><small>Each pays</small><b className="c-w sv-num-m">{total ? `${naira(share)} / month` : 'Add a price'}</b></div></div>
+        <button type="button" className="sv-round is-white" aria-label="More people" onClick={() => setCount(Math.min(most, n + 1))}><I d={P.plus} /></button></div>
+      <div className="sv-dark is-row"><div className="sv-grow"><small>Each pays</small><b className="c-w sv-num-m">{total ? `${naira(share)} / month` : 'Add a price'}</b></div>{total > 0 && <div className="sv-dark-side"><small>In total</small><b className="c-w">{naira(total)}</b></div>}</div>
+      {plan && <p className="sv-note">{shareText(plan)}</p>}
       <div className="sv-card"><Row lead={<Tile d={P.bell} kind="white" />} title={`Due every ${DAY(dueDay)}`} sub="We remind them 2 days before" right={<span className="sv-mini-step"><button type="button" aria-label="Earlier" onClick={() => setDueDay(d => Math.max(1, d - 1))}><I d={P.minus} size={14} /></button><button type="button" aria-label="Later" onClick={() => setDueDay(d => Math.min(28, d + 1))}><I d={P.plus} size={14} /></button></span>} /></div>
       {custom && <p className="sv-note">Custom shares let each person pay a different amount. Coming with the app.</p>}
       <Footer><Btn onClick={() => { setMade(true); log('You made the plan'); nav.go('invite'); }} disabled={!total}>Continue</Btn></Footer>
@@ -84,7 +118,7 @@ export default function Resub() {
   );
   if (nav.top === 'invite') return (
     <Screen tone="resub">
-      <Top title="Invite people" sub="Step 3 of 3" onBack={nav.back} />
+      <Top title="Invite people" sub="Step 4 of 4" onBack={nav.back} />
       <div className="sv-illo"><MyloMove move="wave" size={150} /></div>
       <div className="sv-card is-white"><Row lead={<Tile d={P.link} />} title={link} sub="People in your room can join" right={<button type="button" className="sv-round" aria-label="Copy link" onClick={() => { void navigator.clipboard?.writeText(`https://${link}`).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }}><I d={copied ? P.check : P.copy} /></button>} /></div>
       <div className="sv-rowsb"><h2 className="sv-h3">Invited</h2><small className="c-3">{joined.size} of {n}</small></div>
@@ -204,17 +238,28 @@ export default function Resub() {
     </Screen>
   );
 
+  // The admin side, for someone who runs no room: who can, and what you can do.
+  if (!runs) return (
+    <Screen tone="resub" dock={dockM}>
+      <Top big kicker="Resub" title="Plans" right={close} />
+      {roleSeg}
+      <div className="sv-empty"><MyloMove move="wave" size={150} />
+        <h2 className="sv-h3">{all.length ? 'Only the admin sets this up' : 'Start with a room'}</h2>
+        <p>{all.length ? `${adminName} runs ${room!.name}, so they pick the service, the plan and where the money goes. You join and pay your share.` : 'Resub lives in a room. Make one and you are its admin, so you can set up plans for everyone in it.'}</p></div>
+      <Footer>{all.length ? <Btn kind="tone" onClick={() => switchRole(1)}>See my side</Btn> : <Link href="/chats" className="sv-btn is-tone">Go to rooms</Link>}</Footer>
+    </Screen>
+  );
+
   // Admin home
   return (
     <Screen tone="resub" dock={dockA}>
       <Top big kicker="Resub" title="Plans" right={close} />
       {roleSeg}
-      <div className="sv-dark"><small>You save each month</small><p className="sv-num-l c-w">{made && total ? naira(total - share) : '\u20a60'}</p>
+      <div className="sv-dark"><small>You save each month</small><p className="sv-num-l c-w">{made && total && !each ? naira(total - share) : '\u20a60'}</p>
         <Stats dark items={[['Plans', made ? '1' : '0'], ['People', String(made ? n : 0)], ['Paid', made ? `${paid.size}/${n}` : '0']]} /></div>
       <div className="sv-rowsb"><h2 className="sv-h3">Your plans</h2></div>
       {made ? <div className="sv-card is-white sv-list"><Row lead={<Svc i={svc} />} title={name} sub={`${paid.size} of ${n} paid · Admin`} right={<Ring pct={paid.size / n} size={36} stroke={5} />} onClick={() => nav.go('plan')} /></div>
         : <div className="sv-empty"><p>Split a subscription with your room. Everyone pays their share to you, and you pay for the plan.</p></div>}
-      {room && !isAdmin(room) && <p className="sv-note">Only {room.name}&apos;s admin can start a plan there.</p>}
       <Footer><Btn kind="tone" d={P.plus} onClick={() => nav.go('new')}>New plan</Btn></Footer>
     </Screen>
   );

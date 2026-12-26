@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Icon from '../Icon';
-import VoiceSheet from './VoiceSheet';
+import MicButton from '@/components/system/Mic';
 import { thingsOn } from './DayItems';
 import { useStore } from '@/lib/store';
 import { useHydrated } from '@/lib/local';
@@ -195,7 +195,6 @@ function Wrap() {
   const today = todayIso();
   const [mood, setMood] = useState<Mood | undefined>(() => journal[today]?.mood);
   const [line, setLine] = useState(() => journal[today]?.line ?? '');
-  const [voice, setVoice] = useState(false);
   const [moved, setMoved] = useState(false);
   const leave = useLeave();
 
@@ -243,13 +242,12 @@ function Wrap() {
           )}
         </div>
       )}
-      <div className="card g-jline">
+      <div className="card g-jline" data-mic="off">
         <label className="t-label c-3" htmlFor="g-jline">One line for your journal</label>
         <textarea id="g-jline" className="t-body g-note-input" rows={2} value={line} onChange={e => setLine(e.target.value)} />
-        <button type="button" className="g-tell" onClick={() => setVoice(true)}><Icon name="goals/mic-18" size={18} />Or just tell Mylo</button>
+        <span className="g-tell"><MicButton text={line} setText={setLine} />Or just tell Mylo</span>
       </div>
       <button type="button" className="btn-primary g-full" onClick={save}>Save &amp; plan tomorrow</button>
-      <VoiceSheet open={voice} onClose={() => setVoice(false)} onDone={t => setLine(l => (l ? `${l} ${t}` : t))} onType={() => document.getElementById('g-jline')?.focus()} />
     </main>
   );
 }

@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import Sheet from '@/components/Sheet';
@@ -8,32 +7,31 @@ import { useHydrated, useLocal } from '@/lib/local';
 import { uid, useResults } from '@/lib/apps';
 import { flyFrom, lessMotion } from './motion';
 import { Avatar, Head, useToast, BackLink } from './ui';
+import RushCard, { ColourPick, RushHelp } from './RushCard';
+import { ACTION, HEX, bestColour, cardName, firstUp, fits, freshDeck, isWild, matchText, picksFor, shuffle, skipsNext, type Action, type Card, type Colour } from '@/lib/rush';
 
-/* G6 · Colour Rush (879:184493). Match the top card's colour or number;
-   can't, so draw one. Down to two cards, press Rush! before you play, or
+/* G6 · Colour Rush (879:184493). Match the top card's colour, number or
+   action (lib/rush.ts has the rules: Pick 2, Hold on, Turn back, Any colour,
+   Pick 4); can't, so draw one. Down to two cards, press Rush! before you play, or
    draw one. First to empty their hand takes the round. Against Mylo, fifteen
    seconds a turn. The cards move like cards: a new round deals the hand
    from the deck one by one, a played card flies from the hand (or from
    Mylo's seat) onto the pile, a drawn card comes off the deck, and the fan
    closes up around the gap. */
-type Colour = 'red' | 'blue' | 'yellow' | 'white';
-export type Card = { id: string; colour: Colour; n: number };
 export type Who = 'you' | 'mylo';
 export type Save = {
   id: string; round: number; deck: Card[]; pile: Card[]; hands: Record<Who, Card[]>;
   turn: Who; drew: boolean; rushed: boolean; wins: Record<Who, number>; winner?: Who;
+  want?: Colour; last?: { who: Who; k: Action; want?: Colour };
 };
-const COLOURS: Colour[] = ['red', 'blue', 'yellow', 'white'];
-const HEX: Record<Colour, string> = { red: '#FF5A5F', blue: '#5AA9D6', yellow: '#FFB547', white: '#E5E5E8' };
 const TURN = 15;
 
-function shuffle<T>(a: T[]) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 export function deal(round: number, wins: Record<Who, number>, id = uid()): Save {
-  const deck = shuffle(COLOURS.flatMap(colour => [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9].map(n => ({ id: uid(), colour, n }))));
-  const you = deck.splice(0, 7), mylo = deck.splice(0, 7), pile = deck.splice(0, 1);
-  return { id, round, deck, pile, hands: { you, mylo }, turn: round % 2 ? 'you' : 'mylo', drew: false, rushed: false, wins };
+  const all = freshDeck();
+  const you = all.splice(0, 7), mylo = all.splice(0, 7);
+  const { up, deck } = firstUp(all);
+  return { id, round, deck, pile: [up], hands: { you, mylo }, turn: round % 2 ? 'you' : 'mylo', drew: false, rushed: false, wins };
 }
-const fits = (c: Card, top: Card) => c.colour === top.colour || c.n === top.n;
 function draw(s: Save, who: Who, k = 1): Save {
   let deck = s.deck.slice(), pile = s.pile.slice();
   const hand = s.hands[who].slice();
@@ -45,18 +43,22 @@ function draw(s: Save, who: Who, k = 1): Save {
   return { ...s, deck, pile, hands: { ...s.hands, [who]: hand } };
 }
 const other = (w: Who): Who => (w === 'you' ? 'mylo' : 'you');
-/* After a play: a hand at nought takes the round, else the turn passes. */
-function end(s: Save): Save {
+/* After a play: a hand at nought takes the round, else the turn passes
+   (or stays, when the card made the other player miss it). */
+function end(s: Save, again = false): Save {
   for (const w of ['you', 'mylo'] as Who[]) if (!s.hands[w].length) return { ...s, wins: { ...s.wins, [w]: s.wins[w] + 1 }, winner: w };
-  return { ...s, turn: other(s.turn), drew: false, rushed: false };
+  return { ...s, turn: again ? s.turn : other(s.turn), drew: false, rushed: false };
 }
-function playCard(s: Save, who: Who, card: Card) {
+function playCard(s: Save, who: Who, card: Card, want?: Colour) {
   const hand = s.hands[who].filter(c => c.id !== card.id);
-  let next: Save = { ...s, pile: [...s.pile, card], hands: { ...s.hands, [who]: hand } };
+  let next: Save = { ...s, pile: [...s.pile, card], hands: { ...s.hands, [who]: hand }, want: isWild(card) ? want ?? bestColour(hand) : undefined,
+    last: card.k ? { who, k: card.k, ...(isWild(card) ? { want: want ?? bestColour(hand) } : {}) } : undefined };
   // Forgot Rush!: one card back, not two, so a round still ends.
   const penalty = hand.length === 1 && !s.rushed;
   if (penalty) next = draw(next, who, 1);
-  return { next: end(next), penalty };
+  const picks = picksFor(card);
+  if (picks && hand.length) next = draw(next, other(who), picks);
+  return { next: end(next, skipsNext(card, 2)), penalty };
 }
 
 export default function RushGame() {
@@ -93,7 +95,7 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
     const started = Date.now();
     const id = setInterval(() => setLeft(Math.max(0, turnSecs - Math.floor((Date.now() - started) / 1000))), 250);
     return () => { clearInterval(id); setLeft(turnSecs); };
-  }, [yourTurn, save.round, turnSecs]);
+  }, [yourTurn, save.round, turnSecs, save.pile.length]);
   useEffect(() => {
     if (!yourTurn || left > 0) return;
     const t = setTimeout(() => commit(end(save.drew ? save : draw(save, 'you'))), 0);
@@ -106,16 +108,19 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
     const t = setTimeout(() => {
       let cur = save;
       const t0 = cur.pile[cur.pile.length - 1];
-      let options = cur.hands.mylo.filter(c => fits(c, t0));
+      let options = cur.hands.mylo.filter(c => fits(c, t0, cur.want));
       if (!options.length) {
         cur = draw(cur, 'mylo');
-        options = cur.hands.mylo.filter(c => fits(c, t0));
+        options = cur.hands.mylo.filter(c => fits(c, t0, cur.want));
         if (!options.length) { commit(end(cur)); return; }
       }
-      const count = (col: Colour) => cur.hands.mylo.filter(c => c.colour === col).length;
-      const card = options.sort((a, b) => count(b.colour) - count(a.colour) || b.n - a.n)[0];
+      // Mylo keeps his colour cards for last and his actions for when you are close to out.
+      const count = (c: Card) => cur.hands.mylo.filter(x => x.colour === c.colour).length;
+      const close = cur.hands.you.length <= 3;
+      const worth = (c: Card) => (isWild(c) ? (close && c.k === 'four' ? 30 : -20) : count(c) + (c.k ? (close ? 20 : 1) : 0));
+      const card = options.sort((a, b) => worth(b) - worth(a) || b.n - a.n)[0];
       if (cur.hands.mylo.length === 2 && Math.random() < 0.9) cur = { ...cur, rushed: true };
-      commit(playCard(cur, 'mylo', card).next);
+      commit(playCard(cur, 'mylo', card, bestColour(cur.hands.mylo.filter(c => c.id !== card.id))).next);
     }, 1100);
     return () => clearTimeout(t);
   }, [save, commit, net]);
@@ -147,20 +152,34 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
     });
   });
 
-  const tapCard = (c: Card, el: HTMLElement) => {
-    if (!yourTurn) return;
-    if (!fits(c, top)) { showToast(`Match ${top.colour} or ${top.n}`); el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260, composite: 'add' }); return; }
-    played.current.set(c.id, el.getBoundingClientRect());
-    const { next, penalty } = playCard(save, 'you', c);
+  const [asking, setAsking] = useState<{ card: Card; from: DOMRect } | null>(null);
+  const asked = asking && yourTurn && mine.some(c => c.id === asking.card.id) ? asking : null;
+  const put = (c: Card, from: DOMRect, want?: Colour) => {
+    played.current.set(c.id, from);
+    const { next, penalty } = playCard(save, 'you', c, want);
     if (penalty) showToast('You forgot Rush! Draw one.');
     commit(next);
   };
+  const tapCard = (c: Card, el: HTMLElement) => {
+    if (!yourTurn) return;
+    if (!fits(c, top, save.want)) { showToast(matchText(top, save.want)); el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260, composite: 'add' }); return; }
+    if (isWild(c) && mine.length > 1) { setAsking({ card: c, from: el.getBoundingClientRect() }); return; }
+    put(c, el.getBoundingClientRect());
+  };
+  // Say what an action card just did.
+  const last = save.last;
+  const news = !last || save.winner ? '' : (() => {
+    const by = last.who === 'you' ? 'You' : VS, to = last.who === 'you' ? VS : 'you';
+    if (last.k === 'two' || last.k === 'four') return `${ACTION[last.k]}! ${to === 'you' ? 'You take' : `${to} takes`} ${last.k === 'two' ? 'two' : 'four'}${last.want ? `. Now ${last.want}` : ''}`;
+    if (last.k === 'any') return `${by} asked for ${last.want}`;
+    return last.who === 'you' ? 'Hold on! You go again' : `Hold on! ${VS} goes again`;
+  })();
   const tapDraw = () => {
     if (!yourTurn || save.drew) return;
     const next = { ...draw(save, 'you'), drew: true };
     const got = next.hands.you[next.hands.you.length - 1];
     setSave(next);
-    if (!fits(got, top)) setTimeout(() => setSave(s => (s.turn === 'you' && s.drew && !s.winner ? end(s) : s)), 700);
+    if (!fits(got, top, save.want)) setTimeout(() => setSave(s => (s.turn === 'you' && s.drew && !s.winner ? end(s) : s)), 700);
   };
   const needRush = yourTurn && mine.length === 2 && !save.rushed;
   const rush = () => { if (yourTurn && mine.length === 2 && !save.rushed) { setSave({ ...save, rushed: true }); showToast('Rush!'); } };
@@ -184,19 +203,20 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
           <img ref={deckRef} src="/figma/apps/rush-back.svg" alt="" width={99} height={135} />
           <span className="ax-12 ax-600 c-2">Draw</span>
         </button>
-        <div ref={pileRef} className="ax-rush-pile" aria-label={`Top card ${top.colour} ${top.n}`}>
+        <div ref={pileRef} className="ax-rush-pile" aria-label={`Top card ${cardName(top)}`}>
           {save.pile.length > 1 && <RushCard card={save.pile[save.pile.length - 2]} className="is-under" />}
-          <RushCard card={top} key={top.id} className="is-top" />
+          <RushCard card={top} want={save.want} key={top.id} className="is-top" />
         </div>
       </div>
-      <p className="ax-rush-match"><span className="ax-chip-static">{needRush ? 'Two cards left: press Rush! first' : `Match ${top.colour} or ${top.n}`}</span></p>
+      <p className="ax-rush-match"><span className="ax-chip-static">{save.want && <i className="ax-want" style={{ background: HEX[save.want] }} />}{needRush ? 'Two cards left: press Rush! first' : matchText(top, save.want)}</span></p>
+      <p className="ax-rush-news" aria-live="polite">{news && <span key={top.id}>{news}</span>}</p>
       <div ref={handRef} className="ax-hand" style={{ width }} role="list" aria-label="Your hand">
         {mine.map((c, i) => {
-          const ok = yourTurn && fits(c, top);
+          const ok = yourTurn && fits(c, top, save.want);
           const mid = (mine.length - 1) / 2;
           return (
             <button key={c.id} type="button" role="listitem" data-card={c.id} className={`ax-hand-card${ok ? ' is-ok' : ''}`} onClick={e => tapCard(c, e.currentTarget)}
-                    aria-label={`${c.colour} ${c.n}${ok ? ', playable' : ''}`}
+                    aria-label={`${cardName(c)}${ok ? ', playable' : ''}`}
                     style={{ left: i * spread, rotate: `${(i - mid) * 5}deg`, translate: `0 ${Math.abs(i - mid) * 5 - (ok ? 28 : 0)}px`, zIndex: i }}>
               <RushCard card={c} />
             </button>
@@ -209,6 +229,7 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
                 disabled={!yourTurn || mine.length !== 2 || save.rushed}>Rush!</button>
       </div>
       {toast}
+      <ColourPick card={asked?.card ?? null} onCancel={() => setAsking(null)} onPick={want => { const a = asked!; setAsking(null); put(a.card, a.from, want); }} />
       <Sheet open={!!save.winner && !roundSeen} onClose={() => (net ? setRoundSeen(true) : setSave(deal(save.round + 1, save.wins)))}
              title={matchOver ? (save.wins.you >= 2 ? `You beat ${VS}` : `${VS} won`) : save.winner === 'you' ? `You take round ${save.round}` : `${VS} takes round ${save.round}`} sub={`You ${save.wins.you}, ${VS} ${save.wins.mylo}.${net && !matchOver ? ' First to two rounds wins.' : ''}`}>
         {save.winner && <img className="ax-sticker ax-round-sticker" src={save.winner === 'you' ? '/figma/apps/mylo-laugh.svg' : '/figma/apps/mylo-sad.svg'} alt="" width={124} height={124} />}
@@ -217,21 +238,12 @@ export function RushPlay({ save, setSave, net }: { save: Save; setSave: (s: Save
           : (!net?.watching && <button type="button" className="ax-btn" onClick={() => setSave(deal(save.round + 1, save.wins))}>Next round</button>)}
       </Sheet>
       <Sheet open={menu} onClose={() => setMenu(false)} title="Colour Rush">
+        <RushHelp />
         <div className="ax-menu">
           {!net && <button type="button" className="ax-menu-row" onClick={() => { setMenu(false); setSave(deal(1, { you: 0, mylo: 0 })); }}><Icon name="apps/i-repeat" size={22} />Start again</button>}
           <BackLink href={net?.back ?? '/games'} className="ax-menu-row"><Icon name={net ? 'apps/i-chat' : 'apps/i-more'} size={22} />{net ? 'Back to chat' : 'All games'}</BackLink>
         </div>
       </Sheet>
     </main>
-  );
-}
-
-export function RushCard({ card, className = '' }: { card: Card; className?: string }) {
-  return (
-    <span className={`ax-card ${className}`} style={{ background: HEX[card.colour] }}>
-      <span className="ax-card-oval" />
-      <span className="ax-card-corner">{card.n}</span>
-      <span className="ax-card-n">{card.n}</span>
-    </span>
   );
 }

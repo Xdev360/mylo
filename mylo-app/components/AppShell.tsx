@@ -11,6 +11,8 @@ import Sidebar from './Sidebar';
 import TabBar from './TabBar';
 import OfflineBanner from './system/OfflineBanner';
 import { InstallCapture } from './system/InstallGuide';
+import { FieldMic } from './system/Mic';
+import VisitPill from './world/VisitPill';
 import MyloBanner from './system/MyloBanner';
 import Keep from './system/Keep';
 import Gates from './system/Gates';
@@ -62,6 +64,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <PullRefresh />
         <Notifier />
         <MyloBanner />
+        <FieldMic />
+        <VisitPill />
         <UsernameGate />
         <CoverSync />
         <Ambient />

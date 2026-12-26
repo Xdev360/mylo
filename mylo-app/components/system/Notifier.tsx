@@ -23,9 +23,9 @@ function addNote(n: Note) {
   } catch { /* storage blocked */ }
 }
 
-async function tray(title: string, body: string, url: string, tag: string) {
+async function tray(title: string, body: string, url: string, tag: string, who?: { id: string; name: string }) {
   // On screen: Mylo's own banner, with Mylo peeking over it.
-  if (document.visibilityState === 'visible') { notifyInApp({ id: tag, title, body, url }); return; }
+  if (document.visibilityState === 'visible') { notifyInApp({ id: tag, title, body, url, who }); return; }
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   // With push on, the server sends these to the tray (even when Mylo is closed); the list here still fills.
   try { if (localStorage.getItem('mylo.push.on') === '1') return; } catch { /* blocked */ }
@@ -68,10 +68,11 @@ export default function Notifier() {
       if (looking) continue;
       const m = fresh[fresh.length - 1];
       const url = `/chats/${room.id}`;
-      const body = `${m.authorName}: ${preview(m)}`;
       // Messages go to the phone's tray only; the Notifications list is for
       // friends, dares and rewards, not every chat line.
-      void tray(room.name, fresh.length > 1 ? `${fresh.length} new messages` : body, url, `room-${room.id}`);
+      // Like any phone message: who it is from, then what they said. In a
+      // group the room's name comes after theirs.
+      void tray(room.privateWith ? room.name : `${m.authorName} in ${room.name}`, preview(m), url, `room-${room.id}`, { id: m.authorId, name: m.authorName });
     }
   }, [ready, rooms, messages]);
 

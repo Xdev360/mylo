@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kindOf, type InAppNote, type NoteKind } from '@/lib/notify';
+import { Avatar } from '@/components/rooms/ui';
+import '@/styles/rooms.css';
 import '@/styles/system.css';
 
 /* Notifications while Mylo is open: a glass banner drops in from the top and
@@ -14,7 +16,6 @@ import '@/styles/system.css';
    Fed by notifyInApp() (lib/notify.ts) and by pushes that arrive while the
    app is on screen (the service worker hands them over instead of the tray). */
 
-const LABEL: Record<NoteKind, string> = { message: 'Message', task: 'Reminder', friend: 'Friends', game: 'Your move', reward: 'Reward', general: 'Mylo' };
 const STAY = 5600;
 
 /* The head from the app icon: the same outline and the linked pill eyes. */
@@ -56,9 +57,10 @@ export default function MyloBanner() {
   const push = useCallback((n: InAppNote) => {
     // The same reminder can come from the phone push and from the app's own check.
     const now = Date.now(); const last = seen.current.get(n.id);
-    if (last && now - last < 5 * 60000) return;
+    if (last && n.kind !== 'message' && now - last < 5 * 60000) return;
     seen.current.set(n.id, now);
-    setQueue(q => (q.some(x => x.id === n.id) ? q : [...q, n].slice(-4)));
+    // A second message from the same chat takes the first one's place.
+    setQueue(q => (q.some(x => x.id === n.id) ? q.map(x => (x.id === n.id ? n : x)) : [...q, n].slice(-4)));
   }, []);
   useEffect(() => {
     const onNote = (e: Event) => push((e as CustomEvent<InAppNote>).detail);
@@ -96,10 +98,10 @@ export default function MyloBanner() {
            onPointerMove={e => { if (!drag.current) return; drag.current.dy = e.clientY - drag.current.y; setDy(drag.current.dy); }}
            onPointerUp={() => { const d = drag.current?.dy ?? 0; drag.current = null; if (d < -28) close(); else if (Math.abs(d) < 6) open(); else { setDy(0); timer.current = window.setTimeout(close, 2400); } }}
            onPointerCancel={() => { drag.current = null; setDy(0); }}>
-        <Peek kind={cur.kind} />
+        {cur.kind !== 'message' && <Peek kind={cur.kind} />}
+        <span className="mb-pic" aria-hidden>{cur.who ? <Avatar name={cur.who.name} size={40} id={cur.who.id} /> : <img src="/icon-192.png?v=20261214" alt="" />}</span>
         <button type="button" className="mb-body" onClick={e => { if (e.detail === 0) open(); }} aria-label={`${cur.title}. ${cur.body}. Open`}>
-          <span className="mb-top"><span className="mb-app">Mylo</span><span className="mb-dot" />{LABEL[cur.kind]}<span className="mb-now">now</span></span>
-          <span className="mb-title">{cur.title}</span>
+          <span className="mb-top"><span className="mb-title">{cur.title}</span><span className="mb-now">now</span></span>
           {cur.body && <span className="mb-text">{cur.body}</span>}
         </button>
         {queue.length > 1 && <span className="mb-more">+{queue.length - 1}</span>}

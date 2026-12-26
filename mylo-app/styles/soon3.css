@@ -220,3 +220,21 @@
 .sv-input.is-bad input{ border-color:var(--red); }
 
 @media (prefers-reduced-motion:reduce){ .sv-mylo *{ animation:none !important; } .sv-btn, .sv-round, .sv-tog i{ transition:none; } }
+
+/* Resub: real services, real plans. */
+.sv-svc img{ display:block; object-fit:contain; }
+.sv-pick.is-svc{ flex-direction:column; align-items:flex-start; gap:12px; text-align:left; height:auto; }
+.sv-pick.is-svc > span:last-child{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.sv-pick.is-svc small{ font-size:13px; line-height:17px; font-weight:500; color:var(--text-2); }
+.sv-svc-head{ display:flex; align-items:center; gap:16px; } .sv-svc-head p{ color:var(--text-2); font-weight:500; }
+.sv-plans{ display:grid; gap:12px; }
+.sv-plan{ display:flex; flex-direction:column; gap:10px; padding:18px; border-radius:22px; text-align:left; background:var(--surface); box-shadow:inset 0 0 0 0 var(--ink); transition:box-shadow .2s ease, scale .2s cubic-bezier(.34,1.56,.64,1); }
+.sv-plan:active{ scale:.98; }
+.sv-plan.is-on{ box-shadow:inset 0 0 0 2px var(--ink); background:var(--bg); }
+.sv-plan-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; font-size:18px; line-height:24px; } .sv-plan-top b{ font-weight:600; }
+.sv-plan-price{ text-align:right; } .sv-plan-price small{ display:block; font-size:12px; line-height:15px; font-weight:500; color:var(--text-2); }
+.sv-plan-about{ margin-top:-8px; align-self:flex-end; font-size:12px; font-weight:500; color:var(--text-2); }
+.sv-plan ul{ display:grid; gap:6px; list-style:none; } .sv-plan li, .sv-plan-share{ display:flex; align-items:flex-start; gap:8px; font-size:14px; line-height:19px; font-weight:500; } .sv-plan li svg, .sv-plan-share svg{ flex:none; margin-top:2.5px; }
+.sv-plan-share{ padding-top:10px; border-top:1px solid var(--line); color:var(--text-2); font-size:13px; line-height:18px; }
+.sv-dark-side{ text-align:right; }
+@media (min-width:900px){ .sv-plans{ grid-template-columns:1fr 1fr; } }

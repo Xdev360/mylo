@@ -1,20 +1,26 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import '@/styles/tour.css';
 import Mylo from '@/components/world/Mylo';
 import { useLook } from '@/lib/world';
+import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
+import { featureOf, gate, useTester } from '@/lib/apps';
+import { useRewards } from '@/lib/rewards';
 
 /* The walkthrough: a soft spotlight moves page by page through the whole
    app (Today, Goals, Calendar, Focus, Journal, Milestones, Chats and rooms,
    Apps, Mylo AI, Mylo's place, the leaderboard, profile, notifications and
    settings) with a note on what each does. The tour opens each page itself.
-   Next / Back, or skip it any time. Runs once on Today; Settings > Help can
-   start it again. A step whose part isn't on screen shows as a centred note. */
+   Next / Back, or skip it any time. It shows by itself once, to a brand new
+   account: the moment it opens that is written on the account, so signing in
+   again, or on another phone, never brings it back. Settings > Help can still
+   start it. A step whose part isn't on screen shows as a centred note. */
 export const TOUR_KEY = 'mylo.tour.v2';
 type Step = { path: string; sel?: string[]; title: string; text: string };
-const STEPS: Step[] = [
+const ALL: Step[] = [
   { path: '/today', title: 'Welcome to Mylo', text: 'Here is a walk through the whole app, page by page. It takes about two minutes, or skip it and explore yourself.' },
   { path: '/today', sel: ['.hero-card.is-living', '.today-hello'], title: 'Your day, live', text: 'How many tasks are left, what is next and how far you have come. Mylo reacts as you tick things off.' },
   { path: '/today', sel: ['.week-card', '.desk-week'], title: 'Your week', text: 'Tap any day to see or plan it. Days you showed up get filled in.' },
@@ -31,10 +37,10 @@ const STEPS: Step[] = [
   { path: '/milestones', sel: ['.mx-head', '.mx-empty'], title: 'Milestones', text: 'The moments you are working toward on a goal, like your first 3K without stopping.' },
   { path: '/chats', sel: ['.r-chats-top', '.r-seg'], title: 'Chats', text: 'Chats, rooms and people in one place. Mylo AI is always at the top.' },
   { path: '/chats', sel: ['.r-chatrow', '.r-findcard', '.r-bottom-btn'], title: 'Rooms with friends', text: 'Inside a room you chat, see everyone\u2019s check-ins, react, play games and schedule game nights or reminders from the plus menu.' },
-  { path: '/apps', sel: ['.ax-ask'], title: 'Mylo AI', text: 'Ask Mylo to plan your day, break a goal into steps or just talk it through. Tap the mic to speak.' },
-  { path: '/apps', sel: ['.ax-grid'], title: 'Apps', text: 'Focus, Journal, Vibe, games, challenges and the Sunday chest. More open as you level up.' },
-  { path: '/apps', sel: ['.ax-place'], title: 'Mylo\u2019s place', text: 'Your house, visits with friends, eggs and pets, the photo studio, Mylo\u2019s look, themes and widgets.' },
-  { path: '/apps', sel: ['.ax-place:last-of-type', '.ax-place'], title: 'Coming soon', text: 'Resub, Lift, Stride and Wake are on the way. Open any of them to try a preview.' },
+  { path: '/apps', sel: ['.hs-ai'], title: 'Mylo AI', text: 'Ask Mylo to plan your day, break a goal into steps or just talk it through. Tap the mic to speak.' },
+  { path: '/apps', sel: ['.hs-pages'], title: 'Apps', text: 'Focus, Journal, Vibe, games, challenges and the Sunday chest. More open as you level up.' },
+  { path: '/apps', sel: ['.hs-pages'], title: 'Mylo\u2019s place', text: 'Your house, visits with friends, eggs and pets, the photo studio, Mylo\u2019s look, themes and widgets.' },
+  { path: '/apps', sel: ['.hs-dots', '.hs-page:last-of-type'], title: 'Coming soon', text: 'Swipe to the second page for Resub, Lift, Stride and Wake. Open any of them to try a preview.' },
   { path: '/house', sel: ['.w-house-grid', '.w-top'], title: 'Your house', text: 'Decorate each room with what you earn, and invite friends over for a live visit.' },
   { path: '/leaderboard', sel: ['.lb-stage', '.screen-header'], title: 'Leaderboard', text: 'See how you and your friends are doing this week. Bring friends in to fill the board.' },
   { path: '/profile', sel: ['.pf-id', '.pf-cover'], title: 'Your profile', text: 'Your name, photo, Mylo, badges and pets. Share your profile link so friends can add you.' },
@@ -45,8 +51,10 @@ const STEPS: Step[] = [
   { path: '/today', title: 'You\u2019re set', text: 'That is all of Mylo. Add your first task for today and come back tomorrow to keep your streak.' }
 ];
 
+/* An account older than this has been here before: no walkthrough. */
+const NEW_FOR = 24 * 3600e3;
+
 export function startTour() {
-  try { localStorage.removeItem(TOUR_KEY); } catch { /* private mode */ }
   window.dispatchEvent(new Event('mylo:tour'));
 }
 
@@ -58,18 +66,30 @@ export default function Tour() {
   const [box, setBox] = useState<DOMRect | null>(null);
   const [look] = useLook();
 
+  // Only what this person can open: a step on a shut page would bounce back and forth.
+  const [tester] = useTester();
+  const rw = useRewards();
+  const STEPS = useMemo(() => ALL.filter(x => { const f = featureOf(x.path); return !f || gate(f, rw.level.index, tester) === 'open'; }), [rw.level.index, tester]);
+  const { user, loading } = useSession();
+  const uid = user?.id ?? null;
+  const unseen = !!user && !user.user_metadata?.tour_seen;
+  const since = user?.created_at ?? '';
   useEffect(() => {
-    const check = () => {
-      let done = '1';
-      try { done = localStorage.getItem(TOUR_KEY) ?? ''; } catch { /* */ }
-      const ready = (() => { try { return !!localStorage.getItem('mylo.onboarding.v1') || !!localStorage.getItem('mylo.explore.v1'); } catch { return false; } })();
-      if (!done && ready) { setI(0); setOn(true); }
-    };
-    const t = setTimeout(() => { if (path === '/today' && !on) check(); }, 1200);
-    const again = () => { if (path !== '/today') router.push('/today'); setTimeout(check, 700); };
+    if (path !== '/today' || on || loading || !uid || !unseen) return;
+    const t = setTimeout(() => {
+      if (!(Date.now() - Date.parse(since) < NEW_FOR)) return;
+      try { if (localStorage.getItem(TOUR_KEY)) return; localStorage.setItem(TOUR_KEY, new Date().toISOString()); } catch { /* private mode */ }
+      // Seen from the moment it opens, on the account itself.
+      void supabase().auth.updateUser({ data: { tour_seen: new Date().toISOString() } }).catch(() => {});
+      setI(0); setOn(true);
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [path, on, loading, uid, unseen, since]);
+  useEffect(() => {
+    const again = () => { if (path !== '/today') router.push('/today'); setTimeout(() => { setI(0); setOn(true); }, 700); };
     window.addEventListener('mylo:tour', again);
-    return () => { clearTimeout(t); window.removeEventListener('mylo:tour', again); };
-  }, [path, router, on]);
+    return () => window.removeEventListener('mylo:tour', again);
+  }, [path, router]);
 
   const find = useCallback(() => {
     const s = STEPS[i];
@@ -85,13 +105,13 @@ export default function Tour() {
     }
     setBox(null);
     return false;
-  }, [i]);
+  }, [i, STEPS]);
   /* Each step opens its own page, then waits for the part to appear. */
   useEffect(() => {
     if (!on) return;
     const to = STEPS[i].path;
     if (path !== to) router.push(to);
-  }, [on, i, path, router]);
+  }, [on, i, path, router, STEPS]);
   useLayoutEffect(() => {
     if (!on || path !== STEPS[i].path) return;
     let n = 0;
@@ -100,7 +120,7 @@ export default function Tour() {
     tryFind();
     window.addEventListener('resize', find);
     return () => { clearTimeout(t); window.removeEventListener('resize', find); };
-  }, [on, find, path, i]);
+  }, [on, find, path, i, STEPS]);
 
   const close = () => { try { localStorage.setItem(TOUR_KEY, new Date().toISOString()); } catch { /* */ } setOn(false); };
   useEffect(() => {
@@ -108,7 +128,7 @@ export default function Tour() {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') setI(n => Math.min(STEPS.length - 1, n + 1)); if (e.key === 'ArrowLeft') setI(n => Math.max(0, n - 1)); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [on]);
+  }, [on, STEPS]);
 
   if (!on) return null;
   const s = STEPS[i];

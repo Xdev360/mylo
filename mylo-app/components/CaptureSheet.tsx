@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Icon from './Icon';
-import VoiceSheet from './goals/VoiceSheet';
+import MicButton from './system/Mic';
 import { useAnnounce } from './goals/Tick';
 import { stampNav } from './NavMotion';
 import { useStore, type Kind } from '@/lib/store';
@@ -26,7 +26,6 @@ export default function CaptureSheet() {
   const [text, setText] = useState('');
   const [kind, setKind] = useState<Kind>('task');
   const [drag, setDrag] = useState(0);
-  const [voice, setVoice] = useState(false);
   const router = useRouter();
   const path = usePathname();
   const announce = useAnnounce();
@@ -71,8 +70,7 @@ export default function CaptureSheet() {
   return (
     <div className={`sheet-root${captureOpen ? ' is-open' : ''}`} aria-hidden={!captureOpen} inert={!captureOpen}>
       <button type="button" className="scrim" aria-label="Close" onClick={closeCapture} tabIndex={-1} />
-      {/* D2 takes D1's place while you speak (877:108942), under the same dim. */}
-      <div role="dialog" aria-modal="true" aria-labelledby="capture-title" className={`sheet${voice ? ' is-away' : ''}`}
+      <div role="dialog" aria-modal="true" aria-labelledby="capture-title" className="sheet"
            style={drag ? { translate: `0 ${drag}px`, transition: 'none' } : undefined}>
         <div className="sheet-head"
              onPointerDown={e => { start.current = e.clientY; (e.target as Element).setPointerCapture?.(e.pointerId); }}
@@ -89,7 +87,7 @@ export default function CaptureSheet() {
         </div>
 
         <div className="sheet-body">
-          <div className="smart">
+          <div className="smart" data-mic="off">
             <label className="sr-only" htmlFor="capture-input">What do you want to do?</label>
             <textarea id="capture-input" ref={input} className="smart-input" rows={2} value={text}
                       placeholder="Gym tomorrow at 7pm with Tobi for an hour"
@@ -105,7 +103,7 @@ export default function CaptureSheet() {
               <Icon name="sparkles" size={16} />
               <span className="smart-note">{chips.length ? `Mylo filled ${chips.length} ${chips.length === 1 ? 'detail' : 'details'}` : 'Mylo fills in the details'}</span>
               <span className="spacer" />
-              <button type="button" className="icon-btn" aria-label="Speak it" onClick={() => setVoice(true)}><Icon name="mic" size={19} /></button>
+              <MicButton key={String(captureOpen)} text={text} setText={setText} />
             </div>
           </div>
 
@@ -136,9 +134,6 @@ export default function CaptureSheet() {
           </button>
         </div>
       </div>
-      <VoiceSheet open={voice} onClose={() => setVoice(false)}
-                  onDone={t => { setText(t); setVoice(false); }}
-                  onType={() => { setVoice(false); input.current?.focus(); }} />
     </div>
   );
 }

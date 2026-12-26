@@ -11,13 +11,15 @@ import { useDares } from './dares';
 export type Activity = {
   id: string; title: string; sub?: string; at: string; href?: string;
   icon: 'gift' | 'streak' | 'layers' | 'bolt' | 'swords' | 'chat'; tone?: 'green' | 'blue' | 'amber' | 'red';
+  /* Who it is about: their picture and name lead the row, like on a phone. */
+  who?: { id: string; name: string };
 };
 type Prof = { id: string; username: string | null; display_name: string | null };
 type FriendRow = Prof & { status: string; incoming: boolean; since: string };
 const nameOf = (p?: Prof | null) => p?.display_name?.trim() || p?.username || 'Someone';
 const WEEKS = 3;
 
-const CACHE = 'mylo.activity.cache.v1';
+const CACHE = 'mylo.activity.cache.v2';
 
 export function useActivity(): Activity[] {
   const { user } = useSession();
@@ -55,14 +57,14 @@ export function useActivity(): Activity[] {
       const out: Activity[] = [];
       for (const f of (friends ?? []) as FriendRow[]) {
         const n = nameOf(f), href = f.username ? `/u/${f.username}` : undefined;
-        if (f.status === 'accepted') out.push({ id: `fr:${f.id}`, title: `You and ${n} are friends`, sub: 'Message them from Rooms, People', at: f.since, href, icon: 'chat', tone: 'green' });
-        else if (!f.incoming) out.push({ id: `fs:${f.id}`, title: `Friend request sent to ${n}`, sub: 'Waiting for them to accept', at: f.since, href, icon: 'chat', tone: 'blue' });
+        if (f.status === 'accepted') out.push({ id: `fr:${f.id}`, who: { id: f.id, name: n }, title: n, sub: 'You are friends now', at: f.since, href, icon: 'chat', tone: 'green' });
+        else if (!f.incoming) out.push({ id: `fs:${f.id}`, who: { id: f.id, name: n }, title: n, sub: 'Friend request sent', at: f.since, href, icon: 'chat', tone: 'blue' });
       }
       for (const r of (reacts ?? []) as { post_id: string; user_id: string; created_at: string }[]) {
-        out.push({ id: `rx:${r.post_id}:${r.user_id}`, title: `${nameOf(byId.get(r.user_id))} reacted to your post`, at: r.created_at, href: '/vibes', icon: 'bolt', tone: 'amber' });
+        out.push({ id: `rx:${r.post_id}:${r.user_id}`, who: { id: r.user_id, name: nameOf(byId.get(r.user_id)) }, title: nameOf(byId.get(r.user_id)), sub: 'Reacted to your post', at: r.created_at, href: '/vibes', icon: 'bolt', tone: 'amber' });
       }
       for (const c of (comments ?? []) as { id: string; author: string; text: string; created_at: string }[]) {
-        out.push({ id: `cm:${c.id}`, title: `${nameOf(byId.get(c.author))} commented on your post`, sub: c.text.slice(0, 80), at: c.created_at, href: '/vibes', icon: 'chat', tone: 'blue' });
+        out.push({ id: `cm:${c.id}`, who: { id: c.author, name: nameOf(byId.get(c.author)) }, title: nameOf(byId.get(c.author)), sub: `Commented: ${c.text.slice(0, 80)}`, at: c.created_at, href: '/vibes', icon: 'chat', tone: 'blue' });
       }
       // Rooms you joined or were added to lately.
       const { data: mine } = await sb.from('room_members').select('room_id,joined_at').eq('user_id', uid).is('archived_at', null).gte('joined_at', since);
@@ -73,7 +75,7 @@ export function useActivity(): Activity[] {
         for (const m of (mine ?? []) as { room_id: string; joined_at: string }[]) {
           const r = byRoom.get(m.room_id);
           if (!r || r.kind !== 'space' || r.created_by === uid) continue;
-          out.push({ id: `rj:${r.id}`, title: `You're in ${r.title || 'a room'} now`, sub: 'Say hi in the chat', at: m.joined_at, href: `/chats/${r.id}`, icon: 'chat', tone: 'green' });
+          out.push({ id: `rj:${r.id}`, title: r.title || 'Your room', sub: 'You are in. Say hi', at: m.joined_at, href: `/chats/${r.id}`, icon: 'chat', tone: 'green' });
         }
       }
       // Games and reminders scheduled in your chats (coming up, or just started).
@@ -84,7 +86,7 @@ export function useActivity(): Activity[] {
         const at = Date.parse(ev.at); if (!(at > Date.now() - 3 * 3600_000)) continue;
         const name = ev.game === 'reminder' ? ev.title || 'Reminder' : ev.game && ev.game !== 'any' ? `${ev.game[0].toUpperCase()}${ev.game.slice(1)} game` : 'Game night';
         const when = new Date(at).toLocaleString('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-        out.push({ id: `ev:${e.id}`, title: at <= Date.now() ? `${name} has started` : `${name} is coming up`, sub: when, at: at <= Date.now() ? ev.at : e.created_at, href: '/chats', icon: 'bolt', tone: 'blue' });
+        out.push({ id: `ev:${e.id}`, title: name, sub: at <= Date.now() ? 'It has started' : `Coming up ${when}`, at: at <= Date.now() ? ev.at : e.created_at, href: '/chats', icon: 'bolt', tone: 'blue' });
       }
       if (!live) return;
       setServer(out);
@@ -103,14 +105,14 @@ export function useActivity(): Activity[] {
     const at = d.doneAt ?? d.startedAt ?? d.createdAt ?? new Date().toISOString();
     if (d.from) {
       if (d.status === 'offered') return [];                      // shown under Waiting on you
-      if (d.status === 'active') return [{ id: `${d.id}:a`, title: `Dare from ${other} is on`, sub: d.title, at, href, icon: 'swords' as const, tone: 'amber' as const }];
-      if (d.status === 'done') return [{ id: `${d.id}:d`, title: `You finished ${other}'s dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'green' as const }];
+      if (d.status === 'active') return [{ id: `${d.id}:a`, title: other, sub: `Your dare is on: ${d.title}`, at, href, icon: 'swords' as const, tone: 'amber' as const }];
+      if (d.status === 'done') return [{ id: `${d.id}:d`, title: other, sub: `You finished their dare: ${d.title}`, at, href, icon: 'swords' as const, tone: 'green' as const }];
       return [];
     }
-    if (d.status === 'offered') return [{ id: `${d.id}:o`, title: `You dared ${other}`, sub: `${d.title} · waiting for them`, at, href, icon: 'swords' as const, tone: 'blue' as const }];
-    if (d.status === 'active') return [{ id: `${d.id}:a`, title: `${other} took your dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'amber' as const }];
-    if (d.status === 'done') return [{ id: `${d.id}:d`, title: `${other} did your dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'green' as const }];
-    if (d.status === 'declined') return [{ id: `${d.id}:x`, title: `${other} passed on your dare`, sub: d.title, at, href, icon: 'swords' as const, tone: 'red' as const }];
+    if (d.status === 'offered') return [{ id: `${d.id}:o`, title: other, sub: `You dared them: ${d.title}`, at, href, icon: 'swords' as const, tone: 'blue' as const }];
+    if (d.status === 'active') return [{ id: `${d.id}:a`, title: other, sub: `Took your dare: ${d.title}`, at, href, icon: 'swords' as const, tone: 'amber' as const }];
+    if (d.status === 'done') return [{ id: `${d.id}:d`, title: other, sub: `Did your dare: ${d.title}`, at, href, icon: 'swords' as const, tone: 'green' as const }];
+    if (d.status === 'declined') return [{ id: `${d.id}:x`, title: other, sub: `Passed on your dare: ${d.title}`, at, href, icon: 'swords' as const, tone: 'red' as const }];
     return [];
   });
 

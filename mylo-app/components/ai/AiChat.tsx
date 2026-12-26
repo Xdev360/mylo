@@ -375,7 +375,7 @@ export default function AiChat() {
         {hint && <p className="ai-hint" role="status">{hint}</p>}
 
         <form className={`ai-composer${recording ? ' is-dictating' : ''}`} onSubmit={e => { e.preventDefault(); void submit(); }}>
-          <div className="ai-field-pill">
+          <div className="ai-field-pill" data-mic="off">
             <Icon name="ai/sparkle" size={22} className="c-3" />
             <textarea ref={input} rows={1} className="ai-text" aria-label="Message Mylo" value={text} onChange={e => setText(e.target.value)} enterKeyHint="send" autoComplete="off"
                       onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && desk) { e.preventDefault(); void submit(); } }}

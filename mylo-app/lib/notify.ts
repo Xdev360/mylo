@@ -2,7 +2,7 @@
 
 /* In-app notifications: what MyloBanner shows while Mylo is open. */
 export type NoteKind = 'message' | 'task' | 'friend' | 'game' | 'reward' | 'general';
-export type InAppNote = { id: string; title: string; body: string; url: string; kind: NoteKind };
+export type InAppNote = { id: string; title: string; body: string; url: string; kind: NoteKind; who?: { id: string; name: string } };
 
 /* The kind from a notification tag, as the app and the push function name them. */
 export function kindOf(tag = ''): NoteKind {

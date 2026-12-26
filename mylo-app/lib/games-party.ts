@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import { myId } from './rooms-remote';
 import { ME, gameTitle, type ChancePick, type GamePlay } from './rooms-core';
 import { msgs } from './rooms';
+import { firstUp, fits, freshDeck, handPoints, isWild, bestColour, picksFor, shuffle, skipsNext, type Action, type Card, type Colour } from './rush';
 
 /* Group games in a room, for up to five: Chance (rock paper scissors,
    knockout) and Colour Rush. Like the two-player games they live in the
@@ -17,7 +18,7 @@ export const PARTY_GAMES = ['chance', 'rush'] as const;
 export type PartyGame = typeof PARTY_GAMES[number];
 export const PARTY_MAX: Record<PartyGame, number> = { chance: 5, rush: 5 };
 
-export type Card = { id: string; colour: 'red' | 'blue' | 'yellow' | 'white'; n: number };
+export type { Card };
 export type ChanceRound = { locked: string[]; picks?: Record<string, ChancePick>; out?: string[] };
 export type Party = {
   party: true; max: number; seats: string[]; started: boolean;
@@ -25,6 +26,7 @@ export type Party = {
   alive?: string[]; rounds?: ChanceRound[];
   // Colour Rush
   deck?: Card[]; pile?: Card[]; hands?: Record<string, Card[]>; turn?: string; drew?: boolean; rushed?: boolean;
+  dir?: 1 | -1; want?: Colour; last?: { by: string; to?: string; k: Action; want?: Colour };
   wins?: Record<string, number>; round?: number; roundWinner?: string | null;
   outs?: string[]; roundOut?: string | null; left?: Record<string, number>;
   // Both
@@ -36,7 +38,6 @@ export const partyOf = (g: GamePlay | undefined): Party | null =>
 export const me = () => myId() ?? '';
 
 const gid = () => `g${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
-const cid = () => Math.random().toString(36).slice(2, 10);
 
 export async function startParty(roomId: string, game: PartyGame): Promise<GamePlay> {
   const state: Party = { party: true, max: PARTY_MAX[game], seats: [me()], started: false };
@@ -98,25 +99,23 @@ export async function chanceSettle(s: Party, gameId: string): Promise<Party | nu
   return { ...s, alive: still, rounds: done ? rounds : [...rounds, { locked: [] }], winner: done ? still[0] : undefined };
 }
 
-/* ── Colour Rush for up to five, knockout: match colour or number; can't,
-   draw one. Down to two cards, press Rush! first or take one back. The first
+/* ── Colour Rush for up to five, knockout: match colour, number or
+   action (lib/rush.ts); can't, draw one. Down to two cards, press Rush! first or take one back. The first
    to empty their hand wins the round and the round stops there: whoever holds
    the most cards is out and watches. The rest play the next round, until one
    is left. ── */
-const COLOURS: Card['colour'][] = ['red', 'blue', 'yellow', 'white'];
-function shuffle<T>(a: T[]) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
-export const fits = (c: Card, top: Card) => c.colour === top.colour || c.n === top.n;
 export const stillIn = (s: Party) => s.alive ?? s.seats;
 
 export function dealRush(s: Party, round = 1): Party {
   const alive = round === 1 ? [...s.seats] : stillIn(s);
-  const deck = shuffle(COLOURS.flatMap(colour => [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9].map(n => ({ id: cid(), colour, n }))));
+  const all = freshDeck();
   const hands: Record<string, Card[]> = {};
   const per = alive.length > 3 ? 5 : 7;
-  for (const id of alive) hands[id] = deck.splice(0, per);
-  const pile = deck.splice(0, 1);
+  for (const id of alive) hands[id] = all.splice(0, per);
+  const { up, deck } = firstUp(all);
+  const pile = [up];
   return { ...s, started: true, alive, outs: round === 1 ? [] : s.outs ?? [], deck, pile, hands, round, winner: undefined,
-    turn: alive[(round - 1) % alive.length], drew: false, rushed: false, roundWinner: null, roundOut: null, left: undefined };
+    turn: alive[(round - 1) % alive.length], drew: false, rushed: false, roundWinner: null, roundOut: null, left: undefined, dir: 1, want: undefined, last: undefined };
 }
 
 function drawFor(s: Party, who: string, k = 1): Party {
@@ -129,18 +128,18 @@ function drawFor(s: Party, who: string, k = 1): Party {
   }
   return { ...s, deck, pile, hands: { ...s.hands, [who]: hand } };
 }
-function nextSeat(s: Party) {
+function nextSeat(s: Party, steps = 1) {
   const live = stillIn(s);
-  return live[(live.indexOf(s.turn!) + 1) % live.length];
+  return live[(((live.indexOf(s.turn!) + (s.dir ?? 1) * steps) % live.length) + live.length) % live.length];
 }
 
-function endTurn(s: Party): Party {
+function endTurn(s: Party, steps = 1): Party {
   const who = s.turn!;
-  if ((s.hands?.[who] ?? []).length) return { ...s, turn: nextSeat(s), drew: false, rushed: false };
+  if ((s.hands?.[who] ?? []).length) return { ...s, turn: nextSeat(s, steps), drew: false, rushed: false };
   // Round over: the most cards left goes out (a tie: the higher total, then the later seat).
   const live = stillIn(s);
   const left = Object.fromEntries(live.map(id => [id, (s.hands?.[id] ?? []).length]));
-  const sum = (id: string) => (s.hands?.[id] ?? []).reduce((t, c) => t + c.n, 0);
+  const sum = (id: string) => handPoints(s.hands?.[id] ?? []);
   const loser = live.filter(id => id !== who).sort((a, b) => left[b] - left[a] || sum(b) - sum(a) || live.indexOf(b) - live.indexOf(a))[0];
   const alive = live.filter(id => id !== loser);
   return { ...s, alive, outs: [...(s.outs ?? []), loser], left, roundWinner: who, roundOut: loser, turn: undefined, winner: alive.length === 1 ? alive[0] : undefined };
@@ -153,15 +152,20 @@ export function rushTimeout(s: Party): Party | null {
   return { ...t, turn: nextSeat(t), drew: false, rushed: false };
 }
 
-export function rushPlay(s: Party, card: Card): { next: Party; penalty: boolean } | null {
+export function rushPlay(s: Party, card: Card, want?: Colour): { next: Party; penalty: boolean } | null {
   const who = me();
   const top = s.pile?.[s.pile.length - 1];
-  if (s.turn !== who || !top || !fits(card, top)) return null;
+  if (s.turn !== who || !top || !fits(card, top, s.want)) return null;
   const hand = (s.hands?.[who] ?? []).filter(c => c.id !== card.id);
-  let next: Party = { ...s, pile: [...(s.pile ?? []), card], hands: { ...s.hands, [who]: hand } };
+  const asks = isWild(card) ? want ?? bestColour(hand) : undefined;
+  let next: Party = { ...s, pile: [...(s.pile ?? []), card], hands: { ...s.hands, [who]: hand }, want: asks };
+  if (card.k === 'back') next.dir = next.dir === -1 ? 1 : -1;
+  const target = nextSeat(next);
+  next.last = card.k ? { by: who, to: target, k: card.k, ...(asks ? { want: asks } : {}) } : undefined;
   const penalty = hand.length === 1 && !s.rushed;
   if (penalty) next = drawFor(next, who, 1);
-  return { next: endTurn(next), penalty };
+  if (picksFor(card) && hand.length) next = drawFor(next, target, picksFor(card));
+  return { next: endTurn(next, skipsNext(card, stillIn(s).length) ? 2 : 1), penalty };
 }
 export function rushDraw(s: Party): Party | null {
   if (s.turn !== me()) return null;

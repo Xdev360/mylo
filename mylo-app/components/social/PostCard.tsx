@@ -27,19 +27,36 @@ export function QuoteCard({ post, big = false }: { post: Pick<Post, 'text' | 'sa
   );
 }
 
-export function Photos({ post }: { post: Post }) {
+/* Photos, one at a time like an Instagram carousel: swipe left or right, the
+   count in the corner fades after a moment, dots underneath, arrows on a
+   computer. The frame takes the first photo's shape, between 4:5 and 1.91:1. */
+export function Photos({ post }: { post: Pick<Post, 'photos' | 'crop' | 'filter' | 'sticker' | 'text'> }) {
   const [at, setAt] = useState(0);
+  const [shape, setShape] = useState<number | null>(null);
+  const [quiet, setQuiet] = useState(false);
+  const track = useRef<HTMLDivElement>(null);
   const photos = post.photos ?? [];
-  const ratio = CROPS[post.crop ?? 'Original'] ?? 321 / 220;
+  const n = photos.length;
+  const ratio = CROPS[post.crop ?? 'Original'] ?? shape ?? 1;
+  useEffect(() => { if (n < 2) return; const t = setTimeout(() => setQuiet(true), 2600); return () => { clearTimeout(t); setQuiet(false); }; }, [at, n]);
+  const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   return (
-    <div className="sx-photos" style={{ aspectRatio: String(ratio) }}>
-      <div className="sx-photos-track" onScroll={e => { const el = e.currentTarget; setAt(Math.round(el.scrollLeft / el.clientWidth)); }}>
-        {photos.map((src, i) => (
-          <img key={i} src={src} alt={post.text ? `${post.text}, photo ${i + 1}` : `Photo ${i + 1}`} style={{ filter: FILTERS[post.filter ?? 'Normal'] }} />
-        ))}
+    <div className="sx-carousel">
+      <div className="sx-photos" style={{ aspectRatio: String(ratio) }} role={n > 1 ? 'group' : undefined} aria-roledescription={n > 1 ? 'carousel' : undefined} aria-label={n > 1 ? `${n} photos` : undefined}>
+        <div ref={track} className="sx-photos-track" onScroll={e => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== at) setAt(i); }}>
+          {photos.map((src, i) => (
+            <img key={i} src={src} draggable={false} loading={i > 1 ? 'lazy' : undefined} alt={post.text ? `${post.text}, photo ${i + 1}` : `Photo ${i + 1}`} style={{ filter: FILTERS[post.filter ?? 'Normal'] }}
+                 ref={el => { if (i === 0 && el?.complete && el.naturalWidth && shape === null) setShape(Math.min(1.91, Math.max(0.8, el.naturalWidth / el.naturalHeight))); }}
+                 onLoad={i === 0 ? e => setShape(Math.min(1.91, Math.max(0.8, e.currentTarget.naturalWidth / e.currentTarget.naturalHeight))) : undefined} />
+          ))}
+        </div>
+        {n > 1 && <span className={`sx-count${quiet ? ' is-quiet' : ''}`}>{at + 1}/{n}</span>}
+        {n > 1 && at > 0 && <button type="button" className="sx-arrow is-prev" aria-label="Previous photo" onClick={e => { stop(e); e.preventDefault(); go(at - 1); }}><SIcon name="back" size={18} /></button>}
+        {n > 1 && at < n - 1 && <button type="button" className="sx-arrow is-next" aria-label="Next photo" onClick={e => { stop(e); e.preventDefault(); go(at + 1); }}><SIcon name="back" size={18} /></button>}
+        {post.sticker && <img className="sx-photo-sticker" src={reactionArt(post.sticker)} alt="" />}
       </div>
-      {photos.length > 1 && <span className="sx-count">{at + 1}/{photos.length}</span>}
-      {post.sticker && <img className="sx-photo-sticker" src={reactionArt(post.sticker)} alt="" />}
+      {n > 1 && <div className="sx-dots" aria-hidden>{photos.map((_, i) => <i key={i} className={i === at ? 'is-on' : Math.abs(i - at) > 2 ? 'is-far' : ''} />)}</div>}
     </div>
   );
 }

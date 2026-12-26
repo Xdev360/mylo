@@ -1,15 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { Head, useToast, BackLink } from './ui';
 import { Avatar } from '../rooms/ui';
 import { nameIn } from '@/lib/games-net';
 import { errText, type ChancePick, type GamePlay, type Room } from '@/lib/rooms';
-import { beginChance, chanceLock, chanceSettle, dealRush, fits, join, me, rushCall, rushDraw, rushOver, rushPlay, rushTimeout, sendParty, stillIn, type Card, type Party } from '@/lib/games-party';
+import { beginChance, chanceLock, chanceSettle, dealRush, join, me, rushCall, rushDraw, rushOver, rushPlay, rushTimeout, sendParty, stillIn, type Party } from '@/lib/games-party';
 import Sheet from '@/components/Sheet';
-import { RushCard } from './RushGame';
+import RushCard, { ColourPick } from './RushCard';
+import { ACTION, HEX, cardName, fits, isWild, matchText, type Card, type Colour } from '@/lib/rush';
 
 /* Group Chance and Colour Rush for up to five people in a room. First a
    lobby where everyone takes a seat (faces fill the circles), then the
@@ -163,12 +163,25 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
     return () => clearTimeout(t);
   });
 
-  const tapCard = (c: Card, el: HTMLElement) => {
-    if (!myTurn || !top) return;
-    if (!fits(c, top)) { say(`Match ${top.colour} or ${top.n}`); el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260, composite: 'add' }); return; }
-    const r = rushPlay(s, c); if (!r) return;
+  const [asking, setAsking] = useState<Card | null>(null);
+  const asked = asking && myTurn && mine.some(c => c.id === asking.id) ? asking : null;
+  const put = (c: Card, want?: Colour) => {
+    const r = rushPlay(s, c, want); if (!r) return;
     if (r.penalty) say('You forgot Rush! Draw one.');
     go(r.next, 'Colour Rush · played');
+  };
+  const last = s.last;
+  const news = !last || over || between ? '' : (() => {
+    const by = last.by === me_ ? 'You' : first(room, last.by), to = last.to === me_ ? 'You' : first(room, last.to ?? '');
+    if (last.k === 'two' || last.k === 'four') return `${ACTION[last.k]}! ${to} ${to === 'You' ? 'take' : 'takes'} ${last.k === 'two' ? 'two' : 'four'}${last.want ? `. Now ${last.want}` : ''}`;
+    if (last.k === 'any') return `${by} asked for ${last.want}`;
+    return last.k === 'back' && live.length > 2 ? `${by} turned it back` : `Hold on! ${to} ${to === 'You' ? 'miss' : 'misses'} a turn`;
+  })();
+  const tapCard = (c: Card, el: HTMLElement) => {
+    if (!myTurn || !top) return;
+    if (!fits(c, top, s.want)) { say(matchText(top, s.want)); el.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260, composite: 'add' }); return; }
+    if (isWild(c) && mine.length > 1) { setAsking(c); return; }
+    put(c);
   };
   const needRush = myTurn && mine.length === 2 && !s.rushed;
   const spread = Math.min(46, mine.length > 1 ? 216 / (mine.length - 1) : 0);
@@ -196,20 +209,21 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
           <img src="/figma/apps/rush-back.svg" alt="" width={99} height={135} />
           <span className="ax-12 ax-600 c-2">{s.drew ? 'Pass' : 'Draw'}</span>
         </button>
-        <div className="ax-rush-pile" aria-label={top ? `Top card ${top.colour} ${top.n}` : 'Pile'}>
+        <div className="ax-rush-pile" aria-label={top ? `Top card ${cardName(top)}` : 'Pile'}>
           {(s.pile?.length ?? 0) > 1 && <RushCard card={s.pile![s.pile!.length - 2]} className="is-under" />}
-          {top && <RushCard card={top} key={top.id} className="is-top" />}
+          {top && <RushCard card={top} want={s.want} key={top.id} className="is-top" />}
         </div>
       </div>
-      {top && playing && <p className="ax-rush-match"><span className="ax-chip-static">{needRush ? 'Two cards left: press Rush! first' : `Match ${top.colour} or ${top.n}`}</span></p>}
+      {top && playing && <p className="ax-rush-match"><span className="ax-chip-static">{s.want && <i className="ax-want" style={{ background: HEX[s.want] }} />}{needRush ? 'Two cards left: press Rush! first' : matchText(top, s.want)}</span></p>}
+      <p className="ax-rush-news" aria-live="polite">{news && top && <span key={top.id}>{news}</span>}</p>
       {playing && (
         <div className="ax-hand" style={{ width }} role="list" aria-label="Your hand">
           {mine.map((c, i) => {
-            const ok = myTurn && !!top && fits(c, top);
+            const ok = myTurn && !!top && fits(c, top, s.want);
             const mid = (mine.length - 1) / 2;
             return (
               <button key={c.id} type="button" role="listitem" className={`ax-hand-card${ok ? ' is-ok' : ''}`} onClick={e => tapCard(c, e.currentTarget)}
-                      aria-label={`${c.colour} ${c.n}${ok ? ', playable' : ''}`}
+                      aria-label={`${cardName(c)}${ok ? ', playable' : ''}`}
                       style={{ left: i * spread, rotate: `${(i - mid) * 5}deg`, translate: `0 ${Math.abs(i - mid) * 5 - (ok ? 28 : 0)}px`, zIndex: i }}>
                 <RushCard card={c} />
               </button>
@@ -223,6 +237,7 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
                 onClick={() => { go(rushCall(s), 'Colour Rush · Rush!'); say('Rush!'); }} disabled={!myTurn || mine.length !== 2 || !!s.rushed}>Rush!</button>}
       </div>
       {toast}
+      <ColourPick card={asked} onCancel={() => setAsking(null)} onPick={want => { const c = asked!; setAsking(null); put(c, want); }} />
       <Sheet open={between} onClose={() => {}} title={s.roundOut === me_ ? 'You’re out' : `${first(room, s.roundOut ?? '')} is out`}
              sub={`${first(room, s.roundWinner ?? '')} emptied their hand first. ${first(room, s.roundOut ?? '')} had the most cards left (${s.left?.[s.roundOut ?? ''] ?? 0}). ${live.length} play on.`}>
         <img className="ax-sticker ax-round-sticker" src={s.roundOut === me_ ? '/figma/apps/mylo-sad.svg' : '/figma/apps/mylo-laugh.svg'} alt="" width={124} height={124} />

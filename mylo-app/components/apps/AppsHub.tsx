@@ -12,8 +12,8 @@ import { FlameUnlocked, FreezeSheet, LaterSheet, LockedSheet } from './Moments';
 import { GlassIcon, TONE, type Glass } from './GlassIcon';
 
 /* Apps · home screen D (Figma "Mylo · App icon and home screen", 1472:2): the
-   Apps tab as a phone home screen on the person's own theme as wallpaper.
-   Two glass widgets on top (Mylo AI, and the next app to open), then the
+   Apps tab as a phone home screen on the plain page background.
+   Two widgets on top (Mylo AI, and the next app to open), then the
    icon grid. A tile behind a level shows a lock and a bar to that level; one
    not out yet says Soon. Page two holds the coming soon apps. The result
    moments that land here open with ?moment=flame, freeze or later. */
@@ -112,7 +112,6 @@ export default function AppsHub() {
 
   return (
     <main className="screen on-desk hs">
-      <div className="hs-wall" aria-hidden />
       <header className="hs-top">
         <h1 className="hs-h1">Apps</h1>
         <Link href="/search" className="hs-round" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></Link>

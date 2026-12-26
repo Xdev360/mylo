@@ -1298,3 +1298,5 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-event-art.is-rem{ display:grid; place-items:center; border-radius:14px; background:color-mix(in srgb, var(--ink) 8%, var(--bg)); color:var(--ink); }
 .r-night-kind{ margin-bottom:4px; }
 .r-game{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.r-input-mic{ align-self:flex-end; margin-bottom:4px; }
+.r-house-dot{ display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:#1FA463; }

@@ -33,7 +33,7 @@ export const useDictationSupported = () => useSyncExternalStore(noop, () => !!ct
 export type DictFail = 'blocked' | 'nomic' | 'network' | 'empty';
 const join = (a: string, b: string) => (!a ? b : !b ? a : /\s$/.test(a) ? a + b.trimStart() : `${a} ${b.trimStart()}`);
 
-export function useDictation({ text, setText, onFail }: { text: string; setText: (t: string) => void; onFail: (f: DictFail) => void }) {
+export function useDictation({ text, setText, onFail }: { text: string | (() => string); setText: (t: string) => void; onFail: (f: DictFail) => void }) {
   const [state, setState] = useState<'idle' | 'listening' | 'writing'>('idle');
   const [level, setLevel] = useState(0);
   const s = useRef({
@@ -111,7 +111,7 @@ export function useDictation({ text, setText, onFail }: { text: string; setText:
   const start = useCallback(() => {
     const r = s.current;
     if (r.on) return;
-    Object.assign(r, { on: true, base: cb.current.text, finals: '', live: true });
+    Object.assign(r, { on: true, base: typeof cb.current.text === 'function' ? cb.current.text() : cb.current.text, finals: '', live: true });
     setState('listening');
     // The level meter needs its own mic stream; listening works without it.
     if (ctor() && navigator.mediaDevices?.getUserMedia) {
