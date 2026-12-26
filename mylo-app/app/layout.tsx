@@ -7,6 +7,8 @@ import '@/styles/scenes.css';
 /* The goals pieces every screen can show: the tick toast (C3), the daily
    moments Today opens (C1, C9, C10) and the voice sheet D1 opens (D2). */
 import '@/styles/goals.css';
+import '@/styles/clear.css';
+import '@/styles/motion.css';
 import AppShell from '@/components/AppShell';
 
 /* Figtree at 500 and 600 only, the handoff's two weights. */

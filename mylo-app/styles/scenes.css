@@ -25,76 +25,76 @@
 /* Winter */
 :root[data-theme="winter"][data-mode="light"], .thp[data-t="winter"][data-m="light"]{
   --sky-1:#AEB9D3; --sky-2:#C7CFE1; --sky-3:#DCE1EC; --land:url(/themes/winter-day.svg);
-  --bg:#DCE1EC; --surface:rgba(255,255,255,.55); --surface-2:rgba(255,255,255,.72); --line:rgba(255,255,255,.78);
-  --ink:#14203A; --text-2:#46536F; --text-3:#66728C; --primary:#C42E3A; --on-primary:#fff; --tab-on:rgba(255,255,255,.75);
-  --progress:#C42E3A; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.5); --glass-stroke:rgba(255,255,255,.85); --check-line:#66728C;
-  --card-glass:rgba(255,255,255,.55); --card-edge:rgba(255,255,255,.8); --on-hero:#14203A; --on-hero-2:#46536F; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+  --bg:#DCE1EC; --surface:#F9FAFC; --surface-2:#E8ECF3; --line:#CAD0DC;
+  --ink:#14203A; --text-2:#46536F; --text-3:#54607A; --primary:#C42E3A; --on-primary:#fff; --tab-on:#E8ECF3;
+  --progress:#C42E3A; --hero-card:rgba(249,250,252,.95); --glass:rgba(249,250,252,.95); --glass-stroke:rgba(255,255,255,.85); --check-line:#66728C;
+  --card-glass:rgba(249,250,252,.95); --card-edge:#CAD0DC; --on-hero:#14203A; --on-hero-2:#46536F; --hero-chip:#E8ECF3; color-scheme:light;
 }
 :root[data-theme="winter"][data-mode="dark"], .thp[data-t="winter"][data-m="dark"]{
   --sky-1:#070C22; --sky-2:#111B44; --sky-3:#1E2A5C; --land:url(/themes/winter-night.svg);
-  --bg:#141E45; --surface:rgba(22,32,72,.55); --surface-2:rgba(34,46,92,.7); --line:rgba(255,255,255,.14);
-  --ink:#F1F5FC; --text-2:#B9C4DE; --text-3:#94A0BE; --primary:#FF5A64; --on-primary:#fff; --tab-on:rgba(255,255,255,.14);
-  --progress:#FF6B74; --hero-card:rgba(22,32,72,.6); --glass:rgba(16,24,58,.55); --glass-stroke:rgba(255,255,255,.16); --check-line:#94A0BE;
-  --card-glass:rgba(18,27,62,.55); --card-edge:rgba(255,255,255,.16); --on-hero:#F1F5FC; --on-hero-2:#B9C4DE; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+  --bg:#141E45; --surface:#20294E; --surface-2:#2E3759; --line:#3E4666;
+  --ink:#F1F5FC; --text-2:#B9C4DE; --text-3:#9AA5C2; --primary:#FF5A64; --on-primary:#14090A; --tab-on:#2E3759;
+  --progress:#FF6B74; --hero-card:rgba(32,41,78,.95); --glass:rgba(32,41,78,.95); --glass-stroke:rgba(255,255,255,.16); --check-line:#94A0BE;
+  --card-glass:rgba(32,41,78,.95); --card-edge:#3E4666; --on-hero:#F1F5FC; --on-hero-2:#B9C4DE; --hero-chip:#2E3759; color-scheme:dark;
 }
 :root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) body{ background:var(--sky-3); }
 :root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) .screen{ background:transparent; }
 
 :root[data-theme="summer"][data-mode="light"], .thp[data-t="summer"][data-m="light"]{
   --sky-1:#79C6F4; --sky-2:#B4E2FB; --sky-3:#E8F7FF; --land:url(/themes/summer-day.svg);
-  --bg:#E8F7FF; --surface:rgba(255,255,255,.6); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
-  --ink:#16301A; --text-2:#3E5A3B; --text-3:#5E7A5A; --primary:#E8590C; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
-  --progress:#E8590C; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.6); --glass-stroke:rgba(255,255,255,.85); --check-line:#5E7A5A;
-  --card-glass:rgba(255,255,255,.6); --card-edge:rgba(255,255,255,.85); --on-hero:#16301A; --on-hero-2:#3E5A3B; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+  --bg:#E8F7FF; --surface:#FBFEFF; --surface-2:#F0FAFF; --line:#D5E5EA;
+  --ink:#16301A; --text-2:#3E5A3B; --text-3:#587455; --primary:#C34B0A; --on-primary:#FFFFFF; --tab-on:#F0FAFF;
+  --progress:#E8590C; --hero-card:rgba(251,254,255,.95); --glass:rgba(251,254,255,.95); --glass-stroke:rgba(255,255,255,.85); --check-line:#5E7A5A;
+  --card-glass:rgba(251,254,255,.95); --card-edge:#D5E5EA; --on-hero:#16301A; --on-hero-2:#3E5A3B; --hero-chip:#F0FAFF; color-scheme:light;
 }
 :root[data-theme="summer"][data-mode="dark"], .thp[data-t="summer"][data-m="dark"]{
   --sky-1:#08162E; --sky-2:#16294B; --sky-3:#213C5A; --land:url(/themes/summer-night.svg);
-  --bg:#1B3049; --surface:rgba(16,30,50,.55); --surface-2:rgba(16,30,50,.7); --line:rgba(255,255,255,.15);
-  --ink:#F3F7EE; --text-2:#BCCAB8; --text-3:#93A38F; --primary:#FFC94D; --on-primary:#2B1D00; --tab-on:rgba(255,255,255,.14);
-  --progress:#FFC94D; --hero-card:rgba(16,30,50,.55); --glass:rgba(16,30,50,.55); --glass-stroke:rgba(255,255,255,.15); --check-line:#93A38F;
-  --card-glass:rgba(16,30,50,.55); --card-edge:rgba(255,255,255,.15); --on-hero:#F3F7EE; --on-hero-2:#BCCAB8; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+  --bg:#1B3049; --surface:#263A52; --surface-2:#34475D; --line:#44556A;
+  --ink:#F3F7EE; --text-2:#C0CEBC; --text-3:#AEBBAA; --primary:#FFC94D; --on-primary:#2B1D00; --tab-on:#34475D;
+  --progress:#FFC94D; --hero-card:rgba(38,58,82,.95); --glass:rgba(38,58,82,.95); --glass-stroke:rgba(255,255,255,.15); --check-line:#93A38F;
+  --card-glass:rgba(38,58,82,.95); --card-edge:#44556A; --on-hero:#F3F7EE; --on-hero-2:#C0CEBC; --hero-chip:#34475D; color-scheme:dark;
 }
 :root[data-theme="beach"][data-mode="light"], .thp[data-t="beach"][data-m="light"]{
   --sky-1:#5EC0EC; --sky-2:#A3DDF6; --sky-3:#DFF5FD; --land:url(/themes/beach-day.svg);
-  --bg:#DFF5FD; --surface:rgba(255,255,255,.58); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
-  --ink:#0D2A36; --text-2:#355866; --text-3:#577986; --primary:#0B8FB3; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
-  --progress:#0B8FB3; --hero-card:rgba(255,255,255,.58); --glass:rgba(255,255,255,.58); --glass-stroke:rgba(255,255,255,.85); --check-line:#577986;
-  --card-glass:rgba(255,255,255,.58); --card-edge:rgba(255,255,255,.85); --on-hero:#0D2A36; --on-hero-2:#355866; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+  --bg:#DFF5FD; --surface:#F9FDFF; --surface-2:#EAF8FE; --line:#CCE3EB;
+  --ink:#0D2A36; --text-2:#355866; --text-3:#4E707C; --primary:#097B9A; --on-primary:#FFFFFF; --tab-on:#EAF8FE;
+  --progress:#0B8FB3; --hero-card:rgba(249,253,255,.95); --glass:rgba(249,253,255,.95); --glass-stroke:rgba(255,255,255,.85); --check-line:#577986;
+  --card-glass:rgba(249,253,255,.95); --card-edge:#CCE3EB; --on-hero:#0D2A36; --on-hero-2:#355866; --hero-chip:#EAF8FE; color-scheme:light;
 }
 :root[data-theme="beach"][data-mode="dark"], .thp[data-t="beach"][data-m="dark"]{
   --sky-1:#06122B; --sky-2:#112650; --sky-3:#1B3A66; --land:url(/themes/beach-night.svg);
-  --bg:#14305A; --surface:rgba(12,30,60,.55); --surface-2:rgba(12,30,60,.7); --line:rgba(255,255,255,.15);
-  --ink:#EEF7FB; --text-2:#B3C7D6; --text-3:#8CA2B4; --primary:#5ED3F3; --on-primary:#04202A; --tab-on:rgba(255,255,255,.14);
-  --progress:#5ED3F3; --hero-card:rgba(12,30,60,.55); --glass:rgba(12,30,60,.55); --glass-stroke:rgba(255,255,255,.15); --check-line:#8CA2B4;
-  --card-glass:rgba(12,30,60,.55); --card-edge:rgba(255,255,255,.15); --on-hero:#EEF7FB; --on-hero-2:#B3C7D6; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+  --bg:#14305A; --surface:#203A62; --surface-2:#2E476C; --line:#3E5578;
+  --ink:#EEF7FB; --text-2:#BBCEDB; --text-3:#A7BAC8; --primary:#5ED3F3; --on-primary:#04202A; --tab-on:#2E476C;
+  --progress:#5ED3F3; --hero-card:rgba(32,58,98,.95); --glass:rgba(32,58,98,.95); --glass-stroke:rgba(255,255,255,.15); --check-line:#8CA2B4;
+  --card-glass:rgba(32,58,98,.95); --card-edge:#3E5578; --on-hero:#EEF7FB; --on-hero-2:#BBCEDB; --hero-chip:#2E476C; color-scheme:dark;
 }
 :root[data-theme="forest"][data-mode="light"], .thp[data-t="forest"][data-m="light"]{
   --sky-1:#C8E3D0; --sky-2:#DFEFE1; --sky-3:#EEF6EB; --land:url(/themes/forest-day.svg);
-  --bg:#EEF6EB; --surface:rgba(255,255,255,.6); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
-  --ink:#13261A; --text-2:#3D5A44; --text-3:#5D7864; --primary:#2F7D45; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
-  --progress:#2F7D45; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.6); --glass-stroke:rgba(255,255,255,.85); --check-line:#5D7864;
-  --card-glass:rgba(255,255,255,.6); --card-edge:rgba(255,255,255,.85); --on-hero:#13261A; --on-hero-2:#3D5A44; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+  --bg:#EEF6EB; --surface:#FCFDFB; --surface-2:#F4F9F2; --line:#DAE3D8;
+  --ink:#13261A; --text-2:#3D5A44; --text-3:#597360; --primary:#2F7D45; --on-primary:#FFFFFF; --tab-on:#F4F9F2;
+  --progress:#2F7D45; --hero-card:rgba(252,253,251,.95); --glass:rgba(252,253,251,.95); --glass-stroke:rgba(255,255,255,.85); --check-line:#5D7864;
+  --card-glass:rgba(252,253,251,.95); --card-edge:#DAE3D8; --on-hero:#13261A; --on-hero-2:#3D5A44; --hero-chip:#F4F9F2; color-scheme:light;
 }
 :root[data-theme="forest"][data-mode="dark"], .thp[data-t="forest"][data-m="dark"]{
   --sky-1:#061410; --sky-2:#0E241B; --sky-3:#163327; --land:url(/themes/forest-night.svg);
-  --bg:#132B21; --surface:rgba(12,32,24,.55); --surface-2:rgba(12,32,24,.7); --line:rgba(255,255,255,.14);
-  --ink:#EEF6EE; --text-2:#AFC4B5; --text-3:#879C8D; --primary:#9BE07A; --on-primary:#0A1F12; --tab-on:rgba(255,255,255,.14);
-  --progress:#9BE07A; --hero-card:rgba(12,32,24,.55); --glass:rgba(12,32,24,.55); --glass-stroke:rgba(255,255,255,.14); --check-line:#879C8D;
-  --card-glass:rgba(12,32,24,.55); --card-edge:rgba(255,255,255,.14); --on-hero:#EEF6EE; --on-hero-2:#AFC4B5; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+  --bg:#132B21; --surface:#1F362C; --surface-2:#2D4239; --line:#3D5149;
+  --ink:#EEF6EE; --text-2:#AFC4B5; --text-3:#A0B2A4; --primary:#9BE07A; --on-primary:#0A1F12; --tab-on:#2D4239;
+  --progress:#9BE07A; --hero-card:rgba(31,54,44,.95); --glass:rgba(31,54,44,.95); --glass-stroke:rgba(255,255,255,.14); --check-line:#879C8D;
+  --card-glass:rgba(31,54,44,.95); --card-edge:#3D5149; --on-hero:#EEF6EE; --on-hero-2:#AFC4B5; --hero-chip:#2D4239; color-scheme:dark;
 }
 :root[data-theme="spring"][data-mode="light"], .thp[data-t="spring"][data-m="light"]{
   --sky-1:#FFD9E7; --sky-2:#FFEDF3; --sky-3:#F3FAEC; --land:url(/themes/spring-day.svg);
-  --bg:#F3FAEC; --surface:rgba(255,255,255,.6); --surface-2:rgba(255,255,255,.75); --line:rgba(255,255,255,.85);
-  --ink:#2A1B22; --text-2:#5C4550; --text-3:#7E6570; --primary:#E64980; --on-primary:#FFFFFF; --tab-on:rgba(255,255,255,.75);
-  --progress:#E64980; --hero-card:rgba(255,255,255,.6); --glass:rgba(255,255,255,.6); --glass-stroke:rgba(255,255,255,.85); --check-line:#7E6570;
-  --card-glass:rgba(255,255,255,.6); --card-edge:rgba(255,255,255,.85); --on-hero:#2A1B22; --on-hero-2:#5C4550; --hero-chip:rgba(255,255,255,.7); color-scheme:light;
+  --bg:#F3FAEC; --surface:#FDFEFC; --surface-2:#F7FCF3; --line:#E1E6DA;
+  --ink:#2A1B22; --text-2:#5C4550; --text-3:#7E6570; --primary:#C63F6E; --on-primary:#FFFFFF; --tab-on:#F7FCF3;
+  --progress:#E64980; --hero-card:rgba(253,254,252,.95); --glass:rgba(253,254,252,.95); --glass-stroke:rgba(255,255,255,.85); --check-line:#7E6570;
+  --card-glass:rgba(253,254,252,.95); --card-edge:#E1E6DA; --on-hero:#2A1B22; --on-hero-2:#5C4550; --hero-chip:#F7FCF3; color-scheme:light;
 }
 :root[data-theme="spring"][data-mode="dark"], .thp[data-t="spring"][data-m="dark"]{
   --sky-1:#150F28; --sky-2:#251A40; --sky-3:#30264B; --land:url(/themes/spring-night.svg);
-  --bg:#2A2142; --surface:rgba(28,20,48,.55); --surface-2:rgba(28,20,48,.7); --line:rgba(255,255,255,.15);
-  --ink:#FBF0F5; --text-2:#CDB9C8; --text-3:#A592A4; --primary:#FF9EC1; --on-primary:#2A0F1C; --tab-on:rgba(255,255,255,.14);
-  --progress:#FF9EC1; --hero-card:rgba(28,20,48,.55); --glass:rgba(28,20,48,.55); --glass-stroke:rgba(255,255,255,.15); --check-line:#A592A4;
-  --card-glass:rgba(28,20,48,.55); --card-edge:rgba(255,255,255,.15); --on-hero:#FBF0F5; --on-hero-2:#CDB9C8; --hero-chip:rgba(255,255,255,.1); color-scheme:dark;
+  --bg:#2A2142; --surface:#352C4B; --surface-2:#413957; --line:#504964;
+  --ink:#FBF0F5; --text-2:#CDB9C8; --text-3:#B8A7B6; --primary:#FF9EC1; --on-primary:#2A0F1C; --tab-on:#413957;
+  --progress:#FF9EC1; --hero-card:rgba(53,44,75,.95); --glass:rgba(53,44,75,.95); --glass-stroke:rgba(255,255,255,.15); --check-line:#A592A4;
+  --card-glass:rgba(53,44,75,.95); --card-edge:#504964; --on-hero:#FBF0F5; --on-hero-2:#CDB9C8; --hero-chip:#413957; color-scheme:dark;
 }
 
 /* Glass cards, with snow on the top edge and a holly sprig in the corner */

@@ -7,7 +7,7 @@ import { msgs } from './rooms';
 import { firstUp, fits, freshDeck, handPoints, isWild, bestColour, picksFor, shuffle, skipsNext, type Action, type Card, type Colour } from './rush';
 
 /* Group games in a room, for up to five: Chance (rock paper scissors,
-   knockout) and Colour Rush. Like the two-player games they live in the
+   knockout) and Mylo Cards. Like the two-player games they live in the
    room's messages: each move sends the whole table again. Seats hold real
    user ids, so every phone reads the same table.
 
@@ -24,7 +24,7 @@ export type Party = {
   party: true; max: number; seats: string[]; started: boolean;
   // Chance
   alive?: string[]; rounds?: ChanceRound[];
-  // Colour Rush
+  // Mylo Cards
   deck?: Card[]; pile?: Card[]; hands?: Record<string, Card[]>; turn?: string; drew?: boolean; rushed?: boolean;
   dir?: 1 | -1; want?: Colour; last?: { by: string; to?: string; k: Action; want?: Colour };
   wins?: Record<string, number>; round?: number; roundWinner?: string | null;
@@ -99,8 +99,8 @@ export async function chanceSettle(s: Party, gameId: string): Promise<Party | nu
   return { ...s, alive: still, rounds: done ? rounds : [...rounds, { locked: [] }], winner: done ? still[0] : undefined };
 }
 
-/* ── Colour Rush for up to five, knockout: match colour, number or
-   action (lib/rush.ts); can't, draw one. Down to two cards, press Rush! first or take one back. The first
+/* ── Mylo Cards for up to five, knockout: match colour, number or
+   action (lib/rush.ts); can't, draw one. The first
    to empty their hand wins the round and the round stops there: whoever holds
    the most cards is out and watches. The rest play the next round, until one
    is left. ── */
@@ -152,7 +152,7 @@ export function rushTimeout(s: Party): Party | null {
   return { ...t, turn: nextSeat(t), drew: false, rushed: false };
 }
 
-export function rushPlay(s: Party, card: Card, want?: Colour): { next: Party; penalty: boolean } | null {
+export function rushPlay(s: Party, card: Card, want?: Colour): { next: Party } | null {
   const who = me();
   const top = s.pile?.[s.pile.length - 1];
   if (s.turn !== who || !top || !fits(card, top, s.want)) return null;
@@ -162,14 +162,11 @@ export function rushPlay(s: Party, card: Card, want?: Colour): { next: Party; pe
   if (card.k === 'back') next.dir = next.dir === -1 ? 1 : -1;
   const target = nextSeat(next);
   next.last = card.k ? { by: who, to: target, k: card.k, ...(asks ? { want: asks } : {}) } : undefined;
-  const penalty = hand.length === 1 && !s.rushed;
-  if (penalty) next = drawFor(next, who, 1);
   if (picksFor(card) && hand.length) next = drawFor(next, target, picksFor(card));
-  return { next: endTurn(next, skipsNext(card, stillIn(s).length) ? 2 : 1), penalty };
+  return { next: endTurn(next, skipsNext(card, stillIn(s).length) ? 2 : 1) };
 }
 export function rushDraw(s: Party): Party | null {
   if (s.turn !== me()) return null;
   if (s.drew) return { ...s, turn: nextSeat(s), drew: false, rushed: false };
   return { ...drawFor(s, me(), 1), drew: true };
 }
-export const rushCall = (s: Party): Party | null => (s.turn === me() && !s.rushed ? { ...s, rushed: true } : null);

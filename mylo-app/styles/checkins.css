@@ -5,7 +5,7 @@
 .ck-bar{ flex:none; display:flex; align-items:center; gap:8px; padding:12px 16px 0; }
 .ck-title{ flex:1; font-size:15px; font-weight:600; line-height:20px; }
 .ck-round{ display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:var(--ink);
-  background:color-mix(in srgb, var(--bg) 60%, transparent); border:1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  background:color-mix(in srgb, var(--bg) 94%, transparent); border:1px solid color-mix(in srgb, var(--ink) 8%, transparent);
   backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); box-shadow:0 6px 18px rgba(15,15,26,.08);
   transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
 .ck-round:active{ scale:.9; }
@@ -33,19 +33,19 @@
 @keyframes ck-burst{ 0%{ scale:.3; opacity:0; } 25%{ scale:1.25; opacity:1; } 60%{ scale:1; translate:0 -40px; opacity:1; } 100%{ scale:.8; translate:0 -110px; opacity:0; } }
 
 .ck-meta{ display:flex; align-items:center; gap:8px; margin-top:22px; padding:6px 12px 6px 6px; border-radius:999px;
-  background:color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); animation:ck-fade .3s ease both; }
+  background:color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); animation:ck-fade .3s ease both; }
 .ck-name{ font-size:15px; font-weight:600; line-height:20px; }
 .ck-ago{ font-size:14px; font-weight:500; color:var(--text-3); }
 .ck-more{ position:relative; display:flex; }
 .ck-more > button{ display:grid; place-items:center; width:26px; height:26px; color:var(--text-2); }
 .ck-pop{ position:absolute; z-index:6; top:32px; right:-8px; display:flex; align-items:center; gap:8px; white-space:nowrap; padding:12px 16px; border-radius:16px;
-  font-size:14px; font-weight:500; color:var(--red); background:var(--bg); box-shadow:0 12px 32px rgba(15,15,26,.16); animation:ck-fade .2s ease both; }
+  font-size:14px; font-weight:500; color:var(--red-t); background:var(--bg); box-shadow:0 12px 32px rgba(15,15,26,.16); animation:ck-fade .2s ease both; }
 @keyframes ck-fade{ from{ opacity:0; translate:0 6px; } }
 
 /* Reactions: four Mylo faces and a +, in the Instants arc. */
 .ck-ring{ position:relative; width:244px; height:150px; margin-top:20px; flex:none; }
 .ck-orb{ position:absolute; display:grid; place-items:center; width:66px; height:66px; border-radius:50%;
-  background:color-mix(in srgb, var(--bg) 58%, transparent); border:1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  background:color-mix(in srgb, var(--bg) 94%, transparent); border:1px solid color-mix(in srgb, var(--ink) 7%, transparent);
   backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); box-shadow:0 8px 22px rgba(15,15,26,.08);
   color:var(--ink); transition:scale .25s cubic-bezier(.34,1.56,.64,1), background .2s ease; animation:ck-pop .45s cubic-bezier(.34,1.56,.64,1) both; }
 .ck-orb img{ width:40px; height:40px; filter:drop-shadow(0 3px 5px rgba(0,0,0,.18)); transition:scale .25s cubic-bezier(.34,1.56,.64,1); }
@@ -83,7 +83,7 @@
 /* Posting: fit the photo in the frame. */
 .ck-crop{ position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center; gap:14px;
   padding:max(14px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
-  background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(28px) saturate(1.4); -webkit-backdrop-filter:blur(28px) saturate(1.4); animation:ck-fade .25s ease both; }
+  background:color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter:blur(28px) saturate(1.4); -webkit-backdrop-filter:blur(28px) saturate(1.4); animation:ck-fade .25s ease both; }
 .ck-crop-top{ width:100%; display:flex; align-items:center; gap:8px; }
 .ck-crop-top .ck-title{ text-align:center; }
 .ck-crop-frame{ --sz:min(320px, 84vw, 46dvh); position:relative; width:var(--sz); height:var(--sz); margin-top:auto; overflow:hidden; touch-action:none; cursor:grab;
@@ -97,7 +97,7 @@
 .ck-zoom input{ width:100%; accent-color:var(--ink); }
 .ck-caption{ width:min(320px, 84vw); height:46px; padding:0 18px; border-radius:23px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:15px; font-weight:500; outline:none; }
 .ck-caption:focus{ border-color:var(--text-3); }
-.ck-err{ font-size:13px; font-weight:500; color:var(--red); }
+.ck-err{ font-size:13px; font-weight:500; color:var(--red-t); }
 .ck-post{ width:min(320px, 84vw); height:52px; margin-bottom:auto; border-radius:26px; font-size:15px; font-weight:600; background:var(--primary); color:var(--on-primary); transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
 .ck-post:active{ scale:.96; }
 .ck-post:disabled{ opacity:.5; }
@@ -111,7 +111,7 @@
 .ck-tick{ flex:none; width:16px; height:16px; border-radius:50%; background:#1FA463 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.1 4.8-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
 .ck-body{ padding-top:18px; }
 .ck-cap{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
-.ck-card.is-ghost{ background:color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+.ck-card.is-ghost{ background:color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
 .ck-faces{ display:flex; }
 .ck-faces > *{ margin-left:-8px; box-shadow:0 0 0 2px var(--bg); border-radius:50%; }
 .ck-faces > *:first-child{ margin-left:0; }
@@ -120,7 +120,7 @@
   box-shadow:0 12px 30px rgba(31,164,99,.35); animation:ck-pop .5s cubic-bezier(.34,1.56,.64,1) both; }
 .ck-done-row{ display:flex; gap:10px; margin-top:10px; }
 .ck-ghost-btn{ padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600; color:var(--ink);
-  background:color-mix(in srgb, var(--bg) 60%, transparent); border:1px solid color-mix(in srgb, var(--ink) 10%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  background:color-mix(in srgb, var(--bg) 94%, transparent); border:1px solid color-mix(in srgb, var(--ink) 10%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
 .ck-done .r-pill-dark{ margin-top:0; }
 .ck-done-mylo{ position:relative; display:block; margin-bottom:6px; }
 .ck-done-mylo .ck-done-mark{ position:absolute; right:-6px; bottom:6px; width:38px; height:38px; margin:0; }

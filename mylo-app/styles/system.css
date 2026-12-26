@@ -30,8 +30,8 @@ body:has(.sys-screen) .tabbar{ display:none !important; }
 .sys-row-sub{ font-size:13px; font-weight:500; line-height:16px; color:var(--text-2); }
 .sys-row-value{ flex:none; max-width:46%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:500; line-height:17px; color:var(--text-3); }
 .sys-row-chev{ color:var(--text-3); margin-right:-2px; }
-.sys-row.is-danger{ color:var(--red); }
-.sys-row.is-danger .sys-row-icon{ color:var(--red); }
+.sys-row.is-danger{ color:var(--red-t); }
+.sys-row.is-danger .sys-row-icon{ color:var(--red-t); }
 a.sys-row, button.sys-row{ transition:opacity .15s ease; }
 a.sys-row:active, button.sys-row:active{ opacity:.6; }
 @media (hover:hover){ a.sys-row:hover .sys-row-label, button.sys-row:hover .sys-row-label{ opacity:.75; } }
@@ -99,8 +99,8 @@ a.sys-row:active, button.sys-row:active{ opacity:.6; }
 .sys-link:disabled{ opacity:.5; }
 .sys-error{ animation:sys-say .22s cubic-bezier(.22,1,.36,1); }
 @keyframes sys-say{ from{ opacity:0; translate:0 -4px; } }
-.sys-error{ margin-top:12px; font-size:13px; font-weight:500; line-height:18px; color:var(--red); }
-.sys-ok{ margin-top:12px; font-size:13px; font-weight:500; line-height:18px; color:var(--green); }
+.sys-error{ margin-top:12px; font-size:13px; font-weight:500; line-height:18px; color:var(--red-t); }
+.sys-ok{ margin-top:12px; font-size:13px; font-weight:500; line-height:18px; color:var(--green-t); }
 .sys-strength{ display:flex; gap:6px; margin-top:8px; }
 .sys-strength span{ flex:1; height:6px; border-radius:3px; background:var(--line); transition:background-color .2s ease; }
 .sys-strength-label{ margin-top:10px; font-size:12px; font-weight:600; line-height:14px; }
@@ -191,7 +191,7 @@ a.sys-row:active, button.sys-row:active{ opacity:.6; }
 .sys-box-sub{ font-size:12px; font-weight:500; line-height:16px; color:var(--text-2); }
 .sys-danger-card{ display:flex; flex-direction:column; gap:4px; width:100%; margin-top:36px; padding:16px; border-radius:20px; background:var(--tint-red); text-align:left; transition:opacity .15s ease; }
 .sys-danger-card:active{ opacity:.7; }
-.sys-danger-card strong{ color:var(--red); font-size:16px; font-weight:600; line-height:22px; }
+.sys-danger-card strong{ color:var(--red-t); font-size:16px; font-weight:600; line-height:22px; }
 .sys-danger-card span{ color:var(--text-2); font-size:12px; font-weight:500; line-height:16px; }
 
 /* ── Hero: a tinted disc, Mylo in it, a badge at the corner ──────────── */
@@ -214,7 +214,7 @@ a.sys-row:active, button.sys-row:active{ opacity:.6; }
 .sys-code{ margin-top:24px; padding:8px 16px; border-radius:99px; background:var(--surface); color:var(--text-2); font-size:12px; font-weight:500; line-height:14px; }
 .sys-notes{ align-self:stretch; display:flex; flex-direction:column; gap:10px; margin-top:24px; padding:14px 16px; border-radius:18px; background:var(--surface); text-align:left; }
 .sys-notes li{ display:flex; align-items:center; gap:10px; list-style:none; font-size:15px; font-weight:500; line-height:17px; }
-.sys-notes .icon{ color:var(--green); }
+.sys-notes .icon{ color:var(--green-t); }
 
 /* Full screens that cover the app (primers, status, splash). */
 .sys-cover{
@@ -276,7 +276,7 @@ button.sys-install-step:active{ scale:.98; }
 /* ── Delete account, ST10–ST12 ────────────────────────────────────────── */
 .sys-lose{ align-self:stretch; display:flex; flex-direction:column; gap:24px; margin-top:36px; padding:18px; border-radius:20px; background:var(--surface); text-align:left; }
 .sys-lose li{ display:flex; align-items:center; gap:12px; list-style:none; font-size:15px; font-weight:500; line-height:18px; }
-.sys-lose .icon{ color:var(--red); }
+.sys-lose .icon{ color:var(--red-t); }
 .sys-reasons{ display:flex; flex-wrap:wrap; align-content:flex-start; gap:14px 8px; min-height:100px; margin-top:14px; }
 .sys-reason{ height:32px; padding:0 16px; border-radius:99px; background:var(--surface); font-size:13px; font-weight:500; line-height:16px; transition:background-color .15s ease, color .15s ease; }
 .sys-reason[aria-pressed="true"]{ background:var(--primary); color:var(--on-primary); }
@@ -403,7 +403,7 @@ a.dt8-row:hover, button.dt8-row:hover, label.dt8-row:hover{ background:var(--sur
 .dt8-row-value{ font-size:15px; font-weight:500; line-height:18px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:50%; }
 .dt8-row select{ position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
 .dt8-danger{ display:flex; align-items:center; gap:12px; padding:20px; border-radius:16px; background:var(--surface); }
-.dt8-danger strong{ display:block; color:var(--red); font-size:15px; font-weight:600; line-height:18px; }
+.dt8-danger strong{ display:block; color:var(--red-t); font-size:15px; font-weight:600; line-height:18px; }
 .dt8-danger span{ display:block; margin-top:2px; color:var(--text-2); font-size:13px; font-weight:500; line-height:17px; }
 .dt8-danger a{ flex:none; display:inline-flex; align-items:center; height:40px; padding:0 20px 0 18px; border-radius:999px; font-size:15px; font-weight:600; line-height:18px; transition:background-color .15s ease; }
 .dt8-danger a:hover{ background:var(--surface-2); }

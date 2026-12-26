@@ -17,7 +17,7 @@ export type Feature = 'games' | 'challenges' | 'pets' | 'scrabble' | 'rush' | 'c
 
 /* The roadmap (rules spec 3 and 4): Launch 1 is Spark to Kindle and the
    Sunday chest opens at Kindle; Flame opens games, challenges and dares
-   (1.1); Blaze opens eggs and pets (1.2); Beacon opens Scrabble and Colour Rush
+   (1.1); Blaze opens eggs and pets (1.2); Beacon opens Scrabble and Mylo Cards
    (1.3); Vibe is open from Launch 1; the house, visits, the photo studio and gifting
    come with 2.0; widgets, themes and app icons with 2.1. */
 export const GATES: Record<Feature, { level: Level; release: Release; name: string; plural: boolean }> = {
@@ -26,7 +26,7 @@ export const GATES: Record<Feature, { level: Level; release: Release; name: stri
   chest: { level: 'Kindle', release: 'launch1', name: 'Sunday chest', plural: false },
   pets: { level: 'Blaze', release: 'u1_2', name: 'Pets', plural: true },
   scrabble: { level: 'Beacon', release: 'u1_3', name: 'Scrabble', plural: false },
-  rush: { level: 'Beacon', release: 'u1_3', name: 'Colour Rush', plural: false },
+  rush: { level: 'Beacon', release: 'u1_3', name: 'Mylo Cards', plural: false },
   vibes: { level: 'Spark', release: 'launch1', name: 'Vibe', plural: false },
   rewards: { level: 'Kindle', release: 'u2_0', name: 'Rewards', plural: true },
   house: { level: 'Spark', release: 'u2_0', name: 'Mylo\u2019s house', plural: false },
@@ -128,7 +128,7 @@ export const useChallenges = () => useLocal<Challenge[]>('mylo.apps.challenges.v
 export type GameId = 'chess' | 'rush' | 'scrabble' | 'chance';
 export const GAMES: { id: GameId; name: string; players: string; pick: string; icon: string }[] = [
   { id: 'chess', name: 'Chess', players: '2 players', pick: '2 players · about 15 min', icon: 'app-chess' },
-  { id: 'rush', name: 'Colour Rush', players: '2 to 4', pick: '2 to 4 · about 5 min', icon: 'app-rush' },
+  { id: 'rush', name: 'Mylo Cards', players: '2 to 4', pick: '2 to 4 · about 5 min', icon: 'app-rush' },
   { id: 'scrabble', name: 'Scrabble', players: '2 or 3', pick: '2 or 3 · async', icon: 'app-scrabble' },
   { id: 'chance', name: 'Chance', players: '2, best of 3', pick: '2 · under a minute', icon: 'app-chance' }
 ];

@@ -8,6 +8,11 @@ import { useHydrated } from '@/lib/local';
 import { useSession } from '@/lib/session';
 import { EMPTY_ONBOARDING, ONBOARDING_KEY, isStep, stepPath, type Onboarding } from '@/lib/signin';
 import { Art, Cta, Screen } from './ui';
+import '@/styles/world.css';
+import Orbit from '@/components/motion/Orbit';
+import Mylo from '@/components/world/Mylo';
+import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
+import { calm } from '@/lib/spring';
 
 /* O1 Splash (877:107697), then O2 Welcome (877:107708). The splash shows
    once a visit; a person who is already signed in goes on to Today. */
@@ -25,6 +30,8 @@ const NOTES: Note[] = [
   { text: 'Call mum Sunday', tone: '#E3ECFF', side: 'l', edge: 43.7, dy: 363.9, rot: 6 },
   { text: 'Ship the thing', tone: '#E2F5EA', side: 'r', edge: 48.6, dy: 330.45, rot: -7, pin: { c: '#F5A524', x: 49.35, y: 2.82 } }
 ];
+/* Who is on the drum. */
+const CAST: Look[] = ([['cloud', 'smile'], ['peach', 'laugh'], ['mint', 'wink'], ['sky', 'starry'], ['blush', 'love'], ['butter', 'happy'], ['lilac', 'proud'], ['sage', 'wow']] as const).map(([colour, face]) => ({ ...DEFAULT_LOOK, colour, face }));
 const SCALES = [1, 0.92, 0.84, 0.76];
 const GAP = 8;
 
@@ -104,7 +111,12 @@ export default function Welcome({ handFont }: { handFont: string }) {
   const splash = hydrated && !splashDone && !seenSplash();
   const [placed, setPlaced] = useState<Placed[] | null>(null);
   const root = useRef<HTMLElement>(null);
-  const ring = useRef<HTMLImageElement>(null);
+  const ring = useRef<HTMLSpanElement>(null);
+  const [at, setAt] = useState(0);
+  // Turns on its own until someone takes hold of it.
+  const [mine, setMine] = useState(false);
+  const [, setLook] = useLook();
+  useEffect(() => { if (mine || splash || calm()) return; const t = setInterval(() => setAt(i => (i + 1) % CAST.length), 2200); return () => clearInterval(t); }, [mine, splash]);
   const title = useRef<HTMLHeadingElement>(null);
   const sub = useRef<HTMLParagraphElement>(null);
   const foot = useRef<HTMLElement>(null);
@@ -174,14 +186,17 @@ export default function Welcome({ handFont }: { handFont: string }) {
 
       <span className="si-welcome-gap is-top" />
       <div className="si-welcome-hero">
-        {/* The company's picture, three Mylos together, where O2 draws its ring. */}
-        <img ref={ring} className="si-welcome-logo" src="/brand/mylo-logo-512.webp?v=20261214" alt="" width={180} height={180} draggable={false} />
+        {/* A drum of Mylos: spin it, and the one in front when you start is yours. */}
+        <div className="si-orb" onPointerDown={() => setMine(true)}>
+          <span ref={ring} className="si-orb-ring" />
+          <Orbit index={at} onIndex={setAt} height={0.62} itemSize={0.44} aspect={1.2} items={CAST.map(l => ({ id: l.colour, label: `A ${l.colour} Mylo`, node: <Mylo look={l} /> }))} />
+        </div>
         <h1 ref={title} className="si-title">Goals feel lighter with company</h1>
         <p ref={sub} className="t-body c-2 si-sub">Plan your day. Keep each other going.</p>
       </div>
       <span className="si-welcome-gap is-mid" />
       <footer ref={foot} className="si-foot">
-        <Cta onClick={() => { stampNav('push'); router.push(startPath()); }}>Get started</Cta>
+        <Cta onClick={() => { if (mine) setLook(l => ({ ...l, colour: CAST[at].colour, face: CAST[at].face })); stampNav('push'); router.push(startPath()); }}>Get started</Cta>
         <Link ref={line} className="si-note" href="/signin">Already have an account? Sign in</Link>
       </footer>
     </main>

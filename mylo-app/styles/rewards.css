@@ -2,10 +2,10 @@
    Built on the tokens in app/globals.css; everything here is prefixed rw-. */
 
 .rw{ gap:20px; }
-.rw .c-amber,.c-amber{ color:var(--amber); }
+.rw .c-amber,.c-amber{ color:var(--amber-t); }
 .rw-block{ display:block; }
 .rw-center{ text-align:center; padding:40px 0; }
-.rw-green{ color:var(--green); }
+.rw-green{ color:var(--green-t); }
 .rw-14{ font-size:15px; line-height:1.2; }
 .rw-wide{ width:100%; flex:none; }
 .rw-btn52{ height:52px; }
@@ -348,7 +348,7 @@ body:has(.rw-night) .tabbar,body:has(.rw-reveal) .tabbar,body:has(.rw-levelup) .
 
 /* ── L1 / L7 / L2 · levels ───────────────────────────────────────────── */
 .rw-xp-pill{ display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border-radius:99px; background:var(--surface); border:1px solid var(--line); font-size:13px; white-space:nowrap; }
-.rw-xp-pill .icon{ color:var(--amber); }
+.rw-xp-pill .icon{ color:var(--amber-t); }
 .rw-level-hero{ display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:8px; }
 .rw-level-name{ font-size:24px; font-weight:600; line-height:32px; text-align:center; }
 .rw-panel{ display:flex; flex-direction:column; gap:12px; padding:16px; }
@@ -367,19 +367,19 @@ body:has(.rw-night) .tabbar,body:has(.rw-reveal) .tabbar,body:has(.rw-levelup) .
 .rw-rows{ overflow:hidden; }
 .rw-row{ display:flex; align-items:center; gap:12px; padding:12px 16px; }
 .rw-row-icon{ display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:12px; }
-.rw-row-icon.is-green{ background:var(--tint-green); color:var(--green); }
-.rw-row-icon.is-blue{ background:var(--tint-blue); color:var(--blue); }
-.rw-row-icon.is-red{ background:var(--tint-red); color:var(--red); }
-.rw-row-icon.is-amber{ background:var(--tint-amber); color:var(--amber); }
+.rw-row-icon.is-green{ background:var(--tint-green); color:var(--green-t); }
+.rw-row-icon.is-blue{ background:var(--tint-blue); color:var(--blue-t); }
+.rw-row-icon.is-red{ background:var(--tint-red); color:var(--red-t); }
+.rw-row-icon.is-amber{ background:var(--tint-amber); color:var(--amber-t); }
 .rw-row-text{ flex:1; min-width:0; }
-.rw-row-xp.is-green{ color:var(--green); } .rw-row-xp.is-blue{ color:var(--blue); } .rw-row-xp.is-red{ color:var(--red); } .rw-row-xp.is-amber{ color:var(--amber); }
+.rw-row-xp.is-green{ color:var(--green-t); } .rw-row-xp.is-blue{ color:var(--blue-t); } .rw-row-xp.is-red{ color:var(--red-t); } .rw-row-xp.is-amber{ color:var(--amber-t); }
 .rw-levels{ display:flex; flex-direction:column; gap:16px; }
 .rw-lv{ display:flex; align-items:center; gap:16px; padding:12px 16px 12px 12px; }
 .rw-lv.is-cur{ background:var(--bg); border:2px solid var(--ink); }
 .rw-lv-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .rw-lv-text .rw-track{ width:160px; max-width:100%; margin-top:4px; }
 .rw-lv-top{ display:flex; align-items:baseline; gap:8px; }
-.rw-lv-done{ display:grid; place-items:center; color:var(--green); }
+.rw-lv-done{ display:grid; place-items:center; color:var(--green-t); }
 .rw-levelup{ position:fixed; inset:0; z-index:60; overflow:auto; background:var(--bg); }
 .rw-levelup-col{ display:flex; flex-direction:column; align-items:center; gap:12px; max-width:430px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 12px) 20px 24px; }
 .rw-levelup-col .rw-top{ align-self:stretch; }
@@ -393,11 +393,11 @@ body:has(.rw-night) .tabbar,body:has(.rw-reveal) .tabbar,body:has(.rw-levelup) .
 
 /* ── L8 · streak ─────────────────────────────────────────────────────── */
 .rw-streak{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:20px 0; border-radius:28px; background:var(--tint-amber); }
-.rw-streak-flame{ color:var(--amber); }
+.rw-streak-flame{ color:var(--amber-t); }
 .rw-streak-n{ line-height:68px; }
 .rw-streak-week{ display:flex; gap:8px; padding-top:8px; }
 .rw-streak-day{ display:flex; flex-direction:column; align-items:center; gap:4px; }
-.rw-streak-dot{ display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--surface); color:var(--amber); }
+.rw-streak-dot{ display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--surface); color:var(--amber-t); }
 .rw-streak-dot.is-done{ background:#F5A524; color:#fff; }
 .rw-streak-dot.is-today{ background:var(--bg); border:1px solid #F5A524; }
 .rw-month{ display:grid; grid-template-columns:repeat(6,40px); justify-content:space-between; gap:6px 8px; padding:16px; }
@@ -409,7 +409,7 @@ body:has(.rw-night) .tabbar,body:has(.rw-reveal) .tabbar,body:has(.rw-levelup) .
 .rw-month-day.is-miss{ background:var(--surface-2); }
 .rw-month-day.is-future{ color:var(--text-3); }
 .rw-freeze{ display:flex; align-items:center; gap:12px; padding:16px; border-radius:20px; background:var(--tint-blue); }
-.rw-freeze-icon{ color:var(--blue); }
+.rw-freeze-icon{ color:var(--blue-t); }
 .rw-sbadges{ display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; margin:-8px -20px 0; padding:8px 20px; }
 .rw-sbadge{ flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; width:58px; }
 
@@ -431,7 +431,7 @@ button.rw-bcell:active{ scale:.95; }
 @media (min-width:1024px){ .rw-modal-sheet{ left:50%; right:auto; bottom:auto; top:50%; width:440px; translate:-50% -50%; border-radius:32px; animation:none; } .rw-modal-grab{ display:none; } }
 @keyframes rw-up{ from{ translate:0 100%; } }
 .rw-modal-grab{ width:40px; height:5px; border-radius:3px; background:var(--surface-2); }
-.rw-new{ color:var(--red); }
+.rw-new{ color:var(--red-t); }
 .rw-modal-title{ font-size:24px; font-weight:600; line-height:32px; }
 
 /* ── L9 · XP ─────────────────────────────────────────────────────────── */
@@ -463,7 +463,7 @@ button.rw-bcell:active{ scale:.95; }
 /* L6 draws the sheet 700 tall, from 152 down, over Settings. */
 .sheet:has(.rw-bug-field){ min-height:min(700px, calc(100dvh - 40px)); }
 .rw-bug-label{ font-size:12px; line-height:15px; color:var(--text-3); }
-.rw-bug-label[role="alert"]{ color:var(--red); }
+.rw-bug-label[role="alert"]{ color:var(--red-t); }
 .rw-bug-chips{ display:flex; flex-wrap:wrap; gap:8px; }
 .rw-bug-chip{ height:34px; padding:0 14px; border-radius:99px; background:var(--surface); border:1px solid var(--line); color:var(--text-2); font-size:13px; font-weight:600; }
 .rw-bug-chip.is-on{ background:var(--primary); border-color:var(--primary); color:var(--on-primary); }

@@ -6,6 +6,7 @@ import Icon from '@/components/Icon';
 import { morph } from '@/components/apps/motion';
 import QuickTodo from '@/components/QuickTodo';
 import Mylo from './Mylo';
+import Orbit from '@/components/motion/Orbit';
 import { WorldHeader, WorldPage, wi } from './ui';
 import { useLocal } from '@/lib/local';
 import { onDay, useStore } from '@/lib/store';
@@ -17,8 +18,8 @@ import { AMBIENT, SCENES, SCENE_FX } from '@/components/system/Ambient';
 
 /* ── T3 App theme library ─────────────────────────────────────────────────
    Every theme comes in light and dark. Pick Light, Dark or Auto (follows the
-   phone) at the top; swipe the themes, each a small live Today screen in
-   that theme with its moving layer; tap one and Use is pinned above the tabs. */
+   phone) at the top; spin the themes, each a small live Today screen in
+   that theme with its moving layer, and wear the one in front. */
 const APP_THEMES: { id: StyleId; label: string; note: string; moving?: boolean; fresh?: boolean }[] = [
   { id: 'classic', label: 'Classic', note: 'Clean and calm, ink buttons' },
   { id: 'winter', label: 'Winter', note: 'A cabin in the snow, day and night', moving: true, fresh: true },
@@ -64,8 +65,8 @@ function AppThemeBody() {
   const phoneDark = usePhoneIsDark();
   const dark = mode === 'dark' || (mode === 'system' && phoneDark);
   const [pick, setPick] = useState<StyleId>(style);
-  const rail = useRail(APP_THEMES.length);
-  const t = APP_THEMES.find(x => x.id === pick) ?? APP_THEMES[0];
+  const at = Math.max(0, APP_THEMES.findIndex(x => x.id === pick));
+  const t = APP_THEMES[at];
   const inUse = style === t.id;
   return (
     <>
@@ -76,21 +77,10 @@ function AppThemeBody() {
         ))}
       </div>
       <p className="t-caption c-2 w-center th-mode-note">{mode === 'system' ? `Auto follows your phone. ${phoneDark ? 'Dark' : 'Light'} right now.` : `Every theme in ${mode}.`}</p>
-      <div className="th-rail" ref={rail.ref} onScroll={rail.onScroll} role="radiogroup" aria-label="App theme">
-        {APP_THEMES.map((x, i) => (
-          <button key={x.id} type="button" role="radio" aria-checked={pick === x.id} className={`th-card${pick === x.id ? ' is-on' : ''}`}
-                  onClick={() => { setPick(x.id); rail.go(i); }}>
-            <span className="th-art is-live"><ThemePreview id={x.id} dark={dark} />{x.fresh && <span className="th-new">New</span>}{style === x.id && <span className="th-using">In use</span>}</span>
-            <span className="th-name">{x.label}{x.moving && <span className="th-moving">Moving</span>}</span>
-            <span className="th-note">{x.note}</span>
-          </button>
-        ))}
-      </div>
-      <div className="th-dots" aria-hidden>{APP_THEMES.map((x, i) => <span key={x.id} className={i === rail.at ? 'is-on' : ''} />)}</div>
-      <div className={`th-use${!inUse ? ' is-up' : ''}`} aria-live="polite">
-        <span className="th-use-text"><span className="t-title-s">{t.label}</span><span className="t-caption c-2">{inUse ? 'You\u2019re using this one' : `Tap Use to put it on, in ${mode === 'system' ? 'light and dark' : mode}`}</span></span>
-        <button type="button" className="btn-primary th-use-btn" onClick={() => morph(() => setStyle(t.id))} disabled={inUse}>{inUse ? 'In use' : 'Use'}</button>
-      </div>
+      <Orbit className="th-orb" index={at} onIndex={i => setPick(APP_THEMES[i].id)} height={1.12} itemSize={0.5} aspect={17 / 9} onPick={() => { if (!inUse) morph(() => setStyle(t.id)); }}
+             items={APP_THEMES.map(x => ({ id: x.id, label: `${x.label}${style === x.id ? ', in use' : ''}`, node: <ThemePreview id={x.id} dark={dark} /> }))} />
+      <div key={t.id} className="th-orb-words bst-words" aria-live="polite"><h2>{t.label}</h2><p>{t.note}</p></div>
+      <button type="button" className="btn-primary th-put" onClick={() => morph(() => setStyle(t.id))} disabled={inUse}>{inUse ? 'You\u2019re wearing this' : `Wear ${t.label}`}</button>
     </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import LiveWall from '@/components/rooms/LiveWall';
 
 /* The moving layer behind the whole app for the app theme: petals falling,
@@ -23,12 +24,16 @@ function subscribe(cb: () => void) {
   return () => m.disconnect();
 }
 
+/* Screens where the place itself is the point: the rest read over a soft blur of it. */
+const OPEN = ['/today', '/themes'];
+
 export default function Ambient() {
+  const path = usePathname();
   const [theme, mode] = useSyncExternalStore(subscribe, read, () => '|').split('|');
   const kind = SCENE_FX[theme] ? SCENE_FX[theme][mode === 'dark' ? 1 : 0] : AMBIENT[theme];
   if (!kind) return null;
   return (
-    <div className="amb-wrap" aria-hidden>
+    <div className={`amb-wrap${OPEN.includes(path) ? '' : ' is-calm'}`} aria-hidden>
       {SCENES.has(theme) && <div className="amb-scene"><span className="amb-sky" /><span className="amb-stars" /><span className="amb-moon" /><span className="amb-land" /></div>}
       <LiveWall key={kind} id={kind} amb />
     </div>

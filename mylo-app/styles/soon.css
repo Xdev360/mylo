@@ -4,13 +4,13 @@
 .sn-ico.is-violet{ background:#EFE9FF; color:#6D4AE0; } .sn-ico.is-orange{ background:#FFEBDD; color:#E06A1B; }
 .sn-ico.is-green{ background:#E0F5EA; color:#1A9457; } .sn-ico.is-blue{ background:#E3EEFF; color:#2F6FE0; }
 :root[data-mode="dark"] .sn-ico{ filter:saturate(.9) brightness(.9); }
-.sn-hero{ display:flex; align-items:center; gap:14px; padding:18px; border-radius:26px; background:color-mix(in srgb, var(--surface) 70%, transparent);
+.sn-hero{ display:flex; align-items:center; gap:14px; padding:18px; border-radius:26px; background:color-mix(in srgb, var(--surface) 94%, transparent);
   border:1px solid var(--line); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
 .sn-chip{ display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; letter-spacing:.03em; background:var(--ink); color:var(--bg); }
 .sn-h1{ margin-top:6px; font-size:19px; font-weight:600; line-height:24px; }
 .sn-h2{ font-size:16px; font-weight:600; line-height:22px; }
 .sn-h2row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.sn-card{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:24px; background:color-mix(in srgb, var(--surface) 72%, transparent);
+.sn-card{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:24px; background:color-mix(in srgb, var(--surface) 94%, transparent);
   border:1px solid color-mix(in srgb, var(--ink) 6%, transparent); backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%); box-shadow:0 8px 22px rgba(20,32,70,.05); }
 .sn-muted{ font-size:13px; font-weight:500; line-height:19px; color:var(--text-2); }
 .sn-center{ display:flex; align-items:center; justify-content:center; gap:6px; text-align:center; }

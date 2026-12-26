@@ -28,7 +28,7 @@ body:has(.ai-week-limit) .tabbar{ display:none; }
 .ai-avatar img{ width:27px; height:32px; }
 .ai-head-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; padding-left:2px; margin-top:-6px; }
 .ai-head-name{ font-size:17px; font-weight:600; line-height:20px; }
-.ai-head-status{ font-size:12px; font-weight:500; line-height:14px; color:var(--green); }
+.ai-head-status{ font-size:12px; font-weight:500; line-height:14px; color:var(--green-t); }
 .ai-head-status.is-off{ color:var(--text-2); }
 .ai-more{ display:grid; place-items:center; width:40px; height:40px; border-radius:999px; flex:none; transition:background-color .15s ease; }
 @media (hover:hover){ .ai-more:hover{ background:var(--surface); } }
@@ -137,7 +137,7 @@ body:has(.ai-week-limit) .tabbar{ display:none; }
 .ai-thinking-note{ padding-left:40px; font-size:12px; font-weight:500; line-height:14px; color:var(--text-3); }
 
 /* AI6 · error and retry */
-.ai-not-sent{ display:inline-flex; align-items:center; gap:6px; padding:2px; color:var(--red); font-size:12px; font-weight:600; line-height:14px; }
+.ai-not-sent{ display:inline-flex; align-items:center; gap:6px; padding:2px; color:var(--red-t); font-size:12px; font-weight:600; line-height:14px; }
 .ai-not-sent:disabled{ opacity:.5; cursor:default; }
 .ai-error-card{ display:flex; gap:12px; margin:4px 4px 0 8px; padding:16px 16px 14px; border-radius:20px; background:var(--surface); }
 .ai-error-mylo{ display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:24px; background:var(--bg); overflow:hidden; }
@@ -327,7 +327,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
 .ai-noticed:active{ scale:.98; }
 .ai-noticed-head img{ width:44px; height:44px; border-radius:50%; }
 .ai-noticed-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.ai-noticed-label{ font-size:13px; font-weight:500; line-height:18px; color:var(--amber); }
+.ai-noticed-label{ font-size:13px; font-weight:500; line-height:18px; color:var(--amber-t); }
 .ai-noticed-line{ font-size:15px; font-weight:500; line-height:21px; }
 /* The sheet's header carries Mylo's face at the left, as AI9 draws it. */
 .sheet:has(#ai-noticed-title) .sheet-row{ position:relative; min-height:56px; padding-left:68px; align-items:center; }
@@ -363,7 +363,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
 .ai-slip-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .ai-slip-title{ font-size:15px; font-weight:500; line-height:20px; }
 .ai-fix{ display:flex; align-items:center; gap:8px; width:100%; min-height:50px; padding:0 8px 0 12px; border-radius:999px; background:var(--bg); border:1px solid var(--line); text-align:left; }
-.ai-fix-spark{ color:var(--amber); }
+.ai-fix-spark{ color:var(--amber-t); }
 .ai-fix-label{ flex:1; min-width:0; font-size:13px; font-weight:500; line-height:18px; }
 .ai-fix-apply{
   display:inline-grid; place-items:center; min-width:56px; height:32px; padding:0 13px; border-radius:999px;
@@ -371,7 +371,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   transition:scale .2s cubic-bezier(.34,1.56,.64,1);
 }
 .ai-fix-apply:active{ scale:.94; }
-.ai-fix-apply.is-done{ background:var(--tint-green); color:var(--green); }
+.ai-fix-apply.is-done{ background:var(--tint-green); color:var(--green-t); }
 .ai-fix-ask{ transition:background-color .15s ease; }
 @media (hover:hover){ .ai-fix-ask:hover{ background:var(--surface-2); } }
 .ai-week-limit{ max-width:640px; margin:0 auto; }

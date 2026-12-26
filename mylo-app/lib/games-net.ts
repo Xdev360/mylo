@@ -9,7 +9,7 @@ import { deal as newRush } from '@/components/apps/RushGame';
 
 /* Games played through a chat. A game is a run of messages that share a
    gameId; each move sends the whole game again, and the chat shows only the
-   newest one as a card. Chess, Chance, Scrabble and Colour Rush are all
+   newest one as a card. Chess, Chance, Scrabble and Mylo Cards are all
    played between people here. */
 export const NET_GAMES = ['chess', 'chance', 'scrabble', 'rush'] as const;
 export type NetGame = typeof NET_GAMES[number];

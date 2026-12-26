@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { Spring, calm, run, tap } from '@/lib/spring';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
 import { useLocal } from '@/lib/local';
@@ -9,6 +10,20 @@ import { KEYS, type Egg as OldEgg } from '@/lib/world';
 import { EGGS, HATCH_DAYS, eggArt, useRewards } from '@/lib/rewards';
 import { morph } from '@/components/apps/motion';
 import { WorldHeader, WorldPage, wi } from './ui';
+
+/* The egg in its nest. Touch it and it rocks on a spring, harder the closer it
+   is to hatching; it stirs on its own now and then. */
+function Egg({ src, near = 0 }: { src: string; near?: number }) {
+  const el = useRef<HTMLImageElement>(null);
+  const s = useRef<Spring | null>(null);
+  const rock = (v: number) => {
+    const sp = (s.current ??= Object.assign(new Spring(0, 'expressive', 0.05), { c: 7 })); sp.v += v * (sp.v < 0 ? -1 : 1);
+    run(dt => { const m = sp.step(dt); if (el.current) el.current.style.transform = `rotate(${sp.x.toFixed(2)}deg) scale(${(1 + Math.abs(sp.x) / 420).toFixed(3)},${(1 - Math.abs(sp.x) / 420).toFixed(3)})`; return m; });
+  };
+  useEffect(() => { if (calm()) return; const t = setInterval(() => { if (!document.hidden) rock(60 + near * 170); }, 3600 - near * 1400); return () => clearInterval(t); }, [near]);
+  return <button type="button" className="eg" aria-label="Your egg. Give it a nudge" onClick={() => { tap(14); if (!calm()) rock(230 + near * 160); }}><img ref={el} src={src} alt="" style={{ viewTransitionName: 'w-egg' }} /><span className="eg-nest" /></button>;
+}
+const Days = ({ n }: { n: number }) => <div className="eg-days" role="img" aria-label={`${n} of ${HATCH_DAYS} active days`}>{Array.from({ length: HATCH_DAYS }, (_, i) => <i key={i} className={i < n ? 'is-on' : ''}>{i + 1}</i>)}</div>;
 
 /* EG1 · You found an egg (879:178114) until it is kept warm, then
    EG2 · Hatching soon (879:178134): five active days and it hatches.
@@ -46,39 +61,25 @@ function EggBody() {
       <>
         <WorldHeader kind="close" fallback="/apps" />
         <div className="w-egg-intro">
-          <p className="t-label w-amber">{first ? 'New at Blaze' : EGGS[waiting!.kind].name}</p>
+          {!first && <p className="t-body-s c-2">{EGGS[waiting!.kind].name}</p>}
           <h1 className="w-display-s">You found an egg</h1>
           <p className="t-body c-2 w-egg-lede">Show up for 5 days and it hatches into {first || !state.pets.length ? 'your first pet' : 'a new buddy'}.</p>
         </div>
-        <div className="w-egg-stage" aria-hidden>
-          <span className="w-egg-floor" />
-          <img className="w-egg-art" style={{ viewTransitionName: 'w-egg' }} src={first ? '/figma/world/egg-new.svg' : eggArt(waiting!.kind)} alt="" />
-          <span className="w-spark w-spark-a"><Icon name={wi('sparkle')} size={28} /></span>
-          <span className="w-spark w-spark-b"><Icon name={wi('sparkle')} size={20} /></span>
-        </div>
-        <p className="w-pill"><Icon name={wi('bolt')} size={18} className="w-amber" />{HATCH_DAYS} active days to hatch</p>
+        <Egg src={first ? '/figma/world/egg-new.svg' : eggArt(waiting!.kind)} />
+        <Days n={0} />
         <div className="spacer" />
         <button type="button" className="btn-primary w-wide" onClick={() => morph(() => (first ? r.warmFirstEgg() : r.placeEgg(waiting!.id)))}>Keep it warm</button>
-        <p className="t-caption c-3 w-center">It lives in Mylo’s room</p>
       </>
     );
   }
 
   const n = Math.min(nestDays, HATCH_DAYS);
   const today = days.has(todayIso());
-  const rad = 130, c = 2 * Math.PI * rad, part = n / HATCH_DAYS;
   return (
     <>
       <WorldHeader kind="close" title="Hatching soon" fallback="/apps" />
-      <div className="w-ring" role="img" aria-label={`${n} of ${HATCH_DAYS} active days`}>
-        <svg viewBox="0 0 280 280" aria-hidden>
-          <circle cx="140" cy="140" r={rad} className="w-ring-track" />
-          <circle cx="140" cy="140" r={rad} className="w-ring-fill" strokeDasharray={`${c * part} ${c}`} transform="rotate(-90 140 140)"
-                  style={{ '--ring-c': c } as React.CSSProperties} />
-        </svg>
-        <img src={state.nest.first ? '/figma/world/egg-warm.svg' : eggArt(state.nest.kind)} alt="" className="w-ring-egg" style={{ viewTransitionName: 'w-egg' }} />
-      </div>
-      <p className="w-count"><span className="w-count-n">{n}</span><span className="t-body c-2">/ {HATCH_DAYS} days</span></p>
+      <Egg src={state.nest.first ? '/figma/world/egg-warm.svg' : eggArt(state.nest.kind)} near={n / HATCH_DAYS} />
+      <Days n={n} />
       <ul className="w-rows card">
         <li><Icon name={wi('done')} size={22} /><span className="t-body">Tick 1 task today</span><span className="t-body-s w-green">Day {Math.min(n + (today ? 0 : 1), HATCH_DAYS)}</span></li>
         <li><Icon name={wi('heart')} size={22} /><span className="t-body">Two minute versions count</span><span className="t-body-s w-green">Yes</span></li>

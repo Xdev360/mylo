@@ -183,7 +183,7 @@ export default function ChatSettings({ id }: { id: string }) {
 
 /* Plan a game night: the game, the day and time, a note. It lands in the
    chat as a card everyone can say they're in on. */
-const NIGHT_GAMES = [['any', 'Any game'], ['chance', 'Chance'], ['rush', 'Colour Rush'], ['chess', 'Chess'], ['scrabble', 'Scrabble']] as const;
+const NIGHT_GAMES = [['any', 'Any game'], ['chance', 'Chance'], ['rush', 'Mylo Cards'], ['chess', 'Chess'], ['scrabble', 'Scrabble']] as const;
 const pad = (n: number) => String(n).padStart(2, '0');
 /* Save someone under the name you know them by, like a phone contact. Only
    you see it, everywhere in your Mylo. */

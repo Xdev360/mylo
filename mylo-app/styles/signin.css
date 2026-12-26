@@ -75,7 +75,7 @@ body:has(.si-root) .sidebar{ display:none !important; }
 a.si-note, button.si-note{ padding:4px 10px; margin:-4px -10px; border-radius:8px; transition:color .15s ease; }
 @media (hover:hover){ a.si-note:hover, button.si-note:hover{ color:var(--ink); } }
 .si-notice{ font-size:13px; line-height:18px; }
-.si-notice.is-error{ color:var(--red); }
+.si-notice.is-error{ color:var(--red-t); }
 .si-notice.is-info{ color:var(--text-2); }
 
 /* S1/S2's own buttons: 52 high, 16/500. */
@@ -99,7 +99,7 @@ button.si-chip:active{ scale:.95; }
 .si-chip[aria-pressed="true"]{ border-color:var(--ink); color:var(--ink); }
 .si-chip.is-raised{ background:var(--bg); padding:0 12px; }
 .si-chip.is-ink{ color:var(--ink); padding:0 12px; }
-.si-chip.is-blue{ background:var(--tint-blue); border-color:var(--blue); color:var(--blue); }
+.si-chip.is-blue{ background:var(--tint-blue); border-color:var(--blue); color:var(--blue-t); }
 @media (hover:hover){ button.si-chip:not([aria-pressed="true"]):hover{ background:var(--surface-2); } }
 
 /* ── O1 Splash ──────────────────────────────────────────────────────────── */
@@ -526,8 +526,8 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-result + .si-result::before{ content:''; position:absolute; left:58px; right:0; top:0; height:1px; background:var(--line); }
 @media (hover:hover){ .si-result:hover{ background:var(--surface-2); } }
 .si-result-tile{ display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:10.24px; }
-.si-result-tile.is-green{ background:var(--tint-green); color:var(--green); }
-.si-result-tile.is-blue{ background:var(--tint-blue); color:var(--blue); }
+.si-result-tile.is-green{ background:var(--tint-green); color:var(--green-t); }
+.si-result-tile.is-blue{ background:var(--tint-blue); color:var(--blue-t); }
 .si-result-face{ display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:50%; color:#FFFFFF; font-size:12px; font-weight:600; }
 .si-result-text{ min-width:0; display:flex; flex-direction:column; }
 .si-result-text > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -554,7 +554,7 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-input input::placeholder{ color:var(--text-3); }
 .si-rule{ display:flex; align-items:center; gap:8px; font-size:12px; line-height:15px; color:var(--text-2); }
 .si-rule .icon{ color:var(--ink); transition:color .2s ease; }
-.si-rule.is-ok .icon{ color:var(--green); }
+.si-rule.is-ok .icon{ color:var(--green-t); }
 
 /* ── Onboarding as one flow (OnboardingFlow.tsx) ────────────────────────────
    The top row and the button stay; the step between them slides: forward
@@ -650,12 +650,12 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-uname{ display:flex; flex-direction:column; gap:12px; margin-top:28px; }
 .si-uname-row{ display:flex; align-items:center; gap:2px; }
 .si-uname-at{ font-size:15px; line-height:21px; color:var(--text-3); }
-.si-uname-ok{ color:var(--green); flex:none; }
+.si-uname-ok{ color:var(--green-t); flex:none; }
 .si-field.is-bad{ border-color:var(--red); }
 .si-field.is-good{ border-color:var(--green); }
 .si-uname-hint{ margin:-2px 4px 0; font-size:13px; line-height:18px; color:var(--text-3); }
-.si-uname-hint.is-bad{ color:var(--red); }
-.si-uname-hint.is-good{ color:var(--green); }
+.si-uname-hint.is-bad{ color:var(--red-t); }
+.si-uname-hint.is-good{ color:var(--green-t); }
 .si-setup{ padding-bottom:140px; }
 .w-look-editor{ display:flex; flex-direction:column; gap:12px; margin-top:20px; }
 .w-stage.is-plain{ background:var(--surface); }

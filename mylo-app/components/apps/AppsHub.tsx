@@ -30,7 +30,7 @@ const PAGE_1: App[] = [
   { id: 'customise', title: 'Customise', href: '/mylo' },
   { id: 'games', title: 'Games', href: '/games', gate: 'games' },
   { id: 'challenges', title: 'Challenges', href: '/challenges', gate: 'challenges' },
-  { id: 'pets', title: 'Pets', href: '/pets', gate: 'pets' },
+  { id: 'pets', title: 'Pets', href: '/rewards/pets', gate: 'pets' },
   { id: 'chest', title: 'Sunday chest', href: '/chest', gate: 'chest' },
   { id: 'house', title: 'House', href: '/house' },
   { id: 'visits', title: 'Visits', href: '/visits' },
@@ -40,9 +40,9 @@ const PAGE_1: App[] = [
   { id: 'widgets', title: 'Widgets', href: '/widgets' }
 ];
 const PAGE_2: App[] = [
-  { id: 'resub', title: 'Resub', href: '/apps/soon/resub', soon: true },
+  { id: 'resub', title: 'Resub', href: '/apps/soon/resub' },
   { id: 'lift', title: 'Lift', href: '/apps/soon/lift', soon: true },
-  { id: 'stride', title: 'Stride', href: '/apps/soon/stride', soon: true },
+  { id: 'stride', title: 'Stride', href: '/apps/soon/stride' },
   { id: 'wake', title: 'Wake', href: '/apps/soon/wake', soon: true },
   { id: 'style', title: 'Mylo style', href: '/style' }
 ];

@@ -55,7 +55,7 @@
 .w-live-styles button.is-on{ border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
 .w-live-hint{ font-size:12px; font-weight:500; color:var(--text-3); text-align:center; }
 .w-live-reacts{ display:flex; justify-content:center; gap:10px; }
-.w-live-reacts button{ display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:color-mix(in srgb, var(--bg) 60%, transparent);
+.w-live-reacts button{ display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:color-mix(in srgb, var(--bg) 94%, transparent);
   border:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
 .w-live-reacts button:active{ scale:.85; }
 .w-live-reacts img{ width:30px; height:30px; }
@@ -72,7 +72,7 @@
 .w-live-who li{ display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-content:center; flex:none; padding:8px 16px 8px 8px; border-radius:999px; background:var(--surface); font-size:14px; line-height:18px; font-weight:600; opacity:.6; transition:opacity .3s ease; }
 .w-live-who li.is-in{ opacity:1; }
 .w-live-who small{ font-size:12px; line-height:15px; font-weight:500; color:var(--text-2); }
-.w-live-who li.is-in small{ color:var(--green); }
+.w-live-who li.is-in small{ color:var(--green-t); }
 .w-live-who-face{ position:relative; grid-row:1 / 3; display:grid; filter:grayscale(1); }
 .w-live-who li.is-in .w-live-who-face{ filter:none; }
 .w-live-who li.is-in .w-live-who-face::after{ content:''; position:absolute; right:-1px; bottom:-1px; width:13px; height:13px; border-radius:50%; background:#1FA463; border:2.5px solid var(--surface); }

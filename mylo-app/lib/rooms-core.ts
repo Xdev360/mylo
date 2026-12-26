@@ -53,12 +53,21 @@ export type GamePlay = {
   /* hs / gs: that seat has locked a pick in, kept sealed on the server until both have. */
   rounds?: { h?: ChancePick; g?: ChancePick; hs?: boolean; gs?: boolean }[];
   over?: { winner: string | null; how: string };
-  /* Scrabble and Colour Rush: the whole table, seats as h (host) and g (guest). */
+  /* Scrabble and Mylo Cards: the whole table, seats as h (host) and g (guest). */
   state?: Record<string, unknown>;
   /* Played in the old app: shown, not playable here. */
   legacy?: boolean;
 };
-export const gameTitle = (g: string) => ({ chess: 'Chess', chance: 'Chance', rush: 'Colour Rush', scrabble: 'Scrabble', eights: 'Crazy Eights' } as Record<string, string>)[g] ?? 'Game';
+export const gameTitle = (g: string) => ({ chess: 'Chess', chance: 'Chance', rush: 'Mylo Cards', scrabble: 'Scrabble', eights: 'Crazy Eights' } as Record<string, string>)[g] ?? 'Game';
+
+/* A subscription the room shares: one plan, paid by the admin, split by the
+   people in it. `sent` is who says they paid each month, `got` who the admin
+   confirmed. */
+export type Sub = {
+  id: string; roomId: string; by: string; at: string; svc: string; name: string; price: number; people: number; due: number;
+  bank: string; acct: string; holder: string; in: string[]; sent: Record<string, string[]>; got: Record<string, string[]>; access: boolean; ended: boolean;
+};
+export type StrideRow = { id: string; wk: string; km: number; n: number };
 
 export type ReactionKey = 'heart' | 'party' | 'fire' | 'star' | 'hand' | `sticker:${StickerId}`;
 export type Message = {
@@ -78,6 +87,8 @@ export type Message = {
   house?: { act: string; activity: string; when: string; visit?: string; room?: string };
   /* A planned game night: which game, when, and who said they're in. */
   event?: { game: string; at: string; note?: string; title?: string; going: string[] }; // game 'reminder' = a plain reminder
+  /* An invite to a shared subscription (lib/subs.ts). */
+  sub?: { id: string };
   /* What the reply quoted, as it was sent, for when that message is not loaded. */
   quote?: { id: string; authorId: string; text: string };
   editedAt?: string;

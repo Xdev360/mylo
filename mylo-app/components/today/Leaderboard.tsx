@@ -5,12 +5,13 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ScreenHeader from '@/components/ScreenHeader';
 import Face from './Face';
-import { dayXp, ranked, useDayCircle, type DayPerson } from '@/lib/day-circle';
+import { ranked, useDayCircle, type DayPerson } from '@/lib/day-circle';
+import StandBoard from '@/components/motion/StandBoard';
 import { useRooms } from '@/lib/rooms';
 import { useSession } from '@/lib/session';
 import { useLook } from '@/lib/world';
 
-/* Today's leaderboard: a podium for the top three, everyone else under it,
+/* Today's leaderboard: everyone's Mylo on their own bar, the rest listed under it,
    and where you stand pinned at the bottom. Everyone you share a room or chat
    with, or one room (?room=). It settles at midnight. */
 const first = (p: DayPerson) => (p.me ? 'You' : p.name.split(' ')[0]);
@@ -28,7 +29,6 @@ export default function Leaderboard() {
     .map(p => (p.me ? { ...p, photo: profile?.avatar_url ?? p.photo, look: look as unknown as Record<string, unknown> } : p));
   const spaces = rooms.filter(r => !r.privateWith);
   const late = new Date().getHours() >= 20;
-  const podium = [people[1], people[0], people[2]];
   const rest = people.slice(3);
   const myAt = people.findIndex(p => p.me);
   const me = people[myAt];
@@ -43,23 +43,8 @@ export default function Leaderboard() {
       </nav>
       <p className="lb-when t-body-s c-2">{late ? 'Today’s result. Final at midnight.' : 'Today so far. Ranked by tasks done.'}</p>
 
-      {list === null ? <div className="lb-stage is-loading" aria-busy="true" /> : (
-        <section className="lb-stage" aria-label="Top three">
-          {podium.map((p, i) => {
-            const place = i === 1 ? 1 : i === 0 ? 2 : 3;
-            if (!p) return <div key={place} className={`lb-step is-${place} is-empty`}><span className="lb-plinth"><span className="lb-place">{place}</span></span></div>;
-            return (
-              <div key={p.id} className={`lb-step is-${place}${p.me ? ' is-me' : ''}`}>
-                {place === 1 && p.done > 0 && <span className="lb-crown" aria-hidden><svg viewBox="0 0 24 16" width="26" height="18"><path d="M2 14 4 3l5 5 3-7 3 7 5-5 2 11z" fill="#F5B13D" stroke="#C8901A" strokeWidth="1.2" strokeLinejoin="round" /></svg></span>}
-                <Face name={p.name} photo={p.photo} look={p.look} size={place === 1 ? 72 : 56} className="lb-face" />
-                <span className="lb-step-name">{first(p)}</span>
-                <span className="lb-step-n">{p.done} of {p.total}</span>
-                <span className="lb-plinth"><span className="lb-place">{place}</span><span className="lb-xp">+{dayXp(p)} XP</span></span>
-              </div>
-            );
-          })}
-        </section>
-      )}
+      {list === null ? <div className="lb-stage is-loading" aria-busy="true" />
+        : <StandBoard list={(people.length ? people : [{ id: 'me', name: 'You', done: 0, total: 0, look: look as unknown as Record<string, unknown>, me: true }]).map(p => ({ id: p.id, name: p.me ? 'You' : p.name.split(' ')[0], value: p.done, label: `${p.done} of ${p.total}`, look: p.look, me: p.me }))} />}
 
       {rest.length > 0 && (
         <ol className="lb-list" start={4}>

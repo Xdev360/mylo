@@ -1,0 +1,25 @@
+/* Readable everywhere. The moving background is a picture behind frosted
+   glass: always there, never in the way of the words. Loaded last. */
+.amb-wrap::after{ content:''; position:absolute; inset:0; pointer-events:none; background:color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); transition:background-color .35s cubic-bezier(.16,1,.3,1); }
+:root[data-mode="dark"] .amb-wrap::after{ background:color-mix(in srgb, var(--bg) 70%, transparent); }
+.amb-wrap.is-calm::after{ background:color-mix(in srgb, var(--bg) 91%, transparent) !important; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+/* The place sits low, behind the tab bar, so lists read over sky. */
+.amb-land{ height:min(34vh, 320px); }
+
+/* Words on a fixed colour keep their own ink whatever the theme. */
+:root .rw-month-day.is-full, :root .rw-week-day.is-on{ color:#1A1000; }
+:root .rw-week-day.is-on{ color:#fff; }
+:root .rw-week-day{ color:#5A5A62; }
+:root .rw-locked-src, :root .rw-locked-label{ color:#111114; } :root .rw-locked-text{ color:#55555D; }
+
+.rw-locked-src .rw-locked-label{ filter:brightness(.62) saturate(1.2); }
+:root{ --w-pink-t:#A81F52; } :root[data-mode="dark"]{ --w-pink-t:#FF9DBE; } @media (prefers-color-scheme:dark){ :root:not([data-theme]){ --w-pink-t:#FF9DBE; } } :root .w-pink{ color:var(--w-pink-t); }
+:root .day.is-selected .day-d, :root .day[aria-pressed="true"] .day-d, :root .day[aria-current] .day-d, :root .day.is-today.is-selected .day-d{ color:inherit; }
+:root .hs-kicker.is-violet{ color:var(--text-2); }
+
+/* The corner ornaments never sit on the day letters. */
+:root[data-theme] .week-card::after{ display:none; }
+/* Widgets are drawn on the phone's own light tiles. */
+:root .w-widgets .w-pink, :root [class*="w-wg"] .w-pink{ color:#A81F52; }
+.amb-wrap:not(.is-calm)::after{ background:color-mix(in srgb, var(--bg) 70%, transparent); }

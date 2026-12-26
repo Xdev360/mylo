@@ -20,7 +20,7 @@ import Sheet from '../Sheet';
 import AddToRoom from './AddToRoom';
 import { RoomBoard, RoomStrip, RoomToday } from './RoomPanels';
 import StatusScreen from '../system/StatusScreen';
-import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
+import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message, isAdmin } from '@/lib/rooms';
 import { canGoBack, goBack } from '@/components/NavMotion';
 
 /* CT1 · Room chat, with everything that happens in it (CT2 to CT17, CT21,
@@ -484,7 +484,9 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Cheer', icon: 'party', onClick: () => { setTarget(null); setSheet('cheer'); } },
         { label: 'Poll', icon: 'icon-vote', onClick: () => setSheet('poll') },
         { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') },
-        { label: 'Schedule', icon: 'poll-clock', onClick: () => setSheet('schedule') }
+        { label: 'Schedule', icon: 'poll-clock', onClick: () => setSheet('schedule') },
+        // Only whoever runs the room can share a plan, because they are the one paid back.
+        ...(!room.privateWith && isAdmin(room) ? [{ label: 'Invite to a plan', icon: 'plan-share', onClick: () => router.push(`/apps/soon/resub?room=${encodeURIComponent(room.id)}`) }] : [])
       ]} />}
       <GameNightSheet key={sheet === 'schedule' ? 'on' : 'off'} open={sheet === 'schedule'} roomId={room.id} onClose={() => setSheet(null)} />
       <PickGameSheet open={sheet === 'game'} onClose={() => setSheet(null)} room={room.name} only={NET_GAMES}
@@ -492,7 +494,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
                      onPick={(game, invite) => {
                        setSheet(null);
                        if (!isNetGame(game)) return;
-                       // In a group, Chance and Colour Rush seat up to five; chess stays two.
+                       // In a group, Chance and Mylo Cards seat up to five; chess stays two.
                        (!room.privateWith && (game === 'chance' || game === 'rush') ? startParty(room.id, game) : startGame(room.id, game, invite)).then(g => router.push(gameHref(room.id, g))).catch(oops);
                      }} />
       {menu && <MessageMenu m={menu.m} el={menu.el} at={menu.at} room={room} onClose={() => setMenu(null)}

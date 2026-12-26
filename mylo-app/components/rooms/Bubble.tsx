@@ -11,6 +11,8 @@ import { useRouter } from 'next/navigation';
 import { insideNow, useHouseVisit, useNow } from '@/lib/house-visits';
 import { myId as realId } from '@/lib/rooms-remote';
 import { useVisits } from '@/lib/world';
+import { shareOf, useSubs } from '@/lib/subs';
+import { SERVICES } from '@/lib/resub-plans';
 import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, msgs, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
 
 /* One message, every kind CT1 to CT15 draws: a text bubble (theirs on the
@@ -117,6 +119,8 @@ function BubbleBody({ m, room, quoted, desk, still, flash, enter, seen, player, 
         <span>{mine ? 'You deleted this' : `${m.authorName} deleted this message`}</span>
       </div>
     );
+  } else if (m.kind === 'text' && m.sub) {
+    body = <SubCard m={m} />;
   } else if (m.kind === 'text' && m.event) {
     body = <EventCard m={m} room={room} mine={mine} />;
   } else if (m.kind === 'text' && m.house) {
@@ -278,6 +282,27 @@ function Rich({ text, room }: { text: string; room: Room }) {
 }
 
 /* An invite to someone's house: what you'd do, when, and a way in. */
+/* An invite to a shared subscription, always showing the plan as it is now. */
+function SubCard({ m }: { m: Message }) {
+  const router = useRouter();
+  const { subs } = useSubs();
+  const s = subs.find(x => x.id === m.sub!.id);
+  const v = SERVICES.find(x => x.id === s?.svc);
+  const stop = (ev: React.PointerEvent | React.MouseEvent) => ev.stopPropagation();
+  if (!s) return <div className="r-event"><p className="r-event-note">This plan has ended.</p></div>;
+  const amIn = s.in.includes(ME), left = s.people - s.in.length;
+  return (
+    <div className="r-event">
+      <div className="r-event-top">
+        <span className="r-event-art r-sub-art" style={{ background: v?.bg ?? '#6D4AE0' }} aria-hidden>{v ? <img src={`/brands/${v.id}.svg`} alt="" style={{ width: `${v.mark * 100}%` }} /> : s.name[0]}</span>
+        <span className="r-event-text"><span className="r-event-kicker">Share a plan</span><span className="r-event-title">{s.name}</span><span className="r-event-when">{`\u20a6${shareOf(s).toLocaleString('en-NG')} a month each`}</span></span>
+      </div>
+      <div className="r-event-foot"><span className="r-event-going"><span>{s.in.length} in{left > 0 ? `, ${left} left` : ''}</span></span>
+        <button type="button" className={`r-event-btn${amIn ? ' is-in' : ''}`} onPointerDown={stop} onClick={ev => { stop(ev); router.push(`/apps/soon/resub?plan=${s.id}`); }}>{amIn ? 'Open' : left > 0 ? 'Join' : 'See it'}</button></div>
+    </div>
+  );
+}
+
 /* A game night planned in the group: the game, when, who's in, and Play
    once it's time. */
 const GAME_ART: Record<string, string> = { chess: 'app-chess', chance: 'app-chance', rush: 'app-rush', scrabble: 'app-scrabble', any: 'app-games' };

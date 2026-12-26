@@ -36,9 +36,9 @@
 .st-tap.is-prev{ left:0; } .st-tap.is-next{ right:0; width:65%; }
 .st-foot{ display:flex; align-items:center; justify-content:center; gap:16px; min-height:48px; }
 .st-stat{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500; color:var(--text-2); }
-.st-del{ margin-left:auto; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--red); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.st-del{ margin-left:auto; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--red-t); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
 .st-like{ display:grid; place-items:center; width:48px; height:48px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; }
-.st-like.is-on{ color:var(--red); }
+.st-like.is-on{ color:var(--red-t); }
 
 .st-new .sx-tabs{ margin-bottom:4px; }
 .st-new-card{ display:grid; place-items:center; width:100%; aspect-ratio:3/4; max-height:56vh; border-radius:24px; border:0; padding:24px; overflow:hidden; box-shadow:0 8px 32px rgba(20,24,40,.06); }

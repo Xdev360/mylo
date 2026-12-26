@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import ChessBoard from '@/components/apps/ChessBoard';
+import RushCard from '@/components/apps/RushCard';
+import type { Card } from '@/lib/rush';
 import { replay } from '@/components/apps/ChessGame';
 import { Avatar } from './ui';
 import { partyOf } from '@/lib/games-party';
@@ -113,7 +115,6 @@ export default function GameCard({ m, room, still }: { m: Message; room: Room; s
   );
 }
 
-const RUSH: Record<string, string> = { red: '#FF5A5F', blue: '#5AA9D6', yellow: '#FFB547', white: '#E5E5E8' };
 
 /* The picture on the card: the real board where there is one. */
 function GameArt({ game, pos, state }: { game: string; pos: ReturnType<typeof replay> | null; state?: unknown }) {
@@ -134,15 +135,9 @@ function GameArt({ game, pos, state }: { game: string; pos: ReturnType<typeof re
     return <div className="r-sc-board">{cells}</div>;
   }
   if (game === 'rush') {
-    const pile = ((state as { pile?: { colour: string; n: number }[] } | undefined)?.pile) ?? [];
-    const top = pile[pile.length - 1] ?? { colour: 'red', n: 7 };
-    const under = pile.slice(-3, -1);
-    return (
-      <div className="r-rush-art">
-        {under.map((c, i) => <span key={i} className="r-rush-card is-under" style={{ '--c': RUSH[c.colour] ?? '#ccc', '--r': `${-14 + i * 9}deg` } as React.CSSProperties}>{c.n}</span>)}
-        <span className="r-rush-card" style={{ '--c': RUSH[top.colour] ?? '#ccc', '--r': '6deg' } as React.CSSProperties}>{top.n}</span>
-      </div>
-    );
+    const pile = ((state as { pile?: Card[] } | undefined)?.pile) ?? [];
+    const show = pile.length ? pile.slice(-3) : [{ id: 'a', colour: 'red', n: 7 } as Card];
+    return <div className="r-rush-art">{show.map((c, i) => <span key={i} className="r-mc" style={{ '--r': `${(i - show.length + 1) * 11 + 5}deg`, '--x': `${(i - show.length + 1) * 24}px` } as React.CSSProperties}><RushCard card={c} /></span>)}</div>;
   }
   return <div className="r-plain-art"><img src={`/figma/apps/app-${game === 'chance' ? 'chance' : 'games'}.svg`} alt="" width={88} height={88} /></div>;
 }

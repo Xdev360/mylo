@@ -4,13 +4,14 @@
    ────────────────────────────────────────────────────────────────────────── */
 :root{
   --bg:#FFFFFF; --surface:#F5F5F7; --surface-2:#EDEDF0; --line:#E9E9EE;
-  --ink:#0F0F12; --text-2:#6B6B73; --text-3:#A3A3AB;
+  --ink:#0F0F12; --text-2:#5A5A62; --text-3:#68686E;
   --green:#2FA36B; --amber:#E8950F; --red:#E5574A; --blue:#3E7BFA;
+  --green-t:#17693F; --amber-t:#8A4F00; --red-t:#B4301F; --blue-t:#2456CC;
   --tint-green:#E7F6EE; --tint-blue:#EAF1FF; --tint-amber:#FEF4E2; --tint-red:#FDECE8;
   --primary:#0F0F12; --on-primary:#FFFFFF;
   --hero:#0F0F12; --on-hero:#FFFFFF; --on-hero-2:rgba(255,255,255,.6); --on-hero-line:rgba(255,255,255,.12);
   --progress:#5EC48A;
-  --glass:rgba(255,255,255,.5); --glass-stroke:rgba(255,255,255,.85);
+  --glass:rgba(245,245,247,.92); --glass-stroke:rgba(255,255,255,.85);
   --tab-on:#EDEDF0;
   /* Figma draws the bar's drop shadow behind its glass too, which greys it a
      touch in light; CSS never paints a shadow under its own box, so this does. */
@@ -19,21 +20,21 @@
   --scrim:rgba(15,15,18,.5);
   /* C2's "Today number" card and DT2's "Today live": ink in light, a raised grey in dark. */
   --hero-card:#0F0F12; --hero-chip:rgba(255,255,255,.12); --hero-desk-chip:#2A2A2F; --hero-card-line:transparent;
-  --live:#34C759; --check-line:#C9C9D1;
+  --live:#34C759; --check-line:#8D8D94;
   --elev:0 2px 6px rgba(0,0,0,.06), 0 12px 32px rgba(0,0,0,.12);
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme]){
     --bg:#161618; --surface:#1F1F23; --surface-2:#2A2A2F; --line:#313137;
-    --ink:#F5F5F7; --text-2:#A3A3AC; --text-3:#6C6C75;
+    --ink:#F5F5F7; --text-2:#A5A5AE; --text-3:#95959C;
     --green:#4CC38A; --amber:#F5B13D; --red:#FF7B6B; --blue:#6E9BFF;
-    --tint-green:#13261C; --tint-blue:#16213A; --tint-amber:#2A2214; --tint-red:#2C1814;
+    --green-t:#6FD6A3; --amber-t:#F8C364; --red-t:#FF9A8D; --blue-t:#9DBBFF; --tint-green:#13261C; --tint-blue:#16213A; --tint-amber:#2A2214; --tint-red:#2C1814;
     --primary:#F5F5F7; --on-primary:#0F0F12;
-    --hero:#0B0B0D; --glass:rgba(38,38,44,.5); --glass-stroke:rgba(255,255,255,.12);
+    --hero:#0B0B0D; --glass:rgba(31,31,35,.92); --glass-stroke:rgba(255,255,255,.12);
     --tab-on:#2A2A2F; color-scheme:dark;
     --glass-shade:transparent; --scrim:rgba(5,5,5,.76); --hero-card:#26262B; --hero-chip:rgba(255,255,255,.08); --hero-desk-chip:#34343A; --hero-card-line:#313137;
-    --live:#30D158; --check-line:#4A4A52;
+    --live:#30D158; --check-line:#696970;
   }
 }
 :root[data-theme="blush"]{
@@ -58,14 +59,14 @@
 }
 :root[data-mode="dark"]{
   --bg:#161618; --surface:#1F1F23; --surface-2:#2A2A2F; --line:#313137;
-  --ink:#F5F5F7; --text-2:#A3A3AC; --text-3:#6C6C75;
+  --ink:#F5F5F7; --text-2:#A5A5AE; --text-3:#95959C;
   --green:#4CC38A; --amber:#F5B13D; --red:#FF7B6B; --blue:#6E9BFF;
-  --tint-green:#13261C; --tint-blue:#16213A; --tint-amber:#2A2214; --tint-red:#2C1814;
+  --green-t:#6FD6A3; --amber-t:#F8C364; --red-t:#FF9A8D; --blue-t:#9DBBFF; --tint-green:#13261C; --tint-blue:#16213A; --tint-amber:#2A2214; --tint-red:#2C1814;
   --primary:#F5F5F7; --on-primary:#0F0F12;
-  --hero:#0B0B0D; --glass:rgba(38,38,44,.5); --glass-stroke:rgba(255,255,255,.12);
+  --hero:#0B0B0D; --glass:rgba(31,31,35,.92); --glass-stroke:rgba(255,255,255,.12);
   --tab-on:#2A2A2F; color-scheme:dark;
   --glass-shade:transparent; --scrim:rgba(5,5,5,.76); --hero-card:#26262B; --hero-chip:rgba(255,255,255,.08); --hero-desk-chip:#34343A; --hero-card-line:#313137;
-  --live:#30D158; --check-line:#4A4A52;
+  --live:#30D158; --check-line:#696970;
 }
 
 *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
@@ -893,7 +894,7 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 .proof-btn{ width:100%; }
 .proof-soft{ width:100%; height:52px; border-radius:99px; background:var(--surface-2); color:var(--ink); font-weight:600; font-size:16px; }
 .proof-note{ text-align:center; }
-.proof-err{ color:var(--red); text-align:center; }
+.proof-err{ color:var(--red-t); text-align:center; }
 @media (prefers-reduced-motion: reduce){ .proof-tile, .proof-shot{ animation:none; } }
 
 /* Theme styles (light and dark for each) live in styles/themes.css. */
@@ -964,7 +965,7 @@ font{ background:none !important; }
 /* A reaction tapped in a Mylo email, landing in the app. */
 .email-react{ position:fixed; z-index:150; left:50%; top:max(18px, env(safe-area-inset-top)); translate:-50% 0; display:flex; align-items:center; gap:10px;
   padding:10px 18px 10px 10px; border-radius:999px; font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap;
-  background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 12px 32px rgba(15,15,26,.16);
+  background:color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 12px 32px rgba(15,15,26,.16);
   animation:email-react 3.7s cubic-bezier(.34,1.56,.64,1) both; }
 .email-react.is-long{ white-space:normal; width:min(92vw, 420px); border-radius:22px; line-height:1.35; animation-duration:6.4s; }
 .email-react img{ animation:email-react-pop .6s cubic-bezier(.34,1.56,.64,1) both .2s; }

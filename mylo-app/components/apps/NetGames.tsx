@@ -252,7 +252,7 @@ function ChanceNet({ g, room, roomId, pending, back }: P) {
   );
 }
 
-/* ── Scrabble and Colour Rush between two people ────────────────────────────
+/* ── Scrabble and Mylo Cards between two people ────────────────────────────
    The table travels in the game message with seats h (host) and g (guest);
    each screen turns it round so "you" is always the person holding it. A
    free guest seat is taken by whoever plays first in it. */
@@ -305,7 +305,7 @@ function RushNet({ g, room, roomId, back }: P) {
     const s = typeof u === 'function' ? u(t.latestRef.current) : u;
     if (s === t.latestRef.current) return;
     const done = s.wins.you >= 2 || s.wins.mylo >= 2;
-    const text = s.winner ? `Colour Rush · round ${s.round} done` : `Colour Rush · round ${s.round}`;
+    const text = s.winner ? `Mylo Cards · round ${s.round} done` : `Mylo Cards · round ${s.round}`;
     t.push(s, text, done ? { winner: s.wins.you >= 2 ? ME : t.other, how: `${Math.max(s.wins.you, s.wins.mylo)} rounds to ${Math.min(s.wins.you, s.wins.mylo)}` } : undefined);
   };
   return <>
@@ -340,7 +340,7 @@ export function ReplayLink({ g, roomId }: { g: GamePlay; roomId: string }) {
 function Replay({ g, room, back, roomId, steps }: P & { steps: GamePlay[] }) {
   const chess = g.game === 'chess';
   const line = useMemo(() => (g.line ?? []) as Line, [g.line]);
-  // Chess steps through its moves; Scrabble and Colour Rush through each table sent.
+  // Chess steps through its moves; Scrabble and Mylo Cards through each table sent.
   const count = chess ? line.length + 1 : Math.max(1, steps.length);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -357,7 +357,7 @@ function Replay({ g, room, back, roomId, steps }: P & { steps: GamePlay[] }) {
     const { pos, last } = replay(line.slice(0, i) as Line);
     view = <div className="ax-board-wrap"><ChessBoard board={pos.board} last={last} name="ax-chess-replay" label={`Move ${i} of ${line.length}`} /></div>;
   } else if (partyOf(g) || g.game === 'chance') {
-    view = <p className="ax-14 c-2 ax-center" style={{ marginTop: 40 }}>Replays are for Chess, Scrabble and Colour Rush.</p>;
+    view = <p className="ax-14 c-2 ax-center" style={{ marginTop: 40 }}>Replays are for Chess, Scrabble and Mylo Cards.</p>;
   } else {
     const snap = steps[Math.min(i, steps.length - 1)] ?? g;
     const st = fromSeats<Record<string, unknown>>((snap.state ?? {}) as Record<string, unknown>, 'h');

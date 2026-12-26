@@ -1,28 +1,67 @@
 'use client';
 
+import { useId } from 'react';
+import { ARM_PATHS, BODY_PATH } from '@/lib/mylo-shape';
 import { COLOURS, HEX, isWild, cardName, type Card, type Colour } from '@/lib/rush';
 
-/* The Colour Rush cards: one strong colour, a soft disc, white marks. The two
-   cards that pick a colour are black with all four colours on them. */
-function Mark({ card, small = false }: { card: Card; small?: boolean }) {
-  if (card.k === 'two') return <>+2</>;
-  if (card.k === 'four' && small) return <>+4</>;
-  if (card.k === 'hold') return <svg viewBox="0 0 24 24" className="ax-card-ic" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M9.6 9v6M14.4 9v6" /></svg>;
-  if (card.k === 'back') return <svg viewBox="0 0 24 24" className="ax-card-ic" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9h14l-4.500-4.500M20 15H6l4.500 4.500" /></svg>;
-  if (card.k === 'any' && small) return <span className="ax-card-dot4" />;
-  if (isWild(card)) return <span className="ax-card-quad">{COLOURS.map(c => <i key={c} style={{ background: HEX[c] }} />)}{card.k === 'four' && <b>+4</b>}</span>;
-  return <>{card.n}</>;
-}
+/* The Mylo deck (Figma "Mylo \u00b7 Card game (new deck)"): every card is Mylo.
+   The number sits on his belly, his colour is the suit and his face tells you
+   what the card does. The two that pick a colour are Mylo in all four. */
+const DEEP: Record<Card['colour'], string> = { red: '#B9262A', blue: '#134FB0', yellow: '#B97B00', green: '#0E6E40', white: '#0E6E40', any: '#000000' };
+const K = '#17171A';
+const eyes = (c: Card, ink = K) => {
+  const kind = c.k === 'two' || c.k === 'four' ? 'wow' : c.k === 'hold' ? 'sleep' : c.k === 'back' ? 'wink' : c.k === 'any' ? 'happy' : ['look', 'happy', 'wink', 'look', 'happy', 'wow', 'wink', 'look', 'happy', 'wow'][c.n] ?? 'look';
+  const line = { stroke: ink, strokeWidth: 7, strokeLinecap: 'round' as const, fill: 'none' };
+  if (kind === 'happy') return <path d="M96 174c6-14 20-14 26 0M178 174c6-14 20-14 26 0" {...line} />;
+  if (kind === 'sleep') return <path d="M96 164c6 12 20 12 26 0M178 164c6 12 20 12 26 0" {...line} />;
+  if (kind === 'wow') return <g fill={ink}><circle cx="109" cy="165" r="13" /><circle cx="191" cy="165" r="13" /></g>;
+  if (kind === 'wink') return <><rect x="100" y="152" width="19" height="26" rx="9" fill={ink} /><path d="M178 170c6-12 20-12 26 0" {...line} /></>;
+  return <g fill={ink}><rect x="100" y="152" width="19" height="26" rx="9" /><rect x="180" y="152" width="19" height="26" rx="9" /><rect x="117" y="163" width="65" height="4" /></g>;
+};
+const Shape = ({ fill }: { fill: string }) => <g fill={fill}><g transform="scale(3)">{ARM_PATHS.map((d, i) => <path key={i} d={d} />)}</g><path d={BODY_PATH} /></g>;
+const HOLD = 'M126 214v72M174 214v72', BACK = 'M92 230h108l-26-26M208 272H100l26 26';
 
 export default function RushCard({ card, want, className = '' }: { card: Card; want?: Colour; className?: string }) {
+  const u = useId().replace(/:/g, '');
+  const wild = isWild(card), hex = HEX[card.colour], word = card.k === 'two' ? '+2' : card.k === 'four' ? '+4' : card.k ? '' : String(card.n);
+  // White on yellow is hard to read, so yellow wears ink.
+  const on = card.colour === 'yellow' ? '#2E1E00' : '#fff', num = card.colour === 'yellow' ? '#A66A00' : hex;
+  const corner = (
+    <g fill={on} stroke="none">
+      {word ? <text x="26" y="42" fontSize={word.length > 1 ? 31 : 38} fontWeight="600" textAnchor={word.length > 1 ? 'start' : 'middle'} dx={word.length > 1 ? -8 : 8}>{word}</text>
+        : card.k === 'any' ? <g>{COLOURS.map((c, i) => <circle key={c} cx={27 + (i % 2) * 15} cy={27 + Math.floor(i / 2) * 15} r="6.500" fill={HEX[c]} />)}</g>
+        : card.k === 'hold' ? <path d="M28 24v20M40 24v20" stroke={on} strokeWidth="7" strokeLinecap="round" /> : <path d="M21 29h25l-7-7M48 41H23l7 7" stroke={on} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />}
+      {!wild && <g transform="translate(21 54) scale(.078)"><Shape fill={on} /></g>}
+    </g>
+  );
   return (
-    <span className={`ax-card${isWild(card) ? ' is-wild' : ''} ${className}`} style={{ background: HEX[card.colour], ['--want' as string]: want ? HEX[want] : undefined }} data-want={want}>
-      {!isWild(card) && <span className="ax-card-disc" />}
-      <span className="ax-card-corner"><Mark card={card} small /></span>
-      <span className="ax-card-n"><Mark card={card} /></span>
-      <span className="ax-card-corner is-end"><Mark card={card} small /></span>
+    <span className={`mc${wild ? ' is-wild' : ''} ${className}`} style={{ ['--want' as string]: want ? HEX[want] : undefined, ['--edge' as string]: DEEP[card.colour] }} data-want={want}>
+      <svg viewBox="0 0 200 300" aria-hidden fontFamily="inherit" letterSpacing="-1.500">
+        <defs><linearGradient id={`g${u}`} x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".2" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".14" /></linearGradient>{wild && <clipPath id={`c${u}`}><path d={BODY_PATH} /></clipPath>}</defs>
+        <rect width="200" height="300" rx="26" fill="#fff" /><rect x="9" y="9" width="182" height="282" rx="18" fill={hex} /><rect x="9" y="9" width="182" height="282" rx="18" fill={`url(#g${u})`} />
+        {!wild && <g transform="translate(27 49) scale(.52)" opacity=".85"><Shape fill={DEEP[card.colour]} /></g>}
+        <g transform="translate(22 41) scale(.52)">
+          {wild ? <><g transform="scale(3)"><path d={ARM_PATHS[0]} fill={HEX.yellow} /><path d={ARM_PATHS[1]} fill={HEX.green} /></g><g clipPath={`url(#c${u})`}><path d="M0 0h150v196H0Z" fill={HEX.red} /><path d="M150 0h150v196H150Z" fill={HEX.blue} /><path d="M0 196h150v170H0Z" fill={HEX.yellow} /><path d="M150 196h150v170H150Z" fill={HEX.green} /></g></> : <Shape fill="#fff" />}
+          {eyes(card, wild ? '#fff' : K)}
+          {card.k === 'any' && <path d="M128 206c10 14 34 14 44 0" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" />}
+          {card.k === 'hold' && <path d={HOLD} stroke={num} strokeWidth="22" strokeLinecap="round" />}
+          {card.k === 'back' && <path d={BACK} stroke={num} strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" fill="none" />}
+        </g>
+        {word && <text x="99" y={word.length > 1 ? 201 : 207} textAnchor="middle" fontSize={word.length > 1 ? 70 : 88} fontWeight="600" fill={wild ? '#fff' : num} letterSpacing="-4">{word}</text>}
+        {corner}<g transform="rotate(180 100 150)">{corner}</g>
+      </svg>
     </span>
   );
+}
+
+/* Both sides in one, so it can turn over in the air. */
+export function TurnCard(p: { card: Card; want?: Colour; className?: string }) {
+  return <span className={`mc3 ${p.className ?? ''}`}><RushCard card={p.card} want={p.want} /><CardBack /></span>;
+}
+
+/* The back: rows of little Mylos and one big one looking at you. */
+export function CardBack({ className = '' }: { className?: string }) {
+  return <span className={`mc is-back ${className}`} style={{ ['--edge' as string]: '#000' }}><img src="/figma/apps/mylo-card-back.svg" alt="" draggable={false} /></span>;
 }
 
 /* After Any colour or Pick 4: say the colour. */
@@ -34,7 +73,7 @@ export function ColourPick({ card, onPick, onCancel }: { card: Card | null; onPi
       <div className="ax-pickcol-box">
         <p className="ax-600">{cardName(card)}: which colour?</p>
         <div className="ax-pickcol-row">
-          {COLOURS.map((c, i) => <button key={c} type="button" style={{ background: HEX[c], animationDelay: `${i * 45}ms` }} onClick={() => { navigator.vibrate?.(8); onPick(c); }}>{c}</button>)}
+          {COLOURS.map((c, i) => <button key={c} type="button" style={{ background: HEX[c], animationDelay: `${i * 45}ms` }} onClick={() => { navigator.vibrate?.(8); onPick(c); }}><svg viewBox="0 30 300 330" aria-hidden><Shape fill="#fff" />{eyes({ id: '', colour: c, n: i })}</svg>{c}</button>)}
         </div>
       </div>
     </div>

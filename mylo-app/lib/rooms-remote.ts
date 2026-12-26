@@ -8,6 +8,7 @@ import {
   CHAT_COLOURS, CHEERS, ME, SCENES, STICKERS, cheer, gameTitle, quoteText, sticker,
   type ChancePick, type CheerId, type GamePlay, type Cover, type JoinRequest, type Member, type Message, type Notify,
   type Role, type Room, type SceneId, type StickerId, type WallpaperId
+, type Sub, type StrideRow
 } from './rooms-core';
 
 /* Rooms on the real Mylo backend, the same tables, RPCs, bucket and
@@ -65,9 +66,11 @@ export type Snapshot = {
   older: Record<string, boolean>;
   spaceOf: Record<string, string>;
   recent: StickerId[];
+  subs: Sub[];
+  stride: Record<string, StrideRow[]>;
 };
 
-const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref', 'rsvp', 'gamedel'];
+const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref', 'rsvp', 'gamedel', 'sub', 'stride'];
 /* Who said they're in for each game night, while messages are built. */
 let rsvpNow = new Map<string, Map<string, boolean>>();
 const PAGE = 50;
@@ -87,7 +90,7 @@ const OLD_STICKERS: Record<string, StickerId> = {
 /* ── State ──────────────────────────────────────────────────────────────── */
 const EMPTY: Snapshot = {
   uid: null, status: 'idle', error: null, rooms: [], peeks: {}, peekStatus: {}, directory: {},
-  messages: {}, roomStatus: {}, roomError: {}, more: {}, older: {}, spaceOf: {}, recent: []
+  messages: {}, roomStatus: {}, roomError: {}, more: {}, older: {}, spaceOf: {}, recent: [], subs: [], stride: {}
 };
 let snap: Snapshot = EMPTY;
 const listeners = new Set<() => void>();
@@ -129,7 +132,7 @@ export function subscribe(cb: () => void) { listeners.add(cb); return () => { li
 export const snapshot = () => snap;
 export const serverSnapshot = () => EMPTY;
 function emit(patch: Partial<Snapshot> = {}) {
-  snap = { ...snap, ...patch, rooms: buildRooms(), peeks: buildPeeks(), messages: buildMessages(), recent, spaceOf: Object.fromEntries(spaceOfChat) };
+  snap = { ...snap, ...patch, rooms: buildRooms(), peeks: buildPeeks(), messages: buildMessages(), subs: buildSubs(), stride: buildStride(), recent, spaceOf: Object.fromEntries(spaceOfChat) };
   listeners.forEach(l => l());
 }
 function setStatus(patch: Partial<Snapshot>) { snap = { ...snap, ...patch }; listeners.forEach(l => l()); }
@@ -370,6 +373,8 @@ function toMessage(r: Row, spaceId: string, del: { all: Map<string, string>; min
   if (kind === 'mood') return { ...base, text: `Feeling ${r.body || str(p.mood)}` };
   const house = p.house && typeof p.house === 'object' ? p.house as Json : null;
   if (house) return { ...base, text: r.body || '', house: { act: str(house.act), activity: str(house.activity), when: str(house.when), visit: str(house.visit) || undefined, room: str(house.room) || undefined } };
+  const subRef = p.sub && typeof p.sub === 'object' ? p.sub as Json : null;
+  if (subRef && str(subRef.id)) return { ...base, text: r.body || '', sub: { id: str(subRef.id) } };
   const ev = p.event && typeof p.event === 'object' ? p.event as Json : null;
   if (ev) {
     const going = [...(rsvpNow.get(r.id) ?? new Map<string, boolean>())].filter(([, v]) => v).map(([id]) => asId(id));
@@ -491,13 +496,15 @@ async function loadMeta(spaceIds: string[]) {
   if (!spaceIds.length) return;
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const cols = 'id, room_id, from_id, kind, body, payload, created_at';
-  const [del, eph, read, theme] = await Promise.all([
+  const [del, eph, read, theme, sub] = await Promise.all([
     sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['msgdel', 'msgedit', 'gamedel']).order('created_at', { ascending: true }).limit(2000),
-    sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['seenonce', 'chatpref', 'rsvp']).gte('created_at', since).order('created_at', { ascending: true }).limit(2000),
+    sb().from('messages').select(cols).in('room_id', spaceIds).in('payload->>msg_kind', ['seenonce', 'chatpref', 'rsvp', 'stride']).gte('created_at', since).order('created_at', { ascending: true }).limit(2000),
     sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'read').gte('created_at', since).order('created_at', { ascending: false }).limit(1000),
-    sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'chatpref').eq('payload->>key', 'theme').order('created_at', { ascending: false }).limit(200)
+    sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'chatpref').eq('payload->>key', 'theme').order('created_at', { ascending: false }).limit(200),
+    // Shared subscriptions run for months, so theirs has no cut-off.
+    sb().from('messages').select(cols).in('room_id', spaceIds).eq('payload->>msg_kind', 'sub').order('created_at', { ascending: true }).limit(2000)
   ]);
-  const all = [...(del.data ?? []), ...(eph.data ?? []), ...(read.data ?? []), ...(theme.data ?? [])] as Row[];
+  const all = [...(del.data ?? []), ...(eph.data ?? []), ...(read.data ?? []), ...(theme.data ?? []), ...(sub.data ?? [])] as Row[];
   for (const id of spaceIds) meta.set(id, (meta.get(id) ?? []).filter(r => r._pending));
   for (const r of all.sort(byTime)) addMeta(r);
 }
@@ -959,7 +966,7 @@ export async function send(spaceId: string, m: Outgoing, blob?: Blob) {
   }
   let kind = 'text'; let body = ''; let payload: Json = {};
   // Your bubble style rides on each text you send, so everyone sees it.
-  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; if (m.house) payload = { ...(payload ?? {}), house: m.house }; if (m.event) payload = { ...(payload ?? {}), event: { game: m.event.game, at: m.event.at, note: m.event.note ?? null, title: m.event.title ?? null } }; }
+  if (m.kind === 'text') { body = m.text ?? ''; const b = myBubble(); if (b !== 'default') payload = { bubble: b }; if (m.house) payload = { ...(payload ?? {}), house: m.house }; if (m.sub) payload = { ...(payload ?? {}), sub: m.sub }; if (m.event) payload = { ...(payload ?? {}), event: { game: m.event.game, at: m.event.at, note: m.event.note ?? null, title: m.event.title ?? null } }; }
   else if (m.kind === 'sticker') { const s = sticker(m.sticker!); kind = 'sticker'; body = s.label; payload = { sticker: s.id, label: s.label }; }
   else if (m.kind === 'cheer') { const c = cheer(m.cheer!); kind = 'cheer'; body = c.label; payload = { cheer: c.id, note: c.label }; }
   else if (m.kind === 'poll') {
@@ -1186,6 +1193,56 @@ export async function openPrivate(spaceId: string | null, otherId: string): Prom
   if (!key) throw new Error('Could not open the chat. Try again.');
   return key;
 }
+
+/* ── Shared subscriptions and the running board ────────────────────────────
+   Small append-only rows on the room, like "I'm in" for a game night. A plan
+   and what happens to it are read back in order. Only a room's admin can make
+   a plan or say money arrived; those rows from anyone else are ignored. */
+function buildSubs(): Sub[] {
+  const out: Sub[] = [];
+  for (const [spaceId, list] of meta) {
+    if (!spaces.has(spaceId)) continue;
+    const admins = new Set((membersBy.get(spaceId) ?? []).filter(m => m.role && m.role !== 'member').map(m => m.user_id));
+    const by = new Map<string, Sub & { raw: string }>();
+    for (const r of list) {
+      const p = pl(r); if (p.msg_kind !== 'sub') continue;
+      const id = str(p.id), act = str(p.act); if (!id) continue;
+      if (act === 'new') {
+        const x = p.plan && typeof p.plan === 'object' ? p.plan as Json : null;
+        if (!x || by.has(id) || !admins.has(r.from_id)) continue;
+        by.set(id, { id, roomId: spaceId, by: asId(r.from_id), raw: r.from_id, at: r.created_at, svc: str(x.svc), name: str(x.name), price: Number(x.price) || 0, people: Math.max(2, Number(x.people) || 2), due: Math.min(28, Math.max(1, Number(x.due) || 1)),
+          bank: str(x.bank), acct: str(x.acct), holder: str(x.holder), in: [asId(r.from_id)], sent: {}, got: { }, access: false, ended: false });
+        continue;
+      }
+      const s = by.get(id); if (!s) continue;
+      const who = asId(r.from_id), boss = r.from_id === s.raw, month = str(p.month), other = str(p.who) ? asId(str(p.who)) : who;
+      const put = (m: Record<string, string[]>, v: string, on = true) => { m[month] = (m[month] ?? []).filter(x => x !== v); if (on) m[month].push(v); };
+      if (act === 'in' && s.in.length < s.people && !s.in.includes(who)) s.in.push(who);
+      else if (act === 'out') s.in = s.in.filter(x => x !== (boss ? other : who) || x === s.by);
+      else if (act === 'sent' && month) put(s.sent, who);
+      else if (boss && act === 'got' && month) put(s.got, other, p.on !== false);
+      else if (boss && act === 'access') s.access = p.on !== false;
+      else if (boss && act === 'end') s.ended = true;
+    }
+    for (const { raw: _raw, ...s } of by.values()) { void _raw; if (!s.ended) out.push(s); }
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+export async function subAct(spaceId: string, id: string, act: 'new' | 'in' | 'out' | 'sent' | 'got' | 'access' | 'end', extra: Json = {}) {
+  const who = extra.who === ME ? uid : extra.who;
+  await metaInsert(spaceId, { msg_kind: 'sub', id, act, ...extra, ...(who ? { who } : {}) });
+}
+/* Only the week's total is shared, and only when you choose to. */
+function buildStride(): Record<string, StrideRow[]> {
+  const out: Record<string, StrideRow[]> = {};
+  for (const [spaceId, list] of meta) {
+    const last = new Map<string, StrideRow>();
+    for (const r of list) { const p = pl(r); if (p.msg_kind === 'stride') last.set(`${r.from_id}|${str(p.wk)}`, { id: asId(r.from_id), wk: str(p.wk), km: Number(p.km) || 0, n: Number(p.n) || 0 }); }
+    if (last.size) out[spaceId] = [...last.values()];
+  }
+  return out;
+}
+export const strideShare = (spaceId: string, wk: string, km: number, n: number) => metaInsert(spaceId, { msg_kind: 'stride', wk, km: Math.round(km * 100) / 100, n });
 
 /* "I'm in" (or out) for a game night. */
 export async function rsvp(spaceId: string, ref: string, going: boolean) {

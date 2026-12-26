@@ -49,6 +49,18 @@ export function flyFrom(el: Element | null | undefined, from: DOMRect | null | u
   ], { duration: opts.duration ?? 360, delay: opts.delay ?? 0, easing: opts.easing ?? 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
 }
 
+/* Turns a two-sided card (TurnCard) from its back to its face as it travels. */
+export function turnOver(el: Element | null | undefined, opts: { duration?: number; delay?: number; spin?: number } = {}) {
+  const c = el?.querySelector?.('.mc3') ?? el;
+  if (!c || lessMotion()) return;
+  const s = opts.spin ?? 180;
+  c.animate([
+    { transform: `perspective(760px) rotateY(${s}deg) rotateZ(-6deg)` },
+    { transform: `perspective(760px) translateZ(60px) rotateY(${s * 0.5}deg) rotateZ(-3deg)`, offset: 0.5 },
+    { transform: 'perspective(760px) rotateY(0deg)' }
+  ], { duration: opts.duration ?? 520, delay: opts.delay ?? 0, easing: 'cubic-bezier(.3,.6,.25,1)', fill: 'backwards' });
+}
+
 /* A quick squash and stretch, for "something about this just changed". */
 export function bump(el: Element | null | undefined, amount = 0.05) {
   if (!el || lessMotion()) return;
