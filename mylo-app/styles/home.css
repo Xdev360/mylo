@@ -1,0 +1,83 @@
+/* Apps · home screen D (Figma 1472:2). The person's theme is the wallpaper;
+   widgets and icons are glass on top of it. */
+.hs{ gap:18px; }
+.hs-wall{ position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(90% 50% at 0% 0%, color-mix(in srgb, var(--progress) 26%, transparent), transparent 70%),
+    radial-gradient(80% 45% at 100% 22%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%),
+    radial-gradient(110% 55% at 50% 100%, color-mix(in srgb, var(--progress) 16%, transparent), transparent 70%),
+    var(--bg); }
+:root:is([data-theme="winter"], [data-theme="summer"], [data-theme="beach"], [data-theme="forest"], [data-theme="spring"]) .hs-wall{ background:transparent; }
+
+.hs-top{ display:flex; align-items:center; justify-content:space-between; padding-top:6px; }
+.hs-h1{ font-size:34px; line-height:40px; font-weight:600; letter-spacing:-.02em; }
+.hs-round{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--ink);
+  background:color-mix(in srgb, var(--bg) 60%, transparent); border:1px solid var(--glass-stroke);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4); backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 6px 18px rgba(0,0,0,.08); }
+
+/* Widgets: two glass cards, same height. */
+.hs-widgets{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hs-widget{ position:relative; display:flex; flex-direction:column; gap:8px; min-height:166px; padding:16px; border-radius:28px; text-align:left; color:var(--ink);
+  background:color-mix(in srgb, var(--bg) 58%, transparent); border:1px solid var(--glass-stroke);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5); backdrop-filter:blur(26px) saturate(1.5);
+  box-shadow:0 12px 32px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.35); transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
+.hs-widget:active{ scale:.97; }
+.hs-kicker{ font-size:11px; line-height:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-2); }
+.hs-kicker.is-violet{ color:#7C5CFF; }
+.hs-ai-q{ font-size:20px; line-height:24px; font-weight:600; letter-spacing:-.01em; max-width:62%; }
+.hs-ai-mylo{ position:absolute; right:12px; top:30px; width:62px; height:auto; filter:drop-shadow(0 8px 14px rgba(0,0,0,.14)); }
+.hs-ask{ margin-top:auto; display:flex; align-items:center; justify-content:space-between; height:36px; padding:0 12px 0 14px; border-radius:999px;
+  background:color-mix(in srgb, var(--bg) 70%, transparent); border:1px solid var(--glass-stroke); font-size:14px; font-weight:500; color:var(--text-2); }
+.hs-ask svg{ color:#7C5CFF; }
+.hs-next-row{ display:flex; align-items:center; gap:10px; }
+.hs-next-row > span:last-child{ display:flex; flex-direction:column; min-width:0; }
+.hs-next-t{ font-size:17px; line-height:22px; font-weight:600; }
+.hs-next-s{ font-size:13px; line-height:17px; font-weight:500; color:var(--text-2); }
+.hs-track{ margin-top:auto; height:8px; border-radius:999px; background:color-mix(in srgb, var(--ink) 10%, transparent); overflow:hidden; }
+.hs-track i{ display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, #8B5CF6, #6D4AE0); }
+.hs-next-foot{ display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:var(--text-2); }
+.hs-next-foot span:first-child{ color:#7C5CFF; }
+
+/* Glass app icons: ink base, a colour glow, a frosted glyph. */
+.gi{ position:relative; display:grid; place-items:center; flex:none; border-radius:30%; overflow:hidden;
+  background:linear-gradient(160deg, #3A3A43, #121216 70%); box-shadow:0 8px 18px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.2); }
+.gi-glow{ position:absolute; inset:20%; border-radius:50%; background:var(--gi-tone); filter:blur(11px); opacity:.9; }
+.gi-glyph{ position:relative; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.gi-gloss{ position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,0) 46%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.08); }
+.gi.is-mylo .gi-glow{ inset:16% 10% 0; }
+.gi-mylo{ position:absolute; inset:0; filter:drop-shadow(0 -2px 6px rgba(139,92,246,.45)); }
+
+/* The icon grid, paged like a phone. */
+.hs-pages{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:0 -20px; overscroll-behavior-x:contain; }
+.hs-pages::-webkit-scrollbar{ display:none; }
+.hs-page{ flex:0 0 100%; scroll-snap-align:start; display:grid; grid-template-columns:repeat(4, 1fr); align-content:start; gap:18px 6px; padding:4px 20px 8px; }
+.hs-page-h{ grid-column:1 / -1; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--text-2); }
+.hs-app{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; color:var(--ink); transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
+.hs-app:active{ scale:.92; }
+.hs-ico{ position:relative; }
+.hs-name{ max-width:100%; font-size:12px; line-height:15px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hs-app.is-later .gi, .hs-app.is-soon .gi{ filter:saturate(.35) brightness(1.25); opacity:.62; }
+.hs-app.is-later .hs-name, .hs-app.is-soon .hs-name{ color:var(--text-3); }
+.hs-soon{ position:absolute; top:-6px; right:-10px; padding:2px 7px; border-radius:999px; font-size:10px; line-height:14px; font-weight:600;
+  color:var(--ink); background:var(--bg); box-shadow:0 3px 10px rgba(0,0,0,.12); }
+.hs-lock{ position:absolute; right:-5px; bottom:-5px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; color:var(--ink);
+  background:color-mix(in srgb, var(--bg) 70%, transparent); border:1px solid var(--glass-stroke);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 3px 8px rgba(0,0,0,.14); }
+.hs-bar{ width:40px; height:4px; border-radius:999px; background:color-mix(in srgb, var(--ink) 12%, transparent); overflow:hidden; margin-top:-2px; }
+.hs-bar i{ display:block; height:100%; border-radius:inherit; background:var(--gi-tone); }
+.hs-dots{ display:flex; justify-content:center; gap:8px; margin-top:-6px; }
+.hs-dots button{ width:7px; height:7px; border-radius:50%; background:color-mix(in srgb, var(--ink) 22%, transparent); transition:background-color .2s ease, width .2s ease; }
+.hs-dots button.is-on{ background:var(--ink); }
+
+/* Desktop: no paging, one wide grid per section. */
+@media (min-width:900px){
+  .hs.on-desk{ max-width:760px; }
+  .hs-widgets{ grid-template-columns:1fr 1fr; }
+  .hs-pages{ display:block; overflow:visible; margin:0; }
+  .hs-page{ grid-template-columns:repeat(6, 1fr); padding:4px 0 16px; gap:24px 8px; }
+  .hs-page + .hs-page{ margin-top:8px; }
+  .hs-dots{ display:none; }
+}
+@media (prefers-reduced-motion:reduce){ .hs-app, .hs-widget{ transition:none; } .hs-pages{ scroll-behavior:auto; } }

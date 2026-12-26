@@ -468,6 +468,6 @@ a.dt8-row:hover, button.dt8-row:hover, label.dt8-row:hover{ background:var(--sur
 .sys-otp{ position:relative; display:block; margin-top:18px; }
 .sys-otp input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; }
 .sys-otp-boxes{ display:flex; gap:8px; justify-content:center; pointer-events:none; }
-.sys-otp-boxes i{ display:grid; place-items:center; width:46px; height:56px; border-radius:14px; font-style:normal; font-size:22px; font-weight:600;
+.sys-otp-boxes i{ display:grid; place-items:center; flex:1 1 0; max-width:46px; min-width:0; width:46px; height:56px; border-radius:14px; font-style:normal; font-size:22px; font-weight:600;
   background:var(--surface); border:1.5px solid var(--line); transition:border-color .15s ease; }
 .sys-otp-boxes i.is-at{ border-color:var(--ink); }

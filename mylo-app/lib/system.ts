@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { refreshLocal } from './local';
 import { goBack, stampNav } from '@/components/NavMotion';
 
 /* The system area's saved state and helpers: settings, privacy, blocked and
@@ -190,6 +191,7 @@ export function clearDevice(prefix = 'mylo.') {
     const gone: string[] = [];
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(prefix)) gone.push(k); }
     gone.forEach(k => localStorage.removeItem(k));
+    refreshLocal();
     return gone.length;
   } catch { return 0; }
 }

@@ -975,3 +975,9 @@ font{ background:none !important; }
 .wave-mylo .mylo-arm-up{ display:inline; animation:lm-wave .5s ease-in-out infinite alternate; }
 .wave-mylo .mylo-arm.is-r{ opacity:0; }
 @media (prefers-reduced-motion: reduce){ .wave-mylo .mylo-arm-up{ animation:none; rotate:18deg; } }
+/* Desktop: the day strip keeps the desktop cards (seven to a row, today a
+   full filled card), not the phone's narrow pill. */
+.desk-week .week.is-strip{ gap:8px; }
+.desk-week .week.is-strip .day{ width:calc((100% - 48px) / 7); }
+.desk-week .week.is-strip .day.is-today{ background:var(--primary); }
+.desk-week .week.is-strip .day.is-today::before{ display:none; }

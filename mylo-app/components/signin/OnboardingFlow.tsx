@@ -5,7 +5,7 @@ import { notFound, usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { canGoBack, goBack, stampNav } from '@/components/NavMotion';
-import { useHydrated } from '@/lib/local';
+import { refreshLocal, useHydrated } from '@/lib/local';
 import { useSession } from '@/lib/session';
 import {
   PROGRESS_STEPS, STEP_META, isBlocked, isStep, needsAge, nextStep, prevStep, stepIndex, stepPath, useOnboarding,
@@ -178,7 +178,7 @@ export default function OnboardingFlow() {
   useEffect(() => { if (hydrated && pastSave && uid && !own && fresh) update({ claimedBy: uid }); }, [hydrated, pastSave, uid, own, fresh, update]);
   useEffect(() => {
     if (!existing) return;
-    try { localStorage.removeItem(ONBOARDING_KEY); sessionStorage.removeItem('mylo.onboarding.trail'); } catch { /* blocked */ }
+    try { localStorage.removeItem(ONBOARDING_KEY); sessionStorage.removeItem('mylo.onboarding.trail'); refreshLocal(); } catch { /* blocked */ }
     router.replace('/today?account=existing');
   }, [existing, router]);
   useEffect(() => {

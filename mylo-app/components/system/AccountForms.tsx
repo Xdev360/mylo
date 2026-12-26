@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { supabase } from '@/lib/supabase';
 import { flash, leave } from '@/lib/system';
+import { OTP_MAX, OTP_MIN, learnOtpLen, otpLen } from '@/lib/signin';
 import { Page, useNeedsAccount } from './SettingsPages';
 
 /* ST7 · Change email (and the same form for the phone number), ST8 · Change
@@ -94,12 +95,12 @@ export function ChangeContact({ mode }: { mode: 'email' | 'phone' }) {
         </div>
         {touched && problem
           ? <p id="sys-next-hint" className="sys-error" role="alert">{problem}</p>
-          : <p id="sys-next-hint" className="sys-hint">We will send a 6 digit code to check it is yours.</p>}
+          : <p id="sys-next-hint" className="sys-hint">We will send a code to check it is yours.</p>}
         {sent && (
           <>
             <label className="sys-field-label" htmlFor="sys-code">Code</label>
             <div className="sys-input">
-              <input ref={codeRef} id="sys-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} enterKeyHint="done"
+              <input ref={codeRef} id="sys-code" inputMode="numeric" autoComplete="one-time-code" maxLength={OTP_MAX} value={code} enterKeyHint="done"
                      onChange={e => { setCode(e.target.value.replace(/\D/g, '')); setErr(''); }} />
             </div>
             <p className="sys-hint">
@@ -174,7 +175,7 @@ export function ChangePassword() {
   const s = strength(pw);
   const mismatch = again.length > 0 && again !== pw && (again.length >= pw.length || !pw.startsWith(again));
   const short = pw.length > 0 && pw.length < 8;
-  const ok = pw.length >= 8 && again === pw && code.length === 6;
+  const ok = pw.length >= 8 && again === pw && code.length >= OTP_MIN;
   const email = user?.email ?? '';
   const masked = email.replace(/^(.)(.*)(.@.*)$/, (_m, a: string, mid: string, b: string) => a + '•'.repeat(Math.min(6, mid.length)) + b);
 
@@ -196,6 +197,7 @@ export function ChangePassword() {
     try {
       const { error } = await supabase().auth.updateUser({ password: pw, nonce: code });
       if (error) throw new Error(/nonce|otp|token|expired|invalid/i.test(error.message) ? 'That code is wrong or has expired. Send a new one.' : message(error));
+      learnOtpLen(code);
       flash('Password changed');
       leave(router, '/settings');
     } catch (e) { setErr(message(e)); setBusy(false); }
@@ -203,24 +205,24 @@ export function ChangePassword() {
 
   return (
     <Page title="Change password">
-      <form style={{ display: 'contents' }} onSubmit={e => { e.preventDefault(); if (step === 'start') void send(); else if (step === 'code' && code.length === 6) setStep('new'); else if (ok) void save(); }}>
+      <form style={{ display: 'contents' }} onSubmit={e => { e.preventDefault(); if (step === 'start') void send(); else if (step === 'code' && code.length >= OTP_MIN) setStep('new'); else if (ok) void save(); }}>
         <input type="email" autoComplete="username" value={email} readOnly hidden />
         {step === 'start' && <>
-          <p className="sys-hint" style={{ marginTop: 8 }}>To keep your account safe, we send a 6-digit code to <b>{masked}</b> first. Only someone who can open that email can change the password.</p>
+          <p className="sys-hint" style={{ marginTop: 8 }}>To keep your account safe, we send a code to <b>{masked}</b> first. Only someone who can open that email can change the password.</p>
           {err && <p className="sys-error" role="alert">{err}</p>}
           <div className="sys-actions"><button type="submit" className="sys-btn" disabled={busy || !email}>{busy ? 'Sending' : 'Send me a code'}</button></div>
         </>}
         {step === 'code' && <>
-          <p className="sys-hint" style={{ marginTop: 8 }}>Enter the 6-digit code we sent to <b>{masked}</b>. Check spam if it isn&apos;t there in a minute.</p>
+          <p className="sys-hint" style={{ marginTop: 8 }}>Enter the code we sent to <b>{masked}</b>. Check spam if it isn&apos;t there in a minute.</p>
           <label className="sys-otp">
             <span className="sr-only">Code</span>
-            <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={6} value={code} autoFocus
-                   onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }} />
-            <span className="sys-otp-boxes" aria-hidden>{Array.from({ length: 6 }, (_, i) => <i key={i} className={i === code.length ? 'is-at' : ''}>{code[i] ?? ''}</i>)}</span>
+            <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={OTP_MAX} value={code} autoFocus
+                   onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, OTP_MAX)); setErr(''); }} />
+            <span className="sys-otp-boxes" aria-hidden>{Array.from({ length: Math.max(otpLen(), code.length) }, (_, i) => <i key={i} className={i === code.length ? 'is-at' : ''}>{code[i] ?? ''}</i>)}</span>
           </label>
           {err && <p className="sys-error" role="alert">{err}</p>}
           <p className="sys-hint">{wait > 0 ? `Send again in ${wait}s` : <button type="button" className="sys-link" onClick={() => void send()}>Send a new code</button>}</p>
-          <div className="sys-actions"><button type="submit" className="sys-btn" disabled={code.length !== 6}>Continue</button></div>
+          <div className="sys-actions"><button type="submit" className="sys-btn" disabled={code.length < OTP_MIN}>Continue</button></div>
         </>}
         {step === 'new' && <>
           <Secret id="sys-new" label="New password" value={pw} onChange={setPw} autoComplete="new-password" focus next="sys-again" />

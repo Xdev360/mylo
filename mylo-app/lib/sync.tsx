@@ -6,6 +6,7 @@ import { useSession } from './session';
 import { useStore, type Item } from './store';
 import { useJournal, useMetaStore, type Entry, type Meta } from './goals';
 import { todayIso } from './dates';
+import { refreshLocal } from './local';
 
 /* Tasks, goals, journal and rewards, saved to the account.
 
@@ -36,6 +37,18 @@ const hash = (v: unknown) => { const s = JSON.stringify(stable(v)); let h = 5381
 const readSaved = (): Saved | null => { try { return JSON.parse(localStorage.getItem(SYNC_KEY) ?? 'null'); } catch { return null; } };
 const writeSaved = (s: Saved) => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(s)); } catch { /* blocked */ } };
 const readRewards = () => { try { return JSON.parse(localStorage.getItem(REWARDS_KEY) ?? '{}'); } catch { return {}; } };
+
+type Rw = { seenBadges?: string[]; lastLevel?: number; opened?: { week: string; seen?: boolean }[]; cards?: Record<string, number>; firstEgg?: boolean; [k: string]: unknown };
+function mergeRewards(here: Rw, there: Rw): Rw {
+  const out: Rw = { ...here };
+  out.seenBadges = [...new Set([...(here.seenBadges ?? []), ...(there.seenBadges ?? [])])];
+  out.lastLevel = Math.max(here.lastLevel ?? 1, there.lastLevel ?? 1);
+  const weeks = new Map((here.opened ?? []).map(o => [o.week, o]));
+  for (const o of there.opened ?? []) { const h = weeks.get(o.week); weeks.set(o.week, h ? { ...h, seen: !!(h.seen || o.seen) } : o); }
+  out.opened = [...weeks.values()].sort((a, b) => a.week.localeCompare(b.week));
+  if (there.firstEgg) out.firstEgg = true;
+  return out;
+}
 
 export default function Sync() {
   const { user } = useSession();
@@ -106,9 +119,19 @@ export default function Sync() {
             const before = JSON.stringify(readRewards());
             try { localStorage.setItem(REWARDS_KEY, JSON.stringify(sv.rewards)); } catch { /* blocked */ }
             saved.state = hash(sv); writeSaved(saved);
-            if (JSON.stringify(sv.rewards) !== before) { window.location.reload(); return; }   // rewards screens read it once
+            if (JSON.stringify(sv.rewards) !== before) refreshLocal();   // every screen reads the one shared copy
           }
           saved.state = hash(sv);
+        } else if (sv && sv.rewards && Object.keys(sv.rewards).length) {
+          // Changed on both: keep this device's, plus what the account already
+          // knows was seen or earned, so a popup closed on one device never
+          // comes back on another.
+          const merged = mergeRewards(readRewards(), sv.rewards);
+          const before = JSON.stringify(readRewards());
+          if (JSON.stringify(merged) !== before) {
+            try { localStorage.setItem(REWARDS_KEY, JSON.stringify(merged)); } catch { /* blocked */ }
+            refreshLocal();
+          }
         }
         live.current = { items: mine, metaAll: metas, journal: jr };
       }

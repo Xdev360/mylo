@@ -46,7 +46,8 @@ const reactions = () => row(`<table role="presentation" width="100%" cellpadding
 <p style="margin:16px 0 0 0;font-family:${FONT};font-size:13px;line-height:18px;font-weight:500;color:${SOFT};">Tap one and it opens Mylo with your hello.</p>
 </td></tr></table>`);
 
-const code = () => row(`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#FFFFFF;border:1px solid #E7E8EE;border-radius:20px;box-shadow:0 8px 22px rgba(15,15,31,.08);padding:16px 22px 16px 32px;font-family:${FONT};font-size:38px;line-height:44px;letter-spacing:14px;font-weight:600;color:${INK};">{{ .Token }}</td></tr></table>`);
+const code = (kind = 'copy') => row(`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#FFFFFF;border:1px solid #E7E8EE;border-radius:20px;box-shadow:0 8px 22px rgba(15,15,31,.08);padding:16px 22px 16px 32px;font-family:${FONT};font-size:38px;line-height:44px;letter-spacing:14px;font-weight:600;color:${INK};">{{ .Token }}</td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:16px;"><tr>${kind === 'signin' ? `<td style="border-radius:999px;background:${INK};background-image:linear-gradient(180deg,#34343D,${INK});box-shadow:0 10px 24px rgba(15,15,31,.24);"><a href="${APP}/c?c={{ .Token }}&amp;e={{ .Email }}&amp;k=signin" style="display:inline-block;padding:15px 24px;font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">Sign in with one tap</a></td><td style="padding-left:10px;">` : '<td>'}<a href="${APP}/c?c={{ .Token }}&amp;k=copy" style="display:inline-block;padding:14px 22px;font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;color:${INK};text-decoration:none;border-radius:999px;background:#F2F3F7;border:1px solid #E7E8EE;"><img src="${APP}/email/i/copy.png" width="16" height="16" alt="" style="display:inline-block;vertical-align:-3px;border:0;">&nbsp;&nbsp;Copy code</a></td></tr></table>`);
 
 const note = (icon, bg, head, body) => row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:${bg};border-radius:20px;padding:16px 18px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -77,10 +78,10 @@ ${rows.join('\n')}
 `;
 
 const T = {
-  'magic-link': page('Your Mylo sign-in code', 'Your Mylo sign-in code is inside.', [
+  'magic-link': page('Your Mylo sign-in code', '{{ .Token }} is your Mylo sign-in code.', [
     topBar(), hero(heroSupabase('code'), 210, 'Mylo waving'),
-    copy(null, 'Here is your sign-in code', 'Type it into Mylo to sign in to {{ .Email }}. It only works once.'),
-    code(),
+    copy(null, 'Here is your sign-in code', 'Tap the button to sign in to {{ .Email }}, or copy the code into Mylo. It only works once.'),
+    code('signin'),
     note('shield-green', '#F2FBF6', 'Did not try to sign in?', 'You can ignore this email. Nobody gets into your account without this code, so never share it, not even with someone saying they are from Mylo.'),
     footer()
   ]),
@@ -98,9 +99,9 @@ const T = {
     note('shield-amber', '#FFF9EC', 'Not you?', 'Ignore this email and your account stays on the email it uses now.'),
     footer()
   ]),
-  'reauthentication': page('Confirm it is you', 'Your code to change your Mylo password.', [
+  'reauthentication': page('Confirm it is you', '{{ .Token }} is your code to change your Mylo password.', [
     topBar(), hero(heroSupabase('password'), 210, 'Mylo waving'),
-    copy(null, 'Confirm it is you', 'You asked to change your Mylo password. Type this code in Mylo to finish.'),
+    copy(null, 'Confirm it is you', 'You asked to change your Mylo password. Copy this code into Mylo to finish.'),
     code(),
     note('shield-amber', '#FFF9EC', 'Not you?', 'Ignore this email and your password stays the same. Do not share this code with anyone.'),
     footer()

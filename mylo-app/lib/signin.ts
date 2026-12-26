@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useLocal } from './local';
+import { refreshLocal, useLocal } from './local';
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from './supabase';
 
 /* ── Onboarding answers (O3 to O15) ─────────────────────────────────────────
@@ -93,7 +93,7 @@ export const isBlocked = () => blockedUntil() > Date.now();
 export function blockUnder13() {
   try {
     localStorage.setItem(AGE_KEY, JSON.stringify({ until: Date.now() + 24 * 60 * 60 * 1000 }));
-    localStorage.removeItem(ONBOARDING_KEY);
+    localStorage.removeItem(ONBOARDING_KEY); refreshLocal();
   } catch { /* storage blocked */ }
 }
 
@@ -220,4 +220,19 @@ export function useOnboarding() {
   const ob: Onboarding = { ...EMPTY_ONBOARDING, ...raw };
   const update = useCallback((patch: Partial<Onboarding>) => setRaw(prev => ({ ...EMPTY_ONBOARDING, ...prev, ...patch })), [setRaw]);
   return [ob, update] as const;
+}
+
+/* Email codes: Supabase sets how many digits a code has (6 to 10). The boxes
+   follow the length of the last code that came in (learned from the email's
+   button, or a pasted code), so what you see always matches the email. */
+export const OTP_MIN = 6;
+export const OTP_MAX = 10;
+const OTP_LEN_KEY = 'mylo.otp.len.v1';
+export function otpLen(): number {
+  try { const n = Number(localStorage.getItem(OTP_LEN_KEY)); if (n >= OTP_MIN && n <= OTP_MAX) return n; } catch { /* blocked */ }
+  return 8;
+}
+export function learnOtpLen(code: string) {
+  const n = code.replace(/\D/g, '').length;
+  if (n >= OTP_MIN && n <= OTP_MAX) { try { localStorage.setItem(OTP_LEN_KEY, String(n)); } catch { /* blocked */ } }
 }
