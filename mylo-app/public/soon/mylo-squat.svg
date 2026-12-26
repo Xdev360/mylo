@@ -1,0 +1,51 @@
+<svg width="240" height="200" viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style>
+[id="Body"],[id="Face"],[id="Arm left"],[id="Arm right"]{animation:mv 1.4s ease-in-out infinite;}
+[id="Body"]{animation-name:sq;transform-box:fill-box;transform-origin:50% 100%;}
+[id^="Sweat"]{animation:dr 1.4s ease-in infinite;}
+[id="Sweat_2"]{animation-delay:.5s;}
+@keyframes mv{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}
+@keyframes sq{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(14px) scale(1.04,.92)}}
+@keyframes dr{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<g id="Mylo / Squat">
+<rect id="Mat" x="15" y="184" width="210" height="10" rx="5" fill="#FFE3D1"/>
+<path id="Shadow" d="M120 187C142.091 187 160 184.985 160 182.5C160 180.015 142.091 178 120 178C97.9086 178 80 180.015 80 182.5C80 184.985 97.9086 187 120 187Z" fill="#1D1D22" fill-opacity="0.08"/>
+<g id="Body">
+<path id="Vector" d="M138.017 52C142.143 54.1573 140.325 58.0007 138.399 62.0436C136.305 66.4699 134.089 71.136 139.514 74.0602C145.562 77.3239 150.939 81.7257 155.395 87.0083C156.535 86.8054 157.731 86.339 158.901 85.8827C161.446 84.884 163.866 83.9401 165.315 85.8482C165.243 86.4572 165.157 87.063 165.056 87.6583C164.494 91.0167 163.497 94.1535 162.179 97.0598C162.19 97.0795 162.201 97.0998 162.211 97.1196C167.43 106.983 169.733 118.244 168.83 129.476C167.927 140.708 163.858 151.409 157.138 160.224C156.656 160.857 156.161 161.477 155.655 162.086C154.116 167.183 152.645 172.314 151.185 177.471C150.272 180.695 149.051 184.894 147.241 187.584C142.798 194.185 134.785 185.574 131.032 182.154C129.411 181.989 126.936 182.061 125.261 182.055L115.04 182.015L108.984 181.944C107.215 184.727 105.774 186.878 103.014 188.604C96.9765 192.379 91.5105 183.523 90.3783 177.672C88.9457 179.647 84.6224 183.674 82.1728 182.257C79.4928 180.706 77.3198 176.687 76.2234 173.585C74.8883 169.809 73.8725 165.893 73.117 161.891H73.2033C73.0922 161.756 72.9817 161.621 72.8717 161.485C65.9138 152.874 61.5543 142.3 60.3444 131.099C59.1345 119.898 61.1286 108.574 66.0746 98.5575C74.2516 81.9943 97.4222 58.1366 134.219 52.5117C135.467 52.3199 136.738 52.1491 138.017 52Z" fill="url(#paint0_linear_36_129)" stroke-width="0.69" stroke="#D9DCE6"/>
+<path id="Vector_2" opacity="0.7" d="M100.02 112.72C115.263 112.72 127.62 104.07 127.62 93.4C127.62 82.7299 115.263 74.08 100.02 74.08C84.7772 74.08 72.4203 82.7299 72.4203 93.4C72.4203 104.07 84.7772 112.72 100.02 112.72Z" fill="white"/>
+</g>
+<g id="Face">
+<path id="Vector_3" opacity="0.8" d="M87.0107 147.639C90.8767 147.639 94.0107 145.848 94.0107 143.639C94.0107 141.429 90.8767 139.639 87.0107 139.639C83.1447 139.639 80.0107 141.429 80.0107 143.639C80.0107 145.848 83.1447 147.639 87.0107 147.639Z" fill="#FFB4A6"/>
+<path id="Vector_4" opacity="0.8" d="M142.011 147.639C145.877 147.639 149.011 145.848 149.011 143.639C149.011 141.429 145.877 139.639 142.011 139.639C138.145 139.639 135.011 141.429 135.011 143.639C135.011 145.848 138.145 147.639 142.011 147.639Z" fill="#FFB4A6"/>
+<path id="Vector_5" d="M89.5107 128.639C93.5107 122.139 97.5107 122.139 101.511 128.639" stroke-width="3.5" stroke-linecap="round" stroke="#1D1D22"/>
+<path id="Vector_6" d="M127.011 128.639C131.011 122.139 135.011 122.139 139.011 128.639" stroke-width="3.5" stroke-linecap="round" stroke="#1D1D22"/>
+<path id="Vector_7" d="M108.011 142.639C112.011 147.639 117.011 147.639 121.011 142.639" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#1D1D22"/>
+</g>
+<path id="Arm left" d="M77.3788 136.585C35.238 143.6 41.4672 114.615 94.5734 121.48C86.6892 127.278 76.618 131.256 77.3788 136.585Z" fill="url(#paint1_linear_36_129)" stroke-width="0.9375" stroke="#D9DCE6"/>
+<path id="Arm right" d="M180.455 141.977C151.354 110.702 178.964 99.904 202.539 147.983C193.353 144.607 184.479 138.402 180.455 141.977Z" fill="url(#paint2_linear_36_129)" stroke-width="0.9375" stroke="#D9DCE6"/>
+<g id="Sweat" clip-path="url(#clip0_36_129)">
+<path id="Vector_8" d="M169.521 58C169.521 58 165.021 63.85 165.021 66.1C165.021 67.2935 165.495 68.4381 166.339 69.282C167.183 70.1259 168.328 70.6 169.521 70.6C170.715 70.6 171.859 70.1259 172.703 69.282C173.547 68.4381 174.021 67.2935 174.021 66.1C174.021 63.85 169.521 58 169.521 58Z" fill="#7CC4FF"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_36_129" x1="60" y1="52" x2="60" y2="190.007" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#E3E6EE"/>
+</linearGradient>
+<linearGradient id="paint1_linear_36_129" x1="92.5969" y1="114.103" x2="48.2232" y2="125.993" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#E3E6EE"/>
+</linearGradient>
+<linearGradient id="paint2_linear_36_129" x1="163.021" y1="137.395" x2="202.539" y2="147.983" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#E3E6EE"/>
+</linearGradient>
+<clipPath id="clip0_36_129">
+<rect width="9" height="12.6" fill="white" transform="translate(165.021 58)"/>
+</clipPath>
+</defs>
+</svg>
+
