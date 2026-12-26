@@ -66,6 +66,7 @@ export default function PullRefresh() {
       y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
     };
     const move = (e: TouchEvent) => {
+      if (on && document.getElementById('hs-ghost')) { on = false; pull = 0; settle(); }   // an app icon is being dragged, not the page
       if (!on) return;
       const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
       if (pull === 0 && dy < DEAD) {

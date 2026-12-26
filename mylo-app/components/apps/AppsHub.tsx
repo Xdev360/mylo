@@ -4,6 +4,8 @@ import '@/styles/home.css';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useArrange, useLayout } from './useArrange';
 import { GATES, featureOf, gate, useTester, type Feature } from '@/lib/apps';
 import { useStore } from '@/lib/store';
 import { useStreak } from '@/lib/goals';
@@ -15,7 +17,8 @@ import { GlassIcon, TONE, type Glass } from './GlassIcon';
    Apps tab as a phone home screen on the plain page background.
    Two widgets on top (Mylo AI, and the next app to open), then the
    icon grid. A tile behind a level shows a lock and a bar to that level; one
-   not out yet says Soon. Page two holds the coming soon apps. The result
+   not out yet says Soon. Hold an icon to arrange
+   them (useArrange). The result
    moments that land here open with ?moment=flame, freeze or later. */
 type App = { id: Glass; title: string; href: string; gate?: Feature; soon?: boolean };
 const PAGE_1: App[] = [
@@ -44,6 +47,9 @@ const PAGE_2: App[] = [
   { id: 'style', title: 'Mylo style', href: '/style' }
 ];
 
+const ALL = new Map([...PAGE_1, ...PAGE_2].map(a => [a.id, a]));
+const HOME = [PAGE_1.map(a => a.id), PAGE_2.map(a => a.id)];
+
 export default function AppsHub() {
   const router = useRouter();
   const params = useSearchParams();
@@ -59,6 +65,9 @@ export default function AppsHub() {
   const clearMoment = () => router.replace('/apps', { scroll: false });
   const rw = useRewards();
   const xp = rw.ready ? rw.xp : 0;
+
+  const [layout, setLayout, keepLayout] = useLayout(HOME);
+  const arr = useArrange({ layout, setLayout, keep: keepLayout, pages });
 
   const stateOf = (a: App) => {
     if (a.soon) return 'soon' as const;
@@ -81,7 +90,7 @@ export default function AppsHub() {
   const lockAt = lockF ? levelXp(lockF) : undefined;
   const lockXp = rw.ready && lockAt && lockAt > xp ? { toGo: lockAt - xp, now: xp, next: lockAt } : undefined;
 
-  const tile = (a: App) => {
+  const tile = (a: App, ghost = false) => {
     const st = stateOf(a);
     const f = a.gate ?? featureOf(a.href);
     const body = (
@@ -95,11 +104,13 @@ export default function AppsHub() {
         {st === 'level' && f && <span className="hs-bar" aria-hidden><i style={{ width: `${Math.round(pctTo(levelXp(f)) * 100)}%` }} /></span>}
       </>
     );
-    const cls = `hs-app is-${st}`;
-    const style = { ['--gi-tone' as string]: TONE[a.id] };
-    if (st === 'open' || st === 'soon') return <Link key={a.id} href={a.href} className={cls} style={style} aria-label={st === 'soon' ? `${a.title}, coming soon` : a.title}>{body}</Link>;
+    const cls = `hs-app is-${st}${!ghost && arr.held === a.id ? ' is-held' : ''}`;
+    const style = { ['--gi-tone' as string]: TONE[a.id], ['--jig' as string]: `-${(a.id.length * 7 + a.id.charCodeAt(0)) % 26 / 100}s` };
+    if (ghost) return <span className={cls} style={style}>{body}</span>;
+    const grab = arr.bind(a.id);
+    if (st === 'open' || st === 'soon') return <Link key={a.id} href={a.href} className={cls} style={style} {...grab} aria-label={st === 'soon' ? `${a.title}, coming soon` : a.title}>{body}</Link>;
     return (
-      <button key={a.id} type="button" className={cls} style={style} aria-label={`${a.title}. ${st === 'level' ? `Opens at ${GATES[f!].level}` : 'Coming soon'}`}
+      <button key={a.id} type="button" className={cls} style={style} {...grab} aria-label={`${a.title}. ${st === 'level' ? `Opens at ${GATES[f!].level}` : 'Coming soon'}`}
               onClick={() => (st === 'level' ? setLocked(f!) : setLater(true))}>{body}</button>
     );
   };
@@ -111,10 +122,10 @@ export default function AppsHub() {
   const goPage = (i: number) => pages.current?.scrollTo({ left: i * pages.current.clientWidth, behavior: 'smooth' });
 
   return (
-    <main className="screen on-desk hs">
+    <main className={`screen on-desk hs${arr.on ? ' is-arrange' : ''}`}>
       <header className="hs-top">
         <h1 className="hs-h1">Apps</h1>
-        <Link href="/search" className="hs-round" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></Link>
+        {arr.on ? <button type="button" className="hs-done" onClick={arr.done}>Done</button> : <Link href="/search" className="hs-round" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></Link>}
       </header>
 
       <div className="hs-widgets">
@@ -142,16 +153,14 @@ export default function AppsHub() {
       </div>
 
       <div className="hs-pages" ref={pages} onScroll={onScroll}>
-        <section className="hs-page" aria-label="Apps">{PAGE_1.map(tile)}</section>
-        <section className="hs-page" aria-label="Coming soon">
-          <h2 className="hs-page-h">Coming soon</h2>
-          {PAGE_2.map(tile)}
-        </section>
+        {layout.map((ids, i) => <section key={i} className="hs-page" data-page={i} aria-label={`Apps, page ${i + 1}`}>{ids.map(id => tile(ALL.get(id)!))}</section>)}
       </div>
       <div className="hs-dots" role="tablist" aria-label="Pages">
         {[0, 1].map(i => <button key={i} type="button" role="tab" aria-selected={page === i} aria-label={`Page ${i + 1}`} className={page === i ? 'is-on' : ''} onClick={() => goPage(i)} />)}
       </div>
 
+      {arr.on && <p className="hs-tip" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 2v20M2 12h20M15 19l-3 3-3-3M19 9l3 3-3 3M5 9l-3 3 3 3M9 5l3-3 3 3" /></svg>Hold and drag to move apps</p>}
+      {arr.held && createPortal(<div className="hs hs-ghost" id="hs-ghost" style={{ width: arr.size }}>{tile(ALL.get(arr.held)!, true)}</div>, document.body)}
       <LockedSheet feature={locked ?? lockedParam} onClose={() => { setLocked(null); if (lockedParam) clearMoment(); }} xp={lockXp} />
       <LaterSheet open={later || moment === 'later'} onClose={() => { setLater(false); if (moment) clearMoment(); }} />
       <FreezeSheet open={moment === 'freeze'} onClose={clearMoment} streak={ready ? streakNow : 0} />
