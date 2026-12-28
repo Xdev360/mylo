@@ -5,15 +5,16 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ScreenHeader from '@/components/ScreenHeader';
 import Face from './Face';
-import { ranked, useDayCircle, type DayPerson } from '@/lib/day-circle';
-import StandBoard from '@/components/motion/StandBoard';
+import { ranked, useBoard, type DayPerson, type Range } from '@/lib/day-circle';
 import { useRooms } from '@/lib/rooms';
 import { useSession } from '@/lib/session';
 import { useLook } from '@/lib/world';
+import { SlidePill, useSlidePill } from '../SlidePill';
 
-/* Today's leaderboard: everyone's Mylo on their own bar, the rest listed under it,
-   and where you stand pinned at the bottom. Everyone you share a room or chat
-   with, or one room (?room=). It settles at midnight. */
+/* The leaderboard, for this week or this month: number one in the middle of
+   the podium, two and three beside, everyone else under it, and where you
+   stand pinned at the bottom. Everyone you share a room or chat with, or one
+   room (?room=). */
 const first = (p: DayPerson) => (p.me ? 'You' : p.name.split(' ')[0]);
 
 export default function Leaderboard() {
@@ -24,11 +25,15 @@ export default function Leaderboard() {
   const { rooms } = useRooms();
   const { profile } = useSession();
   const [look] = useLook();
-  const list = useDayCircle(room);
+  const [range, setRange] = useState<Range>('week');
+  const seg = useSlidePill<HTMLDivElement>(range);
+  const list = useBoard(range, room);
   const people = ranked((list ?? []).filter(p => p.total > 0 || p.me))
     .map(p => (p.me ? { ...p, photo: profile?.avatar_url ?? p.photo, look: look as unknown as Record<string, unknown> } : p));
   const spaces = rooms.filter(r => !r.privateWith);
-  const late = new Date().getHours() >= 20;
+  const next = new Date(); if (range === 'month') next.setMonth(next.getMonth() + 1, 1); else next.setDate(next.getDate() + 7 - ((next.getDay() + 6) % 7));
+  const resets = next.toLocaleDateString('en-GB', range === 'month' ? { day: 'numeric', month: 'long' } : { weekday: 'long' });
+  const podium = [people[1], people[0], people[2]];
   const rest = people.slice(3);
   const myAt = people.findIndex(p => p.me);
   const me = people[myAt];
@@ -37,14 +42,33 @@ export default function Leaderboard() {
   return (
     <main className="screen on-desk lb">
       <ScreenHeader title="Leaderboard" fallback="/today" />
-      <nav className="lb-scope" aria-label="Whose board">
+      <div ref={seg} className="g-seg slide-track lb-range" role="tablist" aria-label="Weekly or monthly">
+        <SlidePill />
+        {(['week', 'month'] as const).map(r => <button key={r} type="button" role="tab" aria-selected={range === r} className="g-seg-btn" onClick={() => setRange(r)}>{r === 'week' ? 'This week' : 'This month'}</button>)}
+      </div>
+      {spaces.length > 0 && <nav className="lb-scope" aria-label="Whose board">
         <Link href="/leaderboard" className={`lb-chip${!room ? ' is-on' : ''}`} replace>Everyone</Link>
         {spaces.map(r => <Link key={r.id} href={`/leaderboard?room=${encodeURIComponent(r.id)}`} className={`lb-chip${room === r.id ? ' is-on' : ''}`} replace>{r.name}</Link>)}
-      </nav>
-      <p className="lb-when t-body-s c-2">{late ? 'Today’s result. Final at midnight.' : 'Today so far. Ranked by tasks done.'}</p>
+      </nav>}
+      <p className="lb-when t-body-s c-2">Most tasks done wins. Starts again {range === 'month' ? 'on ' : ''}{resets}.</p>
 
-      {list === null ? <div className="lb-stage is-loading" aria-busy="true" />
-        : <StandBoard list={(people.length ? people : [{ id: 'me', name: 'You', done: 0, total: 0, look: look as unknown as Record<string, unknown>, me: true }]).map(p => ({ id: p.id, name: p.me ? 'You' : p.name.split(' ')[0], value: p.done, label: `${p.done} of ${p.total}`, look: p.look, me: p.me }))} />}
+      {list === null ? <div className="lb-stage is-loading" aria-busy="true" /> : (
+        <section key={`${range}:${room ?? ''}`} className="lb-stage" aria-label="Top three">
+          {podium.map((p, i) => {
+            const place = i === 1 ? 1 : i === 0 ? 2 : 3;
+            if (!p) return <div key={place} className={`lb-step is-${place} is-empty`}><span className="lb-plinth"><span className="lb-place">{place}</span></span></div>;
+            return (
+              <div key={p.id} className={`lb-step is-${place}${p.me ? ' is-me' : ''}`}>
+                {place === 1 && p.done > 0 && <span className="lb-crown" aria-hidden><svg viewBox="0 0 24 16" width="26" height="18"><path d="M2 14 4 3l5 5 3-7 3 7 5-5 2 11z" fill="#F5B13D" stroke="#C8901A" strokeWidth="1.2" strokeLinejoin="round" /></svg></span>}
+                <Face name={p.name} photo={p.photo} look={p.look} size={place === 1 ? 72 : 56} className="lb-face" />
+                <span className="lb-step-name">{first(p)}</span>
+                <span className="lb-step-n">{p.done} done</span>
+                <span className="lb-plinth"><span className="lb-place">{place}</span><span className="lb-xp">+{(p.done * 20).toLocaleString('en-GB')} XP</span></span>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
       {rest.length > 0 && (
         <ol className="lb-list" start={4}>
@@ -52,8 +76,8 @@ export default function Leaderboard() {
             <li key={p.id} className={`lb-row${p.me ? ' is-me' : ''}`} style={{ '--i': i } as React.CSSProperties}>
               <span className="lb-rank">{i + 4}</span>
               <Face name={p.name} photo={p.photo} look={p.look} size={36} />
-              <span className="lb-who"><span className="t-title-s">{p.me ? 'You' : p.name}</span><span className="lb-bar"><span style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} /></span></span>
-              <span className="lb-count">{p.done}<span className="c-3">/{p.total}</span></span>
+              <span className="lb-who"><span className="t-title-s">{p.me ? 'You' : p.name}</span><span className="lb-bar"><span style={{ width: `${people[0].done ? (p.done / people[0].done) * 100 : 0}%` }} /></span></span>
+              <span className="lb-count">{p.done} <span className="c-3">done</span></span>
             </li>
           ))}
         </ol>

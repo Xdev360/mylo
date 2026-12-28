@@ -20,7 +20,7 @@ import Wave from './Wave';
 import ActCard from './ActCard';
 import { useDictation, useDictationSupported, type DictFail } from './useDictation';
 import { VoiceNote, audioFor } from './VoiceBits';
-import { DraftReview, PlanCards } from './Drafts';
+import { DraftReview, EditDraft, PlanCards } from './Drafts';
 import { NoticedCard, NoticedSheet } from './Noticed';
 import Limit from './Limit';
 import { useAnnounce } from '../goals/Tick';
@@ -83,6 +83,7 @@ export default function AiChat() {
   // /ai?limit opens on AI8, for screens elsewhere that run out of messages.
   const [view, setView] = useState<View>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('limit') ? 'limit' : 'chat'));
   const [menu, setMenu] = useState(false);
+  const [editing, setEditing] = useState<{ msg: string; draft: string } | null>(null);
   const [hint, setHint] = useState('');
   const [noticed, setNoticed] = useState<Slip | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -201,13 +202,14 @@ export default function AiChat() {
   /* Tapped "Do it" on what Mylo offered to change. */
   async function doActs(m: MyloMsg, acts: Act[]) {
     if (!chat) return;
-    const lines = acts.map(a => say(a)?.title).filter((t): t is string => !!t);
+    const lines = acts.map(a => say(a)?.past).filter((t): t is string => !!t);
     act(acts);
     for (const a of acts) if (a.do === 'done') { const it = items.find(i => i.id === a.id); if (it) await markDone(merge(it, metas[it.id])); }
     patchChat(chat.id, c => ({ ...c, msgs: c.msgs.map(x => (x.id === m.id && x.role === 'mylo' ? { ...x, did: lines } : x)) }));
     const open = acts.find(a => a.do === 'open');
     if (open?.do === 'open') go(router, open.to);
   }
+  const keep = (m: MyloMsg) => { if (chat) patchChat(chat.id, c => ({ ...c, msgs: c.msgs.map(x => (x.id === m.id && x.role === 'mylo' ? { ...x, did: [] } : x)) })); };
   function newChat() { setCurrentId(null); setView('chat'); setMenu(false); setText(''); }
   function openChat(id: string) { setCurrentId(id); setView('chat'); setMenu(false); }
   function back() { if (canGoBack()) goBack(router); else router.replace('/today'); }
@@ -255,13 +257,10 @@ export default function AiChat() {
     return <div className="ai-page"><section className="ai-col is-plain"><Limit used={used} onBack={() => setView('chat')} /></section>{rail}</div>;
   }
   if (reviewing?.drafts) {
-    const i = msgs.indexOf(reviewing);
-    const asked = [...msgs.slice(0, i)].reverse().find((m): m is MeMsg => m.role === 'me');
     return (
       <div className="ai-page">
         <section className="ai-col is-plain">
-          <DraftReview drafts={reviewing.drafts} heard={asked ? `${asked.voice ? 'voice:' : ''}${asked.text}` : undefined}
-                       onBack={() => setView('chat')} onChange={d => setDrafts(reviewing.id, d)}
+          <DraftReview drafts={reviewing.drafts} onBack={() => setView('chat')} onChange={d => setDrafts(reviewing.id, d)}
                        onAdd={() => { addPlan(reviewing.id); setView('chat'); }} />
         </section>
         {rail}
@@ -269,6 +268,7 @@ export default function AiChat() {
     );
   }
 
+  const editingMsg = editing ? msgs.find((m): m is MyloMsg => m.id === editing.msg && m.role === 'mylo') : undefined;
   const lastFailed = last?.role === 'me' && last.status === 'failed' && !pending ? last : null;
 
   return (
@@ -354,10 +354,10 @@ export default function AiChat() {
                 </div>
                 {m.drafts && (
                   <div className="ai-indent">
-                    <PlanCards drafts={m.drafts} added={m.added} replaced={m.replaced} onAdd={() => addPlan(m.id)} onEdit={() => setView({ review: m.id })} />
+                    <PlanCards drafts={m.drafts} added={m.added} replaced={m.replaced} onAdd={() => addPlan(m.id)} onEdit={d => d ? setEditing({ msg: m.id, draft: d }) : setView({ review: m.id })} />
                   </div>
                 )}
-                {m.acts && <div className="ai-indent"><ActCard acts={m.acts} say={say} did={m.did} onDo={a => void doActs(m, a)} /></div>}
+                {m.acts && <div className="ai-indent"><ActCard acts={m.acts} say={say} did={m.did} onDo={a => void doActs(m, a)} onKeep={() => keep(m)} /></div>}
                 {m.id === lastMylo?.id && chips.length > 0 && (
                   <div className="ai-chips ai-chips-inline">
                     {chips.map(c => <button key={c.label} type="button" className="ai-chip" onClick={() => void send(c.send)}>{c.label}</button>)}
@@ -436,6 +436,8 @@ export default function AiChat() {
       </section>
       {rail}
 
+      <EditDraft draft={editingMsg?.drafts?.find(d => d.id === editing?.draft) ?? null} onClose={() => setEditing(null)}
+                 onSave={p => { if (editingMsg?.drafts && editing) setDrafts(editingMsg.id, editingMsg.drafts.map(d => d.id === editing.draft ? { ...d, ...p } : d)); setEditing(null); }} />
       <NoticedSheet slip={noticed} note={noticed && week ? notes[slipId(week.start, noticed.key)] : undefined}
                     onNote={n => { if (noticed && week) { const k = slipId(week.start, noticed.key); setNotes(all => ({ ...all, [k]: n })); } }}
                     left={left} onSpend={spend} onLimit={() => { setNoticed(null); setView('limit'); }} onClose={() => setNoticed(null)} />

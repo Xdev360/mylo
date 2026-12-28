@@ -23,7 +23,7 @@ export function useToggleThing(day: string) {
   return async (t: DayThing): Promise<boolean> => {
     if (!t.done && !(await askProof({ id: t.id, day, title: t.title, tag: t.tag?.label }))) return false;
     if (t.done) void dropProof(t.id, day);
-    if (t.repeat) patch(t.id, m => ({ log: t.done ? (m.log ?? []).filter(d => d !== day) : [...(m.log ?? []), day] }));
+    if (t.repeat) patch(t.id, m => ({ log: t.done ? (m.log ?? []).filter(d => d !== day) : [...(m.log ?? []), day], ...(t.done && m.stepLog ? { stepLog: { ...m.stepLog, [day]: [] } } : {}) }));
     else toggle(t.id);
     if (!t.done) celebrate({ sub: t.with ? `${t.with} sees it too` : undefined, href: t.room ? '/rooms' : undefined });
     return true;
@@ -52,6 +52,7 @@ export default function DayItems({ day, things }: { day: string; things: DayThin
                       const say = (n: string) => { setNote(n); setTimeout(() => setNote(null), 2200); };
                       if (past) return say('That day has gone. It stays as it was');
                       if (later && !t.done) return say('You can tick this on the day');
+                      if (t.steps?.length && t.repeat && !t.done) return setOpen(t.id);
                       void tick(t).then(ok => { if (ok && !t.done) fire(key); });
                     }}>
               <Check done={t.done} burst={burst === key} size={28} />

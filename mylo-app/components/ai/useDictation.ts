@@ -37,7 +37,13 @@ export const useDictationSupported = () => useSyncExternalStore(noop, () => !!ct
 const isTouch = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
 /* This browser said it could listen and could not: go straight to recording. */
-let deaf = false;
+const DEAF = 'mylo.voice.record.v1';
+let deaf = typeof window !== 'undefined' && (() => {
+  try { if (localStorage.getItem(DEAF)) return true; } catch { /* blocked */ }
+  // Added to the iPhone home screen, Safari offers listening that never hears.
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true;
+})();
+const goDeaf = () => { deaf = true; try { localStorage.setItem(DEAF, '1'); } catch { /* blocked */ } };
 
 export type DictFail = 'blocked' | 'nomic' | 'network' | 'empty';
 const join = (a: string, b: string) => (!a ? b : !b ? a : /\s$/.test(a) ? a + b.trimStart() : `${a} ${b.trimStart()}`);
@@ -58,7 +64,8 @@ export function heard(results: SREvent['results']) {
 
 /* When the recording so far is written down: quickly at first, then less
    often, so a long talk stays inside the day's voice allowance. */
-const LIVE_AT = [2.2, 4.5, 7.5, 11, 16, 23, 32, 45, 62, 85];
+const LIVE_AT = [1, 2, 3, 4.2, 5.6, 7.2, 9, 11, 13.5, 16.5, 20, 24, 29, 35, 42, 50, 60, 72, 85];
+const within = <T,>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 
 export function useDictation({ text, setText, onFail }: { text: string | (() => string); setText: (t: string) => void; onFail: (f: DictFail) => void }) {
   const [state, setState] = useState<'idle' | 'listening' | 'writing'>('idle');
@@ -68,7 +75,7 @@ export function useDictation({ text, setText, onFail }: { text: string | (() => 
   const s = useRef({
     on: false, base: '', rec: null as SR | null, lang: '', got: false, spells: 0, watch: 0 as ReturnType<typeof setTimeout> | 0,
     stream: null as MediaStream | null, ctx: null as AudioContext | null, raf: 0, mr: null as MediaRecorder | null, chunks: [] as Blob[],
-    live: 0 as ReturnType<typeof setTimeout> | 0, turn: 0, wrote: ''
+    live: 0 as ReturnType<typeof setTimeout> | 0, turn: 0, wrote: '', wroteAt: 0, began: 0
   });
   const cb = useRef({ text, setText, onFail });
   useEffect(() => { cb.current = { text, setText, onFail }; });
@@ -111,9 +118,9 @@ export function useDictation({ text, setText, onFail }: { text: string | (() => 
       if (!r.stream) { r.stream = stream; meter(stream); }
       const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported?.(t));
       const mr = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 24000 });
-      r.chunks = []; r.wrote = ''; const turn = ++r.turn;
+      r.chunks = []; r.wrote = ''; r.wroteAt = 0; const turn = ++r.turn;
       mr.ondataavailable = e => { if (e.data.size) r.chunks.push(e.data); };
-      mr.start(250); r.mr = mr;
+      mr.start(200); r.mr = mr; r.began = Date.now();
       // Words while you talk: the recording so far, written down again and again.
       let i = 0; const t0 = Date.now();
       const next = () => {
@@ -122,12 +129,13 @@ export function useDictation({ text, setText, onFail }: { text: string | (() => 
           i++;
           if (!r.on || r.turn !== turn || !r.chunks.length) return;
           try {
-            const got = await writeDown(new Blob(r.chunks, { type: mr.mimeType || 'audio/webm' }), true);
+            const upTo = Date.now();
+            const got = await within(writeDown(new Blob(r.chunks, { type: mr.mimeType || 'audio/webm' }), true), 6000);
             if (!r.on || r.turn !== turn) return;
-            if (got.text) { r.wrote = got.text; setInterim(got.text); cb.current.setText(join(r.base, got.text)); }
+            if (got.text) { r.wrote = got.text; r.wroteAt = upTo; setInterim(got.text); cb.current.setText(join(r.base, got.text)); }
           } catch { /* the last pass writes it all */ }
           next();
-        }, Math.max(300, LIVE_AT[i] * 1000 - (Date.now() - t0)));
+        }, Math.max(120, LIVE_AT[i] * 1000 - (Date.now() - t0)));
       };
       next();
     } catch (e) {
@@ -143,11 +151,11 @@ export function useDictation({ text, setText, onFail }: { text: string | (() => 
     const rec = new C();
     rec.lang = r.lang; rec.continuous = true; rec.interimResults = true;
     let spell = '';
-    const giveUp = () => { if (r.rec !== rec) return; r.rec = null; if (canRecord()) deaf = true; try { rec.abort(); } catch { /* */ } if (r.on) void startRecorder(); };
+    const giveUp = () => { if (r.rec !== rec) return; r.rec = null; if (canRecord()) goDeaf(); try { rec.abort(); } catch { /* */ } if (r.on) void startRecorder(); };
     // Says it is listening and never hears a thing: record instead.
     if (r.watch) clearTimeout(r.watch);
-    if (!r.got) r.watch = setTimeout(() => { if (r.on && !r.got) giveUp(); }, 7000);
-    rec.onspeechstart = () => { if (r.got) return; if (r.watch) clearTimeout(r.watch); r.watch = setTimeout(() => { if (r.on && !r.got) giveUp(); }, 3500); };
+    if (!r.got) r.watch = setTimeout(() => { if (r.on && !r.got) giveUp(); }, 3200);
+    rec.onspeechstart = () => { if (r.got) return; if (r.watch) clearTimeout(r.watch); r.watch = setTimeout(() => { if (r.on && !r.got) giveUp(); }, 1800); };
     rec.onresult = e => {
       if (r.rec !== rec && r.on) return;
       const h = heard(e.results);
@@ -200,16 +208,18 @@ export function useDictation({ text, setText, onFail }: { text: string | (() => 
     const mr = r.mr; r.mr = null; r.turn++;
     if (!mr) { release(); setState('idle'); return; }
     if (r.live) { clearTimeout(r.live); r.live = 0; }
+    // The words on screen already cover what was said: nothing left to wait for.
+    if (r.wrote && Date.now() - r.wroteAt < 900) { try { if (mr.state === 'recording') mr.stop(); } catch { /* */ } release(); setState('idle'); return; }
     setState('writing');
     const blob = await new Promise<Blob | null>(res => {
       const done = () => res(r.chunks.length ? new Blob(r.chunks, { type: mr.mimeType || 'audio/webm' }) : null);
       if (mr.state !== 'recording') return done();
-      mr.onstop = done; try { mr.stop(); } catch { done(); } setTimeout(done, 2500);
+      mr.onstop = done; try { mr.stop(); } catch { done(); } setTimeout(done, 900);
     });
     release();
     if (!blob || blob.size < 1500) { setState('idle'); if (!r.wrote) cb.current.onFail('empty'); return; }
     try {
-      const got = await writeDown(blob, false);
+      const got = await within(writeDown(blob, false), r.wrote ? 3500 : 15000);
       if (got.text) cb.current.setText(join(r.base, got.text));
       // Already written while you spoke: what is in the box stays.
       else if (!r.wrote) cb.current.onFail(got.bad ? 'network' : 'empty');

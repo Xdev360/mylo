@@ -910,3 +910,10 @@ span.jx-tag{ min-height:32px; cursor:default; }
 .g-tpl-steps{ display:block; font-size:12px; font-weight:500; line-height:1.35; color:var(--text-2); }
 @media (prefers-reduced-motion:reduce){ .stp-row,.stp-fold,.stp-list .g-check{ transition:none; } }
 .rt-chev{ display:grid; place-items:center; color:var(--text-3); transition:rotate .3s cubic-bezier(.2,.8,.2,1); } .rt-chev.is-open{ rotate:90deg; }
+.stp-cam{ margin-left:auto; flex:none; color:var(--text-3); }
+.stp-none{ padding:0 16px 16px; }
+.g-ideas{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 14px; padding:2px 4px 0; font-size:14px; font-weight:500; color:var(--text-2); }
+.g-ideas button{ min-height:36px; font-weight:600; color:var(--ink); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px; }
+.lb-range{ margin-bottom:4px; }
+.stp-list.is-bare{ padding-right:18px; }
+.g-card-text{ min-width:0; overflow:hidden; } .g-card-text .g-ellipsis{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

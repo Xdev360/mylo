@@ -6,8 +6,8 @@ import Icon from '../Icon';
 import Sheet from '../Sheet';
 import { useStore } from '@/lib/store';
 import { addDays, clock, iso, todayIso } from '@/lib/dates';
-import { DAY_LONG, isPlanned, merge, plannedDays, useMeta, type Goal } from '@/lib/goals';
-import { useCelebrate } from './Tick';
+import { DAY_LONG, isPlanned, merge, plannedDays, stepsOn, useMeta, type Goal } from '@/lib/goals';
+import { useAnnounce, useCelebrate } from './Tick';
 import { StepsList } from './Steps';
 
 /* C4 · Task detail sheet (877:109320): what it is, when, its steps, a note,
@@ -42,18 +42,21 @@ export function repeatLabel(g: Goal) {
 export function useMarkDone() {
   const { toggle } = useStore();
   const { patch } = useMeta();
-  const celebrate = useCelebrate();
+  const celebrate = useCelebrate(), announce = useAnnounce();
   return async (g: Goal) => {
     const today = todayIso();
     const was = g.repeat === 'once' ? g.done : g.log.includes(today);
     // Something planned for a later day cannot be marked done before it comes.
     if (!was && g.repeat === 'once' && g.date > today) return false;
     if (!was && g.repeat !== 'once' && g.date > today) return false;
+    // A routine is done when its steps are, each with its own photo.
+    const open = was || g.repeat === 'once' ? 0 : stepsOn(g, today).filter(s => !s.done).length;
+    if (open) { announce({ line: `${open} ${open === 1 ? 'step' : 'steps'} left`, sub: `Tick each step of ${g.title}`, href: `/goals/${g.id}` }); return false; }
     // Done counts once there's a photo of it.
-    if (!was && !(await askProof({ id: g.id, day: today, title: g.title, tag: g.tag?.label }))) return false;
+    if (!was && !(g.repeat !== 'once' && g.steps.length) && !(await askProof({ id: g.id, day: today, title: g.title, tag: g.tag?.label }))) return false;
     if (was) void dropProof(g.id, today);
     if (g.repeat === 'once') toggle(g.id);
-    else patch(g.id, m => ({ log: was ? (m.log ?? []).filter(d => d !== today) : [...(m.log ?? []), today] }));
+    else patch(g.id, m => ({ log: was ? (m.log ?? []).filter(d => d !== today) : [...(m.log ?? []), today], ...(was && m.stepLog ? { stepLog: { ...m.stepLog, [today]: [] } } : {}) }));
     if (!was) celebrate({ sub: g.with ? `${g.with} sees it too` : undefined, href: g.room ? '/rooms' : undefined });
     return !was;
   };
@@ -72,6 +75,7 @@ export default function TaskSheet({ id, onClose }: { id: string | null; onClose:
   const isDone = g ? (g.repeat === 'once' ? g.done : g.log.includes(todayIso())) : false;
   const sub = g ? [when(g), g.with ? `with ${g.with}` : 'solo'].filter(Boolean).join(' · ') : '';
   const hist = g ? history(g) : null;
+  const steps = g && g.repeat !== 'once' ? stepsOn(g, todayIso()) : [], ticked = steps.filter(s => s.done).length, waiting = !isDone && ticked < steps.length;
   const rep = g ? repeatLabel(g) : null;
   const isGoal = g && (g.kind === 'goal' || g.kind === 'system');
 
@@ -84,15 +88,15 @@ export default function TaskSheet({ id, onClose }: { id: string | null; onClose:
             {rep && <span className="g-chip"><Icon name="goals/repeat" size={16} />{rep}</span>}
           </div>
         )}
-        <StepsList g={g} onAll={isDone ? undefined : () => void mark(g)} />
+        <StepsList g={g} />
         <label className="g-note">
           <span className="t-label c-3">Note</span>
           <textarea className="t-body g-note-input" rows={2} value={all[g.id]?.note ?? ''} onChange={e => patch(g.id, { note: e.target.value })} />
         </label>
         {hist && <p className="g-hist"><Icon name="goals/history" size={18} />{hist}</p>}
         <div className="g-actions">
-          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} disabled={!isDone && g.date > todayIso()} onClick={() => mark(g)}>
-            <Icon name="goals/check-bold-16" size={20} />{isDone ? 'Done' : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}
+          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} disabled={waiting || (!isDone && g.date > todayIso())} onClick={() => mark(g)}>
+            <Icon name="goals/check-bold-16" size={20} />{isDone ? 'Done' : waiting ? `${ticked} of ${steps.length} steps done` : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}
           </button>
           <button type="button" className="g-icon-44" aria-label="Focus" onClick={() => router.push(`/focus?id=${g.id}`)}><Icon name="goals/timer" size={20} /></button>
           <button type="button" className="g-icon-44" aria-label="Edit" onClick={() => router.push(`/goals/new?edit=${g.id}`)}><Icon name="goals/pencil" size={20} /></button>

@@ -98,20 +98,21 @@ export function useSay() {
   const { items } = useStore();
   const { all } = useMeta();
   const find = (id: string): Goal | null => { const i = items.find(x => x.id === id); return i ? merge(i, all[i.id]) : null; };
-  return (a: Act): { title: string; sub?: string; steps?: string[] } | null => {
-    if (a.do === 'open') return { title: `Open ${PLACES[a.to]}` };
-    if (a.do === 'look') return { title: [a.theme && `Wear the ${a.theme === 'web' ? 'spider web' : a.theme} theme`, a.mode && (a.mode === 'system' ? 'Follow my phone\u2019s light or dark' : `Switch to ${a.mode} mode`)].filter(Boolean).join(', ') };
-    if (a.do === 'journal') return { title: 'Write in my journal', sub: a.line };
-    if (a.do === 'add') return { title: `Add ${a.title}` };
+  const line = (verb: string, name: string, past: string, sub?: string, steps?: string[]) => ({ title: `${verb} ${name}`, verb, name, past: `${past} ${name}`, sub, steps });
+  return (a: Act) => {
+    if (a.do === 'open') return line('Open', PLACES[a.to], 'Opened');
+    if (a.do === 'look') { const n = [a.theme && `${a.theme === 'web' ? 'Spider web' : a.theme[0].toUpperCase() + a.theme.slice(1)} theme`, a.mode && (a.mode === 'system' ? 'Light or dark like my phone' : `${a.mode === 'dark' ? 'Dark' : 'Light'} mode`)].filter(Boolean).join(', '); return line('Switch to', n, 'Switched to'); }
+    if (a.do === 'journal') return line('Write in', 'my journal', 'Wrote in', a.line);
+    if (a.do === 'add') return line('Add', a.title, 'Added');
     const g = find(a.id); if (!g) return null;
-    if (a.do === 'delete') return { title: `Delete ${g.title}` };
-    if (a.do === 'done') return { title: `Mark ${g.title} done` };
-    if (a.do === 'milestone') return { title: `Add milestone: ${a.title}`, sub: [g.title, a.date && said(a.date), a.reward].filter(Boolean).join(' · ') };
+    if (a.do === 'delete') return line('Delete', g.title, 'Deleted', g.repeat === 'once' ? undefined : rhythm(g) || undefined);
+    if (a.do === 'done') return line('Tick', g.title, 'Ticked');
+    if (a.do === 'milestone') return line('Add milestone', a.title, 'Added', [g.title, a.date && said(a.date), a.reward].filter(Boolean).join(' \u00b7 '));
     const bits = [
       a.title && a.title !== g.title && `Rename to ${a.title}`, a.date && said(a.date), a.time ? `at ${a.time}` : a.time === null ? 'any time' : null, a.minutes && `${a.minutes} min`,
       a.repeat === 'daily' ? 'every day' : a.repeat === 'once' ? 'just once' : a.days?.length ? a.days.map(d => DAY[d]).join(', ') : null, a.category, a.room === true ? 'shared with my room' : a.room === false ? 'private' : null, a.remind && 'with a reminder', a.note && 'new note'
-    ].filter(Boolean).join(' · ');
-    return { title: `Change ${g.title}`, sub: bits || undefined, steps: a.steps };
+    ].filter(Boolean).join(' \u00b7 ');
+    return line('Change', g.title, 'Changed', bits || undefined, a.steps);
   };
 }
 

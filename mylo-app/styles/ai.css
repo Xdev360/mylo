@@ -476,7 +476,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
 .ai-dict-row{ display:flex; align-items:center; gap:10px; flex:none; }
 .ai-composer.is-dictating .ai-field-pill{ flex-direction:column; align-items:stretch; gap:6px; padding:12px 8px 8px 16px; border-radius:26px; box-shadow:0 0 0 1px var(--line), 0 10px 28px rgba(15,15,26,.08); }
 .ai-composer.is-dictating .ai-field-pill > .icon:first-child{ display:none; }
-.ai-composer.is-dictating .ai-text{ align-self:stretch; width:100%; flex:none; max-height:164px; padding:2px 8px 0 0; font-size:17px; line-height:25px; font-style:italic; color:var(--text-2); caret-color:var(--ink); }
+.ai-composer.is-dictating .ai-text{ align-self:stretch; width:100%; flex:none; max-height:164px; padding:2px 8px 0 0; font-size:17px; line-height:25px; color:var(--ink); caret-color:var(--ink); }
 .ai-composer.is-dictating .ai-dict{ width:40px; height:40px; border-radius:14px; }
 .ai-composer.is-dictating .ai-dict.is-on::before{ display:none; }
 .ai-dict-stop{ width:13px; height:13px; border-radius:3.5px; }
@@ -485,7 +485,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
 /* Steps inside a drafted routine */
 .ai-steps{ display:flex; flex-direction:column; gap:7px; margin:10px 0 2px; padding:0; list-style:none; font-size:15px; font-weight:500; line-height:20px; color:var(--ink); }
 .ai-steps li{ display:flex; gap:9px; align-items:flex-start; }
-.ai-steps li > i{ flex:none; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:color-mix(in srgb, var(--ink) 9%, transparent); font-size:12px; font-style:normal; font-weight:600; }
+.ai-steps li > i{ flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--bg); color:var(--text-2); font-size:12px; font-style:normal; font-weight:600; }
 .ai-plan.is-old{ opacity:.6; } .ai-plan-old{ padding:4px 2px 0; font-size:13px; font-weight:500; color:var(--text-2); }
 .ai-acts-card{ display:flex; flex-direction:column; gap:12px; padding:16px; border-radius:22px; background:var(--surface); }
 .ai-acts{ display:flex; flex-direction:column; gap:12px; margin:0; padding:0; list-style:none; }
@@ -495,3 +495,26 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
 .ai-acts-go{ display:flex; } .ai-acts-go .ai-btn{ padding:0 20px; }
 .ai-btn-red{ background:#C92A2A; color:#fff; }
 @media (prefers-reduced-motion:reduce){ .ai-wave i{ transition:none; } }
+
+/* What Mylo made: one card, one left edge, buttons inside it. */
+.ai-indent{ padding-left:0; }
+.pl{ width:100%; padding:18px; border-radius:24px; background:var(--surface); animation:aiIn .4s cubic-bezier(.22,1,.36,1) both; }
+.pl.is-old{ opacity:.55; }
+.pl-list{ display:flex; flex-direction:column; margin:0; padding:0; list-style:none; }
+.pl-item + .pl-item{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+.pl-item.is-off{ opacity:.4; }
+.pl-head{ display:flex; flex-direction:column; align-items:flex-start; gap:3px; width:100%; text-align:left; color:inherit; }
+.pl-title{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:18px; font-weight:600; line-height:24px; letter-spacing:-.01em; color:var(--ink); overflow-wrap:anywhere; }
+.pl-sub,.pl-note{ font-size:14px; font-weight:500; line-height:20px; color:var(--text-2); }
+.pl-note{ margin-top:12px; }
+.pl-verb{ font-size:13px; font-weight:600; line-height:18px; color:var(--text-2); } .pl-verb.is-red{ color:var(--red); }
+.pl .ai-steps{ gap:0; margin:12px 0 0; }
+.pl .ai-steps li{ align-items:flex-start; gap:12px; padding:9px 0; font-size:16px; line-height:22px; }
+.pl .ai-steps li + li{ border-top:1px solid var(--line); }
+.pl-foot{ display:flex; gap:8px; margin-top:16px; } .pl-foot .ai-btn{ flex:1; min-width:0; height:46px; padding:0 14px; font-size:15px; }
+.pl-foot .ai-btn-soft{ background:var(--bg); } .pl-open{ gap:8px; }
+.ai-acts.is-done li span{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden; }
+.ai-chips-inline{ padding-left:0; padding-right:0; }
+.ai-intro .ai-chips-inline{ padding-left:40px; }
+@media (min-width:1024px){ .ai-indent{ padding-left:47px; } .pl{ max-width:460px; } .pl-foot .ai-btn{ flex:none; min-width:120px; height:42px; } .ai-intro .ai-chips-inline{ padding-left:49px; } }
+@media (prefers-reduced-motion:reduce){ .pl{ animation:none; } }

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import Icon from '../Icon';
 import TaskSheet from './TaskSheet';
 import { useStore } from '@/lib/store';
-import { BOARD, TEMPLATES, TONE, goalsOf, nextUp, progress, rhythm, status, useCategories, useMeta, type Goal } from '@/lib/goals';
+import { BOARD, TONE, goalsOf, nextUp, progress, rhythm, status, useCategories, useMeta, type Goal } from '@/lib/goals';
 import { useHydrated } from '@/lib/local';
 import { SlidePill, useSlidePill } from '../SlidePill';
 
@@ -13,7 +13,7 @@ import { SlidePill, useSlidePill } from '../SlidePill';
    Active are one-off goals, Systems are the ones that repeat, Done is both
    once finished. Every account starts with none. */
 type Tab = 'active' | 'systems' | 'done';
-const TABS: { id: Tab; label: string }[] = [{ id: 'active', label: 'Active' }, { id: 'systems', label: 'Systems' }, { id: 'done', label: 'Done' }];
+const TABS: { id: Tab; label: string }[] = [{ id: 'active', label: 'Active' }, { id: 'systems', label: 'Routines' }, { id: 'done', label: 'Done' }];
 
 const doneDate = (g: Goal) => g.doneAt ? new Date(g.doneAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
 
@@ -75,7 +75,7 @@ export default function GoalsView() {
         <header className="g-goals-head">
           <div>
             <h1 className="g-h1">Goals</h1>
-            <p className="t-body-s c-2">{open.filter(g => g.repeat === 'once').length} active · {open.filter(g => g.repeat !== 'once').length} {open.filter(g => g.repeat !== 'once').length === 1 ? 'system' : 'systems'} · {doneThisMonth} done this month</p>
+            <p className="t-body-s c-2">{open.filter(g => g.repeat === 'once').length} active · {open.filter(g => g.repeat !== 'once').length} {open.filter(g => g.repeat !== 'once').length === 1 ? 'routine' : 'routines'} · {doneThisMonth} done this month</p>
           </div>
           <Link href="/calendar" className="round-btn" aria-label="Calendar"><Icon name="goals/calendar-22" /></Link>
         </header>
@@ -96,27 +96,17 @@ export default function GoalsView() {
           </div>
         )}
         {shown.map(g => <GoalCard key={g.id} g={g} onMore={() => setSheet(g.id)} />)}
-        {tab === 'systems' && (
-          <section className="g-sys-start" aria-labelledby="g-sys-h">
-            <div className="g-sys-head">
-              <h2 id="g-sys-h" className="t-title-s">{shown.length ? 'Add a system' : 'Start a system'}</h2>
-              <Link href="/goals/new?repeat=daily" className="g-sys-own">Make your own</Link>
-            </div>
-            {!shown.length && <p className="t-body-s c-2">A system is a routine you keep on the days you pick. Start from one of these.</p>}
-            <div className="g-sys-list card list">
-              {TEMPLATES.filter(t => !open.some(g => g.title === t.title)).slice(0, shown.length ? 4 : 8).map(t => {
-                const c = cats.list.find(x => x.label === t.tag);
-                return (
-                  <Link key={t.id} href={`/goals/new?template=${t.id}`} className="g-sys-row">
-                    <span className="g-sys-dot" style={{ background: c ? TONE[c.tone].tint : 'var(--surface-2)' }}><span style={{ background: c ? TONE[c.tone].ink : 'var(--ink)' }} /></span>
-                    <span className="g-sys-text"><span className="g-sys-title">{t.title}</span><span className="t-body-s c-2">{t.steps.length} steps{t.time ? ` · ${t.time}` : ''} · {t.note}</span></span>
-                    <Icon name="plus-18" size={18} className="c-3" />
-                  </Link>
-                );
-              })}
-            </div>
+        {tab === 'systems' && (shown.length ? (
+          <Link href="/goals/new?repeat=daily" className="g-empty-add"><Icon name="plus-18" size={18} />New routine</Link>
+        ) : (
+          <section className="empty-day" aria-label="No routines yet">
+            <span className="empty-disc" />
+            <img className="empty-mylo" src="/figma/mylo-empty.svg" alt="" width={96} height={115} />
+            <h2 className="t-title-m">No routines yet</h2>
+            <p className="t-body-s c-2">Make one with your own steps. Snap a photo of each step and the routine is done.</p>
+            <Link href="/goals/new?repeat=daily" className="btn-primary empty-btn"><Icon name="plus-20" size={20} />Create a routine</Link>
           </section>
-        )}
+        ))}
         {shown.length === 0 && tab === 'active' && (
           <Link href="/goals/new" className="g-empty-add">
             <Icon name="plus-18" size={18} />New goal

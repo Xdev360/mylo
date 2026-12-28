@@ -19,7 +19,7 @@ import { fromIso, shortDate, todayIso, weekdayName } from '@/lib/dates';
    Swipe down on the grabber, tap the dim layer, the close button or Escape. */
 const TYPES: { kind: Kind; label: string; sub: string; icon: string }[] = [
   { kind: 'goal', label: 'Goal', sub: 'One thing', icon: 'type-goal' },
-  { kind: 'system', label: 'System', sub: 'A routine', icon: 'type-system' },
+  { kind: 'system', label: 'Routine', sub: 'With steps', icon: 'type-system' },
   { kind: 'todo', label: 'To-do', sub: 'No time', icon: 'type-todo' }
 ];
 

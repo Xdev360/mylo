@@ -10,7 +10,6 @@ import Icon from './Icon';
 import LiveMylo from './LiveMylo';
 import { InstallNudge } from './system/InstallGuide';
 import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './today/Scene';
-import QuickTodo from './QuickTodo';
 import ProofSheet, { useProofRoom } from './today/Proof';
 import { confetti } from './today/Confetti';
 import { DailyMoments } from './goals/Moments';
@@ -89,27 +88,27 @@ function EmptyDay({ big = false }: { big?: boolean }) {
   );
 }
 
-/* A routine opens into its steps, right there on Today; the last tick finishes
-   it (and asks for its photo). */
-function Routine({ item, onTick, burst, desk }: { item: DayThing; onTick: () => void; burst: boolean; desk?: boolean }) {
+/* Tap a routine and its steps open under it. Each step takes a photo; the
+   last one finishes the routine. */
+function Routine({ item, onDone, burst, desk }: { item: DayThing; onDone: () => void; burst: boolean; desk?: boolean }) {
   const [open, setOpen] = useState(false);
   const { items } = useStore();
   const { all } = useMeta();
   const it = items.find(i => i.id === item.id);
   const steps = item.steps ?? [], n = steps.filter(s => s.done).length;
   const g = it ? merge(it, all[it.id]) : null;
+  const flip = () => setOpen(o => !o);
   return (
     <div className={desk ? 'desk-routine' : undefined}>
       {desk
-        ? <button type="button" className={`desk-task${item.done ? ' is-done' : ''}${burst ? ' is-burst' : ''}`} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        ? <button type="button" className={`desk-task${item.done ? ' is-done' : ''}${burst ? ' is-burst' : ''}`} aria-expanded={open} onClick={flip}>
             <span className="desk-check">{item.done && <Icon name="check-14" size={14} />}</span>
-            <span className="task-text"><span className="desk-task-title">{item.title}</span><span className="desk-task-sub">{[item.time ?? 'Any time', `${n} of ${steps.length} steps`].join(' · ')}</span></span>
+            <span className="task-text"><span className="desk-task-title">{item.title}</span><span className="desk-task-sub">{[item.time ?? 'Any time', steps.length ? `${n} of ${steps.length} steps` : 'Add its steps'].join(' \u00b7 ')}</span></span>
             <span className={`rt-chev${open ? ' is-open' : ''}`}><Icon name="chevron-right" size={18} /></span>
           </button>
-        : <TaskRow item={item} burst={burst} onTick={() => setOpen(o => !o)} steps={[n, steps.length]} open={open} />}
+        : <TaskRow item={item} burst={burst} onTick={flip} steps={[n, steps.length]} open={open} />}
       <div className={`stp-fold${open ? ' is-open' : ''}`} inert={!open}><div>
-        {g && <StepsList g={g} bare onAll={item.done ? undefined : onTick} />}
-        {!item.done && n === steps.length && <button type="button" className="stp-finish" style={{ marginLeft: 20 }} onClick={onTick}>Finish {item.title}</button>}
+        {g && (steps.length ? <StepsList g={g} bare onAll={onDone} /> : <div className="stp-none"><StepsList g={g} /></div>)}
       </div></div>
     </div>
   );
@@ -117,11 +116,11 @@ function Routine({ item, onTick, burst, desk }: { item: DayThing; onTick: () => 
 
 function TaskRow({ item, onTick, burst, steps, open }: { item: DayThing; onTick: () => void; burst: boolean; steps?: [number, number]; open?: boolean }) {
   const tone = item.tag ? TONE[item.tag.tone] : null;
-  const when = [item.time ? clock(item.time) : null, item.minutes ? `${item.minutes} min` : null, item.with ? `with ${item.with}` : null, steps ? `${steps[0]} of ${steps[1]} steps` : item.repeat ? 'Routine' : null].filter(Boolean).join(' · ');
+  const when = [item.time ? clock(item.time) : null, item.minutes ? `${item.minutes} min` : null, item.with ? `with ${item.with}` : null, steps ? (steps[1] ? `${steps[0]} of ${steps[1]} steps` : 'Add its steps') : item.repeat ? 'Routine' : null].filter(Boolean).join(' · ');
   return (
     <button type="button" aria-expanded={steps ? open : undefined} className={`task-row${item.done ? ' is-done' : ''}${burst ? ' is-burst' : ''}`} aria-pressed={steps ? undefined : item.done} onClick={onTick}>
       <span className="task-bar" style={{ background: tone ? tone[1] : 'var(--text-3)' }} />
-      <span className="task-text"><span className="t-body task-title">{item.title}</span>{when && <span className="t-body-s c-2">{when}</span>}{steps && <span className="stp-meter" aria-hidden>{Array.from({ length: steps[1] }, (_, i) => <i key={i} className={i < steps[0] ? 'is-on' : ''} />)}</span>}</span>
+      <span className="task-text"><span className="t-body task-title">{item.title}</span>{when && <span className="t-body-s c-2">{when}</span>}{steps && steps[1] > 0 && <span className="stp-meter" aria-hidden>{Array.from({ length: steps[1] }, (_, i) => <i key={i} className={i < steps[0] ? 'is-on' : ''} />)}</span>}</span>
       {burst ? <XpPill on /> : steps ? <span className={`rt-chev${open ? ' is-open' : ''}`}><Icon name="chevron-right" size={18} /></span> : burst ? <XpPill on /> : item.tag && tone && <span className="tag" style={{ background: tone[0], color: tone[1] }}>{item.tag.label}</span>}
     </button>
   );
@@ -211,6 +210,7 @@ export default function TodayView() {
     // The last one of the day: confetti that falls like confetti.
     if (!i.done && d.mine.length > 1 && d.mine.filter(x => !x.done).length === 1) setTimeout(() => confetti(), 250);
   };
+  const finished = (i: DayThing) => { fire(i.id); if (d.mine.length > 1 && d.mine.filter(x => !x.done).length === 1) setTimeout(() => confetti(), 250); };
   const tick = (i: DayThing) => { if (!i.done && i.room && proofRoom) { setProofFor(i); return; } land(i); };
   const { likely, name, profile } = useSession();
   const d = useDay();
@@ -229,10 +229,8 @@ export default function TodayView() {
   );
 
   const empty = d.mine.length === 0;
-  // Up next is everything but the quick to-dos, which have their own card.
   // A ticked row stays for its burst, then folds away.
-  const tasks = d.mine.filter(i => i.kind !== 'todo');
-  const upNext = tasks.filter(i => !i.done || i.id === burst);
+  const upNext = d.mine.filter(i => !i.done || i.id === burst);
   const arrive = !d.ready || !startedEmpty ? '' : ' is-arriving';
   // The card below already counts what's left, so the line here doesn't repeat it.
   const line = empty ? 'Day one. Start with something small.' : d.left === 0 ? 'Nice work today.' : d.done === 0 ? 'Start with the easiest one.' : 'Keep it going.';
@@ -282,12 +280,11 @@ export default function TodayView() {
             <div className="card list">
               {upNext.map(t => (
                 <div key={t.id} className={`row-wrap${fresh(t.id) ? ' is-new' : ''}${t.done && burst === t.id ? ' is-out' : ''}`}>
-                  <div>{t.steps?.length ? <Routine item={t} burst={burst === t.id} onTick={() => tick(t)} /> : <TaskRow item={t} burst={burst === t.id} onTick={() => tick(t)} />}</div>
+                  <div>{t.repeat || t.steps?.length ? <Routine item={t} burst={burst === t.id} onDone={() => finished(t)} /> : <TaskRow item={t} burst={burst === t.id} onTick={() => tick(t)} />}</div>
                 </div>
               ))}
             </div>
           </>}
-          <QuickTodo />
         </>}
       </main>
 
@@ -312,7 +309,7 @@ export default function TodayView() {
           <section className="desk-tasks">
             {empty ? <EmptyDay big /> : <>
               <div className="desk-list-head"><h2 className="desk-list-title">Today</h2><span className="desk-list-count"><Roll value={d.done} /> of {d.mine.length} done</span></div>
-              {listed.map(i => i.steps?.length ? <Routine key={i.id} item={i} desk burst={burst === i.id} onTick={() => tick(i)} /> : (
+              {listed.map(i => i.repeat || i.steps?.length ? <Routine key={i.id} item={i} desk burst={burst === i.id} onDone={() => finished(i)} /> : (
                 <button key={i.id} type="button" className={`desk-task${i.done ? ' is-done' : ''}${fresh(i.id) ? ' is-new' : ''}${burst === i.id ? ' is-burst' : ''}`} aria-pressed={i.done} onClick={() => tick(i)}>
                   <span className="desk-check">{i.done && <Icon name="check-14" size={14} />}</span>
                   <span className="task-text">

@@ -12,7 +12,7 @@ import { Check, XpPill, useBurst, useCelebrate } from './Tick';
 import { useStore } from '@/lib/store';
 import { useHydrated } from '@/lib/local';
 import { iso, todayIso } from '@/lib/dates';
-import { isPlanned, lastWeeks, merge, progress, uid, useMeta, weekOf, weeksInRow, type Goal } from '@/lib/goals';
+import { isPlanned, lastWeeks, merge, progress, stepsOn, uid, useMeta, weekOf, weeksInRow, type Goal } from '@/lib/goals';
 
 /* E2 · Goal detail (877:110907) on a phone, DT4 (946:27524) from 1024. The
    list is this week's days for a goal that repeats, or its steps for a
@@ -81,6 +81,7 @@ export default function GoalDetail() {
 
   const p = progress(g);
   const isDone = g.repeat === 'once' ? g.done : g.log.includes(todayIso());
+  const stepsNow = g.repeat === 'once' ? [] : stepsOn(g, todayIso()), ticked = stepsNow.filter(s => s.done).length, waiting = !isDone && ticked < stepsNow.length;
   const tick = async (r: Row) => {
     if (r.disabled) return;
     const day = /^\d{4}-\d{2}-\d{2}$/.test(r.key) ? r.key : todayIso();
@@ -130,7 +131,7 @@ export default function GoalDetail() {
             <span className="g-thin"><span style={{ width: `${p.pct}%` }} /></span>
           </div>
         </div>
-        {g.repeat !== 'once' && g.date <= todayIso() && <StepsList g={g} onAll={isDone ? undefined : () => void mark(g)} />}
+        {g.repeat !== 'once' && g.date <= todayIso() && <StepsList g={g} />}
         {(rows.length > 0 || g.repeat === 'once') && <>
           <p className="t-label c-3">{g.repeat === 'once' ? 'Steps' : 'This week'}</p>
           <div className="g-runs">
@@ -145,8 +146,8 @@ export default function GoalDetail() {
           </div>
         </>}
         <div className="g-actions">
-          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} disabled={!isDone && g.date > todayIso()} onClick={() => mark(g)}>
-            <Icon name={isDone ? 'goals/check-bold-16' : 'plus-20'} size={20} />{isDone ? 'Done' : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}
+          <button type="button" className="btn-primary g-grow" aria-pressed={isDone} disabled={waiting || (!isDone && g.date > todayIso())} onClick={() => mark(g)}>
+            <Icon name={isDone ? 'goals/check-bold-16' : 'plus-20'} size={20} />{isDone ? 'Done' : waiting ? `${ticked} of ${stepsNow.length} steps done` : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}
           </button>
           <button type="button" className="g-icon-44" aria-label="Remind me" aria-pressed={!!g.remind} onClick={() => patch(g.id, { remind: !g.remind })}><Icon name="bell" size={20} /></button>
         </div>
@@ -166,7 +167,7 @@ export default function GoalDetail() {
           <Link href={`/goals/new?edit=${g.id}`} className="g-btn-2"><Icon name="goals/pencil-fill" size={18} />Edit</Link>
           {g.repeat === 'once'
             ? <button type="button" className="desk-new" onClick={() => addRef.current?.focus()}><Icon name="plus-18" size={18} />Add task</button>
-            : <button type="button" className="desk-new" aria-pressed={isDone} disabled={!isDone && g.date > todayIso()} onClick={() => mark(g)}><Icon name={isDone ? 'check-14' : 'plus-18'} size={18} />{isDone ? 'Done' : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}</button>}
+            : <button type="button" className="desk-new" aria-pressed={isDone} disabled={waiting || (!isDone && g.date > todayIso())} onClick={() => mark(g)}><Icon name={isDone ? 'check-14' : 'plus-18'} size={18} />{isDone ? 'Done' : waiting ? `${ticked} of ${stepsNow.length} steps done` : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}</button>}
         </header>
         <div className="g-body">
           <div className="g-main">
@@ -176,7 +177,7 @@ export default function GoalDetail() {
               <div className="g-stat"><span className="t-body-s c-2">Streak</span><span className="g-stat-n">{weeks} {weeks === 1 ? 'week' : 'weeks'}</span></div>
               {g.repeat === 'once' && g.date > todayIso() && <div className="g-stat"><span className="t-body-s c-2">Target</span><span className="g-stat-n">{new Date(g.date + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span></div>}
             </div>
-            {g.repeat !== 'once' && <StepsList g={g} onAll={isDone ? undefined : () => void mark(g)} />}
+            {g.repeat !== 'once' && <StepsList g={g} />}
             <h2 className="g-h17">{g.repeat === 'once' ? 'Tasks in this goal' : 'This week'}</h2>
             {rows.map(r => (
               <div key={r.key} className={`g-drow${r.done ? ' is-done' : ''}${burst === r.key ? ' is-burst' : ''}`}>

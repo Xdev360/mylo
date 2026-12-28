@@ -4,7 +4,6 @@ import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { morph } from '@/components/apps/motion';
-import QuickTodo from '@/components/QuickTodo';
 import Mylo from './Mylo';
 import Orbit from '@/components/motion/Orbit';
 import { WorldHeader, WorldPage, wi } from './ui';
@@ -176,7 +175,6 @@ function SkinBody() {
         <div className="bar"><span className="bar-fill" style={{ width: `${pct}%` }} /></div>
         <p className="t-body-s c-2">You {done} of {mine.length}</p>
       </section>
-      <QuickTodo />
     </>
   );
 }

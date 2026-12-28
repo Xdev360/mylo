@@ -18,61 +18,44 @@ function CatIcon({ cat, size }: { cat: Cat | null; size: number }) {
 }
 const tint = (cat: Cat | null) => (cat ? CAT_LOOK[cat].tint : 'var(--surface-2)');
 
-const StepLines = ({ steps }: { steps: string[] }) => <ol className="ai-steps">{steps.map((s, i) => <li key={i}><i>{i + 1}</i>{s}</li>)}</ol>;
+const StepLines = ({ steps }: { steps: string[] }) => <ol className="ai-steps">{steps.map((s, i) => <li key={i}><i>{i + 1}</i><span>{s}</span></li>)}</ol>;
 
-export function PlanCards({ drafts, added, replaced, onAdd, onEdit }: { drafts: Draft[]; added?: boolean; replaced?: boolean; onAdd: () => void; onEdit: () => void }) {
+/* One card for what Mylo made of it: the name, when, and its steps, all on
+   the same left edge. Tap a plan (or Edit) to change exactly that. */
+export function PlanCards({ drafts, added, replaced, onAdd, onEdit }: { drafts: Draft[]; added?: boolean; replaced?: boolean; onAdd: () => void; onEdit: (id?: string) => void }) {
   const on = drafts.filter(d => d.on);
   // Once added, the button opens where they landed.
   const landed = on.some(d => !d.repeat.length && d.scope === 'day' && d.date === todayIso()) || on.some(d => d.repeat.length) ? '/today' : '/goals';
+  const still = added || replaced;
   return (
-    <div className={`ai-plan${replaced ? ' is-old' : ''}`}>
-      {/* AI5 · phone */}
-      <ul className="ai-plan-cards">
+    <section className={`pl${replaced ? ' is-old' : ''}`} aria-label="Mylo's plan">
+      <ul className="pl-list">
         {drafts.map(d => (
-          <li key={d.id} className={`ai-plan-card${d.on ? '' : ' is-off'}`} style={{ background: tint(d.cat) }}>
-            <span className="ai-plan-when">
-              <span className="ai-plan-time">{d.time ?? 'Any time'}</span>
-              <CatIcon cat={d.cat} size={18} />
-            </span>
-            <span className="ai-plan-text">
-              <span className="ai-plan-title">{d.title}</span>
-              <span className="ai-plan-sub">{d.repeat.length ? whenLine(d) : planLine(d)}</span>
-              {!!d.steps?.length && <StepLines steps={d.steps} />}
-            </span>
+          <li key={d.id} className={`pl-item${d.on ? '' : ' is-off'}`}>
+            <button type="button" className="pl-head" disabled={still} onClick={() => onEdit(d.id)} aria-label={`Edit ${d.title}`}>
+              <span className="pl-title">{d.title}</span>
+              <span className="pl-sub">{d.repeat.length ? whenLine(d) : planLine(d)}{d.repeat.length && !d.time ? ' \u00b7 Any time' : ''}</span>
+            </button>
+            {!!d.steps?.length && <StepLines steps={d.steps} />}
           </li>
         ))}
       </ul>
-      {/* DT6 · desktop */}
-      <ul className="ai-plan-rows">
-        {drafts.map(d => (
-          <li key={d.id} className={`ai-plan-row${d.on ? '' : ' is-off'}`}>
-            <span className="ai-plan-row-time">{d.time ?? 'Any time'}</span>
-            <span className="ai-plan-row-title">{d.title}{d.minutes ? ` · ${d.minutes} min` : ''}{!!d.steps?.length && <StepLines steps={d.steps} />}</span>
-            {d.cat && <span className="ai-plan-tag">{d.cat}</span>}
-          </li>
-        ))}
-      </ul>
-      {replaced ? <p className="ai-plan-old">Changed below</p> : <div className="ai-plan-actions">
+      {replaced ? <p className="pl-note">Changed below</p> : <div className="pl-foot">
         {added
-          ? <Link href={landed} className="ai-btn ai-btn-dark ai-added"><Icon name="check-14" size={14} />Added · Open</Link>
-          : <button type="button" className="ai-btn ai-btn-dark" onClick={onAdd} disabled={!on.length}>
-              <Icon name="ai/plus" size={18} className="ai-desk-only" />{on.length === 1 ? 'Add it' : `Add all ${on.length}`}
-            </button>}
-        {!added && (
-          <button type="button" className="ai-btn ai-btn-soft" onClick={onEdit}>
-            <span className="ai-phone-only">Edit</span><span className="ai-desk-only">Edit</span>
-          </button>
-        )}
+          ? <Link href={landed} className="ai-btn ai-btn-soft pl-open"><Icon name="check-14" size={14} />Added. Open</Link>
+          : <>
+              <button type="button" className="ai-btn ai-btn-dark" onClick={onAdd} disabled={!on.length}>{on.length === 1 ? 'Add it' : `Add all ${on.length}`}</button>
+              <button type="button" className="ai-btn ai-btn-soft" onClick={() => onEdit(drafts.length === 1 ? drafts[0].id : undefined)}>Edit</button>
+            </>}
       </div>}
-    </div>
+    </section>
   );
 }
 
 /* AI1 · Drafted goals. */
-export function DraftReview({ drafts, heard, onBack, onChange, onAdd }: {
-  drafts: Draft[]; heard?: string; onBack: () => void; onChange: (d: Draft[]) => void; onAdd: () => void;
+export function DraftReview({ drafts, onBack, onChange, onAdd }: {
+  drafts: Draft[]; onBack: () => void; onChange: (d: Draft[]) => void; onAdd: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const on = drafts.filter(d => d.on).length;
   const edit = drafts.find(d => d.id === editing) ?? null;
@@ -84,17 +67,7 @@ export function DraftReview({ drafts, heard, onBack, onChange, onAdd }: {
       </header>
       <span className="ai-review-mylo"><img src="/figma/ai/mylo-plain.svg" alt="" width={40} height={48} /></span>
       <h1 className="ai-review-title">Mylo drafted {drafts.length} {drafts.length === 1 ? 'goal' : 'goals'}</h1>
-      <p className="ai-review-sub">{heard?.startsWith('voice:') ? 'From your voice note.' : 'From your message.'} Keep what fits, edit the rest.</p>
-      {heard && (
-        <div className={`ai-heard${open ? ' is-open' : ''}`}>
-          <button type="button" className="ai-heard-head" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-            <Icon name="ai/headphones" size={22} className="c-2" />
-            <span className="ai-heard-label">What Mylo heard</span>
-            <Icon name="ai/chevron-down" size={22} className="ai-heard-chev" />
-          </button>
-          {open && <p className="ai-heard-text">&ldquo;{heard.replace(/^voice:/, '')}&rdquo;</p>}
-        </div>
-      )}
+      <p className="ai-review-sub">Keep what fits, edit the rest.</p>
       <ul className="ai-drafts">
         {drafts.map(d => (
           <li key={d.id} className={`ai-draft${d.on ? ' is-on' : ''}`}>
@@ -126,7 +99,7 @@ export function DraftReview({ drafts, heard, onBack, onChange, onAdd }: {
 /* AI7 · Edit a draft. */
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-function EditDraft({ draft, onClose, onSave }: { draft: Draft | null; onClose: () => void; onSave: (p: Partial<Draft>) => void }) {
+export function EditDraft({ draft, onClose, onSave }: { draft: Draft | null; onClose: () => void; onSave: (p: Partial<Draft>) => void }) {
   const [title, setTitle] = useState(draft?.title ?? '');
   const [repeat, setRepeat] = useState<number[]>(draft?.repeat ?? []);
   const [time, setTime] = useState(draft?.time ?? '');
@@ -140,7 +113,7 @@ function EditDraft({ draft, onClose, onSave }: { draft: Draft | null; onClose: (
   }
   if (!draft && forId) setForId(undefined);
   return (
-    <Sheet open={!!draft} onClose={onClose} title="Edit goal" labelId="ai-edit-title">
+    <Sheet open={!!draft} onClose={onClose} title={draft?.repeat.length ? 'Edit routine' : 'Edit'} labelId="ai-edit-title">
       <form className="ai-edit" onSubmit={e => { e.preventDefault(); onSave({ title: title.trim() || draft?.title, repeat: [...repeat].sort(), time: time || undefined, remind: remind && !!time, cat, steps: steps.map(s => s.title.trim()).filter(Boolean) }); }}>
         <label className="ai-field">
           <span className="ai-field-label">Name</span>
@@ -186,7 +159,7 @@ function EditDraft({ draft, onClose, onSave }: { draft: Draft | null; onClose: (
             ))}
           </div>
         </fieldset>
-        <button type="submit" className="btn-primary ai-edit-save">Save goal</button>
+        <button type="submit" className="btn-primary ai-edit-save">Save</button>
       </form>
     </Sheet>
   );

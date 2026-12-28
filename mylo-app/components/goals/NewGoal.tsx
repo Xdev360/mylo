@@ -8,7 +8,7 @@ import { useStore } from '@/lib/store';
 import { useHydrated } from '@/lib/local';
 import { todayIso } from '@/lib/dates';
 import { StepsEditor } from './Steps';
-import { TEMPLATES, TONE, goalsOf, makeSteps, merge, templateOf, useCategories, useMeta, type Meta, type Repeat, type Step, type Tag, type Template } from '@/lib/goals';
+import { TONE, goalsOf, makeSteps, merge, templateOf, useCategories, useMeta, type Meta, type Repeat, type Step, type Tag, type Template } from '@/lib/goals';
 import type { Tone } from '@/lib/parse';
 import { canGoBack, goBack, stampNav } from '@/components/NavMotion';
 import { SlidePill, useSlidePill } from '../SlidePill';
@@ -58,7 +58,7 @@ function Form() {
   const timeRef = useRef<HTMLInputElement>(null);
   const seg = useSlidePill<HTMLDivElement>(`${repeat}|${kind}`);
   const applyTemplate = (t: Template) => {
-    setTitle(t.title); setRepeat(t.repeat); setDays(t.days); setTime(t.time ?? ''); setSteps(makeSteps(t.steps));
+    setTitle(x => x.trim() || t.title); setRepeat(t.repeat); setDays(t.days); setTime(t.time ?? ''); setSteps(makeSteps(t.steps));
     const c = tagFor(t.tag); if (c) setTag(c);
   };
 
@@ -89,35 +89,16 @@ function Form() {
     <main className="screen on-desk g-form">
       <header className="screen-header">
         <button type="button" className="back-btn" aria-label="Close" onClick={close}><Icon name="goals/nav-close" size={20} /></button>
-        <h1 className="screen-header-title">{editing ? 'Edit' : kind === 'system' ? 'New system' : 'New goal'}</h1>
+        <h1 className="screen-header-title">{editing ? 'Edit' : kind === 'system' ? 'New routine' : 'New goal'}</h1>
         <div className="screen-header-actions" />
       </header>
 
-      <div ref={kindSeg} className="g-seg g-seg-40 slide-track" role="radiogroup" aria-label="Goal or system">
+      <div ref={kindSeg} className="g-seg g-seg-40 slide-track" role="radiogroup" aria-label="Goal or routine">
         <SlidePill />
         <button type="button" role="radio" aria-checked={kind === 'goal'} className="g-seg-btn" onClick={() => setKind('goal')}>Goal</button>
-        <button type="button" role="radio" aria-checked={kind === 'system'} className="g-seg-btn" onClick={() => setKind('system')}>System</button>
+        <button type="button" role="radio" aria-checked={kind === 'system'} className="g-seg-btn" onClick={() => setKind('system')}>Routine</button>
       </div>
-      <p className="g-kind-help t-body-s c-2">{kind === 'goal' ? 'Something you finish once, like run a 10k or launch the site.' : 'A routine made of steps, on the days you pick. Tick each step as you go.'}</p>
-
-      {kind === 'system' && !editing && (
-        <div className="g-field">
-          <span className="t-body-s c-2" id="g-tpl">Start from a template</span>
-          <div className="g-tpls" role="list" aria-labelledby="g-tpl">
-            {TEMPLATES.map(t => {
-              const c = tagFor(t.tag); const on = title === t.title;
-              return (
-                <button key={t.id} type="button" role="listitem" className={`g-tpl${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => applyTemplate(t)}>
-                  <span className="g-tpl-dot" style={{ background: c ? TONE[c.tone].ink : 'var(--ink)' }} />
-                  <span className="g-tpl-title">{t.title}</span>
-                  <span className="g-tpl-note">{t.note}</span>
-                  <span className="g-tpl-steps">{t.steps.length} steps</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <p className="g-kind-help t-body-s c-2">{kind === 'goal' ? 'Something you finish once, like run a 10k or launch the site.' : 'A routine made of steps. Snap each step and it\u2019s done for the day.'}</p>
 
       <label className="g-field">
         <span className="t-body-s c-2">{kind === 'system' ? 'Name your routine' : 'What do you want to do?'}</span>
@@ -127,6 +108,12 @@ function Form() {
       <div className="g-field">
         <span className="t-body-s c-2">{kind === 'system' ? 'Steps, in order' : 'Steps to get there'}</span>
         <StepsEditor id="g-new-step" steps={steps} onChange={setSteps} hint={!steps.length && kind === 'goal' ? 'First step, like sign up for the race' : undefined} />
+        {kind === 'system' && !editing && !steps.length && (
+          <div className="g-ideas" role="group" aria-label="Fill in an example">
+            <span>Need ideas?</span>
+            {['morning', 'night', 'study', 'gym'].map(id => { const t = templateOf(id)!; return <button key={id} type="button" onClick={() => applyTemplate(t)}>{t.title.split(' ')[0]}</button>; })}
+          </div>
+        )}
       </div>
 
       <div className="g-field">
@@ -188,7 +175,7 @@ function Form() {
 
 
       <div className="g-form-foot">
-        <button type="button" className={`g-btn-ink${title.trim() ? '' : ' is-off'}`} onClick={save} disabled={saving} aria-disabled={!title.trim() || undefined}>{kind === 'system' ? 'Save system' : 'Save goal'}</button>
+        <button type="button" className={`g-btn-ink${title.trim() ? '' : ' is-off'}`} onClick={save} disabled={saving} aria-disabled={!title.trim() || undefined}>{kind === 'system' ? 'Save routine' : 'Save goal'}</button>
       </div>
 
       <Sheet open={newCat} onClose={() => setNewCat(false)} title="New category">
