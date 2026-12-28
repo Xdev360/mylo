@@ -1,7 +1,8 @@
-import Eggs from '@/components/world/Eggs';
+import '@/styles/rewards.css';
+import Pets from '@/components/rewards/Pets';
 
-export const metadata = { title: 'Your egg · Mylo' };
+export const metadata = { title: 'Pets · Mylo' };
 
 export default function Page() {
-  return <Eggs />;
+  return <Pets />;
 }

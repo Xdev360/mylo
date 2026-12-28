@@ -1,8 +1,8 @@
 import '@/styles/rewards.css';
-import PetHouse from '@/components/rewards/Pets';
+import Pets from '@/components/rewards/Pets';
 
-export const metadata = { title: 'Pet house · Mylo' };
+export const metadata = { title: 'Pets · Mylo' };
 
 export default function Page() {
-  return <PetHouse />;
+  return <Pets />;
 }

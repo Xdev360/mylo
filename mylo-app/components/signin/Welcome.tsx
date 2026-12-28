@@ -7,7 +7,8 @@ import { stampNav } from '@/components/NavMotion';
 import { useHydrated } from '@/lib/local';
 import { useSession } from '@/lib/session';
 import { EMPTY_ONBOARDING, ONBOARDING_KEY, isStep, stepPath, type Onboarding } from '@/lib/signin';
-import { Art, Cta, Screen } from './ui';
+import { Cta, Screen } from './ui';
+import Live from './Live';
 import '@/styles/world.css';
 import Orbit from '@/components/motion/Orbit';
 import Mylo from '@/components/world/Mylo';
@@ -156,8 +157,8 @@ export default function Welcome({ handFont }: { handFont: string }) {
     <Screen className="si-splash" label="Mylo">
       <div className="si-splash-hero">
         <span className="si-disc si-splash-disc" />
-        <Art name="mylo-happy" w={200} h={240} className="si-splash-mylo" />
-        <h1 className="si-wordmark">mylo</h1>
+        <Live w={200} face="happy" className="si-splash-mylo" />
+        <h1 className="si-wordmark" aria-label="mylo">{[...'mylo'].map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${260 + i * 70}ms` }}>{c}</span>)}</h1>
         <p className="t-body c-2">Do it together.</p>
       </div>
       <div className="si-dots" aria-label="Loading"><span /><span /><span /></div>

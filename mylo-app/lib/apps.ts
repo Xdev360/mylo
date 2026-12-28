@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useLocal } from './local';
 import { useShared } from './social';
 import { useSession } from './session';
@@ -13,7 +14,7 @@ import { useSession } from './session';
 /* ── Gates ─────────────────────────────────────────────────────────────── */
 export type Level = 'Spark' | 'Ember' | 'Kindle' | 'Flame' | 'Blaze' | 'Beacon';
 export type Release = 'launch1' | 'u1_1' | 'u1_2' | 'u1_3' | 'u2_0' | 'u2_1';
-export type Feature = 'games' | 'challenges' | 'pets' | 'scrabble' | 'rush' | 'chest' | 'vibes' | 'rewards' | 'house' | 'extras';
+export type Feature = 'games' | 'challenges' | 'pets' | 'scrabble' | 'rush' | 'chest' | 'vibes' | 'rewards' | 'house' | 'extras' | 'resub';
 
 /* The roadmap (rules spec 3 and 4): Launch 1 is Spark to Kindle and the
    Sunday chest opens at Kindle; Flame opens games, challenges and dares
@@ -30,6 +31,7 @@ export const GATES: Record<Feature, { level: Level; release: Release; name: stri
   vibes: { level: 'Spark', release: 'launch1', name: 'Vibe', plural: false },
   rewards: { level: 'Kindle', release: 'u2_0', name: 'Rewards', plural: true },
   house: { level: 'Spark', release: 'u2_0', name: 'Mylo\u2019s house', plural: false },
+  resub: { level: 'Spark', release: 'u1_1', name: 'Resub', plural: false },
   extras: { level: 'Spark', release: 'u2_1', name: 'Widgets and themes', plural: true }
 };
 const ORDER: Level[] = ['Spark', 'Ember', 'Kindle', 'Flame', 'Blaze', 'Beacon'];
@@ -58,16 +60,30 @@ const PATHS: [string, Feature][] = [
 ];
 export const featureOf = (path: string): Feature | null => PATHS.find(([p]) => path === p || path.startsWith(p + '/'))?.[1] ?? null;
 
-/* Tester mode: open any page with ?tester=1 to walk past the gates on this
-   device, ?tester=0 to see what a new person sees. */
+/* Who walks past the gates: the founder's and testers' accounts, as the
+   server says (profiles.badge and is_admin, which people cannot write). Until
+   the account has answered, everyone sees the public app. The old ?tester=1
+   switch opened everything for anyone who knew the link, so it only works on
+   a developer's own machine now. */
 export const TESTER_KEY = 'mylo.tester.v1';
-/* The founder's and testers' accounts walk past every gate on any device;
-   anyone else can be made a tester on one device with ?tester=1. */
+export const localBuild = () => typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+export function isStaff(who: unknown) {
+  const p = who as { is_admin?: boolean | null; badge?: string | null } | null | undefined;
+  return !!p && (p.is_admin === true || p.badge === 'founder' || p.badge === 'tester');
+}
 export function useTester(): [boolean, (v: boolean) => void] {
   const [own, set] = useLocal<boolean | null>(TESTER_KEY, null);
   const { profile } = useSession();
-  const staff = !!profile && (profile.is_admin === true || profile.badge === 'founder' || profile.badge === 'tester');
-  return [staff || own === true, set];
+  return [isStaff(profile) || (own === true && localBuild()), set];
+}
+
+/* Has the account said who this is? If it can't be reached, stop waiting
+   after a few seconds and show what everyone sees. */
+export function useKnown() {
+  const { loading, user, profile } = useSession();
+  const [late, setLate] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 5000); return () => clearTimeout(t); }, []);
+  return late || (!loading && (!user || !!profile));
 }
 
 /* ── Habits: identities (LX7), stacks (LX8), review (LX10) ─────────────── */

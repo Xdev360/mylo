@@ -15,10 +15,9 @@ export const HERO_ART = {
 
 /* Runs before the first paint, from the top of <body>: stamps a stored
    choice so the page never flashes the other scheme, and a folded sidebar so
-   the sheet never jumps, points the browser chrome at the right ground, and
-   asks for the one hero drawing this visitor will see before the stylesheet
-   has even arrived. */
-export const THEME_BOOT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('${THEME_KEY}');if(localStorage.getItem('${SIDE_KEY}')==='rail')d.dataset.side='rail';if(t==='light'||t==='dark'){d.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'${PAGE_GROUND.dark}':'${PAGE_GROUND.light}'})}var dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches,a=${JSON.stringify(HERO_ART)},w=innerWidth<768?a.phone:a.wide;if(location.pathname==='/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=dark?w.dark:w.light;l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}catch(e){}})()`;
+   the sheet never jumps, and points the browser chrome at the right
+   ground. */
+export const THEME_BOOT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('${THEME_KEY}');if(localStorage.getItem('${SIDE_KEY}')==='rail')d.dataset.side='rail';if(t==='light'||t==='dark'){d.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'${PAGE_GROUND.dark}':'${PAGE_GROUND.light}'})}}catch(e){}})()`;
 
 export function storedTheme(): Theme | null {
   try {

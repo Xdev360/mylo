@@ -504,6 +504,61 @@ Rules:
 }
 
 
+// ---------- Mylo doing things in the app ----------
+// The app sends act: 2 with a chat. Mylo answers with a list of changes; the
+// app checks each one (lib/acts.ts) and waits for a tap before doing any.
+async function actWithModel(
+  text: string, todayIso: string, keys: Keys, context: Record<string, unknown>, history: { role: string; text: string }[],
+): Promise<Record<string, unknown> | null> {
+  const { guide: _guide, ...app } = context || {};
+  const hist = (history || []).slice(-12).map((h) => `${h.role === "user" ? "User" : "Mylo"}: ${String(h.text || "").slice(0, 400)}`).join("\n");
+  const prompt = `You are Mylo, the little white character who lives inside a goals app. You can see and change everything in it.
+${MYLO_VOICE}
+Today is ${todayIso}.
+
+What is in their app right now (each line starts with its id):
+${JSON.stringify(app).slice(0, 9000)}
+
+Recent chat:
+${hist || "(none)"}
+
+Latest message (often spoken, so forgive missing commas and misheard words):
+"""${text.slice(0, 2400)}"""
+
+Listen first. Do exactly what they asked, in their words and their order. Never swap their idea for yours, never drop a part of it, never add extras they did not ask for. If they correct you, redo it their way.
+
+Return ONLY JSON: {"reply": "one or two short sentences", "actions": [], "chips": [{"label": "short", "send": "what they would type"}]}
+
+Actions you can use:
+{"do":"add","kind":"system|goal|task|todo","title","date":"YYYY-MM-DD","time":"HH:MM","minutes","repeat":"daily|days","days":[0-6, 0 is Monday],"category":"Fitness|Growth|Work|Health|Social","steps":["..."],"room":true if shared with their room,"remind":true}
+{"do":"edit","id", plus only the fields that change; "steps" is the full new list; "time": null clears it}
+{"do":"delete","id"}
+{"do":"done","id"}
+{"do":"open","to": one of the places in the app list}
+{"do":"look","mode":"light|dark|system","theme": one of the themes in the app list}
+{"do":"journal","line","mood":"rough|tired|okay|good|great"}
+{"do":"milestone","id": the goal's id,"title","date","reward"}
+
+Rules:
+- A routine, ritual or anything repeated is kind "system" and always has steps. Every step they said becomes its own step, tidied only for spelling ("waking up, praying nafl, praying fajr, reading 2 pages of Baqarah" is four steps). If they gave none, suggest 3 to 6 that fit what they said.
+- If open_plan is there and they are changing it, send the whole plan again as "add" with the change made and everything else untouched.
+- To change something already in their app use "edit" with its id, never "add" a second one.
+- Leave out a time, length or category they did not give. Do not ask for one; they can set it on the card.
+- Only ask a question when you truly cannot tell what they mean, and then ask one.
+- Questions and chat get an answer and no actions. Answer from what is in their app.
+- Nothing is done until they tap, so say what is ready, never that it is done.
+- 0 to 3 chips, only when useful.`;
+  const { raw, engine } = await askModel(prompt, keys, 0.3, 1600);
+  if (!raw) return null;
+  try {
+    const p = JSON.parse(raw);
+    return {
+      engine, goals: [], reply: String(p.reply || "").slice(0, 900), actions: Array.isArray(p.actions) ? p.actions.slice(0, 12) : [],
+      chips: (Array.isArray(p.chips) ? p.chips : []).slice(0, 3).map((c: Record<string, unknown>) => ({ label: String(c.label || "").slice(0, 32), send: String(c.send || c.label || "").slice(0, 160) })).filter((c: { label: string }) => c.label),
+    };
+  } catch { await logError("act json", raw.slice(0, 300)); return null; }
+}
+
 // ---------- Mylo inside rooms, and the bug desk ----------
 const SB_URL = () => Deno.env.get("SUPABASE_URL") || "";
 const SB_SERVICE = () => Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -735,7 +790,8 @@ Deno.serve(async (req) => {
       const mime = String(body.mime || "audio/webm").split(";")[0];
       const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
       if (!audio || audio.length > 8_000_000) return json({ error: "No recording, or it was too long." }, 400);
-      if (!(await take(me, "voice", 40))) return json({ error: "limit", text: "" });
+      // Words while they are still talking are many small asks for one recording.
+      if (!(await (body.live ? take(me, "voice_live", 250) : take(me, "voice", 40)))) return json({ error: "limit", text: "" });
       const keys = await loadKeys();
       if (!keys.gemini) return json({ error: "no-key", text: "" });
       for (const model of ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]) {
@@ -783,6 +839,10 @@ Deno.serve(async (req) => {
           reply: "We've talked a lot today and I'm a bit sleepy. I'll be fresh tomorrow. You can still add goals with the + button.",
           goals: [], chips: [],
         }), { headers: { ...cors, "Content-Type": "application/json" } });
+      }
+      if (key && Number(body.act) >= 2) {
+        const done = await actWithModel(text, todayIso, keys, context, history);
+        if (done) return new Response(JSON.stringify(done), { headers: { ...cors, "Content-Type": "application/json" } });
       }
       let result = key
         ? await chatWithModel(text.slice(0, 800), todayIso, keys, context, history, existingCats)

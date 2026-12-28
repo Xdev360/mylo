@@ -2,13 +2,13 @@
 
 import { askProof, dropProof } from '@/lib/proof';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import { useStore } from '@/lib/store';
 import { addDays, clock, iso, todayIso } from '@/lib/dates';
-import { DAY_LONG, isPlanned, merge, plannedDays, uid, useMeta, type Goal } from '@/lib/goals';
+import { DAY_LONG, isPlanned, merge, plannedDays, useMeta, type Goal } from '@/lib/goals';
 import { useCelebrate } from './Tick';
+import { StepsList } from './Steps';
 
 /* C4 · Task detail sheet (877:109320): what it is, when, its steps, a note,
    how it has gone, and the actions. Opens over the screen for any goal,
@@ -66,16 +66,8 @@ export default function TaskSheet({ id, onClose }: { id: string | null; onClose:
   const { all, patch } = useMeta();
   const router = useRouter();
   const mark = useMarkDone();
-  const [draft, setDraft] = useState('');
   const item = id ? items.find(i => i.id === id) : undefined;
   const g = item ? merge(item, all[item.id]) : null;
-
-  function addStep(e: FormEvent) {
-    e.preventDefault();
-    const title = draft.trim(); if (!title || !g) return;
-    patch(g.id, m => ({ steps: [...(m.steps ?? []), { id: uid(), title, done: false }] }));
-    setDraft('');
-  }
 
   const isDone = g ? (g.repeat === 'once' ? g.done : g.log.includes(todayIso())) : false;
   const sub = g ? [when(g), g.with ? `with ${g.with}` : 'solo'].filter(Boolean).join(' · ') : '';
@@ -92,21 +84,7 @@ export default function TaskSheet({ id, onClose }: { id: string | null; onClose:
             {rep && <span className="g-chip"><Icon name="goals/repeat" size={16} />{rep}</span>}
           </div>
         )}
-        <div className="g-label-row"><span className="t-label c-3">Steps</span><span className="spacer" />{g.steps.length > 0 && <span className="g-meta">{g.steps.filter(s => s.done).length} of {g.steps.length}</span>}</div>
-        <div className="g-steps">
-          {g.steps.map(s => (
-            <button key={s.id} type="button" className={`g-step${s.done ? ' is-done' : ''}`} aria-pressed={s.done}
-                    onClick={() => patch(g.id, m => ({ steps: (m.steps ?? []).map(x => x.id === s.id ? { ...x, done: !x.done } : x) }))}>
-              <span className={`g-check${s.done ? ' is-done' : ''}`} style={{ '--c': '22px' } as React.CSSProperties}>{s.done && <Icon name="goals/check-bold-16" size={13} />}</span>
-              <span className="t-body">{s.title}</span>
-            </button>
-          ))}
-          <form className="g-step g-step-add" onSubmit={addStep}>
-            <span className="todo-plus"><Icon name="plus-sm" size={16} /></span>
-            <label className="sr-only" htmlFor="g-step-input">Add a step</label>
-            <input id="g-step-input" className="t-body todo-input" placeholder="Add a step" value={draft} onChange={e => setDraft(e.target.value)} enterKeyHint="done" />
-          </form>
-        </div>
+        <StepsList g={g} onAll={isDone ? undefined : () => void mark(g)} />
         <label className="g-note">
           <span className="t-label c-3">Note</span>
           <textarea className="t-body g-note-input" rows={2} value={all[g.id]?.note ?? ''} onChange={e => patch(g.id, { note: e.target.value })} />

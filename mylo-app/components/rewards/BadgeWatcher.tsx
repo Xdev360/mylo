@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import Icon from '@/components/Icon';
 import { AchBadge, CloseBtn, Confetti } from './bits';
+import { useSettled } from '@/lib/settled';
+import { addDays, iso } from '@/lib/dates';
 import type { BadgeState } from '@/lib/rewards';
 
 /* L4 · Badge unlocked (877:120996): the sheet that rises over whatever is on
@@ -15,7 +17,14 @@ export default function BadgeWatcher({ badges, seen, onSeen, onPin }: {
 }) {
   // One sheet for the newest badge; closing it marks every badge earned so
   // far as seen, so a run of them never stacks sheet after sheet.
-  const fresh = badges.filter(x => x.earned && !seen.includes(x.id));
+  // Nothing opens until the account has said what was already seen, and a
+  // badge earned days ago is marked seen quietly instead of popping up.
+  const settled = useSettled();
+  const since = iso(addDays(new Date(), -2));
+  const unseen = settled ? badges.filter(x => x.earned && !seen.includes(x.id)) : [];
+  const fresh = unseen.filter(x => x.at && x.at >= since);
+  const old = unseen.filter(x => !fresh.includes(x)).map(x => x.id).join(',');
+  useEffect(() => { if (old) onSeen(old.split(',')); }, [old, onSeen]);
   const b = fresh[fresh.length - 1];
   useEffect(() => {
     if (!b) return;

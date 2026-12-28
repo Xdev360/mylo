@@ -109,7 +109,7 @@ export default function GoalsView() {
                 return (
                   <Link key={t.id} href={`/goals/new?template=${t.id}`} className="g-sys-row">
                     <span className="g-sys-dot" style={{ background: c ? TONE[c.tone].tint : 'var(--surface-2)' }}><span style={{ background: c ? TONE[c.tone].ink : 'var(--ink)' }} /></span>
-                    <span className="g-sys-text"><span className="g-sys-title">{t.title}</span><span className="t-body-s c-2">{t.note}{t.time ? ` · ${t.time}` : ''}</span></span>
+                    <span className="g-sys-text"><span className="g-sys-title">{t.title}</span><span className="t-body-s c-2">{t.steps.length} steps{t.time ? ` · ${t.time}` : ''} · {t.note}</span></span>
                     <Icon name="plus-18" size={18} className="c-3" />
                   </Link>
                 );

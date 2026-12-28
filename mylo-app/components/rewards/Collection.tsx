@@ -76,13 +76,13 @@ export default function Collection({ pick = false }: { pick?: boolean }) {
       {tab === 'pets' && (
         <div className="rw-tiles rw-tiles-wrap">
           {state.pets.map(p => (
-            <Link key={p.id} href="/rewards/pets" className="rw-tile rw-slot">
+            <Link key={p.id} href="/pets" className="rw-tile rw-slot">
               <img src={petArt(p.kind)} alt="" width={80} height={80} />
               <span className="rw-slot-name">{petName(p)}</span>
             </Link>
           ))}
           {state.pets.length === 0 && (
-            <Link href="/eggs" className="rw-tile rw-slot is-empty">
+            <Link href="/pets" className="rw-tile rw-slot is-empty">
               <span className="rw-slot-plus"><Icon name="rewards/i-plus" size={20} /></span>
               <span className="rw-slot-hint">Hatch an egg</span>
             </Link>
@@ -93,13 +93,13 @@ export default function Collection({ pick = false }: { pick?: boolean }) {
       {tab === 'eggs' && (
         <div className="rw-tiles rw-tiles-wrap">
           {[...(state.nest ? [state.nest] : []), ...state.eggs].map(e => (
-            <Link key={e.id} href="/rewards/nest" className="rw-tile rw-slot">
+            <Link key={e.id} href="/pets" className="rw-tile rw-slot">
               <img src={eggArt(e.kind)} alt="" width={56} height={70} />
               <span className="rw-slot-name">{EGGS[e.kind].name}</span>
             </Link>
           ))}
           {!state.nest && state.eggs.length === 0 && (
-            <Link href={state.firstEgg ? '/rewards/nest' : '/eggs'} className="rw-tile rw-slot is-empty">
+            <Link href={state.firstEgg ? '/pets' : '/pets'} className="rw-tile rw-slot is-empty">
               <span className="rw-slot-plus"><Icon name="rewards/i-egg" size={20} /></span>
               <span className="rw-slot-hint">Your nest</span>
             </Link>

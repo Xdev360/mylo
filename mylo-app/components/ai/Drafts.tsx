@@ -6,6 +6,8 @@ import Icon from '../Icon';
 import Sheet from '../Sheet';
 import { CATS, CAT_LOOK, planLine, whenLine, type Cat, type Draft } from '@/lib/ai';
 import { todayIso } from '@/lib/dates';
+import { makeSteps, type Step } from '@/lib/goals';
+import { StepsEditor } from '../goals/Steps';
 
 /* What Mylo drafted, three ways: plan cards in the chat (AI5, and DT6's
    single card on a wide screen), the review list (AI1) and the edit sheet
@@ -16,12 +18,14 @@ function CatIcon({ cat, size }: { cat: Cat | null; size: number }) {
 }
 const tint = (cat: Cat | null) => (cat ? CAT_LOOK[cat].tint : 'var(--surface-2)');
 
-export function PlanCards({ drafts, added, onAdd, onEdit }: { drafts: Draft[]; added?: boolean; onAdd: () => void; onEdit: () => void }) {
+const StepLines = ({ steps }: { steps: string[] }) => <ol className="ai-steps">{steps.map((s, i) => <li key={i}><i>{i + 1}</i>{s}</li>)}</ol>;
+
+export function PlanCards({ drafts, added, replaced, onAdd, onEdit }: { drafts: Draft[]; added?: boolean; replaced?: boolean; onAdd: () => void; onEdit: () => void }) {
   const on = drafts.filter(d => d.on);
   // Once added, the button opens where they landed.
-  const landed = on.some(d => !d.repeat.length && d.scope === 'day' && d.date === todayIso()) ? '/today' : '/goals';
+  const landed = on.some(d => !d.repeat.length && d.scope === 'day' && d.date === todayIso()) || on.some(d => d.repeat.length) ? '/today' : '/goals';
   return (
-    <div className="ai-plan">
+    <div className={`ai-plan${replaced ? ' is-old' : ''}`}>
       {/* AI5 · phone */}
       <ul className="ai-plan-cards">
         {drafts.map(d => (
@@ -32,7 +36,8 @@ export function PlanCards({ drafts, added, onAdd, onEdit }: { drafts: Draft[]; a
             </span>
             <span className="ai-plan-text">
               <span className="ai-plan-title">{d.title}</span>
-              {planLine(d) && <span className="ai-plan-sub">{planLine(d)}</span>}
+              <span className="ai-plan-sub">{d.repeat.length ? whenLine(d) : planLine(d)}</span>
+              {!!d.steps?.length && <StepLines steps={d.steps} />}
             </span>
           </li>
         ))}
@@ -42,23 +47,23 @@ export function PlanCards({ drafts, added, onAdd, onEdit }: { drafts: Draft[]; a
         {drafts.map(d => (
           <li key={d.id} className={`ai-plan-row${d.on ? '' : ' is-off'}`}>
             <span className="ai-plan-row-time">{d.time ?? 'Any time'}</span>
-            <span className="ai-plan-row-title">{d.title}{d.minutes ? ` · ${d.minutes} min` : ''}</span>
+            <span className="ai-plan-row-title">{d.title}{d.minutes ? ` · ${d.minutes} min` : ''}{!!d.steps?.length && <StepLines steps={d.steps} />}</span>
             {d.cat && <span className="ai-plan-tag">{d.cat}</span>}
           </li>
         ))}
       </ul>
-      <div className="ai-plan-actions">
+      {replaced ? <p className="ai-plan-old">Changed below</p> : <div className="ai-plan-actions">
         {added
           ? <Link href={landed} className="ai-btn ai-btn-dark ai-added"><Icon name="check-14" size={14} />Added · Open</Link>
           : <button type="button" className="ai-btn ai-btn-dark" onClick={onAdd} disabled={!on.length}>
-              <Icon name="ai/plus" size={18} className="ai-desk-only" />Add all {on.length}
+              <Icon name="ai/plus" size={18} className="ai-desk-only" />{on.length === 1 ? 'Add it' : `Add all ${on.length}`}
             </button>}
         {!added && (
           <button type="button" className="ai-btn ai-btn-soft" onClick={onEdit}>
-            <span className="ai-phone-only">Edit</span><span className="ai-desk-only">Change times</span>
+            <span className="ai-phone-only">Edit</span><span className="ai-desk-only">Edit</span>
           </button>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -97,7 +102,7 @@ export function DraftReview({ drafts, heard, onBack, onChange, onAdd }: {
               <span className="ai-draft-icon" style={{ background: tint(d.cat) }}><CatIcon cat={d.cat} size={24} /></span>
               <span className="ai-draft-text">
                 <span className="ai-draft-title">{d.title}</span>
-                <span className="ai-draft-sub">{whenLine(d)}</span>
+                <span className="ai-draft-sub">{whenLine(d)}{d.steps?.length ? ` · ${d.steps.length} steps` : ''}</span>
               </span>
             </button>
             <button type="button" role="checkbox" aria-checked={d.on} aria-label={`Keep ${d.title}`}
@@ -107,7 +112,7 @@ export function DraftReview({ drafts, heard, onBack, onChange, onAdd }: {
           </li>
         ))}
       </ul>
-      <p className="ai-review-note">Tap a goal to change the time, days or colour.</p>
+      <p className="ai-review-note">Tap one to change its steps, time, days or colour.</p>
       <span className="spacer" />
       <button type="button" className="btn-primary ai-review-add" onClick={onAdd} disabled={!on}>
         Add {on} {on === 1 ? 'goal' : 'goals'}
@@ -127,19 +132,24 @@ function EditDraft({ draft, onClose, onSave }: { draft: Draft | null; onClose: (
   const [time, setTime] = useState(draft?.time ?? '');
   const [remind, setRemind] = useState(draft?.remind ?? false);
   const [cat, setCat] = useState<Cat | null>(draft?.cat ?? null);
+  const [steps, setSteps] = useState<Step[]>(() => makeSteps(draft?.steps ?? []));
   // Opening on another draft starts from that draft's saved values.
   const [forId, setForId] = useState(draft?.id);
   if (draft && draft.id !== forId) {
-    setForId(draft.id); setTitle(draft.title); setRepeat(draft.repeat); setTime(draft.time ?? ''); setRemind(draft.remind); setCat(draft.cat);
+    setForId(draft.id); setTitle(draft.title); setRepeat(draft.repeat); setTime(draft.time ?? ''); setRemind(draft.remind); setCat(draft.cat); setSteps(makeSteps(draft.steps ?? []));
   }
   if (!draft && forId) setForId(undefined);
   return (
     <Sheet open={!!draft} onClose={onClose} title="Edit goal" labelId="ai-edit-title">
-      <form className="ai-edit" onSubmit={e => { e.preventDefault(); onSave({ title: title.trim() || draft?.title, repeat: [...repeat].sort(), time: time || undefined, remind: remind && !!time, cat }); }}>
+      <form className="ai-edit" onSubmit={e => { e.preventDefault(); onSave({ title: title.trim() || draft?.title, repeat: [...repeat].sort(), time: time || undefined, remind: remind && !!time, cat, steps: steps.map(s => s.title.trim()).filter(Boolean) }); }}>
         <label className="ai-field">
           <span className="ai-field-label">Name</span>
           <input className="ai-input" value={title} onChange={e => setTitle(e.target.value)} maxLength={80} />
         </label>
+        <div className="ai-field">
+          <span className="ai-field-label">Steps</span>
+          <StepsEditor id="ai-edit-step" steps={steps} onChange={setSteps} />
+        </div>
         <fieldset className="ai-field">
           <legend className="ai-field-label">Repeats</legend>
           <div className="ai-days">

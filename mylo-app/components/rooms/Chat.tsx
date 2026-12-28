@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { gate, useTester } from '@/lib/apps';
 import Icon from '../Icon';
 import Bubble, { type Player } from './Bubble';
 import Composer from './Composer';
@@ -78,6 +79,8 @@ function useThread(messages: Message[], room: string, ready: boolean) {
 const still = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function Chat({ id, desk = false }: { id: string; desk?: boolean }) {
+  const [tester] = useTester();
+  const plansOpen = gate('resub', 0, tester) === 'open';
   const router = useRouter();
   const { ready, signedOut, error, retry, room, messages, all, status, retryRoom, more, loadingOlder, loadOlder } = useRoom(id);
   const { recent, rooms: allRooms, privates: allPrivates } = useRooms();
@@ -486,7 +489,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') },
         { label: 'Schedule', icon: 'poll-clock', onClick: () => setSheet('schedule') },
         // Only whoever runs the room can share a plan, because they are the one paid back.
-        ...(!room.privateWith && isAdmin(room) ? [{ label: 'Invite to a plan', icon: 'plan-share', onClick: () => router.push(`/apps/soon/resub?room=${encodeURIComponent(room.id)}`) }] : [])
+        ...(!room.privateWith && isAdmin(room) && plansOpen ? [{ label: 'Invite to a plan', icon: 'plan-share', onClick: () => router.push(`/apps/soon/resub?room=${encodeURIComponent(room.id)}`) }] : [])
       ]} />}
       <GameNightSheet key={sheet === 'schedule' ? 'on' : 'off'} open={sheet === 'schedule'} roomId={room.id} onClose={() => setSheet(null)} />
       <PickGameSheet open={sheet === 'game'} onClose={() => setSheet(null)} room={room.name} only={NET_GAMES}

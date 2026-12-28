@@ -15,7 +15,7 @@ import { FieldMic } from './system/Mic';
 import VisitPill from './world/VisitPill';
 import MyloBanner from './system/MyloBanner';
 import Keep from './system/Keep';
-import Gates from './system/Gates';
+import Gates, { Held } from './system/Gates';
 import Sync from '@/lib/sync';
 import SocialSync from '@/lib/social-sync';
 import ProofSheet from '@/components/system/ProofSheet';
@@ -73,7 +73,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">
           <Sidebar />
-          <div className="app-main">{children}</div>
+          <div className="app-main"><Held>{children}</Held></div>
         </div>
         <TabBar />
         <CaptureSheet />

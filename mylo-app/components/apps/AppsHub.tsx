@@ -30,17 +30,17 @@ const PAGE_1: App[] = [
   { id: 'customise', title: 'Customise', href: '/mylo' },
   { id: 'games', title: 'Games', href: '/games', gate: 'games' },
   { id: 'challenges', title: 'Challenges', href: '/challenges', gate: 'challenges' },
-  { id: 'pets', title: 'Pets', href: '/rewards/pets', gate: 'pets' },
+  { id: 'pets', title: 'Pets', href: '/pets', gate: 'pets' },
   { id: 'chest', title: 'Sunday chest', href: '/chest', gate: 'chest' },
   { id: 'house', title: 'House', href: '/house' },
   { id: 'visits', title: 'Visits', href: '/visits' },
-  { id: 'eggs', title: 'Eggs', href: '/eggs' },
   { id: 'photo', title: 'Photo studio', href: '/photo' },
   { id: 'themes', title: 'Themes', href: '/themes' },
   { id: 'widgets', title: 'Widgets', href: '/widgets' }
 ];
 const PAGE_2: App[] = [
-  { id: 'resub', title: 'Resub', href: '/apps/soon/resub' },
+  { id: 'receipts', title: 'Receipts', href: '/receipts' },
+  { id: 'resub', title: 'Resub', href: '/apps/soon/resub', gate: 'resub' },
   { id: 'lift', title: 'Lift', href: '/apps/soon/lift', soon: true },
   { id: 'stride', title: 'Stride', href: '/apps/soon/stride' },
   { id: 'wake', title: 'Wake', href: '/apps/soon/wake', soon: true },
@@ -73,6 +73,8 @@ export default function AppsHub() {
     if (a.soon) return 'soon' as const;
     const f = a.gate ?? featureOf(a.href);
     const s = f ? gate(f, rw.level.index, tester) : 'open';
+    // Resub is finished and locked for launch: its tile opens the page that says so.
+    if (a.id === 'resub' && s === 'release') return 'soon' as const;
     return s === 'release' ? 'later' as const : s;
   };
   const levelXp = (f: Feature) => LEVELS.find(l => l.name === GATES[f].level)?.xp ?? 0;
@@ -98,7 +100,7 @@ export default function AppsHub() {
         <span className="hs-ico">
           <GlassIcon id={a.id} />
           {st === 'level' && <span className="hs-lock" aria-hidden><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>}
-          {(st === 'later' || st === 'soon') && <span className="hs-soon">Soon</span>}
+          {(st === 'later' || st === 'soon') && <span className="hs-soon">{a.id === 'resub' ? 'Locked' : 'Soon'}</span>}
         </span>
         <span className="hs-name">{a.title}</span>
         {st === 'level' && f && <span className="hs-bar" aria-hidden><i style={{ width: `${Math.round(pctTo(levelXp(f)) * 100)}%` }} /></span>}
@@ -108,7 +110,7 @@ export default function AppsHub() {
     const style = { ['--gi-tone' as string]: TONE[a.id], ['--jig' as string]: `-${(a.id.length * 7 + a.id.charCodeAt(0)) % 26 / 100}s` };
     if (ghost) return <span className={cls} style={style}>{body}</span>;
     const grab = arr.bind(a.id);
-    if (st === 'open' || st === 'soon') return <Link key={a.id} href={a.href} className={cls} style={style} {...grab} aria-label={st === 'soon' ? `${a.title}, coming soon` : a.title}>{body}</Link>;
+    if (st === 'open' || st === 'soon') return <Link key={a.id} href={a.href} className={cls} style={style} {...grab} aria-label={st === 'soon' ? `${a.title}, ${a.id === 'resub' ? 'locked for now' : 'coming soon'}` : a.title}>{body}</Link>;
     return (
       <button key={a.id} type="button" className={cls} style={style} {...grab} aria-label={`${a.title}. ${st === 'level' ? `Opens at ${GATES[f!].level}` : 'Coming soon'}`}
               onClick={() => (st === 'level' ? setLocked(f!) : setLater(true))}>{body}</button>

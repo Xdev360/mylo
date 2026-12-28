@@ -1,5 +1,6 @@
 'use client';
 
+import Sticker from '@/components/motion/Sticker';
 import ProofWall from './ProofWall';
 import RwCard from '@/components/rewards/Card';
 import { TONE as GOAL_TONE } from '@/lib/goals';
@@ -12,7 +13,7 @@ import { badgeHex, useProfile } from '@/lib/profile';
 import { useSession } from '@/lib/session';
 import { useStore, type Item } from '@/lib/store';
 import { merge, progress, useMeta, useStreak } from '@/lib/goals';
-import { badgeArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
+import { petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import Skeleton from '@/components/system/Skeleton';
 import Room from './Room';
 import Mylo from '../world/Mylo';
@@ -110,7 +111,7 @@ export default function ProfileView() {
   // What the rewards ledger says, so the profile and the rewards screens agree.
   const shownBadges = LOCKED_BADGES.map(b => {
     const st = rw.badges.find(x => x.id === b.id);
-    return { ...b, earned: !!st?.earned, src: st?.earned ? badgeArt(b.id) : `/figma/profile/${b.art}.svg` };
+    return { ...b, earned: !!st?.earned };
   });
   const earnedCount = rw.badges.filter(b => b.earned).length;
   const nextBadge = rw.badges.find(b => !b.earned && (b.days || b.goals));
@@ -218,7 +219,7 @@ export default function ProfileView() {
           <section className="pf-sec">
             <div className="section-head"><h2 className="pf-sec-title">Badges</h2></div>
             <Link href="/badges" className="pf-badges" aria-label="Badges">
-              {shownBadges.map(b => <img key={b.id} src={b.src} alt={b.earned ? b.name : `${b.name}, locked`} width={52} height={52} className="pf-badge" />)}
+              {shownBadges.map(b => <span key={b.id} className="pf-badge is-stk"><Sticker id={b.id} earned={b.earned} label={b.earned ? b.name : `${b.name}, locked`} /></span>)}
             </Link>
             <p className="t-body-s c-2">{badgeLine}</p>
           </section>
@@ -227,7 +228,7 @@ export default function ProfileView() {
             <div className="section-head"><h2 className="pf-sec-title">Pets</h2></div>
             <div className="pf-slots">
               {pets.map(pet => <Link key={pet.id} href="/pets" className="pf-slot is-pet is-filled" aria-label={petName(pet)}><img src={petArt(pet.kind)} alt="" /></Link>)}
-              <Link href="/eggs" className="pf-slot is-pet" aria-label="Hatch an egg"><Icon name="profile/plus" size={22} /></Link>
+              <Link href="/pets" className="pf-slot is-pet" aria-label="Hatch an egg"><Icon name="profile/plus" size={22} /></Link>
             </div>
             <p className="t-body-s c-2">{pets.length ? `${pets.length} ${pets.length === 1 ? 'pet' : 'pets'} so far. Hatch another egg for more.` : 'Hatch an egg to get your first pet.'}</p>
           </section>
@@ -269,7 +270,7 @@ export default function ProfileView() {
             <div className="pf-tiles">
               {shownBadges.map(b => (
                 <Link key={b.id} href="/badges" className="pf-tile">
-                  <img src={b.src} alt="" width={44} height={44} className="pf-badge" />
+                  <span className="pf-badge is-stk is-44"><Sticker id={b.id} earned={b.earned} /></span>
                   <span className="t-body-s">{b.name}</span>
                 </Link>
               ))}

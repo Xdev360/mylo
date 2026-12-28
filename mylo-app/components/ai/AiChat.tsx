@@ -8,9 +8,16 @@ import { useLocal, useHydrated } from '@/lib/local';
 import { onDay, useStore } from '@/lib/store';
 import { iso, todayIso } from '@/lib/dates';
 import {
-  AiError, CHATS_KEY, DAILY, SLIPS_KEY, USAGE_KEY, ago, askMylo, fromGoal, pickMode, readWeek, slipId, useAddDrafts, useNow, usedToday,
+  AiError, CHATS_KEY, DAILY, SLIPS_KEY, USAGE_KEY, ago, askMylo, fromAdd, fromGoal, readWeek, slipId, useAddDrafts, useNow, usedToday,
   type Chat, type Draft, type Msg, type Slip, type SlipNote, type Usage
 } from '@/lib/ai';
+import { realIds, templateSteps, useAct, useAppState, useSay, type Act } from '@/lib/acts';
+import { readRoutine } from '@/lib/understand';
+import { merge, useMeta } from '@/lib/goals';
+import { useMarkDone } from '../goals/TaskSheet';
+import { go } from '@/lib/system';
+import Wave from './Wave';
+import ActCard from './ActCard';
 import { useDictation, useDictationSupported, type DictFail } from './useDictation';
 import { VoiceNote, audioFor } from './VoiceBits';
 import { DraftReview, PlanCards } from './Drafts';
@@ -38,7 +45,7 @@ const VOICE_HINT: Record<DictFail, string> = {
   empty: 'Didn\'t catch that. Try again.'
 };
 
-const STARTERS = ['Plan my evening', 'Help me start running', 'Make tomorrow lighter'];
+const STARTERS = ['Set up my morning routine', 'Plan my evening', 'What\u2019s left today?', 'Switch to dark mode'];
 
 /* The server's fallback reply lists the drafts as bullets; the cards show them. */
 const tidy = (reply: string) => reply.split('\n').filter(l => !/^\s*[•\-*]\s/.test(l)).join('\n').replace(/\n{2,}/g, '\n').trim();
@@ -49,6 +56,11 @@ export default function AiChat() {
   const router = useRouter();
   const { items } = useStore();
   const addDrafts = useAddDrafts();
+  const appState = useAppState();
+  const act = useAct();
+  const say = useSay();
+  const { all: metas } = useMeta();
+  const markDone = useMarkDone();
   const announce = useAnnounce();
   const [chats, setChats] = useLocal<Chat[]>(CHATS_KEY, []);
   const [currentId, setCurrentId] = useLocal<string | null>('mylo.ai.current.v1', null);
@@ -97,7 +109,7 @@ export default function AiChat() {
   // The box grows with what you say or type, up to a few lines, then scrolls.
   useEffect(() => {
     const el = input.current; if (!el) return;
-    el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
+    el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, recording ? 164 : 132)}px`;
     if (recording) el.scrollTop = el.scrollHeight;
   }, [text, recording]);
 
@@ -123,29 +135,45 @@ export default function AiChat() {
     setPending(meId);
     if (!retryId) setText('');
 
-    const lastPlan = [...prev].reverse().find((m): m is MyloMsg => m.role === 'mylo' && !!m.drafts?.length && !m.added);
-    const mode = pickMode(body);
-    const ask = lastPlan && mode === 'goals' ? `${body}\n\nThe plan so far: ${lastPlan.drafts!.map(planText).join(', ')}.` : body;
+    const lastPlan = [...prev].reverse().find((m): m is MyloMsg => m.role === 'mylo' && !!m.drafts?.length && !m.added && !m.replaced);
     const history = prev.filter(m => !(m.role === 'me' && m.status === 'failed')).slice(-10)
       .map(m => ({ role: m.role === 'me' ? 'user' : 'mylo', text: m.text }));
-    const context = {
-      today: onDay(items, todayIso()).map(i => ({ title: i.title, time: i.time ?? null, done: i.done })),
-      plan: lastPlan?.drafts?.map(d => ({ title: d.title, time: d.time ?? null, minutes: d.minutes ?? null })) ?? []
+    const { ids, context } = appState();
+    // The plan on the table goes with every message, so "make it 6am" or "take
+    // out the stretch" changes that plan instead of starting another.
+    const plan = lastPlan?.drafts?.map(d => ({ title: d.title, ...(d.repeat.length ? { repeat: d.repeat.length === 7 ? 'daily' : d.repeat } : {}), ...(d.time ? { time: d.time } : {}), ...(d.minutes ? { minutes: d.minutes } : {}), ...(d.steps ? { steps: d.steps } : {}) }));
+    // Steps someone lists are kept as they said them, whatever comes back.
+    const routine = readRoutine(body);
+    const own = (): Draft | null => {
+      if (!routine) return null;
+      const steps = routine.steps.length ? routine.steps : templateSteps(routine.title);
+      return steps?.length ? fromAdd({ do: 'add', kind: 'system', title: routine.title, time: routine.time, repeat: routine.repeat, days: routine.days, steps, category: 'Growth' }) : null;
+    };
+    const land = (text: string, drafts: Draft[], acts: Act[], chips?: MyloMsg['chips']) => {
+      const reply: MyloMsg = { id: crypto.randomUUID(), role: 'mylo', at: new Date().toISOString(), text, drafts: drafts.length ? drafts : undefined, acts: acts.length ? acts : undefined, chips: chips?.length ? chips : undefined };
+      patchChat(id, c => ({ ...c, at: reply.at, msgs: [...c.msgs.map(m => (m.id === meId ? { ...m, status: 'sent', why: undefined } as MeMsg : drafts.length && lastPlan && m.id === lastPlan.id ? { ...m, replaced: true } as MyloMsg : m)), reply] }));
     };
     try {
-      const r = await askMylo({ mode, text: ask, history, context });
-      const drafts = r.goals.map(fromGoal);
-      const reply: MyloMsg = {
-        id: crypto.randomUUID(), role: 'mylo', at: new Date().toISOString(),
-        text: drafts.length ? tidy(r.reply) : r.reply,
-        drafts: drafts.length ? drafts : undefined,
-        chips: r.chips.length ? r.chips : undefined
-      };
-      patchChat(id, c => ({ ...c, at: reply.at, msgs: [...c.msgs.map(m => (m.id === meId ? { ...m, status: 'sent', why: undefined } as MeMsg : m)), reply] }));
+      const r = await askMylo({ text: body, history, context: { ...context, ...(plan ? { open_plan: plan } : {}) } });
+      const acts = realIds(r.acts, ids);
+      let drafts = [...acts.flatMap(a => (a.do === 'add' ? [fromAdd(a)] : [])), ...(acts.length ? [] : r.goals.map(fromGoal))];
+      const mine = !lastPlan && !acts.some(a => a.do === 'edit') ? own() : null;
+      if (mine) {
+        const got = drafts.find(d => d.repeat.length && (d.steps?.length ?? 0) >= 2);
+        // The model missed the steps, or dropped some: theirs win.
+        if (!got) drafts = [mine];
+        else if (routine!.steps.length > got.steps!.length) got.steps = routine!.steps;
+      }
+      const changes = acts.filter(a => a.do !== 'add');
+      land(drafts.length ? tidy(r.reply) || 'Here it is. Change anything, then add it.' : r.reply, drafts, changes, r.chips);
       setUsage(u => { const d = todayIso(); return { day: d, n: (u.day === d ? u.n : 0) + 1 }; });
     } catch (e) {
-      const why = e instanceof AiError ? e.why : 'failed';
-      patchChat(id, c => ({ ...c, msgs: c.msgs.map(m => (m.id === meId ? { ...m, status: 'failed', why } as MeMsg : m)) }));
+      const mine = own();
+      if (mine) land(`Here\u2019s your ${mine.title.toLowerCase()}. Change anything, then add it.`, [mine], []);
+      else {
+        const why = e instanceof AiError ? e.why : 'failed';
+        patchChat(id, c => ({ ...c, msgs: c.msgs.map(m => (m.id === meId ? { ...m, status: 'failed', why } as MeMsg : m)) }));
+      }
     } finally {
       setPending(null);
     }
@@ -169,6 +197,16 @@ export default function AiChat() {
       ? { line: `Added ${kept.length} to ${later ? 'your plan' : 'Today'}`, sub: later ? `${today} today, ${later} in Goals` : undefined, href: '/today' }
       : { line: `Added ${kept.length} to Goals`, href: '/goals' });
     patchChat(chat.id, c => ({ ...c, msgs: c.msgs.map(x => (x.id === msgId && x.role === 'mylo' ? { ...x, added: true } : x)) }));
+  }
+  /* Tapped "Do it" on what Mylo offered to change. */
+  async function doActs(m: MyloMsg, acts: Act[]) {
+    if (!chat) return;
+    const lines = acts.map(a => say(a)?.title).filter((t): t is string => !!t);
+    act(acts);
+    for (const a of acts) if (a.do === 'done') { const it = items.find(i => i.id === a.id); if (it) await markDone(merge(it, metas[it.id])); }
+    patchChat(chat.id, c => ({ ...c, msgs: c.msgs.map(x => (x.id === m.id && x.role === 'mylo' ? { ...x, did: lines } : x)) }));
+    const open = acts.find(a => a.do === 'open');
+    if (open?.do === 'open') go(router, open.to);
   }
   function newChat() { setCurrentId(null); setView('chat'); setMenu(false); setText(''); }
   function openChat(id: string) { setCurrentId(id); setView('chat'); setMenu(false); }
@@ -281,7 +319,7 @@ export default function AiChat() {
                 <div className="ai-say">
                   <span className="ai-mini"><img src="/figma/ai/mylo-plain.svg" alt="" width={20} height={24} /></span>
                   <img className="ai-mylo-desk" src="/figma/ai/mylo-desk.svg" alt="" width={33} height={40} />
-                  <p className="ai-bubble">Hi. What should we plan? Talk or type, and I&rsquo;ll draft it for you to keep or change.</p>
+                  <p className="ai-bubble">Hi. Tell me what you want, by voice or typing. I can set up routines with their steps, change anything on your list, and take you anywhere in Mylo.</p>
                 </div>
                 <div className="ai-chips ai-chips-inline">
                   {STARTERS.map(c => <button key={c} type="button" className="ai-chip" onClick={() => void send(c)}>{c}</button>)}
@@ -316,9 +354,10 @@ export default function AiChat() {
                 </div>
                 {m.drafts && (
                   <div className="ai-indent">
-                    <PlanCards drafts={m.drafts} added={m.added} onAdd={() => addPlan(m.id)} onEdit={() => setView({ review: m.id })} />
+                    <PlanCards drafts={m.drafts} added={m.added} replaced={m.replaced} onAdd={() => addPlan(m.id)} onEdit={() => setView({ review: m.id })} />
                   </div>
                 )}
+                {m.acts && <div className="ai-indent"><ActCard acts={m.acts} say={say} did={m.did} onDo={a => void doActs(m, a)} /></div>}
                 {m.id === lastMylo?.id && chips.length > 0 && (
                   <div className="ai-chips ai-chips-inline">
                     {chips.map(c => <button key={c.label} type="button" className="ai-chip" onClick={() => void send(c.send)}>{c.label}</button>)}
@@ -359,7 +398,7 @@ export default function AiChat() {
                   <img className="ai-mylo-desk" src="/figma/ai/mylo-desk.svg" alt="" width={33} height={40} />
                   <span className="ai-dots-bubble" aria-label="Mylo is thinking"><span className="ai-dots"><i /><i /><i /></span></span>
                 </div>
-                <p className="ai-thinking-note">Mylo is building your plan</p>
+                <p className="ai-thinking-note">Mylo is on it</p>
               </div>
             )}
 
@@ -379,12 +418,15 @@ export default function AiChat() {
             <Icon name="ai/sparkle" size={22} className="c-3" />
             <textarea ref={input} rows={1} className="ai-text" aria-label="Message Mylo" value={text} onChange={e => setText(e.target.value)} enterKeyHint="send" autoComplete="off"
                       onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && desk) { e.preventDefault(); void submit(); } }}
-                      placeholder={recording ? 'Listening' : desk ? 'Ask Mylo to plan, draft a goal or talk it through' : 'Ask Mylo to plan something'} />
+                      placeholder={recording ? 'Listening. Say it your way' : desk ? 'Ask Mylo to plan, draft a goal or talk it through' : 'Ask Mylo to plan something'} />
             {voiceOk && (
-              <button type="button" className={`ai-dict${recording ? ' is-on' : ''}`} aria-pressed={recording} aria-label={recording ? 'Stop listening' : 'Talk, and Mylo types it'}
-                      disabled={!!pending || voice.state === 'writing'} onClick={mic} style={{ '--lv': voice.level } as React.CSSProperties}>
-                {recording ? <span className="ai-dict-stop" /> : voice.state === 'writing' ? <span className="ai-dict-spin" /> : <Icon name="ai/mic-s" size={20} />}
-              </button>
+              <span className="ai-dict-row">
+                {(recording || voice.state === 'writing') && <Wave level={voice.level} on={recording} />}
+                <button type="button" className={`ai-dict${recording ? ' is-on' : ''}`} aria-pressed={recording} aria-label={recording ? 'Stop listening' : 'Talk, and Mylo types it'}
+                        disabled={!!pending || voice.state === 'writing'} onClick={mic}>
+                  {recording ? <span className="ai-dict-stop" /> : voice.state === 'writing' ? <span className="ai-dict-spin" /> : <Icon name="ai/mic-s" size={20} />}
+                </button>
+              </span>
             )}
           </div>
           <button type="submit" className="ai-mic" aria-label="Send" disabled={!!pending || !text.trim()} aria-busy={!!pending}>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { inGame } from '@/lib/playing';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kindOf, type InAppNote, type NoteKind } from '@/lib/notify';
 import { Avatar } from '@/components/rooms/ui';
@@ -54,7 +55,9 @@ export default function MyloBanner() {
   const [dy, setDy] = useState(0);
 
   const seen = useRef(new Map<string, number>());
+  const path = usePathname();
   const push = useCallback((n: InAppNote) => {
+    if (inGame()) return;
     // The same reminder can come from the phone push and from the app's own check.
     const now = Date.now(); const last = seen.current.get(n.id);
     if (last && n.kind !== 'message' && now - last < 5 * 60000) return;
@@ -89,7 +92,7 @@ export default function MyloBanner() {
     return () => { if (timer.current) window.clearTimeout(timer.current); };
   }, [cur, close]);
 
-  if (!cur) return null;
+  if (!cur || inGame(path)) return null;
   const open = () => { close(); router.push(cur.url); };
   return (
     <div className="mb-wrap" role="status" aria-live="polite">

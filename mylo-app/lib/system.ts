@@ -244,6 +244,19 @@ export function detectPlatform(): Platform {
   if (/Android/i.test(ua)) return 'android';
   return 'other';
 }
+/* Which browser, so the install steps show the buttons this person has. */
+export type Browser = 'safari' | 'safari-old' | 'chrome' | 'samsung' | 'firefox' | 'edge' | 'inapp' | 'other';
+export function detectBrowser(ua = typeof navigator === 'undefined' ? '' : navigator.userAgent): Browser {
+  if (/Instagram|FBAN|FBAV|FB_IAB|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|Line\/|GSA\/|; wv\)/i.test(ua)) return 'inapp';
+  if (/SamsungBrowser/i.test(ua)) return 'samsung';
+  if (/FxiOS|Firefox/i.test(ua)) return 'firefox';
+  if (/EdgiOS|EdgA|Edg\//i.test(ua)) return 'edge';
+  if (/CriOS|Chrome|Chromium/i.test(ua)) return 'chrome';
+  // Safari 26 moved Share behind its three dots. The iOS number in the user agent is frozen; Version isn't.
+  const v = ua.match(/Version\/(\d+)/);
+  if (/Safari/i.test(ua) && v) return Number(v[1]) >= 26 ? 'safari' : 'safari-old';
+  return 'other';
+}
 export function isStandalone() {
   if (typeof window === 'undefined') return false;
   return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;

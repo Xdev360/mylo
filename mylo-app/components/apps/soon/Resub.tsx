@@ -10,6 +10,9 @@ import Orbit from '@/components/motion/Orbit';
 import Flip from '@/components/motion/Flip';
 import Count from '@/components/motion/Count';
 import { tap } from '@/lib/spring';
+import { gate, useKnown, useTester } from '@/lib/apps';
+import { useFriends } from '@/lib/social';
+import { joinLink } from '@/lib/rooms-core';
 import { CHECKED, SERVICES, inNaira, priceText, shareText } from '@/lib/resub-plans';
 import { mine, nextDue, paidIn, saidPaid, shareOf, subs as act, useSubs } from '@/lib/subs';
 import { Btn, I, P, Pill, Row, Screen, Tile, Top, Round, naira, useStack } from './kit';
@@ -50,7 +53,42 @@ function PlanCard({ s, room, flipped, onFlip }: { s: Sub; room?: Room; flipped: 
   );
 }
 
+/* Launch day: Resub is finished but still locked, so people see what it is and
+   what it needs. Testers use it as normal, and someone sent a plan by one of
+   them can open that plan and join. */
+function Locked() {
+  const { rooms } = useSubs();
+  const [i, setI] = useState(0);
+  return (
+    <Screen tone="resub">
+      <Top title="Resub" close onBack={() => { window.history.length > 1 ? window.history.back() : window.location.assign('/apps'); }} />
+      <div className="rsb-hero is-locked">
+        <Orbit index={i} onIndex={setI} height={0.66} itemSize={0.36} items={SERVICES.map(s => ({ id: s.id, label: s.name, node: <span className="rsb-tile" style={{ background: s.bg }}><img src={`/brands/${s.id}.svg`} alt="" style={{ width: `${s.mark * 100}%` }} /></span> }))} />
+        <Pill kind="solid" d={P.lock}>Locked for now</Pill>
+        <h2 className="sv-h1">One bill, split fair</h2>
+        <p>Share Netflix, Spotify or ChatGPT with your room or your friends. We&rsquo;re opening it soon after launch.</p>
+      </div>
+      <div className="sv-card sv-list">
+        <Row lead={<Tile d={P.users} />} title="Invite your friends" sub="Or join a plan from inside your room" />
+        <Row lead={<Tile d={P.card} />} title="Everyone pays their share" sub="Straight to the person who runs it" />
+        <Row lead={<Tile d={P.check} />} title="See who has paid" sub="No more awkward messages" />
+      </div>
+      <div className="rsb-cta">{rooms.length ? <Link href="/chats" className="sv-btn is-ink">Go to my rooms</Link> : <Link href="/rooms/new" className="sv-btn is-ink">Start a room to be ready</Link>}</div>
+    </Screen>
+  );
+}
+
 export default function Resub() {
+  const [tester] = useTester();
+  const known = useKnown();
+  const q = useSearchParams();
+  const { subs } = useSubs();
+  const open = gate('resub', 0, tester) === 'open' || subs.some(s => s.in.includes(ME) || s.id === q.get('plan'));
+  if (!open && !known) return <Screen tone="resub"><div className="rsb-wait" aria-busy="true" /></Screen>;
+  return open ? <Plans /> : <Locked />;
+}
+
+function Plans() {
   const nav = useStack<S>('home');
   const q = useSearchParams();
   const { rooms, subs, ready, signedOut } = useSubs();
@@ -67,6 +105,7 @@ export default function Resub() {
   const [bank, setBank] = useState(''); const [acct, setAcct] = useState(''); const [holder, setHolder] = useState('');
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
   const [flip, setFlip] = useState(false); const [ask, setAsk] = useState<'leave' | 'end' | null>(null);
+  const [friends] = useFriends(); const [asking, setAsking] = useState(false); const [sentTo, setSentTo] = useState<string[]>([]);
   const say = (t: string) => { setMsg(t); setTimeout(() => setMsg(''), 2200); };
   const go = async (f: () => Promise<unknown>, ok?: string) => { if (busy) return; setBusy(true); tap(12); try { await f(); if (ok) say(ok); } catch (e) { say(errText(e)); } finally { setBusy(false); } };
 
@@ -152,6 +191,7 @@ export default function Resub() {
             right={id === s.by ? <Pill>Admin</Pill> : boss ? <button type="button" className={`sv-pill ${done ? 'is-green' : 'is-solid'}`} disabled={busy} onClick={() => go(() => act.got(s, id, !done))}>{done ? <><I d={P.check} size={13} />Got it</> : 'I got it'}</button> : done ? <Pill kind="green" d={P.check}>Paid</Pill> : undefined} />); })}
           {!full && <Row lead={<Tile d={P.plus} kind="white" />} title={`${s.people - s.in.length} ${s.people - s.in.length === 1 ? 'space' : 'spaces'} left`} sub={boss ? 'Send the invite again' : 'Anyone in the room can join'} onClick={boss ? () => go(() => act.invite(s.roomId, { id: s.id, name: s.name, each: naira(shareOf(s)) }), 'Invite sent to the room') : undefined} right={boss ? <I d={P.chev} size={18} /> : undefined} />}
         </div>
+        {(boss || amIn) && !full && <Btn kind="soft" d={P.plus} onClick={() => { setSentTo([]); setAsking(true); }}>Invite friends</Btn>}
         {(boss || amIn) && <div className="sv-card"><Row lead={<Tile d={s.access ? P.unlock : P.lock} kind="white" />} title={s.access ? 'Everyone is set up' : 'Getting set up'} sub={boss ? 'Invite them inside the service, then tick this' : s.access ? 'Check your email or the service itself' : 'Your admin adds you on the service'} right={boss ? <button type="button" className={`sv-pill ${s.access ? 'is-green' : ''}`} disabled={busy} onClick={() => go(() => act.access(s, !s.access))}>{s.access ? 'Done' : 'Tick'}</button> : undefined} /></div>}
         {toast}
         <div className="rsb-cta">
@@ -159,6 +199,12 @@ export default function Resub() {
           {amIn && !boss && !paid.includes(ME) && (saidPaid(s, ME) ? <Btn kind="soft" disabled>Waiting for them to confirm</Btn> : <Btn kind="tone" disabled={busy} onClick={() => { if (!flip) { setFlip(true); return; } void go(() => act.sent(s), 'They\u2019ll confirm it'); }}>{flip ? 'I\u2019ve sent it' : `Pay ${naira(shareOf(s))}`}</Btn>)}
           {(boss || amIn) && <button type="button" className="sv-link is-red" onClick={() => setAsk(boss ? 'end' : 'leave')}>{boss ? 'End this plan' : 'Leave plan'}</button>}
         </div>
+        <Sheet open={asking} onClose={() => setAsking(false)} title="Invite friends" sub={`They join ${r?.name ?? 'your room'} first, then the plan is there waiting.`}>
+          <div className="sv-list">{friends.filter(f => f.id && !r?.members.some(m => m.id === f.id)).map(f => { const done = sentTo.includes(f.id!); return (
+            <Row key={f.handle} lead={<Avatar name={f.name} size={40} id={f.id} />} title={f.name} sub={`@${f.handle}`} right={<button type="button" className={`sv-pill ${done ? 'is-green' : 'is-solid'}`} disabled={busy || done} onClick={() => go(async () => { await act.inviteFriend(f.id!, { name: r?.name ?? 'my room', link: r ? joinLink(r) : '' }, { name: s.name, each: naira(shareOf(s)) }); setSentTo(x => [...x, f.id!]); })}>{done ? <><I d={P.check} size={13} />Sent</> : 'Invite'}</button>} />); })}
+            {!friends.some(f => f.id && !r?.members.some(m => m.id === f.id)) && <p className="sv-note">Everyone you know here is already in the room. Send the link to someone new.</p>}</div>
+          <Btn d={P.share} onClick={() => { const text = `Share ${s.name} with me, ${naira(shareOf(s))} a month each. Join here: ${r ? joinLink(r) : ''}`; if (navigator.share) void navigator.share({ text }).catch(() => {}); else void navigator.clipboard?.writeText(text).then(() => say('Link copied')); }}>Send a link</Btn>
+        </Sheet>
         <Sheet open={!!ask} onClose={() => setAsk(null)} title={ask === 'end' ? `End ${s.name}?` : `Leave ${s.name}?`} sub={ask === 'end' ? 'It goes away for everyone in it. Cancel it with the service too.' : 'Your space opens up for someone else.'}>
           <Btn onClick={() => { const k = ask; setAsk(null); void go(async () => { await (k === 'end' ? act.end(s) : act.leave(s)); back(); }); }}>{ask === 'end' ? 'End it' : 'Leave'}</Btn><Btn kind="soft" onClick={() => setAsk(null)}>Keep it</Btn>
         </Sheet>

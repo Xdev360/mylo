@@ -59,7 +59,7 @@ export default function FriendsSee() {
         </Link>
       )}
       {tab === 'pets' && (
-        <Link href="/eggs" className="pf-info">
+        <Link href="/pets" className="pf-info">
           <Icon name="profile/egg" size={24} className="c-2" />
           <span className="t-body-s c-2">Hatch an egg to get your first pet.</span>
         </Link>

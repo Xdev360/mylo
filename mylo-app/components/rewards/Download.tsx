@@ -5,7 +5,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import ScreenHeader from '@/components/ScreenHeader';
 import { BGS, FORMATS, drawScene, loadImage, type Art, type Bg, type Format, type Scene } from './draw';
-import { badgeArt, badgeById, cardArt, cardById, levelArt, levelOf, useRewards, useXp } from '@/lib/rewards';
+import { useLook } from '@/lib/world';
+import { stickerPicture } from '@/lib/sticker-picture';
+import { badgeById, cardArt, cardById, levelArt, levelOf, useRewards, useXp } from '@/lib/rewards';
 import { useProfile } from '@/lib/profile';
 
 /* SH1 · Download · new card (1002:30619), SH2 · badge (1002:31298), SH3 ·
@@ -34,7 +36,7 @@ function useSpec({ kind, id, vs, moves }: DownloadProps, latestCard: string | nu
     if (kind === 'badge') {
       const b = badgeById(id ?? '');
       if (!b) return null;
-      return { src: badgeArt(b.id), title: b.title, sub: b.share ?? b.line, art: { w: 66, h: 66, glow: b.glow }, file: `mylo-badge-${b.id}` };
+      return { src: `badge:${b.id}`, title: b.title, sub: b.share ?? b.line, art: { w: 66, h: 66, glow: b.glow }, file: `mylo-badge-${b.id}` };
     }
     if (kind === 'level') {
       const { level, number } = levelOf(xp);
@@ -55,6 +57,7 @@ function useSpec({ kind, id, vs, moves }: DownloadProps, latestCard: string | nu
 export default function Download(props: DownloadProps) {
   const r = useRewards();
   const { profile } = useProfile();
+  const [look] = useLook();
   const latest = r.state.opened.at(-1)?.card ?? r.owned[0]?.id ?? null;
   const spec = useSpec(props, latest);
   const [format, setFormat] = useState<Format>(FORMATS[0]);
@@ -71,13 +74,13 @@ export default function Download(props: DownloadProps) {
   useEffect(() => {
     if (!src) return;
     let live = true;
-    Promise.all([loadImage(src), loadImage('/figma/rewards/mylo-plain.svg'), document.fonts?.ready]).then(([art, mylo]) => {
+    Promise.all([src.startsWith('badge:') ? stickerPicture(src.slice(6), look) : loadImage(src), loadImage('/figma/rewards/mylo-plain.svg'), document.fonts?.ready]).then(([art, mylo]) => {
       if (!live) return;
       const font = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
       setImgs({ src, art, mylo, font });
     }).catch(() => {});
     return () => { live = false; };
-  }, [src]);
+  }, [src, look]);
 
   const scene = useMemo<Scene | null>(() => {
     if (!spec || !imgs || imgs.src !== spec.src) return null;

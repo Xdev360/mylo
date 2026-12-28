@@ -1,6 +1,6 @@
 'use client';
 
-import { subAct, strideShare } from './rooms-remote';
+import { openPrivate, subAct, strideShare } from './rooms-remote';
 import { ME, type Sub } from './rooms-core';
 import { msgs, useRooms } from './rooms';
 
@@ -23,6 +23,12 @@ export function useSubs() { const r = useRooms(); return { ...r, subs: r.snap.su
 export const subs = {
   async create(roomId: string, plan: Pick<Sub, 'svc' | 'name' | 'price' | 'people' | 'due' | 'bank' | 'acct' | 'holder'>) { const id = newId(); await subAct(roomId, id, 'new', { plan }); return id; },
   invite: (roomId: string, s: { id: string; name: string; each: string }) => msgs.send(roomId, { kind: 'text', text: `Share ${s.name} with me. ${s.each} a month each.`, sub: { id: s.id } }),
+  /* Friends outside the room: a private message with the way in. Joining the
+     room is what lets them see the plan, so the link goes there first. */
+  async inviteFriend(friendId: string, room: { name: string; link: string }, s: { name: string; each: string }) {
+    const chat = await openPrivate(null, friendId);
+    await msgs.send(chat, { kind: 'text', text: `Share ${s.name} with me. ${s.each} a month each. Join ${room.name} on Mylo and you\u2019ll see the plan: ${room.link}` });
+  },
   join: (s: Sub) => subAct(s.roomId, s.id, 'in'),
   leave: (s: Sub) => subAct(s.roomId, s.id, 'out'),
   remove: (s: Sub, who: string) => subAct(s.roomId, s.id, 'out', { who }),

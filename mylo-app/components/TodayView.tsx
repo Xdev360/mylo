@@ -21,7 +21,8 @@ import { useSession } from '@/lib/session';
 import { MyloNoticed } from './ai/Noticed';
 import BadgeMoment from './today/BadgeMoment';
 import { useStore } from '@/lib/store';
-import { dayThings, useMeta, useStreak, type DayThing } from '@/lib/goals';
+import { dayThings, merge, useMeta, useStreak, type DayThing } from '@/lib/goals';
+import { StepsList } from './goals/Steps';
 import { addDays, clock, dayLetter, greeting, iso, todayIso } from '@/lib/dates';
 
 /* "Thursday, 22 October", with the comma C2 and DT2 write. */
@@ -88,14 +89,40 @@ function EmptyDay({ big = false }: { big?: boolean }) {
   );
 }
 
-function TaskRow({ item, onTick, burst }: { item: DayThing; onTick: () => void; burst: boolean }) {
-  const tone = item.tag ? TONE[item.tag.tone] : null;
-  const when = [item.time ? clock(item.time) : null, item.minutes ? `${item.minutes} min` : null, item.with ? `with ${item.with}` : null, item.repeat ? 'Routine' : null].filter(Boolean).join(' · ');
+/* A routine opens into its steps, right there on Today; the last tick finishes
+   it (and asks for its photo). */
+function Routine({ item, onTick, burst, desk }: { item: DayThing; onTick: () => void; burst: boolean; desk?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const { items } = useStore();
+  const { all } = useMeta();
+  const it = items.find(i => i.id === item.id);
+  const steps = item.steps ?? [], n = steps.filter(s => s.done).length;
+  const g = it ? merge(it, all[it.id]) : null;
   return (
-    <button type="button" className={`task-row${item.done ? ' is-done' : ''}${burst ? ' is-burst' : ''}`} aria-pressed={item.done} onClick={onTick}>
+    <div className={desk ? 'desk-routine' : undefined}>
+      {desk
+        ? <button type="button" className={`desk-task${item.done ? ' is-done' : ''}${burst ? ' is-burst' : ''}`} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+            <span className="desk-check">{item.done && <Icon name="check-14" size={14} />}</span>
+            <span className="task-text"><span className="desk-task-title">{item.title}</span><span className="desk-task-sub">{[item.time ?? 'Any time', `${n} of ${steps.length} steps`].join(' · ')}</span></span>
+            <span className={`rt-chev${open ? ' is-open' : ''}`}><Icon name="chevron-right" size={18} /></span>
+          </button>
+        : <TaskRow item={item} burst={burst} onTick={() => setOpen(o => !o)} steps={[n, steps.length]} open={open} />}
+      <div className={`stp-fold${open ? ' is-open' : ''}`} inert={!open}><div>
+        {g && <StepsList g={g} bare onAll={item.done ? undefined : onTick} />}
+        {!item.done && n === steps.length && <button type="button" className="stp-finish" style={{ marginLeft: 20 }} onClick={onTick}>Finish {item.title}</button>}
+      </div></div>
+    </div>
+  );
+}
+
+function TaskRow({ item, onTick, burst, steps, open }: { item: DayThing; onTick: () => void; burst: boolean; steps?: [number, number]; open?: boolean }) {
+  const tone = item.tag ? TONE[item.tag.tone] : null;
+  const when = [item.time ? clock(item.time) : null, item.minutes ? `${item.minutes} min` : null, item.with ? `with ${item.with}` : null, steps ? `${steps[0]} of ${steps[1]} steps` : item.repeat ? 'Routine' : null].filter(Boolean).join(' · ');
+  return (
+    <button type="button" aria-expanded={steps ? open : undefined} className={`task-row${item.done ? ' is-done' : ''}${burst ? ' is-burst' : ''}`} aria-pressed={steps ? undefined : item.done} onClick={onTick}>
       <span className="task-bar" style={{ background: tone ? tone[1] : 'var(--text-3)' }} />
-      <span className="task-text"><span className="t-body task-title">{item.title}</span>{when && <span className="t-body-s c-2">{when}</span>}</span>
-      {burst ? <XpPill on /> : item.tag && tone && <span className="tag" style={{ background: tone[0], color: tone[1] }}>{item.tag.label}</span>}
+      <span className="task-text"><span className="t-body task-title">{item.title}</span>{when && <span className="t-body-s c-2">{when}</span>}{steps && <span className="stp-meter" aria-hidden>{Array.from({ length: steps[1] }, (_, i) => <i key={i} className={i < steps[0] ? 'is-on' : ''} />)}</span>}</span>
+      {burst ? <XpPill on /> : steps ? <span className={`rt-chev${open ? ' is-open' : ''}`}><Icon name="chevron-right" size={18} /></span> : burst ? <XpPill on /> : item.tag && tone && <span className="tag" style={{ background: tone[0], color: tone[1] }}>{item.tag.label}</span>}
     </button>
   );
 }
@@ -247,15 +274,15 @@ export default function TodayView() {
           <p className="t-body c-2">{line}</p>
         </section>
         <div className="card week-card">{week}</div>
+        <InstallNudge />
         {empty ? <EmptyDay /> : <>
-          <InstallNudge />
           <div className={`today-arrive${arrive}`}><Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} /></div>
           {upNext.length > 0 && <>
             <div className="section-head"><h2 className="t-title-m">Up next</h2><Link href="/calendar" className="t-body-s c-2">See all</Link></div>
             <div className="card list">
               {upNext.map(t => (
                 <div key={t.id} className={`row-wrap${fresh(t.id) ? ' is-new' : ''}${t.done && burst === t.id ? ' is-out' : ''}`}>
-                  <div><TaskRow item={t} burst={burst === t.id} onTick={() => tick(t)} /></div>
+                  <div>{t.steps?.length ? <Routine item={t} burst={burst === t.id} onTick={() => tick(t)} /> : <TaskRow item={t} burst={burst === t.id} onTick={() => tick(t)} />}</div>
                 </div>
               ))}
             </div>
@@ -285,7 +312,7 @@ export default function TodayView() {
           <section className="desk-tasks">
             {empty ? <EmptyDay big /> : <>
               <div className="desk-list-head"><h2 className="desk-list-title">Today</h2><span className="desk-list-count"><Roll value={d.done} /> of {d.mine.length} done</span></div>
-              {listed.map(i => (
+              {listed.map(i => i.steps?.length ? <Routine key={i.id} item={i} desk burst={burst === i.id} onTick={() => tick(i)} /> : (
                 <button key={i.id} type="button" className={`desk-task${i.done ? ' is-done' : ''}${fresh(i.id) ? ' is-new' : ''}${burst === i.id ? ' is-burst' : ''}`} aria-pressed={i.done} onClick={() => tick(i)}>
                   <span className="desk-check">{i.done && <Icon name="check-14" size={14} />}</span>
                   <span className="task-text">

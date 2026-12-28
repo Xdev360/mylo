@@ -45,7 +45,7 @@ body:has(.si-root) .sidebar{ display:none !important; }
 .si-back:active{ scale:.92; }
 @media (hover:hover){ .si-back:hover{ background:var(--surface-2); } }
 .si-progress{ position:absolute; left:50%; top:50%; translate:-50% -50%; display:flex; gap:4px; transition:opacity .25s ease; }
-.si-progress span{ width:10px; height:6px; border-radius:3px; background:var(--surface-2); transition:width .45s cubic-bezier(.22,1,.36,1), background-color .3s ease; }
+.si-progress > span:not(.si-walker){ width:10px; height:6px; border-radius:3px; background:var(--surface-2); transition:width .45s cubic-bezier(.22,1,.36,1), background-color .3s ease; }
 .si-progress .is-done{ background:var(--ink); }
 .si-progress .is-now{ width:22px; background:var(--ink); }
 .si-progress.is-off{ opacity:0; }
@@ -685,3 +685,28 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-home-step-title{ font-size:15px; font-weight:600; line-height:20px; color:var(--ink); }
 .si-home-step-sub{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); }
 @media (prefers-reduced-motion: reduce){ .si-home-app, .si-home-icon, .si-home-share{ animation:none; } }
+
+/* ── Sign up, alive ─────────────────────────────────────────────────────────
+   Each step arrives in pieces, top to bottom, and your own Mylo is in it. The
+   :where() keeps every rule here weaker than a part's own animation. */
+:where(.si-step.is-cur) > :where(*){ animation:si-piece .62s cubic-bezier(.16,1,.3,1) both; }
+:where(.si-step.is-cur) > :where(:nth-child(2)){ animation-delay:.05s; } :where(.si-step.is-cur) > :where(:nth-child(3)){ animation-delay:.11s; } :where(.si-step.is-cur) > :where(:nth-child(4)){ animation-delay:.17s; } :where(.si-step.is-cur) > :where(:nth-child(n+5)){ animation-delay:.23s; }
+@keyframes si-piece{ from{ opacity:0; transform:translateY(26px); } }
+:where(.si-step.is-cur) :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-pushes, .si-photo-btns, .si-share-row, .si-done-chips, .si-days) > :where(*){ animation:si-card .6s cubic-bezier(.2,1.25,.35,1) both; animation-delay:calc(.12s + var(--n, 0) * .055s); }
+@keyframes si-card{ from{ opacity:0; transform:translateY(34px) scale(.94); } }
+.si-step :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-pushes, .si-photo-btns, .si-share-row, .si-done-chips, .si-days) > :nth-child(2){ --n:1; } .si-step :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-pushes, .si-done-chips, .si-days) > :nth-child(3){ --n:2; } .si-step :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-days) > :nth-child(4){ --n:3; } .si-step :where(.si-wants, .si-days) > :nth-child(5){ --n:4; } .si-step :where(.si-wants, .si-days) > :nth-child(6){ --n:5; } .si-step .si-days > :nth-child(7){ --n:6; }
+.si-want-tile > img, .si-who-art > img{ animation:si-peek 3.6s ease-in-out infinite; transform-origin:50% 90%; } .si-want:nth-child(even) .si-want-tile > img, .si-who-card:nth-child(even) .si-who-art > img{ animation-delay:-1.7s; } .si-want:nth-child(3n) .si-want-tile > img{ animation-delay:-2.6s; }
+@keyframes si-peek{ 0%,100%{ transform:none; } 50%{ transform:translateY(-3px) rotate(2deg) scale(1.02); } }
+.si-want.is-on .si-want-tile > img, .si-who-card.is-on .si-who-art > img{ animation:si-cheer .7s cubic-bezier(.34,1.5,.64,1), si-peek 2.2s .7s ease-in-out infinite; } @keyframes si-cheer{ 25%{ transform:scale(1.1,.86); } 55%{ transform:translateY(-13px) rotate(-7deg) scale(.96,1.08); } 82%{ transform:scale(1.06,.94); } }
+.si-live{ display:block; -webkit-tap-highlight-color:transparent; } .si-live .mylo{ display:block; width:100%; } .si-live-in{ display:block; transform-origin:50% 96%; } .si-live .mylo{ transform-origin:50% 96%; animation:stk-breathe 3.6s ease-in-out infinite; }
+.si-step.is-cur .si-live{ animation:si-land .85s .12s cubic-bezier(.2,1.2,.35,1) both; transform-origin:50% 96%; } @keyframes si-land{ 0%{ opacity:0; transform:translateY(-70px) scale(.9,1.1); } 45%{ opacity:1; transform:translateY(0) scale(1.12,.86); } 70%{ transform:translateY(-9px) scale(.97,1.04); } 100%{ transform:none; } }
+.si-save-ring > .si-live{ position:absolute; left:19px; top:17px; } .si-photo-mylo > .si-live{ position:absolute; left:6px; top:4px; }
+.si-splash .si-live{ height:auto; } .si-wordmark span{ display:inline-block; animation:si-letter .6s cubic-bezier(.2,1.5,.35,1) both; } @keyframes si-letter{ from{ opacity:0; transform:translateY(26px) rotate(9deg) scale(.7); } }
+.si-disc{ animation:si-disc .8s cubic-bezier(.2,1.2,.35,1) both; } @keyframes si-disc{ from{ transform:scale(.4); opacity:0; } }
+.si-badge{ animation:si-medal 1.15s .1s cubic-bezier(.16,1,.3,1) both; } @keyframes si-medal{ from{ opacity:0; transform:perspective(900px) translateY(-60px) rotateY(-540deg) scale(.4); } 70%{ opacity:1; transform:perspective(900px) rotateY(18deg) scale(1.06); } to{ transform:perspective(900px); } }
+.si-people-a, .si-people-c{ animation:si-side .7s .3s cubic-bezier(.2,1.3,.35,1) both; } .si-people-c{ --sx:60px; } @keyframes si-side{ from{ opacity:0; transform:translateX(var(--sx, -60px)) rotate(-12deg); } }
+.si-push{ transform-origin:50% 0; }
+.si-walker{ position:absolute; z-index:1; left:0; bottom:4px; width:0; height:0; transition:transform .55s cubic-bezier(.3,1.25,.5,1); } .si-walker > span{ position:absolute; left:-15px; bottom:0; display:block; width:30px; transform-origin:50% 100%; filter:drop-shadow(0 1px 2px rgba(15,15,26,.3)); } .si-walker .mylo{ display:block; width:30px; }
+.si-flow .si-cta:not(:disabled) .si-cta-label{ display:inline-block; }
+.si-flow .si-cta{ transition:transform .42s cubic-bezier(.34,1.4,.64,1), background-color .3s, color .3s, opacity .3s; }
+@media (prefers-reduced-motion:reduce){ .si-step *, .si-step > *, .si-live, .si-live *, .si-disc, .si-wordmark span, .si-walker{ animation:none !important; transition:none !important; } }

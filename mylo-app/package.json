@@ -6,7 +6,8 @@
     "dev": "next dev -p 3300",
     "build": "next build",
     "start": "next start -p 3300",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "npx -y tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.10",

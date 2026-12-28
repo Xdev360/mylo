@@ -1,7 +1,8 @@
-import Pet from '@/components/world/Pet';
+import '@/styles/rewards.css';
+import Pets from '@/components/rewards/Pets';
 
-export const metadata = { title: 'Momo · Mylo' };
+export const metadata = { title: 'Pets · Mylo' };
 
 export default function Page() {
-  return <Pet />;
+  return <Pets />;
 }

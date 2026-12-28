@@ -1,9 +1,10 @@
 'use client';
 
+import Sticker from '@/components/motion/Sticker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
-import { badgeArt, chestArt, levelArt, type Tier } from '@/lib/rewards';
+import { chestArt, levelArt, type Tier } from '@/lib/rewards';
 import { canGoBack, goBack } from '@/components/NavMotion';
 
 /* Small pieces shared by the rewards screens. */
@@ -46,8 +47,7 @@ export function LevelBadge({ id, earned = true, size, glow }: { id: string; earn
 
 export function AchBadge({ id, earned = true, size, glow }: { id: string; earned?: boolean; size: number; glow?: string }) {
   return (
-    <img className="rw-hex" src={badgeArt(id, earned)} alt="" width={size} height={size} draggable={false}
-         style={{ '--glow': earned && glow ? glow : 'rgba(138,138,153,.28)', '--hs': `${size}px` } as React.CSSProperties} />
+    <span className="rw-stk" style={{ width: size, '--glow': earned && glow ? glow : 'transparent' } as React.CSSProperties}><Sticker id={id} earned={earned} /></span>
   );
 }
 

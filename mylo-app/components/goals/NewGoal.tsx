@@ -7,7 +7,8 @@ import Sheet from '../Sheet';
 import { useStore } from '@/lib/store';
 import { useHydrated } from '@/lib/local';
 import { todayIso } from '@/lib/dates';
-import { TEMPLATES, TONE, goalsOf, merge, templateOf, useCategories, useMeta, type Meta, type Repeat, type Tag, type Template } from '@/lib/goals';
+import { StepsEditor } from './Steps';
+import { TEMPLATES, TONE, goalsOf, makeSteps, merge, templateOf, useCategories, useMeta, type Meta, type Repeat, type Step, type Tag, type Template } from '@/lib/goals';
 import type { Tone } from '@/lib/parse';
 import { canGoBack, goBack, stampNav } from '@/components/NavMotion';
 import { SlidePill, useSlidePill } from '../SlidePill';
@@ -44,6 +45,7 @@ function Form() {
   const [repeat, setRepeat] = useState<Repeat>(start?.repeat && start.repeat !== 'once' ? start.repeat : tpl?.repeat ?? 'daily');
   const [days, setDays] = useState<number[]>(start?.days.length ? start.days : tpl?.days ?? []);
   const [time, setTime] = useState(start?.time ?? tpl?.time ?? '');
+  const [steps, setSteps] = useState<Step[]>(() => start?.steps ?? makeSteps(tpl?.steps ?? []));
   const [newCat, setNewCat] = useState(false);
   const [catName, setCatName] = useState('');
   const [catTone, setCatTone] = useState<Tone>('blue');
@@ -56,7 +58,7 @@ function Form() {
   const timeRef = useRef<HTMLInputElement>(null);
   const seg = useSlidePill<HTMLDivElement>(`${repeat}|${kind}`);
   const applyTemplate = (t: Template) => {
-    setTitle(t.title); setRepeat(t.repeat); setDays(t.days); setTime(t.time ?? '');
+    setTitle(t.title); setRepeat(t.repeat); setDays(t.days); setTime(t.time ?? ''); setSteps(makeSteps(t.steps));
     const c = tagFor(t.tag); if (c) setTag(c);
   };
 
@@ -67,7 +69,7 @@ function Form() {
     const t = title.trim();
     if (!t) { input.current?.focus(); return; }
     const rep: Repeat = kind === 'goal' ? 'once' : repeat === 'days' && !days.length ? 'daily' : repeat;
-    const meta: Meta = { repeat: rep, days: rep === 'days' ? days : [], room, parent, time: time || undefined, tag };
+    const meta: Meta = { repeat: rep, days: rep === 'days' ? days : [], room, parent, time: time || undefined, tag, steps: steps.filter(s => s.title.trim()) };
     if (editing) {
       patch(editing.id, { ...meta, title: t });
       if (canGoBack()) goBack(router); else router.replace(`/goals/${editing.id}`);
@@ -96,7 +98,7 @@ function Form() {
         <button type="button" role="radio" aria-checked={kind === 'goal'} className="g-seg-btn" onClick={() => setKind('goal')}>Goal</button>
         <button type="button" role="radio" aria-checked={kind === 'system'} className="g-seg-btn" onClick={() => setKind('system')}>System</button>
       </div>
-      <p className="g-kind-help t-body-s c-2">{kind === 'goal' ? 'Something you finish once, like run a 10k or launch the site.' : 'A routine you keep, on the days you pick. Mylo tracks your streak.'}</p>
+      <p className="g-kind-help t-body-s c-2">{kind === 'goal' ? 'Something you finish once, like run a 10k or launch the site.' : 'A routine made of steps, on the days you pick. Tick each step as you go.'}</p>
 
       {kind === 'system' && !editing && (
         <div className="g-field">
@@ -109,6 +111,7 @@ function Form() {
                   <span className="g-tpl-dot" style={{ background: c ? TONE[c.tone].ink : 'var(--ink)' }} />
                   <span className="g-tpl-title">{t.title}</span>
                   <span className="g-tpl-note">{t.note}</span>
+                  <span className="g-tpl-steps">{t.steps.length} steps</span>
                 </button>
               );
             })}
@@ -117,9 +120,14 @@ function Form() {
       )}
 
       <label className="g-field">
-        <span className="t-body-s c-2">{kind === 'system' ? 'What will you do?' : 'What do you want to do?'}</span>
-        <input ref={input} className="g-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={kind === 'system' ? 'Read 20 pages' : 'Run a 10k'} enterKeyHint="done" />
+        <span className="t-body-s c-2">{kind === 'system' ? 'Name your routine' : 'What do you want to do?'}</span>
+        <input ref={input} className="g-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={kind === 'system' ? 'Morning routine' : 'Run a 10k'} enterKeyHint="done" />
       </label>
+
+      <div className="g-field">
+        <span className="t-body-s c-2">{kind === 'system' ? 'Steps, in order' : 'Steps to get there'}</span>
+        <StepsEditor id="g-new-step" steps={steps} onChange={setSteps} hint={!steps.length && kind === 'goal' ? 'First step, like sign up for the race' : undefined} />
+      </div>
 
       <div className="g-field">
         <span className="t-body-s c-2" id="g-type">Category</span>

@@ -5,6 +5,7 @@ import { todayIso } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art } from '../ui';
+import Live from '../Live';
 
 /* ── O9 First goal (877:108076). The goal goes straight onto Today's list. */
 const IDEAS = ['Read 12 books', 'Build a savings habit', 'Sleep by 11', 'Ship my app'];
@@ -31,7 +32,7 @@ export function Goal({ ob, update, next }: StepProps) {
       <h1 className="si-title si-title-top">Let&apos;s start with one goal</h1>
       <p className="t-body c-2 si-sub">Big or small. Mylo breaks it down.</p>
       <form className="si-goal" onSubmit={e => { e.preventDefault(); save(); }}>
-        <Art name="mylo-headphones" w={130} h={156} className="si-goal-mylo" />
+        <Live w={130} wear="headphones" face={clean ? 'starry' : 'smile'} className="si-goal-mylo" />
         <h2 className="t-title-s si-goal-q">What are you working toward?</h2>
         <label className="si-goal-field">
           <span className="t-label c-3">YOUR GOAL</span>

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { confetti } from '@/components/today/Confetti';
 import Icon from '@/components/Icon';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -10,6 +11,7 @@ import { useStore } from '@/lib/store';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art, Notice } from '../ui';
 import GoogleButton from '../GoogleButton';
+import Live from '../Live';
 
 /* ── O11 Save your Mylo (877:108139) ───────────────────────────────────── */
 export function AuthChoices({ next, onError, onEmail }: { next: string; onError: (m: string) => void; onEmail: () => void }) {
@@ -40,7 +42,7 @@ export function Save({ ob, leave }: StepProps) {
   useFoot({ hidden: true });
   return (
     <>
-      <span className="si-ring si-save-ring"><Art name="mylo-beanie" w={111} h={133} /></span>
+      <span className="si-ring si-save-ring"><Live w={111} wear="beanie" /></span>
       <p className="si-pill"><span>{ob.myloName}</span><span className="c-2">· Spark</span></p>
       <h1 className="si-title">Save your Mylo</h1>
       <p className="t-body c-2 si-sub">Your goal and streak come with you</p>
@@ -92,7 +94,7 @@ export function Photo({ ob, update, next }: StepProps) {
             ? <img src={photo} alt="Your photo" />
             : <><Icon name="signin/i-camera" size={44} /><span className="t-body-s">Tap to add</span></>}
         </button>
-        <span className="si-photo-mylo"><Art name="mylo-wink-beanie" w={52} h={62} /></span>
+        <span className="si-photo-mylo"><Live w={52} wear="beanie" face="wink" shadow={false} /></span>
       </div>
       <div className="si-photo-btns">
         <button type="button" className="si-tile-btn" onClick={() => camera.current?.click()}><Icon name="signin/i-camera" size={22} />Take photo</button>
@@ -142,7 +144,7 @@ export function Nudges({ ob, update, next }: StepProps) {
       <p className="t-body c-2 si-sub">{needsHome ? 'On iPhone, open Mylo from your home screen first, then turn these on in Settings.' : 'Only when it matters. Never spam.'}</p>
       <div className="si-nudge-art">
         <span className="si-disc si-nudge-disc" />
-        <Art name="mylo-wow" w={160} h={192} className="si-nudge-mylo" />
+        <Live w={160} face="wow" className="si-nudge-mylo" />
       </div>
       <div className="si-pushes">
         <NudgePreview name={ob.myloName} />
@@ -176,7 +178,7 @@ export function People({ next, leave }: StepProps) {
       <div className="si-people-art" aria-hidden>
         <span className="si-disc si-people-disc" />
         <Art name="people-mint" w={90} h={108} className="si-people-a" />
-        <Art name="people-peach" w={120} h={144} className="si-people-b" />
+        <Live w={120} face="laugh" className="si-people-b" />
         <Art name="people-blue" w={90} h={108} className="si-people-c" />
       </div>
       <div className="si-link">
@@ -198,13 +200,13 @@ export function Done({ update, leave }: StepProps) {
   const { name } = useSession();
   const { items } = useStore();
   const goals = items.filter(i => i.kind === 'goal').length;
+  useEffect(() => { const a = setTimeout(() => confetti(), 420), b = setTimeout(() => confetti({ x: innerWidth * .25, y: innerHeight * .5 }), 900), c = setTimeout(() => confetti({ x: innerWidth * .75, y: innerHeight * .45 }), 1250); return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c); }; }, []);
   useFoot({ label: 'Open Today', onClick: () => { update({ done: true, at: null }); leave('/today', 'tab'); } });
   return (
     <>
-      <Art name="confetti" w={393} h={460} className="si-confetti" />
       <div className="si-done-art">
         <span className="si-disc si-done-disc" />
-        <Art name="mylo-party" w={220} h={297} className="si-done-mylo" />
+        <Live w={220} wear="party" face="laugh" className="si-done-mylo" />
       </div>
       <h1 className="si-title si-done-title">{name ? `You're all set, ${name}` : "You're all set"}</h1>
       <div className="si-chips si-done-chips">

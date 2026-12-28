@@ -4,15 +4,14 @@ const nextConfig = {
   // The site is static apart from one API route, so images are plain <img>
   // with assets committed under /public, no loader, no remote patterns.
   images: { unoptimized: true },
-  // Launch day is one env change: LAUNCHED=true, then redeploy. Inlined so
-  // the sidebar and the hero, which render on the client too, agree.
-  env: { LAUNCHED: process.env.LAUNCHED === 'true' ? 'true' : 'false' },
+  // Open since launch. LAUNCHED=false brings the waitlist wording back.
+  env: { LAUNCHED: process.env.LAUNCHED === 'false' ? 'false' : 'true' },
   // The stylesheet is about 16 KB: inlined, the first paint does not wait
   // for a second request.
   experimental: { inlineCss: true },
-  // The previous site had a Community page; its links land on the home page.
+  // The site is one short page now: the old tour pages land on it.
   async redirects() {
-    return [{ source: '/community', destination: '/', permanent: false }];
+    return ['community', 'how-it-works', 'rewards', 'playground', 'roadmap', 'questions'].map(p => ({ source: `/${p}`, destination: '/', permanent: false }));
   }
 };
 export default nextConfig;

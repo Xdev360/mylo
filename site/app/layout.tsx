@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Caveat, Figtree } from 'next/font/google';
+import { Figtree } from 'next/font/google';
 import './globals.css';
 import { Analytics } from '@vercel/analytics/next';
 import Shell from '@/components/Shell';
@@ -15,16 +15,6 @@ const figtree = Figtree({
   weight: ['500', '600'],
   display: 'swap',
   variable: '--font-figtree'
-});
-
-/* Caveat is the one exception to the two-weight rule: the polaroid captions
-   on the pinboard are handwritten in the design, and nothing in Figtree
-   stands in for that. Bold only, and nothing else on the site uses it. */
-const caveat = Caveat({
-  subsets: ['latin'],
-  weight: ['700'],
-  display: 'swap',
-  variable: '--font-caveat'
 });
 
 export const metadata: Metadata = {
@@ -60,7 +50,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // The theme script stamps data-theme on <html> before React arrives.
-    <html lang="en" className={`${figtree.variable} ${caveat.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={figtree.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body style={{ fontFamily: 'var(--font-figtree), system-ui, sans-serif' }}>
         {/* Before anything paints: the stored scheme and the hero drawing. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />

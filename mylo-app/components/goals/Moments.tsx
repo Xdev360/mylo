@@ -135,7 +135,8 @@ export function Perfect() {
         <div className="g-tile"><span className="t-label c-3">Done</span><span className="g-tile-n">{done}</span><span className="g-meta11 c-2">Today</span></div>
         <Link href="/streak" className="g-tile"><span className="t-label c-3">Streak</span><span className="g-tile-n">{s}</span><span className="g-meta11 c-2">days</span></Link>
       </div>
-      <Link href="/feed/new" className="btn-primary g-full"><Icon name="goals/camera" size={20} />Post proof to the room</Link>
+      <Link href={`/receipts/day/${todayIso()}`} className="btn-primary g-full" onClick={() => momentOver(false)}>Print my receipt</Link>
+      <Link href="/feed/new" className="g-ghost"><Icon name="goals/camera" size={18} />Post proof to the room</Link>
       <Link href="/plan" className="g-ghost">Peek at tomorrow</Link>
     </main>
   );
@@ -248,6 +249,7 @@ function Wrap() {
         <span className="g-tell"><MicButton text={line} setText={setLine} />Or just tell Mylo</span>
       </div>
       <button type="button" className="btn-primary g-full" onClick={save}>Save &amp; plan tomorrow</button>
+      {wins.length > 0 && <Link href={`/receipts/day/${today}`} className="g-ghost" onClick={() => momentOver(false)}>Print today’s receipt</Link>}
     </main>
   );
 }

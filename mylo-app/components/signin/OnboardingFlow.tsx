@@ -12,6 +12,7 @@ import {
   ONBOARDING_KEY, type Onboarding, type Step, type StepMeta
 } from '@/lib/signin';
 import Age from './Age';
+import { Walker } from './Live';
 import { Time, Want, Who } from './steps/Pick';
 import { Name, VibePick } from './steps/Vibe';
 import { Rhythm } from './steps/Rhythm';
@@ -310,6 +311,7 @@ function Progress({ at }: { at?: number }) {
   return (
     <div className={`si-progress${at ? '' : ' is-off'}`} role="progressbar" aria-hidden={!at || undefined}
          aria-valuemin={1} aria-valuemax={PROGRESS_STEPS} aria-valuenow={n} aria-label={`Step ${n} of ${PROGRESS_STEPS}`}>
+      <Walker at={n} last={n === PROGRESS_STEPS} />
       {Array.from({ length: PROGRESS_STEPS }, (_, i) => (
         <span key={i} className={i + 1 < n ? 'is-done' : i + 1 === n ? 'is-now' : ''} />
       ))}

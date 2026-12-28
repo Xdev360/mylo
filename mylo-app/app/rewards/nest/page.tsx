@@ -1,8 +1,8 @@
 import '@/styles/rewards.css';
-import Nest from '@/components/rewards/Nest';
+import Pets from '@/components/rewards/Pets';
 
-export const metadata = { title: 'Your nest · Mylo' };
+export const metadata = { title: 'Pets · Mylo' };
 
 export default function Page() {
-  return <Nest />;
+  return <Pets />;
 }

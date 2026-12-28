@@ -78,8 +78,8 @@ export default function Hub() {
         <h2 className="rw-h">{state.opened.length ? 'Your stuff' : 'Your stuff · starts this Sunday'}</h2>
         <div className="rw-tiles">
           <Link href="/rewards/collection" className="rw-tile rw-stat"><span className="rw-stat-n">{owned.length}/{COLLECTABLE}</span><span className="rw-stat-l">Cards</span></Link>
-          <Link href="/rewards/pets" className="rw-tile rw-stat"><span className="rw-stat-n">{state.pets.length}</span><span className="rw-stat-l">Pets</span></Link>
-          <Link href="/rewards/nest" className="rw-tile rw-stat"><span className="rw-stat-n">{eggs}</span><span className="rw-stat-l">Eggs</span></Link>
+          <Link href="/pets" className="rw-tile rw-stat"><span className="rw-stat-n">{state.pets.length}</span><span className="rw-stat-l">Pets</span></Link>
+          <Link href="/pets" className="rw-tile rw-stat"><span className="rw-stat-n">{eggs}</span><span className="rw-stat-l">Eggs</span></Link>
         </div>
       </main>
 

@@ -6,10 +6,8 @@
    from scratch: if a frame does not say it, the site does not either.
    ────────────────────────────────────────────────────────────────────────── */
 
-/** true from 3 December. Until then the site is a waitlist and nothing else.
-    Set by the LAUNCHED env variable, which next.config inlines at build
-    time, so flipping it takes a redeploy and nothing else. */
-export const LAUNCHED = process.env.LAUNCHED === 'true';
+/** Mylo is open. LAUNCHED=false in the environment brings the waitlist back. */
+export const LAUNCHED = process.env.LAUNCHED !== 'false';
 
 export const SITE = {
   title: 'Mylo · Goals with your people',
@@ -465,7 +463,7 @@ export const QUESTIONS_PAGE: TextPageCopy = {
   title: 'Good questions.',
   lead: 'Short answers to what people ask most. Still unsure? Message us and a real person answers.',
   sections: [
-    { title: 'When does Mylo launch?', body: 'Testers get it first, then everyone on the waitlist in the order they joined. Mylo opens to everyone on 3 December.' },
+    { title: 'When does Mylo launch?', body: 'It is open now, free on the web. Phone apps come later.' },
     { title: 'Is it free?', body: 'Yes. Mylo is free to use, and the daily loop will always be free.' },
     { title: 'What is a room?', body: 'A private space for a few people you trust, like a partner, your crew or study friends. You share goals, tick tasks, chat and cheer each other on.' },
     { title: 'Can I use Mylo on my own?', body: 'Yes. Mylo works for one person too, and you can add your people later without starting over.' },

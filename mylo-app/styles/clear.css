@@ -23,3 +23,14 @@
 /* Widgets are drawn on the phone's own light tiles. */
 :root .w-widgets .w-pink, :root [class*="w-wg"] .w-pink{ color:#A81F52; }
 .amb-wrap:not(.is-calm)::after{ background:color-mix(in srgb, var(--bg) 70%, transparent); }
+/* 28 Dec sweep: the last small ones under 4.5:1 */
+:root .tab-badge{ background:#D22F37; }
+:root .hs-next-foot span:first-child{ color:color-mix(in srgb, var(--hs-acc) 62%, var(--ink)); }
+:root .rw-week-label{ color:color-mix(in srgb, var(--wk-label, #6B6B73) 62%, #111114); }
+:root[data-theme="winter"][data-mode="light"]{ --text-3:#4B5C70; --text-2:#44556A; }
+:root[data-theme="winter"][data-mode="light"] .day-d{ color:#44556A; }
+:root[data-mode="dark"] .t-caption.c-2{ color:#A6A6B0; }
+:root[data-theme="winter"][data-mode="light"] .th-orb-words p{ color:#33435A; }
+/* Small things to tap get at least 24px of room. */
+.si-forgot,.si-dforgot,.w-more{ min-height:28px; display:inline-flex; align-items:center; }
+.hs-dots{ gap:0; } .hs-dots button{ position:relative; width:24px; height:24px; background:none !important; } .hs-dots button::before{ content:''; position:absolute; inset:8.5px; border-radius:50%; background:color-mix(in srgb, var(--ink) 30%, transparent); transition:background-color .2s ease; } .hs-dots button.is-on::before{ background:var(--ink); }

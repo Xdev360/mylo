@@ -6,6 +6,7 @@ import { useStore } from '@/lib/store';
 import { todayIso } from '@/lib/dates';
 import type { Note } from '@/components/profile/Notifications';
 import { notifyInApp } from '@/lib/notify';
+import { inGame } from '@/lib/playing';
 
 /* Notifications while Mylo is open or sitting in the background: a new
    message in one of your rooms (unless the room is muted or you are looking
@@ -25,7 +26,8 @@ function addNote(n: Note) {
 
 async function tray(title: string, body: string, url: string, tag: string, who?: { id: string; name: string }) {
   // On screen: Mylo's own banner, with Mylo peeking over it.
-  if (document.visibilityState === 'visible') { notifyInApp({ id: tag, title, body, url, who }); return; }
+  // In a game: silence. The message still waits in its chat with its count.
+  if (document.visibilityState === 'visible') { if (inGame()) return; notifyInApp({ id: tag, title, body, url, who }); return; }
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   // With push on, the server sends these to the tray (even when Mylo is closed); the list here still fills.
   try { if (localStorage.getItem('mylo.push.on') === '1') return; } catch { /* blocked */ }

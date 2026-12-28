@@ -8,6 +8,8 @@ import { useAnnounce } from './goals/Tick';
 import { stampNav } from './NavMotion';
 import { useStore, type Kind } from '@/lib/store';
 import { parse } from '@/lib/parse';
+import { readRoutine } from '@/lib/understand';
+import { makeSteps, useMeta } from '@/lib/goals';
 import { fromIso, shortDate, todayIso, weekdayName } from '@/lib/dates';
 
 /* D1 · Capture sheet (centre +), Figma 877:108733. Type it like you'd say
@@ -40,12 +42,16 @@ export default function CaptureSheet() {
     return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); };
   }, [captureOpen, closeCapture]);
 
-  const p = parse(text);
+  // "Morning routine: wake up, pray, read" is a routine with its steps, here too.
+  const said = readRoutine(text);
+  const routine = said && said.steps.length >= 2 ? said : null;
+  const { patch } = useMeta();
+  const p = routine ? { ...parse(''), title: routine.title, time: routine.time } as ReturnType<typeof parse> : parse(text);
   const today = todayIso();
   const day = p.date === today ? 'today' : weekdayName(fromIso(p.date));
   // A to-do has no time, so its time chip goes; the others read as parsed.
   const chips = text.trim() ? [
-    { icon: 'chip-date', label: shortDate(fromIso(p.date)) },
+    routine ? { icon: 'chip-tag', label: `Routine, ${routine.steps.length} steps` } : { icon: 'chip-date', label: shortDate(fromIso(p.date)) },
     p.time && kind !== 'todo' && { icon: 'chip-time', label: p.time },
     p.minutes && { icon: 'chip-length', label: `${p.minutes} min` },
     p.with && { icon: 'chip-with', label: `With ${p.with}` },
@@ -58,6 +64,12 @@ export default function CaptureSheet() {
 
   function submit() {
     if (!text.trim()) { input.current?.focus(); return; }
+    if (routine) {
+      const id = add({ kind: 'system', title: routine.title, date: today, time: routine.time });
+      patch(id, { repeat: routine.repeat, days: routine.days, time: routine.time, steps: makeSteps(routine.steps) });
+      announce({ line: 'Routine added', sub: `${routine.title}, ${routine.steps.length} steps`, href: `/goals/${id}` });
+      setText(''); setKind('task'); closeCapture(); return;
+    }
     const k: Kind = kind === 'todo' ? 'todo' : kind;
     const id = add({ kind: k, title: p.title, date: p.date, time: k === 'todo' ? undefined : p.time, minutes: p.minutes, with: p.with, tag: p.tag });
     const where = p.date === today ? 'Today' : weekdayName(fromIso(p.date));
@@ -130,7 +142,7 @@ export default function CaptureSheet() {
           </div>
 
           <button type="button" className="btn-primary" onClick={submit}>
-            <span key={day} className="swap-in">{kind === 'system' ? (day === 'today' ? 'Start today' : `Start ${day}`) : `Add to ${day}`}</span>
+            <span key={routine ? 'r' : day} className="swap-in">{routine ? 'Add routine' : kind === 'system' ? (day === 'today' ? 'Start today' : `Start ${day}`) : `Add to ${day}`}</span>
           </button>
         </div>
       </div>

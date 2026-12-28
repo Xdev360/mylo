@@ -407,17 +407,17 @@ function CollectionBody() {
           {r.state.pets.map(p => (
             <Link key={p.id} href="/pets" className="w-shelf-item is-fit" aria-label={petName(p)}><img src={petArt(p.kind)} alt="" /></Link>
           ))}
-          {!r.state.pets.length && <Link href="/eggs" className="w-shelf-item is-fit is-empty" aria-label="Hatch an egg"><Icon name="rewards/i-plus" size={22} /></Link>}
+          {!r.state.pets.length && <Link href="/pets" className="w-shelf-item is-fit is-empty" aria-label="Hatch an egg"><Icon name="rewards/i-plus" size={22} /></Link>}
         </div>
       )}
       {tab === 'eggs' && r.ready && (
         <div className="w-shelf-row">
           {eggs.map(e => (
-            <Link key={e.id} href="/eggs" className="w-shelf-item is-fit" aria-label={EGGS[e.kind].name}>
+            <Link key={e.id} href="/pets" className="w-shelf-item is-fit" aria-label={EGGS[e.kind].name}>
               <img src={e.first ? '/figma/world/egg-warm.svg' : eggArt(e.kind)} alt="" />
             </Link>
           ))}
-          {!eggs.length && <Link href={r.state.firstEgg ? '/rewards/nest' : '/eggs'} className="w-shelf-item is-fit is-empty" aria-label="Your nest"><Icon name="rewards/i-egg" size={22} /></Link>}
+          {!eggs.length && <Link href={r.state.firstEgg ? '/pets' : '/pets'} className="w-shelf-item is-fit is-empty" aria-label="Your nest"><Icon name="rewards/i-egg" size={22} /></Link>}
         </div>
       )}
       </div>

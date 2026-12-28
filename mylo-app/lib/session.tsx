@@ -71,6 +71,8 @@ function useSessionState(enabled: boolean): SessionState {
     const { data: sub } = sb.auth.onAuthStateChange((event, next) => {
       setSession(next);
       setLoading(false);
+      // Signing back in within the 30 days keeps the account (see DeleteFlow).
+      if (event === 'SIGNED_IN') setTimeout(() => { void sb.rpc('cancel_account_deletion').then(() => {}, () => {}); }, 0);
       // A recovery link signs the person in for one thing only: a new password.
       if (event === 'PASSWORD_RECOVERY' && window.location.pathname !== '/reset') window.location.assign(new URL('/reset', window.location.origin).href);
     });

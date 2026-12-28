@@ -1,5 +1,6 @@
 'use client';
 
+import Sticker from '@/components/motion/Sticker';
 import ProofWall from './ProofWall';
 import RwCard from '@/components/rewards/Card';
 
@@ -18,7 +19,7 @@ import { Avatar, BareSheet, RoleTag, Seal, SheetRow, Tabs, copyText, useTabMotio
 import { ProfileLoading, Stats, useCoverPhoto, useRoom } from './ProfileView';
 import Mylo from '../world/Mylo';
 import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
-import { badgeArt, petArt, petName, useRewards, useXp } from '@/lib/rewards';
+import { petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
 import { gate, useTester } from '@/lib/apps';
@@ -209,7 +210,7 @@ export default function FriendView({ username }: { username: string }) {
         {badges.length > 0 && (
           <section className="pf-sec">
             <h2 className="pf-sec-title">Badges</h2>
-            <div className="pf-badges">{badges.map(b => <img key={b.id} src={badgeArt(b.id)} alt={b.name} width={52} height={52} className="pf-badge" />)}</div>
+            <div className="pf-badges">{badges.map(b => <span key={b.id} className="pf-badge is-stk"><Sticker id={b.id} look={look} label={b.name} /></span>)}</div>
           </section>
         )}
         {pets.length > 0 && (

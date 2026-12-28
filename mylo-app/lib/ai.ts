@@ -6,7 +6,8 @@ import { supabase } from './supabase';
 import { addDays, fromIso, iso, thisWeek, todayIso } from './dates';
 import type { Tone } from './parse';
 import { useStore, type Item, type Kind } from './store';
-import { useMeta, type Meta } from './goals';
+import { makeSteps, useMeta, type Meta } from './goals';
+import { GUIDE, readActs, type Act } from './acts';
 
 /* Mylo AI, the real one: the `mylo` edge function in supabase/functions/mylo.
    It takes { mode: 'goals' | 'chat', text, today, categories, context,
@@ -49,7 +50,7 @@ export type GoalDraft = {
 };
 export type Draft = {
   id: string; title: string; scope: GoalDraft['scope']; date: string; time?: string; minutes?: number;
-  shared: boolean; cat: Cat | null; repeat: number[]; remind: boolean; on: boolean;
+  shared: boolean; cat: Cat | null; repeat: number[]; remind: boolean; on: boolean; steps?: string[]; todo?: boolean;
 };
 export const fromGoal = (g: GoalDraft): Draft => ({
   id: crypto.randomUUID(),
@@ -65,12 +66,22 @@ export const fromGoal = (g: GoalDraft): Draft => ({
   on: true
 });
 
+/* Something Mylo wants to add, as a draft to keep or change. */
+export function fromAdd(a: Extract<Act, { do: 'add' }>): Draft {
+  const sys = a.kind === 'system';
+  return {
+    id: crypto.randomUUID(), title: a.title, scope: a.kind === 'goal' ? 'month' : 'day', date: a.date ?? todayIso(), time: a.time, minutes: a.minutes,
+    shared: !!a.room, cat: toCat(a.category), repeat: sys ? (a.repeat === 'days' && a.days?.length ? a.days : [0, 1, 2, 3, 4, 5, 6]) : [], remind: !!a.remind, on: true,
+    steps: a.steps?.length ? a.steps : undefined, todo: a.kind === 'todo'
+  };
+}
+
 /* A day thing is a task on Today; a thing on repeat is a system; anything
    wider than a day is a goal. Repeat days and the reminder go in the goals
    area's details (lib/goals Meta), where Today, the calendar and E1 read
    them: a "Mon, Wed, Fri" draft lands on those days, not every day. */
 export function toItem(d: Draft): { item: Omit<Item, 'id' | 'done'>; meta: Meta } {
-  const kind: Kind = d.repeat.length ? 'system' : d.scope === 'day' ? 'task' : 'goal';
+  const kind: Kind = d.repeat.length ? 'system' : d.scope === 'day' ? (d.todo ? 'todo' : 'task') : 'goal';
   const item = {
     kind, title: d.title.trim() || 'Goal', date: d.date, time: d.time, minutes: d.minutes,
     tag: d.cat ? { label: d.cat, tone: CAT_LOOK[d.cat].tone } : undefined
@@ -78,6 +89,7 @@ export function toItem(d: Draft): { item: Omit<Item, 'id' | 'done'>; meta: Meta 
   const meta: Meta = d.repeat.length === 7 ? { repeat: 'daily' } : d.repeat.length ? { repeat: 'days', days: [...d.repeat].sort() } : {};
   if (d.remind && d.time) meta.remind = true;
   if (d.shared) meta.room = true;
+  if (d.steps?.length) meta.steps = makeSteps(d.steps);
   return { item, meta };
 }
 
@@ -91,7 +103,8 @@ export function useAddDrafts() {
       const { item, meta } = toItem(d);
       const id = add(item);
       if (Object.keys(meta).length) patch(id, meta);
-      if (item.kind === 'task' && item.date === todayIso()) today++; else later++;
+      const now = item.date === todayIso() && (item.kind === 'task' || item.kind === 'todo' || (item.kind === 'system' && (d.repeat.length === 7 || d.repeat.includes((new Date().getDay() + 6) % 7))));
+      if (now) today++; else later++;
     }
     return { today, later };
   };
@@ -116,7 +129,7 @@ export const planLine = (d: Draft) => [d.cat, d.shared ? 'Shared' : d.minutes ? 
 export type Chip = { label: string; send: string };
 export type Msg =
   | { id: string; role: 'me'; text: string; at: string; voice?: { secs: number; bars: number[] }; status: 'sending' | 'sent' | 'failed'; why?: Fail }
-  | { id: string; role: 'mylo'; text: string; at: string; drafts?: Draft[]; chips?: Chip[]; added?: boolean; signin?: boolean };
+  | { id: string; role: 'mylo'; text: string; at: string; drafts?: Draft[]; chips?: Chip[]; added?: boolean; replaced?: boolean; acts?: Act[]; did?: string[]; signin?: boolean };
 export type Chat = { id: string; title: string; at: string; msgs: Msg[] };
 export const CHATS_KEY = 'mylo.ai.chats.v1';
 
@@ -160,26 +173,13 @@ export function untilMidnight(now: number) {
 /* ── Asking Mylo ───────────────────────────────────────────────────────── */
 export type Fail = 'offline' | 'signin' | 'failed';
 export class AiError extends Error { constructor(public why: Fail) { super(why); } }
-export type Reply = { reply: string; goals: GoalDraft[]; chips: Chip[]; engine: string };
-
-/* Plans come from "goals" mode, which drafts; questions and talk go to
-   "chat" mode, which answers and suggests next steps. */
-const TIMEY = /\b(at \d|\d{1,2}(:\d{2})?\s?(am|pm)|\d{1,2}:\d{2}|\d+\s?(min|mins|minutes|h|hr|hrs|hours?)|an hour|half an hour|morning|afternoon|evening|tonight|night|before bed|after work|every (day|night|morning|week)|daily)\b/i;
-const ASKY = /^(what|why|how|when|who|where|which|is|are|am|do|does|did|should|could|would|can you tell|tell me|help)\b/i;
-const DOEY = /\b(add|remind|schedule|book|block|draft|plan|set up|put)\b/i;
-export function pickMode(text: string): 'goals' | 'chat' {
-  const t = text.trim();
-  if (ASKY.test(t) && !TIMEY.test(t)) return 'chat';
-  if (TIMEY.test(t)) return 'goals';
-  if (DOEY.test(t) && /,|\band\b|\bthen\b/i.test(t)) return 'goals';
-  return 'chat';
-}
+export type Reply = { reply: string; goals: GoalDraft[]; chips: Chip[]; engine: string; acts: Act[] };
 
 const withTimeout = <T,>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new AiError('failed')), ms))]);
 
 export async function askMylo(body: {
-  mode: 'goals' | 'chat'; text: string; context?: Record<string, unknown>; history?: { role: string; text: string }[];
+  mode?: 'goals'; text: string; context?: Record<string, unknown>; history?: { role: string; text: string }[];
 }): Promise<Reply> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new AiError('offline');
   const sb = supabase();
@@ -190,7 +190,9 @@ export async function askMylo(body: {
   let res: Awaited<ReturnType<typeof sb.functions.invoke>>;
   try {
     res = await withTimeout(sb.functions.invoke('mylo', {
-      body: { ...body, today: todayIso(), categories: [...CATS], history: body.history ?? [], context: body.context ?? {} }
+      // "act" is the server that answers with changes. A server that does not
+      // know it yet is told how in the guide, and answers the same way.
+      body: { ...body, mode: body.mode ?? 'chat', act: 2, today: todayIso(), categories: [...CATS], history: body.history ?? [], context: body.mode ? body.context ?? {} : { guide: GUIDE, ...body.context } }
     }), 45000);
   } catch (e) {
     if (e instanceof AiError) throw e;
@@ -203,13 +205,14 @@ export async function askMylo(body: {
     if (error instanceof FunctionsRelayError) throw new AiError('failed');
     throw new AiError('failed');
   }
-  const d = (typeof data === 'string' ? safeJson(data) : data) as Partial<Reply> & { error?: string } | null;
+  const d = (typeof data === 'string' ? safeJson(data) : data) as Partial<Reply> & { error?: string; actions?: unknown; notion_actions?: { title?: string; content?: string }[] } | null;
   if (!d || d.error || typeof d.reply !== 'string') throw new AiError('failed');
   return {
     reply: d.reply.trim(),
     goals: Array.isArray(d.goals) ? d.goals : [],
     chips: Array.isArray(d.chips) ? d.chips.filter(c => c && c.label && c.send).slice(0, 4) : [],
-    engine: String(d.engine || '')
+    engine: String(d.engine || ''),
+    acts: readActs(d.actions ?? d.notion_actions?.find(a => a.content?.trim().startsWith('['))?.content)
   };
 }
 function safeJson(s: string) { try { return JSON.parse(s); } catch { return null; } }

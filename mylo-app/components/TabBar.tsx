@@ -15,7 +15,7 @@ const TABS = [
   { href: '/goals', label: 'Goals', icon: 'tab-goals', match: ['/goals', '/calendar', '/journal', '/focus', '/plan', '/milestones'] },
   null,
   { href: '/chats', label: 'Chats', icon: 'tab-chats', match: ['/chats', '/rooms', '/friends', '/people', '/bubbles'] },
-  { href: '/apps', label: 'Apps', icon: 'tab-apps', match: ['/apps', '/games', '/feed', '/challenges', '/vibes', '/eggs', '/pets', '/house', '/visits', '/photo', '/widgets', '/themes', '/style', '/mylo', '/ai', '/rewards', '/level', '/levels', '/streak', '/badges', '/xp', '/chest', '/report-a-bug'] }
+  { href: '/apps', label: 'Apps', icon: 'tab-apps', match: ['/apps', '/receipts', '/games', '/feed', '/challenges', '/vibes', '/eggs', '/pets', '/house', '/visits', '/photo', '/widgets', '/themes', '/style', '/mylo', '/ai', '/rewards', '/level', '/levels', '/streak', '/badges', '/xp', '/chest', '/report-a-bug'] }
 ] as const;
 
 export default function TabBar() {

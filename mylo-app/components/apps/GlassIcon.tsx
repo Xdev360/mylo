@@ -7,13 +7,13 @@
 import GlassMylo from './GlassMylo';
 
 export type Glass = 'mylo' | 'focus' | 'vibe' | 'journal' | 'milestones' | 'chest' | 'games' | 'challenges' | 'pets'
-  | 'house' | 'visits' | 'eggs' | 'photo' | 'customise' | 'themes' | 'widgets' | 'resub' | 'lift' | 'stride' | 'wake' | 'style' | 'search';
+  | 'house' | 'visits' | 'eggs' | 'photo' | 'customise' | 'themes' | 'widgets' | 'resub' | 'lift' | 'stride' | 'wake' | 'style' | 'receipts' | 'search';
 
 export const TONE: Record<Glass, string> = {
   mylo: '#8B5CF6', focus: '#3E7BFA', vibe: '#F04848', journal: '#22A55B', milestones: '#F0710F', chest: '#F5B302',
   games: '#7C5CFF', challenges: '#EC4F86', pets: '#18B57A', house: '#8B5CF6', visits: '#2F8BF0', eggs: '#F2B705',
   photo: '#9A9AA5', customise: '#E14FB5', themes: '#35B6C9', widgets: '#B4B4BE', resub: '#7C5CFF', lift: '#F0710F',
-  stride: '#18A05E', wake: '#2F6BF0', style: '#E14FB5', search: '#9A9AA5'
+  stride: '#18A05E', wake: '#2F6BF0', style: '#E14FB5', receipts: '#18A05E', search: '#9A9AA5'
 };
 const G = 'url(#gi-glass)';
 const S = 'var(--gi-edge)';
@@ -40,6 +40,7 @@ function Glyph({ id, tone }: { id: Glass; tone: string }) {
     case 'lift': return <><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6" {...p} fill="none" strokeWidth="2.6" stroke="var(--gi-line)" /><path d="M6.5 12h11" stroke={tone} strokeWidth="2.2" strokeLinecap="round" /></>;
     case 'stride': return <><path d="M4 16c0-3 2-4 2-7s1.6-5 4-5 2.4 2.2 1.4 5S9 13.5 9 16a2.5 2.5 0 0 1-5 0z" {...p} /><path d="M14 20c0-2.6 1.4-3.4 1.4-6s1.6-4.4 3.6-4.4 2.2 2 1.3 4.6-1.3 3.4-1.3 5.8a2.5 2.5 0 0 1-5 0z" fill={tone} opacity=".9" /></>;
     case 'wake': return <><circle cx="12" cy="13" r="7.5" {...p} /><path d="M5 3 2.5 5.5M19 3l2.5 2.5" stroke="var(--gi-line)" strokeWidth="1.8" strokeLinecap="round" /><path d="M12 9.5V13l2.5 2" stroke={tone} strokeWidth="2.2" strokeLinecap="round" /></>;
+    case 'receipts': return <><path d="M5 3l2 1.500L9.300 3 12 4.500 14.700 3 17 4.500 19 3v18l-2-1.500-2.300 1.500-2.700-1.500L9.300 21 7 19.500 5 21z" {...p} /><path d="M8.500 9h7M8.500 12.500h7" stroke="var(--gi-line)" strokeWidth="1.6" strokeLinecap="round" /><path d="M8.500 16h3.500" stroke={tone} strokeWidth="2" strokeLinecap="round" /></>;
     case 'search': return <><circle cx="11" cy="11" r="7" {...p} /><path d="m20.5 20.5-4.5-4.5" {...p} fill="none" /></>;
     default: return null;
   }

@@ -7,6 +7,7 @@ import Icon from '../Icon';
 import ScreenHeader from '../ScreenHeader';
 import TaskSheet, { useMarkDone } from './TaskSheet';
 import { askProof, dropProof } from '@/lib/proof';
+import { StepsList } from './Steps';
 import { Check, XpPill, useBurst, useCelebrate } from './Tick';
 import { useStore } from '@/lib/store';
 import { useHydrated } from '@/lib/local';
@@ -129,6 +130,7 @@ export default function GoalDetail() {
             <span className="g-thin"><span style={{ width: `${p.pct}%` }} /></span>
           </div>
         </div>
+        {g.repeat !== 'once' && g.date <= todayIso() && <StepsList g={g} onAll={isDone ? undefined : () => void mark(g)} />}
         {(rows.length > 0 || g.repeat === 'once') && <>
           <p className="t-label c-3">{g.repeat === 'once' ? 'Steps' : 'This week'}</p>
           <div className="g-runs">
@@ -174,7 +176,8 @@ export default function GoalDetail() {
               <div className="g-stat"><span className="t-body-s c-2">Streak</span><span className="g-stat-n">{weeks} {weeks === 1 ? 'week' : 'weeks'}</span></div>
               {g.repeat === 'once' && g.date > todayIso() && <div className="g-stat"><span className="t-body-s c-2">Target</span><span className="g-stat-n">{new Date(g.date + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span></div>}
             </div>
-            <h2 className="g-h17">Tasks in this goal</h2>
+            {g.repeat !== 'once' && <StepsList g={g} onAll={isDone ? undefined : () => void mark(g)} />}
+            <h2 className="g-h17">{g.repeat === 'once' ? 'Tasks in this goal' : 'This week'}</h2>
             {rows.map(r => (
               <div key={r.key} className={`g-drow${r.done ? ' is-done' : ''}${burst === r.key ? ' is-burst' : ''}`}>
                 <button type="button" className="g-dcheck-btn" aria-pressed={r.done} aria-label={`${r.done ? 'Undo' : 'Tick'} ${r.title}`} disabled={r.disabled} onClick={() => tick(r)}>

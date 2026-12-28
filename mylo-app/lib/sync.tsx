@@ -1,5 +1,6 @@
 'use client';
 
+import { markSettled } from './settled';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { useSession } from './session';
@@ -78,11 +79,13 @@ export default function Sync() {
       if (foreign) { mine = []; metas = {}; jr = {}; }
 
       if (pull || foreign) {
-        const [{ data: rows, error }, { data: st }] = await Promise.all([
+        const [{ data: rows, error }, { data: st, error: stError }] = await Promise.all([
           sb.from('app_items').select('id,item,meta,deleted,updated_at').eq('user_id', uid),
           sb.from('app_state').select('journal,rewards,updated_at').eq('user_id', uid).maybeSingle()
         ]);
-        if (error) throw error;
+        // Half an answer is no answer: carrying on would send this phone's empty
+        // rewards and journal over the account's real ones.
+        if (error || stError) throw error ?? stError;
         pulledAt.current = Date.now();
         // Read this device's things again now the account has answered: a tick
         // made while the answer was on its way (say, after a proof photo on a
@@ -110,6 +113,15 @@ export default function Sync() {
         if (hash(nextItems) !== hash(mine)) { replaceRef.current(nextItems); mine = nextItems; }
         if (hash(nextMeta) !== hash(metas)) { setMeta(nextMeta); metas = nextMeta; }
         // Journal and rewards: one row. Changed here since the last sync, send; else take the account's.
+        // First sync on this device: the account is the truth, and anything made
+        // here before it answered is added on top. Never the other way round.
+        if (st && !foreign && saved.state === undefined) {
+          const here = readRewards();
+          const j2 = { ...((st.journal ?? {}) as Record<string, Entry>), ...jr };
+          if (hash(j2) !== hash(jr)) { setJournal(j2); jr = j2; }
+          const r2 = Object.keys(st.rewards ?? {}).length ? mergeRewards({ ...here, ...st.rewards }, here) : here;
+          if (hash(r2) !== hash(here)) { try { localStorage.setItem(REWARDS_KEY, JSON.stringify(r2)); } catch { /* blocked */ } refreshLocal(); }
+        }
         const localState = { journal: jr, rewards: readRewards() };
         const lh = hash(localState);
         const sv = st ? { journal: (st.journal ?? {}) as Record<string, Entry>, rewards: st.rewards ?? {} } : null;
@@ -134,6 +146,7 @@ export default function Sync() {
           }
         }
         live.current = { items: mine, metaAll: metas, journal: jr };
+        markSettled(uid);
       }
 
       // Send what changed here.

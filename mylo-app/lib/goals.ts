@@ -51,6 +51,7 @@ export type Meta = {
   repeat?: Repeat; days?: number[];            // 0 = Monday … 6 = Sunday
   room?: boolean; parent?: string; remind?: boolean;
   steps?: Step[]; log?: string[];               // days it was done, YYYY-MM-DD
+  stepLog?: Record<string, string[]>;           // a routine's steps ticked each day: day -> step ids
   note?: string; hidden?: boolean;
   smaller?: { title: string; time?: string; minutes?: number; until: string };
 };
@@ -79,6 +80,19 @@ export function merge(item: Item, m: Meta = {}): Goal {
   };
 }
 
+/* A routine's steps start fresh every day it is on; a one-off's stay ticked. */
+export const stepsOn = (g: Goal, day: string): Step[] =>
+  g.repeat === 'once' ? g.steps : g.steps.map(s => ({ ...s, done: g.log.includes(day) || !!g.stepLog?.[day]?.includes(s.id) }));
+export function tickStep(m: Meta, g: Goal, stepId: string, day: string): Meta {
+  if (g.repeat === 'once') return { steps: (m.steps ?? []).map(x => x.id === stepId ? { ...x, done: !x.done } : x) };
+  const now = stepsOn(g, day).filter(s => s.done).map(s => s.id);
+  const next = now.includes(stepId) ? now.filter(x => x !== stepId) : [...now, stepId];
+  // Two weeks of step ticks is plenty; the days themselves stay in the log.
+  const keep = Object.fromEntries(Object.entries(m.stepLog ?? {}).sort(([a], [b]) => b.localeCompare(a)).slice(0, 13));
+  return { stepLog: { ...keep, [day]: next }, ...(next.length < g.steps.length ? { log: (m.log ?? []).filter(d => d !== day) } : {}) };
+}
+export const makeSteps = (titles: string[]): Step[] => titles.map(t => t.trim()).filter(Boolean).slice(0, 20).map(t => ({ id: uid(), title: t.slice(0, 80), done: false }));
+
 /* Goals and systems a person has, merged with their details, minus hidden. */
 export function goalsOf(items: Item[], all: Record<string, Meta>) {
   return items.filter(i => (i.kind === 'goal' || i.kind === 'system') && !all[i.id]?.hidden).map(i => merge(i, all[i.id]));
@@ -89,7 +103,7 @@ export function goalsOf(items: Item[], all: Record<string, Meta>) {
    moments (C1, C6, C10), the calendar (E3) and plan another day (N7). The
    store's tasks, to-dos and one-off goals dated that day, plus every system
    planned for it from the day it started. */
-export type DayThing = { id: string; kind: Item['kind']; title: string; time?: string; minutes?: number; with?: string; tag?: Item['tag']; done: boolean; repeat: boolean; room?: boolean };
+export type DayThing = { id: string; kind: Item['kind']; title: string; time?: string; minutes?: number; with?: string; tag?: Item['tag']; done: boolean; repeat: boolean; room?: boolean; steps?: Step[] };
 
 export function dayThings(items: Item[], all: Record<string, Meta>, day: string): DayThing[] {
   const out: DayThing[] = [];
@@ -98,9 +112,9 @@ export function dayThings(items: Item[], all: Record<string, Meta>, day: string)
     if (m?.hidden) continue;
     const g = merge(i, m);
     if (g.repeat === 'once') {
-      if (g.date === day) out.push({ id: g.id, kind: g.kind, title: g.title, time: g.time, minutes: g.minutes, with: g.with, tag: g.tag, done: g.done, repeat: false, room: g.room });
+      if (g.date === day) out.push({ id: g.id, kind: g.kind, title: g.title, time: g.time, minutes: g.minutes, with: g.with, tag: g.tag, done: g.done, repeat: false, room: g.room, steps: g.steps.length ? g.steps : undefined });
     } else if (!g.done && g.date <= day && isPlanned(g, fromIso(day))) {
-      out.push({ id: g.id, kind: g.kind, title: g.title, time: g.time, minutes: g.minutes, with: g.with, tag: g.tag, done: g.log.includes(day), repeat: true, room: g.room });
+      out.push({ id: g.id, kind: g.kind, title: g.title, time: g.time, minutes: g.minutes, with: g.with, tag: g.tag, done: g.log.includes(day), repeat: true, room: g.room, steps: g.steps.length ? stepsOn(g, day) : undefined });
     }
   }
   return out.sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'));
@@ -169,7 +183,7 @@ export function status(g: Goal, now = new Date()) {
 
 /* The next time it is on: "Sat 07:00", or the first open step. */
 export function nextUp(g: Goal, now = new Date()) {
-  const open = g.steps.find(s => !s.done);
+  const open = g.repeat === 'once' ? g.steps.find(s => !s.done) : undefined;
   if (open) return [open.title, g.time].filter(Boolean).join(', ');
   if (g.repeat === 'once') return g.done ? null : [g.date === todayIso() ? 'Today' : DAY_SHORT[weekday(fromIso(g.date))], g.time].filter(Boolean).join(' ');
   for (let i = 0; i < 8; i++) {
@@ -227,22 +241,24 @@ export function useCategories() {
 }
 
 /* Systems to start from: the routine, how often, and a sensible time. */
-export type Template = { id: string; title: string; repeat: Repeat; days: number[]; time?: string; tag: string; note: string };
+export type Template = { id: string; title: string; repeat: Repeat; days: number[]; time?: string; tag: string; note: string; steps: string[] };
 export const TEMPLATES: Template[] = [
-  { id: 'morning', title: 'Morning routine', repeat: 'daily', days: [], time: '07:00', tag: 'Health', note: 'Water, stretch, plan the day' },
-  { id: 'gym', title: 'Gym', repeat: 'days', days: [0, 2, 4], time: '18:00', tag: 'Health', note: 'Mon, Wed, Fri' },
-  { id: 'walk', title: 'Walk 8,000 steps', repeat: 'daily', days: [], tag: 'Health', note: 'Every day' },
-  { id: 'water', title: 'Drink 2 litres of water', repeat: 'daily', days: [], tag: 'Health', note: 'Every day' },
-  { id: 'read', title: 'Read 20 pages', repeat: 'daily', days: [], time: '21:00', tag: 'Mind', note: 'Every night' },
-  { id: 'journal', title: 'Write one line in my journal', repeat: 'daily', days: [], time: '22:00', tag: 'Mind', note: 'Before bed' },
-  { id: 'sleep', title: 'In bed by 11', repeat: 'daily', days: [], time: '23:00', tag: 'Health', note: 'Every night' },
-  { id: 'deep', title: 'Two hours of deep work', repeat: 'days', days: [0, 1, 2, 3, 4], time: '09:00', tag: 'Work', note: 'Weekdays' },
-  { id: 'inbox', title: 'Clear my inbox', repeat: 'days', days: [0, 1, 2, 3, 4], time: '16:30', tag: 'Work', note: 'Weekdays' },
-  { id: 'learn', title: 'Learn something new for 30 min', repeat: 'days', days: [1, 3, 5], tag: 'Mind', note: 'Tue, Thu, Sat' },
-  { id: 'spend', title: 'Log what I spent', repeat: 'daily', days: [], time: '21:30', tag: 'Money', note: 'Every night' },
-  { id: 'save', title: 'Move money to savings', repeat: 'days', days: [4], tag: 'Money', note: 'Every Friday' },
-  { id: 'review', title: 'Weekly review', repeat: 'days', days: [6], time: '18:00', tag: 'Work', note: 'Every Sunday' },
-  { id: 'call', title: 'Call family', repeat: 'days', days: [5], tag: 'Mind', note: 'Every Saturday' }
+  { id: 'morning', title: 'Morning routine', repeat: 'daily', days: [], time: '07:00', tag: 'Health', note: 'Water, stretch, plan the day', steps: ['Make my bed', 'Drink a glass of water', 'Stretch for 5 minutes', 'Shower and get dressed', 'Pick my top 3 for today'] },
+  { id: 'night', title: 'Night routine', repeat: 'daily', days: [], time: '22:00', tag: 'Health', note: 'Wind down and reset', steps: ['Tidy up for 5 minutes', 'Wash my face and brush my teeth', 'Plan tomorrow', 'Put my phone away'] },
+  { id: 'study', title: 'Study routine', repeat: 'days', days: [0, 1, 2, 3, 4], time: '17:00', tag: 'Mind', note: 'Weekdays', steps: ['Clear my desk', 'Review the last lesson', 'Study for 45 minutes', 'Test myself', 'Plan the next one'] },
+  { id: 'gym', title: 'Gym', repeat: 'days', days: [0, 2, 4], time: '18:00', tag: 'Health', note: 'Mon, Wed, Fri', steps: ['Pack my bag', 'Warm up for 5 minutes', 'Main workout', 'Cool down and stretch'] },
+  { id: 'walk', title: 'Walk 8,000 steps', repeat: 'daily', days: [], tag: 'Health', note: 'Every day', steps: ['Put my shoes on', 'Morning walk', 'Evening walk', 'Check my step count'] },
+  { id: 'water', title: 'Drink 2 litres of water', repeat: 'daily', days: [], tag: 'Health', note: 'Every day', steps: ['A glass when I wake up', 'A glass before lunch', 'A glass in the afternoon', 'A glass with dinner'] },
+  { id: 'read', title: 'Read 20 pages', repeat: 'daily', days: [], time: '21:00', tag: 'Mind', note: 'Every night', steps: ['Put my phone away', 'Read 20 pages', 'Write down one idea'] },
+  { id: 'journal', title: 'Write one line in my journal', repeat: 'daily', days: [], time: '22:00', tag: 'Mind', note: 'Before bed', steps: ['Open my journal', 'What went well', 'One thing for tomorrow'] },
+  { id: 'sleep', title: 'In bed by 11', repeat: 'daily', days: [], time: '23:00', tag: 'Health', note: 'Every night', steps: ['Screens off', 'Set out tomorrow\u2019s clothes', 'Brush my teeth', 'Lights out'] },
+  { id: 'deep', title: 'Two hours of deep work', repeat: 'days', days: [0, 1, 2, 3, 4], time: '09:00', tag: 'Work', note: 'Weekdays', steps: ['Pick one thing to finish', 'Silence my phone', 'First hour', 'Short break', 'Second hour'] },
+  { id: 'inbox', title: 'Clear my inbox', repeat: 'days', days: [0, 1, 2, 3, 4], time: '16:30', tag: 'Work', note: 'Weekdays', steps: ['Delete what I don\u2019t need', 'Reply to quick ones', 'Turn the rest into tasks'] },
+  { id: 'learn', title: 'Learn something new for 30 min', repeat: 'days', days: [1, 3, 5], tag: 'Mind', note: 'Tue, Thu, Sat', steps: ['Pick the lesson', 'Study for 25 minutes', 'Write what I learned'] },
+  { id: 'spend', title: 'Log what I spent', repeat: 'daily', days: [], time: '21:30', tag: 'Money', note: 'Every night', steps: ['Check my bank app', 'Write down each spend', 'See what\u2019s left for the week'] },
+  { id: 'save', title: 'Move money to savings', repeat: 'days', days: [4], tag: 'Money', note: 'Every Friday', steps: ['Check what came in', 'Move the money', 'Update my savings total'] },
+  { id: 'review', title: 'Weekly review', repeat: 'days', days: [6], time: '18:00', tag: 'Work', note: 'Every Sunday', steps: ['Look at what I finished', 'See what slipped', 'Plan next week', 'Clear my list'] },
+  { id: 'call', title: 'Call family', repeat: 'days', days: [5], tag: 'Mind', note: 'Every Saturday', steps: ['Pick who to call', 'Call them', 'Note anything to follow up'] }
 ];
 export const templateOf = (id: string | null) => TEMPLATES.find(t => t.id === id);
 

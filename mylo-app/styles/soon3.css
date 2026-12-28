@@ -319,3 +319,13 @@
 @media (prefers-reduced-motion:reduce){ .rd *, .st-line *, .st-won .stk, .st-days em, .rsb-seats i{ animation:none !important; } }
 
 .sv{ padding-top:calc(env(safe-area-inset-top) + 20px); } .st-hero .rd-mylo, .st-hero .rd-shade{ left:68%; } .st-hero .rd-orb{ right:26px; top:22px; } .st-hero .sv-ring{ position:absolute; left:18px; bottom:18px; }
+
+/* ── Exercise figures ───────────────────────────────────────────────────── */
+.fig{ display:block; overflow:visible; --fb:#D5D8E0; --ff:#B9BDC9; --fk:#24252C; --fl:var(--sv-tone, #F2541B); }
+.fig path{ stroke-linejoin:round; }
+.fig-farleg,.fig-fararm{ fill:var(--ff); } .fig-farshoe{ fill:#6E7280; } .fig-leg,.fig-torso,.fig-arm,.fig-neck,.fig-head,.fig-hand{ fill:var(--fb); } .fig-short{ fill:#A9AFC0; } .fig-shoe{ fill:var(--fk); } .fig-bell{ fill:#4A4D59; }
+.fig-lit{ fill:var(--fl); } .fig-soft{ fill:var(--fl); opacity:.34; } .fig-ghost{ opacity:.1; fill:var(--ink, #111114); } .fig-shade{ fill:rgba(15,15,26,.09); } .fig-mat{ fill:#B9C6FF; }
+.fig-arm{ stroke:#fff; stroke-width:1.4; paint-order:stroke; }
+:root[data-mode="dark"] .fig,.sv-dark .fig{ --fb:#C7CBD6; --ff:#8D92A1; --fk:#0B0B0E; } :root[data-mode="dark"] .fig-mat{ fill:#39407A; } :root[data-mode="dark"] .fig-ghost,.sv-dark .fig-ghost{ fill:#fff; } :root[data-mode="dark"] .fig-shade,.sv-dark .fig-shade{ fill:rgba(255,255,255,.09); } :root[data-mode="dark"] .fig-arm,.sv-dark .fig-arm{ stroke:#26272F; } .sv-dark .fig-shoe{ fill:#EDEEF2; } :root[data-mode="dark"] .fig-shoe{ fill:#EDEEF2; }
+.fig-thumb{ display:grid; place-items:center; flex:none; width:60px; height:60px; border-radius:18px; background:var(--surface-2); }
+.fig-cues{ display:flex; flex-direction:column; gap:9px; margin:0; padding:0; list-style:none; font-size:15px; font-weight:500; line-height:20px; color:var(--ink); } .fig-cues li{ display:flex; gap:10px; } .fig-cues i{ flex:none; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--surface-2); font-size:12px; font-weight:600; font-style:normal; }

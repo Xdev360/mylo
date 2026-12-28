@@ -2636,3 +2636,25 @@ footer nav + p{ margin-top:12px; }
   .wl-share{ animation:wlShare .55s var(--out) .45s both; }
 }
 @keyframes wlShare{ from{ opacity:0; translate:0 14px; } }
+
+/* ── The short site ─────────────────────────────────────────────────────── */
+html,body{ background:var(--bg-sheet); }
+.sh{ min-height:100dvh; display:flex; flex-direction:column; background:var(--bg-sheet); color:var(--ink); }
+.sh-bar{ display:flex; align-items:center; justify-content:space-between; width:100%; max-width:1180px; margin:0 auto; padding:18px 20px; } .sh-name{ display:flex; align-items:center; gap:10px; font-size:22px; font-weight:600; letter-spacing:-.02em; }
+.sh-in{ display:grid; place-items:center; min-height:44px; padding:0 20px; border-radius:22px; background:var(--surface); font-size:16px; font-weight:600; } .sh-in:hover{ background:var(--surface-2); }
+.st{ display:grid; gap:28px; width:100%; max-width:1180px; margin:0 auto; padding:18px 20px 28px; }
+.st-top{ text-align:center; } .st h1{ font-size:clamp(40px, 11vw, 74px); font-weight:600; line-height:1; letter-spacing:-.04em; text-wrap:balance; animation:st-up .7s cubic-bezier(.2,.8,.2,1) both; } .st-top > p{ margin:16px auto 0; max-width:420px; font-size:18px; font-weight:500; line-height:1.45; color:var(--text-2); animation:st-up .7s .07s cubic-bezier(.2,.8,.2,1) both; }
+.st-go{ display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:22px; animation:st-up .7s .14s cubic-bezier(.2,.8,.2,1) both; } .st-go small{ font-size:15px; font-weight:500; color:var(--text-2); }
+.st-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:60px; padding:0 34px; border-radius:30px; background:var(--ink); color:var(--bg-sheet); font-size:19px; font-weight:600; transition:transform .25s cubic-bezier(.2,.9,.25,1.2); } .st-btn svg{ transition:transform .25s cubic-bezier(.2,.9,.25,1.2); } .st-btn:hover{ transform:translateY(-2px); } .st-btn:hover svg{ transform:translateX(4px); } .st-btn:active{ transform:scale(.97); }
+.st-stage{ position:relative; display:grid; place-items:center; perspective:1300px; }
+.st-phone{ position:relative; width:min(290px, 74vw); padding:9px; border-radius:52px; background:#131316; box-shadow:0 0 0 1.5px #3A3B44, 0 40px 80px rgba(15,15,26,.24); transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition:transform .35s ease-out; animation:st-phone 1s .1s cubic-bezier(.2,.8,.2,1) both; }
+.st-screen{ position:relative; aspect-ratio:580/1256; border-radius:44px; overflow:hidden; background:#fff; } .st-screen video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.03); transition:opacity .45s ease, transform .6s cubic-bezier(.2,.8,.2,1); } .st-screen video.is-on{ opacity:1; transform:none; }
+.st-list{ display:grid; gap:4px; margin:0; padding:0; list-style:none; } .st-list button{ position:relative; display:flex; flex-direction:column; gap:3px; width:100%; padding:15px 18px; border-radius:24px; text-align:left; transition:background-color .25s ease; } .st-list b{ font-size:19px; font-weight:600; letter-spacing:-.01em; } .st-list span{ font-size:16px; font-weight:500; line-height:1.4; color:var(--text-2); } .st-list .is-on,.st-list button:hover{ background:var(--surface); }
+.st-list i{ position:absolute; left:18px; right:18px; bottom:6px; height:3px; border-radius:3px; overflow:hidden; } .st-list em{ display:block; height:100%; border-radius:3px; background:var(--ink); transform-origin:0 50%; transition:transform .25s linear; }
+.st-list button:focus-visible,.st-btn:focus-visible,.sh-in:focus-visible{ outline:3px solid #6D4AE0; outline-offset:3px; }
+@media (min-width:960px){
+  .st{ grid-template-columns:minmax(0, 1fr) 380px; grid-template-rows:auto 1fr; gap:26px 72px; align-items:start; padding-top:26px; } .st-top{ text-align:left; } .st h1{ font-size:clamp(56px, 5.6vw, 76px); } .st-top > p{ margin-left:0; max-width:460px; font-size:20px; } .st-go{ flex-direction:row; gap:18px; }
+  .st-stage{ grid-column:2; grid-row:1/3; } .st-phone{ width:min(322px, calc((100dvh - 190px) * .47)); min-width:268px; } .st-list{ grid-template-columns:1fr 1fr; gap:6px; margin-left:-18px; }
+}
+@keyframes st-up{ from{ transform:translateY(18px); opacity:0; } } @keyframes st-phone{ from{ transform:translateY(46px) rotateX(14deg) scale(.94); opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .st *,.st{ animation:none !important; transition:none !important; } .st-phone{ transform:none; } }

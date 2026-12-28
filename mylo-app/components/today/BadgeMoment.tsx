@@ -7,26 +7,33 @@ import { confetti } from './Confetti';
 import { Seal, roleColour } from '../profile/bits';
 import { useSession } from '@/lib/session';
 import { useLook } from '@/lib/world';
+import { supabase } from '@/lib/supabase';
 
-/* Once per badge: "You're a Mylo tester" (green) or a founder (orange), with
-   confetti. Seen once on this device, then it never comes back. */
+/* Once per person: "You're a Mylo tester" (green) or a founder (orange), with
+   confetti. Only for accounts made in the last few days, and marked seen on
+   the account the moment it opens, so signing in again or on another phone
+   never brings it back. */
+const NEW_FOR = 3 * 864e5;
 const SEEN = 'mylo.badge.seen.v1';
 
 export default function BadgeMoment() {
-  const { profile, name } = useSession();
+  const { profile, name, user } = useSession();
   const [look] = useLook();
   const role = profile?.badge === 'founder' || profile?.badge === 'tester' ? (profile.badge as 'founder' | 'tester') : null;
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (!role) return;
+    if (!role || !user || user.user_metadata?.badge_seen || Date.now() - Date.parse(user.created_at) > NEW_FOR) return;
     let seen: string | null = null;
     try { seen = localStorage.getItem(SEEN); } catch { /* private mode */ }
     if (seen === role) return;
-    const t = setTimeout(() => { setOpen(true); setTimeout(() => confetti(), 350); }, 900);
+    const t = setTimeout(() => {
+      try { localStorage.setItem(SEEN, role); } catch { /* fine */ }
+      void supabase().auth.updateUser({ data: { badge_seen: role } }).catch(() => {});
+      setOpen(true); setTimeout(() => confetti(), 350); }, 900);
     return () => clearTimeout(t);
-  }, [role]);
+  }, [role]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!role) return null;
-  const close = () => { setOpen(false); try { localStorage.setItem(SEEN, role); } catch { /* fine */ } };
+  const close = () => setOpen(false);
   const first = (name || 'friend').split(' ')[0];
   return (
     <Sheet open={open} onClose={close} title={role === 'founder' ? 'Founder badge' : 'Tester badge'}>

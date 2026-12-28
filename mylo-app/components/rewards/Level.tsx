@@ -1,5 +1,6 @@
 'use client';
 
+import { useSettled } from '@/lib/settled';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import Icon from '@/components/Icon';
@@ -110,8 +111,9 @@ export function AllLevels() {
 const PERK_LINE: Record<string, string> = { flame: 'Quick to-dos now hold 20. Mylo got a party hat.' };
 export function LevelUp() {
   const r = useRewards();
+  const settled = useSettled();
   const { number, level, next } = r.level;
-  if (!r.ready || number <= r.state.lastLevel) return null;
+  if (!settled || !r.ready || number <= r.state.lastLevel) return null;
   const close = () => r.seeLevel(number);
   return (
     <div className="rw-levelup" role="dialog" aria-modal="true" aria-labelledby="rw-lu-title">

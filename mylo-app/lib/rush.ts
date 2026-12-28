@@ -12,7 +12,7 @@ export type Action = 'two' | 'hold' | 'back' | 'any' | 'four';
 export type Card = { id: string; colour: Colour | 'white' | 'any'; n: number; k?: Action };
 export const COLOURS: Colour[] = ['red', 'blue', 'yellow', 'green'];
 export const colourName = (c: Card['colour']) => (c === 'white' ? 'green' : c === 'any' ? 'any colour' : c);
-export const HEX: Record<Card['colour'], string> = { red: '#E5383B', blue: '#1D6FE8', yellow: '#F7BC14', green: '#17995B', white: '#17995B', any: '#17171A' };
+export const HEX: Record<Card['colour'], string> = { red: '#EF5B4C', blue: '#3B82F6', yellow: '#E9B52E', green: '#2FBF6B', white: '#2FBF6B', any: '#9C8BFF' };
 export const ACTION: Record<Action, string> = { two: 'Pick 2', hold: 'Hold on', back: 'Turn back', any: 'Any colour', four: 'Pick 4' };
 export const isWild = (c: Card) => c.k === 'any' || c.k === 'four';
 

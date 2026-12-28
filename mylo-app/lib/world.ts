@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useLocal } from './local';
 import { iso, todayIso } from './dates';
 import type { Item } from './store';
@@ -30,7 +30,9 @@ import { COLOURS, FACES, OUTFITS, EXTRAS, DEFAULT_LOOK } from './world-data';
 
 export function useLook() {
   const [look, setLook] = useLocal<Look>(KEYS.look, DEFAULT_LOOK);
-  return [{ ...DEFAULT_LOOK, ...look }, setLook] as const;
+  // The same object until the look really changes, so drawings are not redone on every render.
+  const full = useMemo(() => ({ ...DEFAULT_LOOK, ...look }), [look]);
+  return [full, setLook] as const;
 }
 
 const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
