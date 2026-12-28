@@ -6,7 +6,7 @@ create or replace function public.badge_new_tester() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.username is not null and new.badge is null
-     and now() < timestamptz '2026-12-29 00:00:00+01' then
+     and now() < timestamptz '2026-12-28 12:15:00+01' then
     new.badge := 'tester';
   end if;
   return new;

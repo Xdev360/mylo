@@ -42,8 +42,24 @@ function daysIn(s: string): number[] {
   return DAYS.flatMap((d, i) => new RegExp(`\\b${d}[a-z]*\\b`, 'i').test(s) ? [i] : []);
 }
 
+/* "for 5:30", "at 6", "by 7 o'clock": a clock time with no am or pm. The part
+   of the day comes from the words around it, or from the routine's name. */
+const BARE = /\b(?:for|at|by|around|from|starting(?: at| from)?)\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*o'?\s?clock)?(?!\d|[:.]\d|\s*(?:am|pm|min|hour|hr|sec|page|km|mile|rep|set|day|week|month|time|minute|%))(\s+in the (?:morning|afternoon|evening)|\s+at night)?/i;
+function clock(rest: string, all: string): { time: string; cut: string } | null {
+  const m = rest.match(BARE); if (!m) return null;
+  const h = +m[1], min = +(m[2] ?? 0);
+  if (h > 23 || min > 59 || (!m[2] && (h === 0 || rest.slice(0, m.index).trim()))) return null; // "for 5" counts only straight after the name
+  const near = `${m[3] ?? ''} ${m[3] ? '' : all}`;
+  let H = h;
+  if (h < 13 && h > 0) {
+    const am = /\b(morning|fajr|dawn|sunrise|wak(e|ing))\b/i.test(near), night = /\bnight\b/i.test(near), pm = /\b(evening|afternoon)\b/i.test(near);
+    if (am) H = h % 12; else if (night) H = h === 12 || h < 4 ? h % 12 : h + 12; else if (pm) H = h % 12 + 12; else H = h < 5 ? h + 12 : h;
+  }
+  return { time: `${String(H).padStart(2, '0')}:${String(min).padStart(2, '0')}`, cut: rest.replace(m[0], ' ') };
+}
+
 export function readRoutine(input: string): Heard | null {
-  const text = input.trim();
+  const text = input.trim().replace(/\b([ap])\.\s?m\b\.?/gi, '$1m');
   const every = text.match(/\bevery (day|morning|night|evening|afternoon)\b/i);
   if (!ROUTINE.test(text) && !every) return null;
   if (/^(how|what|why|when|who|where|which|is|are|do|does|did)\b/i.test(text)) return null;
@@ -54,11 +70,13 @@ export function readRoutine(input: string): Heard | null {
   // What comes after the name is the list.
   const at = named ? named.index! + named[0].length : every ? every.index! + every[0].length : 0;
   let rest = text.slice(at);
-  const p = parse(rest);
+  const said = /\d\s*(am|pm)\b/i.test(rest) ? null : clock(rest, text);
+  const time = said?.time ?? parse(rest).time ?? (at ? parse(text.slice(0, at)).time : undefined);
+  if (said) rest = said.cut;
   rest = rest.replace(/^\s*(on|every)?\s*((mon|tue|wed|thu|fri|sat|sun)[a-z]*(\s*,?\s*(and)?\s*)|weekdays?|weekends?)+/i, ' ');
-  rest = rest.replace(/\b(at\s+)?\d{1,2}(:\d{2})?\s*(am|pm)\b/i, ' ').replace(/\bat \d{1,2}:\d{2}\b/i, ' ')
+  rest = rest.replace(/\b((for|at|by|around|from|starting( at)?)\s+)?\d{1,2}([:.]\d{2})?\s*(am|pm)\b/i, ' ').replace(/\bat \d{1,2}:\d{2}\b/i, ' ')
     .replace(/^\s*(for me)?\s*(every (day|morning|night|evening)|on \w+days?|daily)?\s*(:|-|,|where(by)?|that (includes?|has|starts with|goes)|which (is|includes?|has)|with( the)? (steps|sub steps|sub-steps|substeps)( like| of)?|with|including|like|such as|of|steps?( are)?|is|should (be|have|include))?\s*:?\s*/i, '');
   const steps = splitSteps(rest).filter(s => !ROUTINE.test(s) || s.split(' ').length > 3);
   const days = daysIn(text);
-  return { title, steps: steps.length >= 2 ? steps : [], time: p.time, repeat: days.length && days.length < 7 ? 'days' : 'daily', days: days.length < 7 ? days : [] };
+  return { title, steps: steps.length >= 2 ? steps : [], time, repeat: days.length && days.length < 7 ? 'days' : 'daily', days: days.length < 7 ? days : [] };
 }

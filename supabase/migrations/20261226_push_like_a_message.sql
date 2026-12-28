@@ -18,17 +18,17 @@ begin
       select array_agg(distinct m.user_id) into who from room_members m
        where m.archived_at is null and m.user_id <> new.from_id
          and (m.room_id = new.room_id or (r.kind = 'group' and m.room_id = r.parent_room_id));
-      title := coalesce(space.title, r.title, 'Mylo'); body := me || ' started ' || case new.payload->>'game' when 'rush' then 'Colour Rush' else 'rock, paper, scissors' end || '. Tap to join';
+      title := coalesce(space.title, r.title, 'Mylo'); body := me || ' started ' || case new.payload->>'game' when 'rush' then 'Mylo Cards' else 'rock, paper, scissors' end || '. Tap to join';
     elsif nullif(new.payload->'state'->>'turn', '') is not null and (new.payload->'state'->>'turn')::uuid <> new.from_id then
       who := array[(new.payload->'state'->>'turn')::uuid];
-      title := coalesce(space.title, r.title, 'Mylo'); body := 'Your turn in ' || case new.payload->>'game' when 'rush' then 'Colour Rush' else 'the game' end;
+      title := coalesce(space.title, r.title, 'Mylo'); body := 'Your turn in ' || case new.payload->>'game' when 'rush' then 'Mylo Cards' else 'the game' end;
     else
       return new;
     end if;
   elsif new.kind = 'game' then
     -- Only the other player, and only when it is now their move or the game is new.
     who := array_remove(array[nullif(new.payload->>'host_id','')::uuid, nullif(new.payload->>'guest_id','')::uuid], new.from_id);
-    title := me; body := case when new.payload ? 'over' then 'The game is over. See who won.' else 'Your move in ' || coalesce(new.payload->>'game', 'the game') end;
+    title := me; body := case when new.payload ? 'over' then 'The game is over. See who won.' else 'Your move in ' || case new.payload->>'game' when 'rush' then 'Mylo Cards' else coalesce(new.payload->>'game', 'the game') end end;
   else
     select array_agg(distinct m.user_id) into who from room_members m
      where m.archived_at is null and m.user_id <> new.from_id

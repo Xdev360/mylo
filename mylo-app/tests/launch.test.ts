@@ -20,6 +20,17 @@ test('steps someone lists are kept, in their order', () => {
   assert.ok(splitSteps('1. Clear desk\n2. Read chapter 4').length === 2);
 });
 
+test('a time said without am or pm is the time, not a step', () => {
+  const at = (t: string) => { const r = readRoutine(t); return [r?.time, r?.steps.length, r?.steps[0]]; };
+  assert.deepEqual(at('set my morning routine for 5:30, waking up, praying fajr, reading 2 pages of Quran, stretching'), ['05:30', 4, 'Wake up']);
+  assert.deepEqual(at('Set my morning routine for 5:30 a.m. Wake up, pray, drink a glass of water, read 2 pages'), ['05:30', 4, 'Wake up']);
+  assert.deepEqual(at('morning routine for 6am: wake up, stretch, pray'), ['06:00', 3, 'Wake up']);
+  assert.deepEqual(at('night routine at 10: brush teeth, read, sleep'), ['22:00', 3, 'Brush teeth']);
+  assert.deepEqual(at('evening routine by 7 o\'clock, cook, clean, plan tomorrow'), ['19:00', 3, 'Cook']);
+  assert.deepEqual(at('morning routine: read for 30 minutes, walk for 20 minutes, stretch'), [undefined, 3, 'Read for 30 minutes']);
+  assert.deepEqual(at('morning routine: run for 5 km, shower, pray'), [undefined, 3, 'Run for 5 km']);
+});
+
 test('every ready-made routine has steps', () => { for (const t of TEMPLATES) assert.ok(t.steps.length >= 3, t.title); });
 
 test('a routine\'s steps start fresh each day, and unticking one undoes the day', () => {

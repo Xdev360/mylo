@@ -403,7 +403,7 @@ fieldset.ai-field > legend{ margin-bottom:8px; padding:0; }
   .ai-indent{ padding-left:47px; }
   .ai-plan{ gap:12px; }
   .ai-plan-rows{ display:block; width:560px; max-width:100%; border-radius:16px; background:var(--surface); }
-  .ai-plan-row{ display:flex; align-items:center; gap:16px; min-height:54px; padding:0 16px; }
+  .ai-plan-row{ display:flex; align-items:center; gap:16px; min-height:54px; padding:14px 16px; }
   .ai-plan-row-time{ width:40px; flex:none; font-size:15px; font-weight:600; line-height:18px; color:var(--text-2); }
   .ai-plan-row-title{ flex:1; min-width:0; font-size:15px; font-weight:600; line-height:19.5px; }
   .ai-plan-tag{ display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px; background:var(--bg); font-size:12px; font-weight:500; line-height:16px; white-space:nowrap; }
