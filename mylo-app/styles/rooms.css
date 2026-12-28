@@ -1197,7 +1197,7 @@ a.r-name, a.r-author{ text-decoration:none; }
 @media (prefers-reduced-motion: reduce){ .r-sticker-mylo, .r-sticker-mylo .mylo-arm-up{ animation:none !important; } }
 
 /* Public or private (room settings, admins) */
-.r-privacy{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.r-privacy:not(.r-seg){ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
 .r-privacy-opt{ display:flex; align-items:center; gap:12px; width:100%; padding:14px; border-radius:18px; border:1.5px solid var(--line); background:var(--bg);
   font:inherit; color:var(--ink); text-align:left; cursor:pointer; transition:border-color .2s, background .2s; }
 .r-privacy-opt.is-on{ border-color:var(--ink); background:var(--surface); }
