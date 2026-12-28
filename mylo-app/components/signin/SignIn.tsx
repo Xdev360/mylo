@@ -143,10 +143,6 @@ export default function SignIn() {
             <p className="si-or is-desk"><span>or</span></p>
             {apple && <button type="button" className="si-dbtn" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>Continue with Apple</button>}
             <GoogleButton className="si-dbtn" next="/today" disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>Continue with Google</GoogleButton>
-            <div className="si-qr-card">
-              <span className="si-qr" aria-hidden>{QR.map(([x, y]) => <i key={`${x}-${y}`} style={{ left: x * 10 + 4, top: y * 10 + 4 }} />)}</span>
-              <p>Or scan with the Mylo app on your phone to sign in.</p>
-            </div>
             <p className="si-dnew">New here? <Link href="/welcome">Create your Mylo</Link></p>
           </form>
         </section>
@@ -155,8 +151,3 @@ export default function SignIn() {
   );
 }
 
-/* The dot pattern DT1 draws in its QR tile (947:27685), column by row. */
-const QR: [number, number][] = [
-  [0, 0], [0, 1], [0, 2], [0, 4], [1, 0], [1, 1], [1, 3], [1, 4], [2, 0], [2, 2], [2, 3], [2, 4],
-  [3, 1], [3, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 4]
-];
