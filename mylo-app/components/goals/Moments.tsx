@@ -133,7 +133,7 @@ export function Perfect() {
       <p className="g-lede">You did everything.</p>
       <div className="g-tiles">
         <div className="g-tile"><span className="t-label c-3">Done</span><span className="g-tile-n">{done}</span><span className="g-meta11 c-2">Today</span></div>
-        <Link href="/streak" className="g-tile"><span className="t-label c-3">Streak</span><span className="g-tile-n">{s}</span><span className="g-meta11 c-2">days</span></Link>
+        <Link href="/streak" className="g-tile"><span className="t-label c-3">Streak</span><span className="g-tile-n">{s}</span><span className="g-meta11 c-2">{s === 1 ? 'day' : 'days'}</span></Link>
       </div>
       <Link href={`/receipts/day/${todayIso()}`} className="btn-primary g-full" onClick={() => momentOver(false)}>Print my receipt</Link>
       <Link href="/feed/new" className="g-ghost"><Icon name="goals/camera" size={18} />Post proof to the room</Link>
