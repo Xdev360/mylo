@@ -153,7 +153,7 @@ export default function Notifications() {
   }, [hydrated, setSeenAt]);
   const notes: Note[] = [...kept.filter(n => !n.id.startsWith('msg-')), ...activity.map(a => ({ ...a, read: !!shownSeen && a.at <= shownSeen }))];
 
-  const sorted = [...notes].sort((a, b) => b.at.localeCompare(a.at));
+  const sorted = notes.filter(n => n.at).sort((a, b) => b.at.localeCompare(a.at));  // one with no date would stop the whole page
   const fresh = sorted.filter(n => !n.read);
   const earlier = sorted.filter(n => n.read);
   const weekAgo = new Date().getTime() - 7 * 864e5;
