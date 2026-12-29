@@ -399,6 +399,8 @@ a.day:active{ scale:.94; }
 /* D1 · Capture sheet. */
 .sheet-root{ position:fixed; inset:0; z-index:50; pointer-events:none; }
 .sheet-root.is-open{ pointer-events:auto; }
+/* Nothing moves where nobody is looking: closed sheets and things off screen. */
+.is-off, .is-off *, .is-off::before, .is-off *::before, .is-off *::after{ animation-play-state:paused !important; }
 .scrim{ position:absolute; inset:0; width:100%; background:var(--scrim); opacity:0; transition:opacity .28s ease .08s; cursor:default; }
 /* The dim lifts a beat after the sheet starts down, so a sheet that hands
    over to another never lets the page flash through between them. */

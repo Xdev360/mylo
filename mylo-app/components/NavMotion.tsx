@@ -77,13 +77,11 @@ export function goBack(router: { back: () => void }) {
 
 /* Screens are fetched before they are asked for, so a tap moves at once
    instead of waiting on the network:
-   - the screens one tap from anywhere are warmed while the app is idle;
+   - the main screens are warmed once the first one has settled;
    - every in-app link on screen is warmed in full (a room, a goal, a card);
    - a press warms its target, a head start on the tap that follows.
    Each address is asked for once; the router keeps what comes back. */
-const WARM = ['/today', '/goals', '/chats', '/apps', '/ai', '/rewards', '/profile', '/goals/new', '/calendar',
-  '/journal', '/focus', '/plan', '/rooms', '/rooms/new', '/rooms/join', '/notifications', '/streak', '/level',
-  '/levels', '/xp', '/badges', '/chest', '/rewards/collection', '/settings', '/profile/edit', '/ai/week', '/friends'];
+const WARM = ['/today', '/goals', '/chats', '/apps', '/ai', '/rewards', '/profile', '/notifications'];
 /* For rows that open their screen from a button rather than a link: name the
    addresses they lead to and those screens are ready before the tap. */
 export function useWarm(hrefs: string[]) {
@@ -116,8 +114,8 @@ function useWarmRoutes() {
 
     // The usual next screens, a few at a time so nothing competes with the screen in front.
     let i = 0, stop = false;
-    const step = () => { if (stop || saving) return; for (let n = 0; n < 4 && i < WARM.length; n++) warm(WARM[i++]); if (i < WARM.length) idle(step); };
-    const first = setTimeout(() => idle(step), 600);
+    const step = () => { if (stop || saving) return; for (let n = 0; n < 2 && i < WARM.length; n++) warm(WARM[i++]); if (i < WARM.length) idle(step); };
+    const first = setTimeout(() => idle(step), 2000);
 
     // Links as they come on screen.
     const io = saving || !('IntersectionObserver' in window) ? null : new IntersectionObserver(entries => {

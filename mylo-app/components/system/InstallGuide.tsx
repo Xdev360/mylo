@@ -10,13 +10,7 @@ import { captureInstall, detectBrowser, detectPlatform, isStandalone, leave, use
    Safari (new and old), Chrome, Samsung Internet and the rest, or a way out
    when the link was opened inside another app. Where the browser can install
    by itself (Chrome on Android, Edge) it is one button. Onboarding shows the
-   same guide just before nudges. <InstallCapture /> keeps the browser's install
-   event from the moment the app opens. */
-
-export function InstallCapture() {
-  useEffect(() => { captureInstall(); }, []);
-  return null;
-}
+   same guide just before nudges. */
 
 const noop = () => () => {};
 

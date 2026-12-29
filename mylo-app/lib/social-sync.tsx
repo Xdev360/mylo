@@ -49,6 +49,8 @@ export default function SocialSync() {
   const myHandle = (profile?.username as string | undefined) ?? null;
   const pending = useRef(new Set<string>());
   const handles = useRef(new Map<string, string>()); // handle -> user id
+  const handle = useRef(myHandle);
+  useEffect(() => { handle.current = myHandle; }, [myHandle]);
   const pullRef = useRef<() => Promise<void>>(async () => {});
   const myName = (profile?.display_name as string | undefined)?.trim() || myHandle;
   /* Your Mylo's look goes on the account (profiles.look), so friends see the
@@ -232,7 +234,7 @@ export default function SocialSync() {
       const prev = (a ?? []) as Post[]; const next = (b ?? []) as Post[];
       const before = new Map(prev.map(p => [p.id, p]));
       const after = new Map(next.map(p => [p.id, p]));
-      const mine = (p: Post) => p.by.handle === myHandle || p.by.handle === 'you';
+      const mine = (p: Post) => p.by.handle === handle.current || p.by.handle === 'you';
       void (async () => {
         for (const p of next) {
           const old = before.get(p.id);
@@ -252,8 +254,9 @@ export default function SocialSync() {
           }
           if (!old) continue;
           // My reaction changed.
-          const was = myHandle ? old.reactions[myHandle] : undefined;
-          const now = myHandle ? p.reactions[myHandle] : undefined;
+          const h = handle.current;
+          const was = h ? old.reactions[h] : undefined;
+          const now = h ? p.reactions[h] : undefined;
           if (was !== now) {
             if (now) await sb.from('vibe_reactions').upsert({ post_id: p.id, user_id: uid, reaction: now });
             else await sb.from('vibe_reactions').delete().eq('post_id', p.id).eq('user_id', uid);
@@ -304,7 +307,9 @@ export default function SocialSync() {
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'vibe_posts' }, nudge)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vibe_reactions' }, nudge)
       .subscribe();
-    const t = window.setInterval(() => { if (document.visibilityState === 'visible') void pull(); }, 40000);
+    // Comments are not live, so they are fetched: often on the feed, now and then elsewhere.
+    let beat = 0;
+    const t = window.setInterval(() => { beat++; if (document.visibilityState === 'visible' && (beat % 5 === 0 || /^\/(feed|vibes|u|profile)\b/.test(location.pathname))) void pull(); }, 40000);
     const vis = () => { if (document.visibilityState === 'visible') void pull(); };
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('mylo:social-refresh', vis);
@@ -314,7 +319,7 @@ export default function SocialSync() {
       window.removeEventListener('mylo:social-refresh', vis);
       onSharedWrite(K.posts, null); onSharedWrite(K.friends, null); onSharedWrite(K.blocked, null);
     };
-  }, [uid, myHandle]);
+  }, [uid]);
 
   return null;
 }

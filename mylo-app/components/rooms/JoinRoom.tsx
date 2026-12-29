@@ -18,7 +18,7 @@ const clean = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 
 
 export default function JoinRoom({ code: start = '' }: { code?: string }) {
   const router = useRouter();
-  const { ready, signedOut, error, retry, rooms: mine, snap } = useRooms();
+  const { fresh: ready, signedOut, error, retry, rooms: mine, snap } = useRooms();
   const [code, setCode] = useState(clean(start));
   const [found, setFound] = useState<{ code: string; id: string | null } | null>(null);
   const [busy, setBusy] = useState(false);

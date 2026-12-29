@@ -1,5 +1,7 @@
 'use client';
 
+import { same } from './same';
+import { forgetChats, readChats, saveChats } from './rooms-cache';
 import { nick, loadNicknames, onNicknames } from './nicknames';
 import { myBubble } from '@/components/rooms/bubbles';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -68,6 +70,10 @@ export type Snapshot = {
   recent: StickerId[];
   subs: Sub[];
   stride: Record<string, StrideRow[]>;
+  /* Goes up when someone's picture, Mylo or seal changes: faces are read outside React. */
+  faces: number;
+  /* The account has answered. Until then this is what the device remembered. */
+  fresh: boolean;
 };
 
 const META = ['msgdel', 'msgedit', 'seenonce', 'read', 'chatpref', 'rsvp', 'gamedel', 'sub', 'stride'];
@@ -90,7 +96,7 @@ const OLD_STICKERS: Record<string, StickerId> = {
 /* ── State ──────────────────────────────────────────────────────────────── */
 const EMPTY: Snapshot = {
   uid: null, status: 'idle', error: null, rooms: [], peeks: {}, peekStatus: {}, directory: {},
-  messages: {}, roomStatus: {}, roomError: {}, more: {}, older: {}, spaceOf: {}, recent: [], subs: [], stride: {}
+  messages: {}, roomStatus: {}, roomError: {}, more: {}, older: {}, spaceOf: {}, recent: [], subs: [], stride: {}, faces: 0, fresh: false
 };
 let snap: Snapshot = EMPTY;
 const listeners = new Set<() => void>();
@@ -131,9 +137,24 @@ function writeLocal(key: string, v: unknown) {
 export function subscribe(cb: () => void) { listeners.add(cb); return () => { listeners.delete(cb); }; }
 export const snapshot = () => snap;
 export const serverSnapshot = () => EMPTY;
+/* What the screens see is built fresh on every change, then anything that came
+   out the same is handed back as the object it already was. A new message then
+   redraws that message, not the whole chat. */
+let faceSig = '';
+function facesNow() {
+  const sig = [...profiles.values()].map(p => `${p.id}${p.avatar_url ?? ''}${p.badge ?? ''}${JSON.stringify(p.look ?? null)}`).join('|');
+  if (sig === faceSig) return snap.faces;
+  faceSig = sig; return snap.faces + 1;
+}
 function emit(patch: Partial<Snapshot> = {}) {
-  snap = { ...snap, ...patch, rooms: buildRooms(), peeks: buildPeeks(), messages: buildMessages(), subs: buildSubs(), stride: buildStride(), recent, spaceOf: Object.fromEntries(spaceOfChat) };
+  const now = { rooms: buildRooms(), peeks: buildPeeks(), messages: buildMessages(), subs: buildSubs(), stride: buildStride(), spaceOf: Object.fromEntries(spaceOfChat) };
+  snap = {
+    ...snap, ...patch, recent, faces: facesNow(),
+    rooms: same(snap.rooms, now.rooms), peeks: same(snap.peeks, now.peeks), messages: same(snap.messages, now.messages),
+    subs: same(snap.subs, now.subs), stride: same(snap.stride, now.stride), spaceOf: same(snap.spaceOf, now.spaceOf)
+  };
   listeners.forEach(l => l());
+  if (snap.fresh) remember();
 }
 function setStatus(patch: Partial<Snapshot>) { snap = { ...snap, ...patch }; listeners.forEach(l => l()); }
 
@@ -446,13 +467,15 @@ function buildMessages(): Record<string, Message[]> {
 function resetAll() {
   spaces = new Map(); myRole = new Map(); chatOf = new Map(); spaceOfChat = new Map(); readsOf = new Map(); membersBy = new Map();
   profiles = new Map(); requestsBy = new Map(); rows = new Map(); meta = new Map(); myReq = new Map();
-  peekRows = new Map(); openedOnce = new Set(); lastRead = new Map();
+  peekRows = new Map(); openedOnce = new Set(); lastRead = new Map(); answered = false;
   readTimer.forEach(t => clearTimeout(t)); readTimer.clear();
   if (channel) { sb().removeChannel(channel); channel = null; channelKey = ''; }
 }
 
 /* Called by every rooms hook with the signed-in user (or null). */
 export function attach(next: string | null) {
+  // Opened signed out: whatever a past account left on this device goes.
+  if (!next && !uid && !wiped) { wiped = true; void forgetChats(); }
   if (next === uid && snap.uid === next) return;
   uid = next; gen++;
   resetAll();
@@ -460,7 +483,42 @@ export function attach(next: string | null) {
   recent = readLocal(RECENT, []);
   snap = { ...EMPTY, uid: next, status: next ? 'loading' : 'idle', recent };
   listeners.forEach(l => l());
-  if (next) { listen(); void loadList(); }
+  if (saving) { clearTimeout(saving); saving = null; }
+  if (!next) { void forgetChats(); return; }
+  listen(); void loadList();
+  const g = gen;
+  void readChats<Kept>(next).then(k => { if (k && g === gen && !answered && snap.status === 'loading') recall(k); });
+}
+
+/* ── What this device remembers (lib/rooms-cache.ts) ─────────────────────── */
+type Kept = {
+  spaces: typeof spaces; myRole: typeof myRole; chatOf: typeof chatOf; spaceOfChat: typeof spaceOfChat; readsOf: typeof readsOf;
+  privates: typeof privates; membersBy: typeof membersBy; profiles: typeof profiles; rows: typeof rows; meta: typeof meta;
+};
+let wiped = false;
+let answered = false;                          // the account's list has started to arrive
+let saving: ReturnType<typeof setTimeout> | null = null;
+const KEEP = 40;                               // newest messages kept per chat
+function remember() {
+  if (saving || !uid) return;
+  const g = gen, me = uid;
+  saving = setTimeout(() => {
+    saving = null;
+    if (g !== gen || uid !== me) return;
+    const slim = new Map<string, Row[]>(), notes = new Map<string, Row[]>();
+    for (const [id, list] of rows) {
+      const gone = new Set((meta.get(id) ?? []).filter(r => { const p = pl(r); return p.msg_kind === 'msgdel' && p.scope === 'all'; }).map(r => str(pl(r).ref)));
+      slim.set(id, list.filter(r => { const p = pl(r); return !r._pending && !gone.has(r.id) && !p.once && !p.streak; }).slice(-KEEP).map(r => ({ ...r, _preview: undefined })));
+    }
+    for (const [id, list] of meta) notes.set(id, list.filter(r => !r._pending).slice(-400));
+    void saveChats(me, { spaces, myRole, chatOf, spaceOfChat, readsOf, privates, membersBy, profiles, rows: slim, meta: notes } satisfies Kept);
+  }, 2500);
+}
+function recall(k: Kept) {
+  ({ spaces, myRole, chatOf, spaceOfChat, readsOf, privates, membersBy, profiles, rows, meta } = k);
+  if (!spaces.size && !privates.size) return;
+  listen();
+  emit({ status: 'ready', error: null });
 }
 
 export function reload() { if (uid) { setStatus({ status: 'loading', error: null }); void loadList(); } }
@@ -482,14 +540,17 @@ if (typeof document !== 'undefined') document.addEventListener('visibilitychange
   void loadProfiles([...profiles.keys()]).then(() => emit()).catch(() => {});
 });
 
-async function loadMembers(spaceIds: string[]) {
+/* alongside: hands back the names as a promise instead of waiting for them. */
+async function loadMembers(spaceIds: string[], alongside = false): Promise<Promise<void>[] | void> {
   if (!spaceIds.length) return;
   const { data, error } = await sb().from('room_members').select('room_id, user_id, role, joined_at, archived_at').in('room_id', spaceIds);
   if (error) throw error;
   const by = new Map<string, MemberRow[]>();
   for (const m of (data ?? []) as MemberRow[]) { if (!by.has(m.room_id)) by.set(m.room_id, []); by.get(m.room_id)!.push(m); }
   for (const id of spaceIds) membersBy.set(id, (by.get(id) ?? []).sort((a, b) => Date.parse(a.joined_at ?? '') - Date.parse(b.joined_at ?? '')));
-  await loadProfiles((data ?? []).map(m => (m as MemberRow).user_id));
+  const names = loadProfiles((data ?? []).map(m => (m as MemberRow).user_id));
+  if (alongside) return [names];   // boxed, or `await` would wait for it anyway
+  await names;
 }
 
 async function loadMeta(spaceIds: string[]) {
@@ -545,25 +606,28 @@ async function loadList() {
       .eq('user_id', uid!);
     if (error) throw error;
     if (g !== gen) return;
+    answered = true;
     type M = { room_id: string; role: string | null; archived_at: string | null; joined_at: string | null; rooms: RoomRow | RoomRow[] | null };
     const mine = ((data ?? []) as unknown as M[]).map(m => ({ ...m, room: Array.isArray(m.rooms) ? m.rooms[0] : m.rooms })).filter(m => m.room?.id);
     const nextSpaces = new Map<string, RoomRow>();
     const groups = new Map<string, { row: RoomRow; archived: boolean }>();
     const dms = new Map<string, RoomRow>();      // space id → the private chat two people have in it
     const allDms: RoomRow[] = [];
-    myRole = new Map();
+    const role = new Map<string, Role>();
     for (const m of mine) {
       const r = m.room!;
-      if (r.kind === 'space' && !m.archived_at) { nextSpaces.set(r.id, r); myRole.set(r.id, roleOf(m.role)); }
+      if (r.kind === 'space' && !m.archived_at) { nextSpaces.set(r.id, r); role.set(r.id, roleOf(m.role)); }
       if (r.kind === 'group') groups.set(r.id, { row: r, archived: !!m.archived_at });
       if (r.kind === 'dm' && r.parent_room_id && !m.archived_at) dms.set(r.parent_room_id, r);
       if (r.kind === 'dm' && !m.archived_at) allDms.push(r);
     }
-    spaces = nextSpaces;
     // Members of every room first: who is in a room of two decides where private chats go.
-    if (spaces.size) { await loadMembers([...spaces.keys()]); if (g !== gen) return; }
-    chatOf = new Map(); spaceOfChat = new Map(); readsOf = new Map();
-    for (const s of spaces.values()) {
+    // Names and pictures come alongside the messages further down.
+    let names: Promise<void> = Promise.resolve();
+    if (nextSpaces.size) { names = (await loadMembers([...nextSpaces.keys()], true))?.[0] ?? names; if (g !== gen) return; }
+    // Built on the side and swapped in at once, so nothing on screen blinks out while it loads.
+    const chat_ = new Map<string, string>(), space_ = new Map<string, string>(), reads_ = new Map<string, string[]>(), priv_: typeof privates = new Map();
+    for (const s of nextSpaces.values()) {
       const kids = [...groups.values()].filter(x => x.row.id === s.group_room_id || x.row.parent_room_id === s.id);
       const pick = kids.find(x => x.row.id === s.group_room_id && !x.archived) ?? kids.find(x => !x.archived) ?? kids[0];
       /* The current app gives a room of two a private chat (a kind 'dm' row
@@ -573,26 +637,25 @@ async function loadList() {
       const two = (membersBy.get(s.id) ?? []).filter(m => !m.archived_at).length <= 2;
       const dm = two ? dms.get(s.id) : undefined;
       const chat = dm?.id ?? pick?.row.id ?? s.id;
-      chatOf.set(s.id, chat);
+      chat_.set(s.id, chat);
       /* I write in one chat, but read every chat under the room that I belong
          to (the group, the private one, the room itself). Whatever chat the
          other person's app writes in, their messages still reach me. */
       const reads = [...new Set([chat, ...kids.filter(x => !x.archived).map(x => x.row.id), ...(dm ? [dm.id] : []), s.id])];
-      readsOf.set(s.id, reads);
-      for (const id of reads) spaceOfChat.set(id, s.id);
+      reads_.set(s.id, reads);
+      for (const id of reads) space_.set(id, s.id);
     }
     /* Private chats. Each one belongs to the person on the other side: in a
        room of two it is that room's chat; otherwise all my private chats
        with that person read as one, written to the newest. Never part of a
        group's chat. */
-    privates = new Map();
     if (allDms.length) {
       const { data: pm } = await sb().from('room_members').select('room_id, user_id').in('room_id', allDms.map(d => d.id));
       if (g !== gen) return;
       const peerOf = new Map<string, string>();
       for (const m of (pm ?? []) as { room_id: string; user_id: string }[]) if (m.user_id !== uid) peerOf.set(m.room_id, m.user_id);
       const pairRoom = new Map<string, string>();          // person → my room of two with them
-      for (const sp of spaces.values()) {
+      for (const sp of nextSpaces.values()) {
         const ms = (membersBy.get(sp.id) ?? []).filter(m => !m.archived_at);
         const other = ms.find(m => m.user_id !== uid);
         if (ms.length === 2 && other) pairRoom.set(other.user_id, sp.id);
@@ -600,27 +663,28 @@ async function loadList() {
       const byPeer = new Map<string, RoomRow[]>();
       for (const d of allDms) {
         const peer = peerOf.get(d.id); if (!peer) continue;
-        if (spaceOfChat.has(d.id)) continue;                // already read by a room of two
+        if (space_.has(d.id)) continue;                     // already read by a room of two
         /* A private chat made from a room of two stays that room's chat. A
            friend chat (no room) is always its own chat, apart from any room. */
         const pair = d.parent_room_id ? pairRoom.get(peer) : undefined;
-        if (pair && d.parent_room_id === pair) { readsOf.set(pair, [...new Set([...(readsOf.get(pair) ?? []), d.id])]); spaceOfChat.set(d.id, pair); continue; }
+        if (pair && d.parent_room_id === pair) { reads_.set(pair, [...new Set([...(reads_.get(pair) ?? []), d.id])]); space_.set(d.id, pair); continue; }
         if (!byPeer.has(peer)) byPeer.set(peer, []); byPeer.get(peer)!.push(d);
       }
       for (const [peer, list] of byPeer) {
         list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
         const head = list[0];
-        privates.set(head.id, { peer, parent: head.parent_room_id, row: head });
-        chatOf.set(head.id, head.id); myRole.set(head.id, 'member');
-        readsOf.set(head.id, list.map(d => d.id));
-        for (const d of list) spaceOfChat.set(d.id, head.id);
+        priv_.set(head.id, { peer, parent: head.parent_room_id, row: head });
+        chat_.set(head.id, head.id); role.set(head.id, 'member');
+        reads_.set(head.id, list.map(d => d.id));
+        for (const d of list) space_.set(d.id, head.id);
       }
-      await loadProfiles([...byPeer.keys()]);
-      if (g !== gen) return;
+      names = Promise.all([names, loadProfiles([...byPeer.keys()])]).then(() => {});
     }
+    spaces = nextSpaces; myRole = role; chatOf = chat_; spaceOfChat = space_; readsOf = reads_; privates = priv_;
     const ids = [...spaces.keys()];
     const chats = [...new Set([...readsOf.values()].flat())];
     await Promise.all([
+      names,
       loadMeta([...ids, ...privates.keys()]),
       loadMyRequests(),
       (async () => {
@@ -640,11 +704,12 @@ async function loadList() {
     if (g !== gen) return;
     for (const id of [...rows.keys()]) if (!isChat(id)) rows.delete(id);
     listen();
-    emit({ status: 'ready', error: null });
+    emit({ status: 'ready', error: null, fresh: true });
   } catch (e) {
     if (g !== gen) return;
     // A refresh that fails (the phone waking offline) keeps what is on screen.
     if (snap.status !== 'ready') setStatus({ status: 'error', error: errText(e) });
+    else if (!snap.fresh) setStatus({ fresh: true });
   }
 }
 

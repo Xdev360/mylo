@@ -1,6 +1,8 @@
 'use client';
 import MyloFace from '@/components/world/MyloFace';
 import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
+import { useLinger } from '@/lib/linger';
+import { useSeen } from '@/lib/seen';
 import { DEFAULT_LOOK, type Look } from '@/lib/world';
 import Mylo from '@/components/world/Mylo';
 import { useHydrated } from '@/lib/local';
@@ -169,6 +171,7 @@ const FX: Record<string, number> = { love: 3, crying: 2, sad: 1, sleepy: 3, part
 export function StickerArt({ id, cell, who }: { id: string; cell: number; who?: string }) {
   const s = sticker(id);
   const mounted = useHydrated();
+  const seen = useSeen();
   const raw = (!mounted ? null : !who || who === ME ? myLookLocal() : faceOf(who).look) as Partial<Look> | null;
   const look: Look = { ...DEFAULT_LOOK, ...(raw ?? {}) };
   const r = RECIPES[s.id] ?? RECIPES.hi;
@@ -179,14 +182,14 @@ export function StickerArt({ id, cell, who }: { id: string; cell: number; who?: 
   if (look.style) {
     const w2 = Math.round(s.size * cell / 120);
     return (
-      <span className={`r-sticker is-${s.id}`} style={{ width: cell, height: cell }}>
+      <span ref={seen} className={`r-sticker is-${s.id}`} style={{ width: cell, height: cell }}>
         <img src={`/figma/rooms/sticker-${s.id}.svg`} alt={s.label} width={w2} height={w2} draggable={false} />{fx}
       </span>
     );
   }
   const face: Look = { ...look, eyes: r.eyes, mouth: r.mouth, bits: r.bits ?? [], extras: r.wear ? [...look.extras.filter(e => e !== r.wear), r.wear] : look.extras };
   return (
-    <span className={`r-sticker is-${s.id} is-mylo`} style={{ width: cell, height: cell }} role="img" aria-label={s.label}>
+    <span ref={seen} className={`r-sticker is-${s.id} is-mylo`} style={{ width: cell, height: cell }} role="img" aria-label={s.label}>
       <span className={`r-sticker-mylo${r.wave ? ' is-wave' : ''}`} style={{ width: w, height: w * 1.2 }}>
         <Mylo look={face} tint={r.tint} shadow={false} />
         {fx}
@@ -207,6 +210,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
    then the content. Same layer, dim and motion as Sheet. */
 export function BareSheet({ open, onClose, label, children, className = '' }: { open: boolean; onClose: () => void; label: string; children: React.ReactNode; className?: string }) {
   const [drag, setDrag] = useState(0);
+  const there = useLinger(open);
   const start = useRef<number | null>(null);
   useEffect(() => {
     if (!open) return;
@@ -225,7 +229,7 @@ export function BareSheet({ open, onClose, label, children, className = '' }: { 
              onPointerUp={() => { if (drag > 90) onClose(); start.current = null; setDrag(0); }}>
           <span />
         </div>
-        {children}
+        {there ? children : null}
       </div>
     </div>
   );

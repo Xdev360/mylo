@@ -31,6 +31,8 @@ export function useRooms() {
   /* False while signed out or failed: screens check signedOut and error first. */
   const ready = hydrated && !loading && mine && s.status === 'ready';
   return {
+    /* fresh: the account has answered; before that, ready means what this device remembered. */
+    fresh: ready && s.fresh,
     ready, signedOut, error: failed ? s.error ?? 'Something went wrong' : null, retry: remote.reload,
     /* rooms: real rooms only. privates: chats with one person (see rooms-remote). */
     rooms: mine ? s.rooms.filter(x => !x.privateWith) : [], privates: mine ? s.rooms.filter(x => x.privateWith) : [],
@@ -48,11 +50,13 @@ export function useRoom(id: string) {
   const listReady = r.ready && !r.signedOut;
   const isOwn = !!own;
   const known = !!room;
+  // A chat the device does not remember may only be new: wait for the account before looking elsewhere.
+  const fresh = r.snap.fresh;
   useEffect(() => {
     if (!listReady) return;
     if (isOwn) remote.openRoom(spaceId);
-    else if (!known) void remote.peek(spaceId);
-  }, [listReady, isOwn, known, spaceId]);
+    else if (!known && fresh) void remote.peek(spaceId);
+  }, [listReady, isOwn, known, spaceId, fresh]);
   const peekDone = r.snap.peekStatus[spaceId] === 'ready' || r.snap.peekStatus[spaceId] === 'error';
   const all = own ? r.messages[spaceId] ?? [] : [];
   const clock = useMinuteClock();

@@ -1,4 +1,5 @@
 'use client';
+import { useLinger } from '@/lib/linger';
 import MyloFace from '@/components/world/MyloFace';
 import { useLook, type Look } from '@/lib/world';
 
@@ -99,6 +100,7 @@ export function useTabMotion<T extends string>(order: readonly T[], initial: T) 
 /* A bottom sheet without the title row, for P27's centred layout. Same
    motion and dismissal as components/Sheet. */
 export function BareSheet({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: React.ReactNode }) {
+  const there = useLinger(open);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -110,7 +112,7 @@ export function BareSheet({ open, onClose, label, children }: { open: boolean; o
       <button type="button" className="scrim" aria-label="Close" onClick={onClose} tabIndex={-1} />
       <div role="dialog" aria-modal="true" aria-label={label} className="sheet">
         <div className="sheet-head"><span className="grabber pf-grabber" /></div>
-        {children}
+        {there ? children : null}
       </div>
     </div>
   );

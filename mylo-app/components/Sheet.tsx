@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import { useLinger } from '@/lib/linger';
 
 /* Every bottom sheet, from the "SheetHeader" component (139:643): grabber,
    title, one-line purpose, close. Rises from the bottom over a dim layer on a
@@ -20,6 +21,7 @@ export default function Sheet({ open, onClose, title, sub, children, labelId }: 
   const [last, setLast] = useState({ title, sub, children });
   if (open && (last.title !== title || last.sub !== sub || last.children !== children)) setLast({ title, sub, children });
   const shown = open ? { title, sub, children } : last;
+  const there = useLinger(open);
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +76,7 @@ export default function Sheet({ open, onClose, title, sub, children, labelId }: 
             <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><Icon name="close" size={19} /></button>
           </div>
         </div>
-        <div className="sheet-body">{shown.children}</div>
+        <div className="sheet-body">{there ? shown.children : null}</div>
       </div>
     </div>
   );

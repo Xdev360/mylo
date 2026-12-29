@@ -4,7 +4,7 @@ import { Seal, roleColour } from '../profile/bits';
 import LinkCard, { hasMyloLink } from './LinkCard';
 import { Skinned } from './bubbles';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import GameCard from './GameCard';
 import { ArtIcon, Avatar, RIcon, StickerArt } from './ui';
 import { useRouter } from 'next/navigation';
@@ -24,7 +24,7 @@ export type Player = { id: string | null; t: number; speed: number; playing: boo
 type Props = {
   m: Message; room: Room; quoted?: Message; desk?: boolean; still?: boolean; flash?: boolean;
   /* Just arrived: mine rises out of the composer, theirs slides in from the side. */
-  enter?: 'mine' | 'theirs'; seen?: boolean;
+  enter?: 'mine' | 'theirs'; seen?: boolean; faces?: number;
   player?: Player; onPlay?: (m: Message) => void; onSpeed?: () => void;
   onHold?: (m: Message, el: HTMLElement, at?: { x: number; y: number }) => void; onPhoto?: (m: Message, img?: HTMLImageElement | null) => void;
   onVote?: (m: Message, i: number) => void; onReact?: (m: Message, k: ReactionKey) => void; onQuote?: (id: string) => void;
@@ -48,7 +48,13 @@ const DUST = Array.from({ length: 42 }, (_, i) => ({
   x: ((i * 37) % 100) / 100, y: ((i * 61) % 100) / 100,
   dx: 30 + ((i * 53) % 70), dy: -20 - ((i * 29) % 60), d: ((i * 17) % 10) / 22, s: 2 + ((i * 7) % 4)
 }));
-export default function Bubble(props: Props) {
+/* A bubble draws again only when something it shows has changed. The handlers
+   are left out of that check on purpose: Chat hands every bubble the same
+   steady set (see `on` there), so an old one is never called. */
+const plain = (a?: Message, b?: Message) => a === b || (!!a && !!b && a.id === b.id && a.text === b.text && a.deleted === b.deleted && a.authorName === b.authorName && a.kind === b.kind);
+export default memo(Bubble, (a, b) => a.m === b.m && a.room === b.room && a.faces === b.faces && a.flash === b.flash && a.seen === b.seen && a.enter === b.enter
+  && a.desk === b.desk && a.still === b.still && plain(a.quoted, b.quoted) && a.onHold === b.onHold && (a.m.kind !== 'voice' || a.player === b.player));
+function Bubble(props: Props) {
   const { m } = props;
   // The last time this bubble was drawn alive, so it can turn to dust when deleted.
   const [alive, setAlive] = useState<Message | null>(m.deleted ? null : m);

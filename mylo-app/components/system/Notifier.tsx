@@ -50,7 +50,8 @@ function dropOldMessages() {
 
 export default function Notifier() {
   useEffect(() => { dropOldMessages(); }, []);
-  const { ready, rooms: real, privates, messages } = useRooms();
+  // Only from the account's own list: what came in while Mylo was closed is not news to pop up.
+  const { fresh: ready, rooms: real, privates, messages } = useRooms();
   const rooms = useMemo(() => [...real, ...privates], [real, privates]);
   const seen = useRef<Map<string, number> | null>(null);
   const { items } = useStore();

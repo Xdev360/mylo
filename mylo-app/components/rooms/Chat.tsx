@@ -79,11 +79,12 @@ function useThread(messages: Message[], room: string, ready: boolean) {
 
 const still = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+type Doing = { play: (m: Message) => void; speed: () => void; hold: (m: Message, el: HTMLElement, at?: { x: number; y: number }) => void; photo: (m: Message, img?: HTMLImageElement | null) => void; vote: (m: Message, i: number) => void; quote: (id: string) => void };
 export default function Chat({ id, desk = false }: { id: string; desk?: boolean }) {
   const { has } = useUnlocks();
   const router = useRouter();
   const { ready, signedOut, error, retry, room, messages, all, status, retryRoom, more, loadingOlder, loadOlder } = useRoom(id);
-  const { recent, rooms: allRooms, privates: allPrivates } = useRooms();
+  const { recent, rooms: allRooms, privates: allPrivates, snap } = useRooms();
   const [toast, say] = useToast();
   const [reply, setReply] = useState<string | null>(null);
   const sw = useRef<{ id: string; x: number; y: number; dx: number; on: boolean | null; el: HTMLDivElement } | null>(null);
@@ -225,6 +226,25 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   useEffect(() => () => { audio.current?.pause(); }, []);
 
   const byId = useMemo(() => new Map(all.map(m => [m.id, m])), [all]);
+  /* What a bubble can do, as one steady set for every bubble: each calls the
+     newest version, so typing or a new message never redraws the others. */
+  const doing = useRef<Doing | null>(null);
+  const [on] = useState(() => ({
+    play: (m: Message) => doing.current?.play(m), speed: () => doing.current?.speed(),
+    hold: (m: Message, el: HTMLElement, at?: { x: number; y: number }) => doing.current?.hold(m, el, at),
+    photo: (m: Message, img?: HTMLImageElement | null) => doing.current?.photo(m, img),
+    vote: (m: Message, i: number) => doing.current?.vote(m, i), quote: (id: string) => doing.current?.quote(id)
+  }));
+  useLayoutEffect(() => {
+    if (!room) { doing.current = null; return; }
+    doing.current = {
+      play, speed,
+      hold: (msg, el, at) => { if (!msg.pending) setMenu({ m: msg, el, at }); },
+      photo: (msg, img) => { if (msg.photo!.once) setOnce(msg); else setViewer({ m: msg, from: img ?? null }); },
+      vote: (msg, i) => { msgs.vote(room.id, msg.id, i).catch(e => say(errText(e))); },
+      quote: qid => { document.getElementById(`m-${qid}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); setFlash(qid); setTimeout(() => setFlash(null), 1500); }
+    };
+  });
   if (!ready || !room || room.peek) {
     if (signedOut || error) return <Gate signedOut={signedOut} error={error} retry={retry} className={desk ? 'r-chat is-desk' : 'screen'} />;
     return <main className={desk ? 'r-chat is-desk' : 'r-chat'} aria-busy="true" />;
@@ -442,11 +462,8 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
               <div key={k} data-k={k} className="r-slot" {...swipe(m)}>
               <Bubble m={m} room={room} desk={desk} flash={flash === m.id} enter={born[k]} seen={m.id === seenId}
                       quoted={quoteOf(m)}
-                      player={player} onPlay={play} onSpeed={speed}
-                      onHold={(msg, el, at) => { if (!msg.pending) setMenu({ m: msg, el, at }); }}
-                      onPhoto={(msg, img) => (msg.photo!.once ? setOnce(msg) : setViewer({ m: msg, from: img ?? null }))}
-                      onVote={(msg, i) => { msgs.vote(room.id, msg.id, i).catch(oops); }}
-                      onQuote={qid => { document.getElementById(`m-${qid}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); setFlash(qid); setTimeout(() => setFlash(null), 1500); }} />
+                      player={player} faces={snap.faces} onPlay={on.play} onSpeed={on.speed}
+                      onHold={on.hold} onPhoto={on.photo} onVote={on.vote} onQuote={on.quote} />
               {room.readReceipts && m.readers && m.readers.length > 0 && (
                 <div className="r-readers" aria-label={`Read by ${m.readers.map(r => r.name).join(', ')}`}>
                   {m.readers.slice(0, 5).map(r => <span key={r.id} data-rid={r.id} className="r-reader"><Avatar name={r.name} size={16} id={r.id} /></span>)}
