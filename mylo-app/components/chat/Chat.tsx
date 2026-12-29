@@ -37,6 +37,10 @@ import { canGoBack, goBack } from '@/components/shell/NavMotion';
 type Entry = { id: string; key: string; pending?: boolean; mine: boolean; kind: string; text?: string };
 type Track = { room: string; ready: boolean; sig: string; list: Entry[]; born: Record<string, 'mine' | 'theirs'> };
 
+/* Opening the chat, or coming back to the app, catches up without moving
+   anything: only what lands after this moment comes in with a drop. */
+let stillUntil = Infinity;
+
 /* A key per message that survives the server answering: what I send shows at
    once under a temporary id and is swapped for the real row a moment later,
    and that swap must not redraw (or re-animate) the bubble. It also notes
@@ -62,7 +66,7 @@ function step(prev: Track | null, messages: Message[], room: string, ready: bool
     const had = new Set(p.list.map(x => x.key));
     const last = p.list.length ? list.findIndex(x => x.key === p.list[p.list.length - 1].key) : -1;
     // Only what lands after the newest one I had: older pages load on top quietly.
-    if (!p.list.length || last >= 0) list.forEach((x, i) => { if (i > last && !had.has(x.key)) born[x.key] = x.mine ? 'mine' : 'theirs'; });
+    if (!p.list.length || last >= 0) list.forEach((x, i) => { if (i > last && !had.has(x.key) && (x.pending || performance.now() > stillUntil)) born[x.key] = x.mine ? 'mine' : 'theirs'; });
   }
   return { room, ready, sig: sigOf(messages), list, born };
 }
@@ -118,17 +122,30 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const inner = useRef<HTMLDivElement>(null);
   /* Read avatars: when someone reads further down, their face drops from
      where it was to the newer message with a little bounce, instead of
-     vanishing and popping up again. */
+     vanishing and popping up again. Only for something that lands while you
+     are sitting in the chat: opening it, coming back to the app or catching
+     up on what you missed just shows everyone where they are. */
+  const live = useRef({ since: 0, key: '', on: false });
+  useEffect(() => {
+    const rest = () => { stillUntil = performance.now() + 3500; live.current = { since: 0, key: '', on: false }; };
+    const seen = () => { if (document.visibilityState === 'visible') rest(); };
+    rest(); document.addEventListener('visibilitychange', seen); window.addEventListener('pageshow', rest); window.addEventListener('online', rest);
+    return () => { stillUntil = Infinity; document.removeEventListener('visibilitychange', seen); window.removeEventListener('pageshow', rest); window.removeEventListener('online', rest); };
+  }, [id]);
   const readerAt = useRef(new Map<string, number>());
   useLayoutEffect(() => {
     const box = inner.current; if (!box) return;
+    const w = live.current, newest = messages[messages.length - 1], now = performance.now();
+    if (!(ready && status === 'ready')) w.since = 0;
+    else if (!w.since) { w.since = now; w.key = newest?.id ?? ''; w.on = false; }
+    else if (newest && newest.id !== w.key) { if (now - w.since > 3500) w.on = true; w.key = newest.id; }
     const top = box.getBoundingClientRect().top;
     const seen = new Map<string, number>();
     box.querySelectorAll<HTMLElement>('.r-reader[data-rid]').forEach(el => {
       const id = el.dataset.rid!, y = el.getBoundingClientRect().top - top;
       seen.set(id, y);
       const was = readerAt.current.get(id);
-      if (was === undefined || Math.abs(was - y) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!w.on || was === undefined || Math.abs(was - y) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       el.animate([
         { transform: `translateY(${was - y}px)`, offset: 0 },
         { transform: 'translateY(0)', offset: .62, easing: 'cubic-bezier(.3,0,.7,.4)' },

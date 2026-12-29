@@ -18,7 +18,10 @@ const liftIn = (text: string | null | undefined) => planOf(text?.match(LIFT_LINK
 /* A chapter of Mylo Comics. */
 const COMIC_LINK = /(?:app\.staymylo\.com|mylo-app[a-z0-9-]*\.vercel\.app|localhost:\d+)\/comics\/(\d{1,3})\b/i;
 const comicIn = (text: string | null | undefined) => { const n = Number(text?.match(COMIC_LINK)?.[1]); return n ? CHAPTERS.find(c => c.n === n && isOut(c)) : undefined; };
-export const hasMyloLink = (text: string | null | undefined) => !!(comicIn(text) || profileLinkIn(text) || roomLinkIn(text) || liftIn(text));
+/* A breath to do together (components/apps/breathe). */
+const BREATHE_LINK = /(?:app\.staymylo\.com|mylo-app[a-z0-9-]*\.vercel\.app|localhost:\d+)\/breathe\?room=([0-9a-f-]{36})\b/i;
+const breatheIn = (text: string | null | undefined) => text?.match(BREATHE_LINK)?.[1];
+export const hasMyloLink = (text: string | null | undefined) => !!(breatheIn(text) || comicIn(text) || profileLinkIn(text) || roomLinkIn(text) || liftIn(text));
 
 export default function LinkCard({ text }: { text: string | null | undefined }) {
   const user = profileLinkIn(text);
@@ -28,6 +31,8 @@ export default function LinkCard({ text }: { text: string | null | undefined }) 
   if (lift) return <Card img="/store/lift-card.webp" title={lift.title} sub={`${minsOf(lift)} minutes, ${lift.level.toLowerCase()}. Tap to do it too`} host="Lift on Mylo" href={`/apps/soon/lift?plan=${lift.id}`} />;
   const comic = user || code ? null : comicIn(text);
   if (comic) return <Card img={page(comic.n, 0)} title={comic.title} sub={comic.line} host={`Mylo Comics, chapter ${comic.n}`} href={`/comics/${comic.n}`} />;
+  const air = user || code ? undefined : breatheIn(text);
+  if (air) return <Card img="/store/breathe-card.webp" title="Breathe with me" sub="Hold your thumb down and breathe in time" host="Breathe on Mylo" href={`/breathe?room=${air}`} />;
   if (code) return <Card img={`/r/${encodeURIComponent(code)}/opengraph-image`} title="Join my room on Mylo" sub="Tap to see the room and join" host={`staymylo.com/r/${code}`} href={`/rooms/join?code=${encodeURIComponent(code)}`} />;
   return null;
 }

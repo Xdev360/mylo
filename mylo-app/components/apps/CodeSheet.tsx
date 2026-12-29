@@ -35,7 +35,7 @@ export default function CodeSheet({ open, onClose, start = '', want }: { open: b
     <Sheet open={open} onClose={close} title={got ? (got.had ? 'You already have it' : opened.length > 1 ? `${opened.length} apps opened` : `${first?.title ?? 'It'} is yours`) : 'Enter a code'}
            sub={got ? (opened.length > 1 ? 'You\u2019ll find them with your apps.' : 'You\u2019ll find it with your apps.') : 'We share codes in our posts. Each one opens an app or a few.'} labelId="code-sheet">
       {got ? <>
-        <div className="st2-got">{opened.map((a, i) => <span key={a.id} style={{ ['--i' as string]: i }}><GlassIcon id={a.id} size={72} /><b>{a.title}</b></span>)}</div>
+        <div className="st2-got">{opened.map((a, i) => <span key={a.id} style={{ ['--i' as string]: i }}><GlassIcon id={a.id} size={72} bold /><b>{a.title}</b></span>)}</div>
         {first && <Link href={first.href} className="st2-btn" onClick={close}>Open {first.title}</Link>}
         <button type="button" className="st2-btn is-soft" onClick={close}>Done</button>
       </> : signedIn ? (

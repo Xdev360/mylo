@@ -38,10 +38,11 @@ export function readAsk(id: string): Ask | null {
 }
 export function chosen(a: Ask) {
   const r = rng(a.seed * 7919 + a.mins), want = a.mins <= 8 ? 4 : a.mins <= 12 ? 5 : a.mins <= 20 ? 6 : 7, out: Lift[] = [];
-  const lists = a.parts.map(p => movesFor([p], a.kit).map(m => ({ m, k: fit(m, p) * 2 + (MUSCLES[p].includes(LIFTS[m].lit[0]) ? 1.5 : 0) + r() + (LIFTS[m].bell && a.kit !== 'none' ? 0.6 : 0) - (a.level === 'Easy' && (LIFTS[m].pace ?? 1) > 1.5 ? 2 : 0) })).sort((x, y) => y.k - x.k).map(x => x.m));
-  for (let i = 0; out.length < want && i < 24; i++) for (const l of lists) { const m = l.find(x => !out.includes(x)); if (m && out.length < want) out.push(m); }
   const low = a.parts.some(p => ['legs', 'hams', 'calves', 'glutes', 'back', 'traps'].includes(p));
-  return { moves: out, warm: (low || a.parts.includes('shoulders') ? 'kicks' : 'bridge') as Lift, cool: (low ? 'fold' : 'child') as Lift, work: a.level === 'Easy' ? 30 : a.level === 'Medium' ? 40 : 45, rest: a.level === 'Easy' ? 25 : a.level === 'Medium' ? 20 : 12 };
+  const warm: Lift = low || a.parts.includes('shoulders') ? 'kicks' : 'bridge';
+  const lists = a.parts.map(p => movesFor([p], a.kit).filter(m => m !== warm).map(m => ({ m, k: fit(m, p) * 2 + (MUSCLES[p].includes(LIFTS[m].lit[0]) ? 1.5 : 0) + r() + (LIFTS[m].bell && a.kit !== 'none' ? 0.6 : 0) - (a.level === 'Easy' && (LIFTS[m].pace ?? 1) > 1.5 ? 2 : 0) })).sort((x, y) => y.k - x.k).map(x => x.m));
+  for (let i = 0; out.length < want && i < 24; i++) for (const l of lists) { const m = l.find(x => !out.includes(x)); if (m && out.length < want) out.push(m); }
+  return { moves: out, warm, cool: (low ? 'fold' : 'child') as Lift, work: a.level === 'Easy' ? 30 : a.level === 'Medium' ? 40 : 45, rest: a.level === 'Easy' ? 25 : a.level === 'Medium' ? 20 : 12 };
 }
 /* What to do when a move is too much today. */
 export const EASIER: Record<Lift, string> = {

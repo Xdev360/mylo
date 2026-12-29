@@ -1122,8 +1122,9 @@ a.r-name, a.r-author{ text-decoration:none; }
 
 /* Your own face by your messages, on the right. */
 .r-msg.is-mine .r-face-link.is-me{ order:2; }
-.r-face-link{ animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; }
-@media (prefers-reduced-motion: reduce){ .r-face-link{ animation:none; } }
+/* The face drops only with a message that lands while you are in the chat. */
+.r-msg:is(.is-in-mine, .is-in-theirs) > .r-face-link{ animation:r-drop .5s cubic-bezier(.34,1.56,.64,1) both; }
+@media (prefers-reduced-motion: reduce){ .r-msg > .r-face-link{ animation:none !important; } }
 .r-game-foot{ position:relative; }
 .r-game-faces{ display:flex; margin-bottom:4px; }
 .r-game-faces > *{ border:2px solid var(--surface); border-radius:50%; }

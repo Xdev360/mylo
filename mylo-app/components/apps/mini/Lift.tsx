@@ -15,11 +15,11 @@ import { PLANS, minsOf, nameOf, planOf, stepsOf, useLiftSound, useLiftWeek, useS
 import { Btn, I, P, Row, Screen, Seg, Top, Round, useStack } from './kit';
 import Figure, { LIFTS, repTime, type Lift as Move } from './Figure';
 
-/* Lift: turn the body, tap what you want to train, say how long and what you
-   have, and follow the figure. The rest starts by itself, then the next move. Beeps for the last three
+/* Lift: tap what you want to train and press Start. Time, level and weights are
+   remembered and change in one sheet. You follow the figure; the rest starts by itself, then the next move. Beeps for the last three
    seconds so the phone can sit on the floor. What you finish is kept, and you
    can tell your room, or ask them to do the same one with you. */
-type S = 'pick' | 'setup' | 'plan' | 'move' | 'live' | 'done' | 'week' | 'ready' | 'preview';
+type S = 'pick' | 'body' | 'plan' | 'move' | 'live' | 'done' | 'week';
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, Math.round(s)) % 60).padStart(2, '0')}`;
 const dayKey = (t: number) => new Date(t).toDateString();
 const linkTo = (p: Plan) => `${typeof window === 'undefined' ? 'https://app.staymylo.com' : window.location.origin}/apps/soon/lift?plan=${p.id}`;
@@ -31,6 +31,8 @@ const TURN = 'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 
 export const partsIn = (p: Plan): Part[] => { const a = readAsk(p.id); if (a) return a.parts; const n = new Map<Part, number>(); p.moves.forEach(m => partsOf(m.move).forEach(x => n.set(x, (n.get(x) ?? 0) + 1))); return [...n].sort((x, y) => y[1] - x[1]).slice(0, 4).map(x => x[0]); };
 const workLine = (x: { work: number; move: Move }) => (LIFTS[x.move].hold ? `Hold for ${x.work} seconds` : `${x.work} seconds`);
 
+const TILES: [string, Part[]][] = [['Whole body', FULL], ['Abs', ['abs']], ['Legs', ['legs', 'hams']], ['Chest and arms', ['chest', 'arms']], ['Back', ['back', 'traps']], ['Shoulders', ['shoulders']], ['Glutes', ['glutes']], ['Arms', ['arms']]];
+const behind = (l: Part[]) => l.every(p => ['hams', 'calves', 'glutes', 'back', 'traps'].includes(p));
 /* Monday to Sunday of this week, as day strings. */
 function thisWeek() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x.toDateString(); }); }
 
@@ -42,44 +44,34 @@ export default function Lift() {
   const [picked, setPicked] = useState<Part[]>(() => (asked ? readAsk(asked.id)?.parts ?? [] : [])), [back, setBack] = useState(false);
   const [set, setSet] = useLocal<{ mins: number; level: Level; kit: Kit }>('mylo.lift.setup.v1', { mins: 12, level: 'Medium', kit: 'none' });
   const [planId, setPlanId] = useState(asked?.id ?? 'full'), [move, setMove] = useState<Move>('plank'), plan = planOf(planId) ?? PLANS[1];
-  const [sessions, setSessions] = useSessions(), [last, setLast] = useState<Session | null>(null), [share, setShare] = useState<'invite' | 'done' | null>(null), [together, setTogether] = useState(false);
+  const [sessions, setSessions] = useSessions(), [last, setLast] = useState<Session | null>(null), [share, setShare] = useState<'invite' | 'done' | null>(null);
   const week = useMemo(() => thisWeek(), []), inWeek = sessions.filter(s => week.includes(dayKey(s.at)));
   const toggle = (p: Part) => { tap(10); setPicked(l => (l.includes(p) ? l.filter(x => x !== p) : [...l, p])); };
   const build = (parts: Part[], over: Partial<{ mins: number; level: Level; kit: Kit }> = {}, seed = newSeed()) => { const o = { ...set, ...over }; setPicked(parts); setPlanId(askId({ parts, ...o, seed })); };
   const finish = useCallback((s: Session) => { setSessions(x => [...x, s].slice(-400)); setLast(s); nav.tab('done'); }, [setSessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const start = () => { tap(14); nav.go('live'); };
+  /* One tap on a part is a workout. If it needs weights, say so instead of an empty list. */
+  const open = (p: Part[], over: Partial<{ mins: number; level: Level; kit: Kit }> = {}) => { const kit = over.kit ?? set.kit; build(p, { ...over, kit: movesFor(p, kit).length > 2 ? kit : 'bells' }); nav.go('plan'); };
+  const [lifts] = useLiftWeek(), [tune, setTune] = useState(false);
   const parts = partsIn(plan), lastPlan = planOf(sessions[sessions.length - 1]?.plan);
 
   if (nav.top === 'live') return <Live plan={plan} onQuit={nav.back} onDone={finish} />;
   if (nav.top === 'week') return <Week sessions={sessions} week={week} onBack={nav.back} onStart={(p, mins) => { build(p, { mins }); nav.go('plan'); }} />;
 
-  if (nav.top === 'ready') return (
-    <Screen tone="lift">
-      <Top title="Ready-made" onBack={nav.back} />
-      <div className="lf-list">{PLANS.map(p => <PlanRow key={p.id} p={p} onOpen={() => { setPlanId(p.id); nav.go('plan'); }} />)}</div>
-    </Screen>
-  );
-
-  if (nav.top === 'setup') { const none = !movesFor(picked, set.kit).length; return (
-    <Screen tone="lift">
-      <Top title={partsTitle(picked)} onBack={nav.back} />
-      <BodyPic parts={picked} back={picked.every(p => ['hams', 'calves', 'glutes', 'back', 'traps'].includes(p))} className="is-mid" />
-      <Pick label="How long" items={[8, 12, 20, 30].map(m => [`${m} min`, m])} on={set.mins} onPick={mins => setSet({ ...set, mins })} />
-      <Pick label="How hard" items={LEVELS} on={set.level} onPick={level => setSet({ ...set, level })} />
-      <Pick label="What you have" items={KITS} on={set.kit} onPick={kit => setSet({ ...set, kit })} />
-      <Pick label="Who is in" items={[['Just me', false], ['My room', true]]} on={together} onPick={setTogether} />
-      <div className="lf-cta">{none && <p className="sv-note">Nothing for this without weights yet. Pick what you have, or add another part.</p>}<Btn disabled={none} onClick={() => { build(picked); nav.go('plan'); if (together) setShare('invite'); }}>Show my workout</Btn></div>
-    </Screen>
-  ); }
-
   if (nav.top === 'plan') { const mine = readAsk(plan.id); return (
     <Screen tone="lift">
       <Top title="Your workout" onBack={() => (nav.depth > 1 ? nav.back() : nav.tab('pick'))} right={<Round d={P.users} label="Ask your room to join" onClick={() => setShare('invite')} />} />
-      <section className="lb-hero"><span><h1>{plan.title}</h1><p>{minsOf(plan)} min, {plan.moves.length + (plan.warm ? 1 : 0) + (plan.cool ? 1 : 0)} moves, {levelName(plan.level).toLowerCase()}</p>{plan.kit && <em>{plan.kit}</em>}</span><BodyPic parts={parts} back={parts.every(p => ['hams', 'calves', 'glutes', 'back', 'traps'].includes(p))} /></section>
+      <section className="lb-hero"><span><h1>{plan.title}</h1><p>{minsOf(plan)} minutes, {plan.moves.length + (plan.warm ? 1 : 0) + (plan.cool ? 1 : 0)} moves</p></span><BodyPic parts={parts} back={behind(parts)} /></section>
+      {mine && <button type="button" className="lb-tune" onClick={() => setTune(true)}><span>{mine.mins} min</span><span>{levelName(mine.level)}</span><span>{mine.kit === 'none' ? 'No weights' : mine.kit === 'bells' ? 'Dumbbells' : 'A bar'}</span><b>Change</b></button>}
       {plan.warm && <><h2 className="sv-h3">Warm up</h2><Moves list={[plan.warm]} onOpen={m => { setMove(m); nav.go('move'); }} /></>}
       <h2 className="sv-h3">{plan.rounds > 1 ? `The work, ${plan.rounds} rounds` : 'The work'}</h2><Moves list={plan.moves} onOpen={m => { setMove(m); nav.go('move'); }} />
       {plan.cool && <><h2 className="sv-h3">Cool down</h2><Moves list={[plan.cool]} onOpen={m => { setMove(m); nav.go('move'); }} /></>}
-      <div className="lb-go"><Btn onClick={start}>Start</Btn>{mine && <button type="button" className="lb-shuffle" aria-label="Give me different moves" onClick={() => { tap(10); build(mine.parts, mine); }}><I d={SHUFFLE} size={22} /></button>}</div>
+      <div className="lb-go"><Btn onClick={start}>Start</Btn></div>
+      {mine && <Sheet open={tune} onClose={() => setTune(false)} title="Change it" sub="Mylo remembers this for next time"><div className="lb-tuner">
+        <Pick label="How long" items={[8, 12, 20, 30].map(m => [`${m} min`, m])} on={mine.mins} onPick={mins => { setSet({ ...set, mins }); build(mine.parts, { ...mine, mins }, mine.seed); }} />
+        <Pick label="How hard" items={LEVELS} on={mine.level} onPick={level => { setSet({ ...set, level }); build(mine.parts, { ...mine, level }, mine.seed); }} />
+        <Pick label="What you have" items={KITS.filter(([, k]) => movesFor(mine.parts, k).length > 1)} on={mine.kit} onPick={kit => { setSet({ ...set, kit }); build(mine.parts, { ...mine, kit }, mine.seed); }} />
+        <Btn onClick={() => setTune(false)}>Done</Btn><Btn kind="soft" d={SHUFFLE} onClick={() => { tap(10); build(mine.parts, mine); setTune(false); }}>Give me other moves</Btn></div></Sheet>}
       <ShareSheet open={share === 'invite'} onClose={() => setShare(null)} title="Do it together" sub="They get the same workout, ready to start." text={`Doing ${plan.title.toLowerCase()} now, ${minsOf(plan)} minutes. Do it with me: ${linkTo(plan)}`} />
     </Screen>
   ); }
@@ -99,18 +91,24 @@ export default function Lift() {
 
   if (nav.top === 'done' && last) return <Done last={last} inWeek={inWeek} onShare={() => setShare('done')} onClose={() => { setPicked([]); nav.tab('pick'); }} sheet={<ShareSheet open={share === 'done'} onClose={() => setShare(null)} title="Share with my room" sub="Only this message is sent." text={`Just finished ${(planOf(last.plan) ?? plan).title.toLowerCase()}, ${mmss(last.secs)}. Your turn: ${linkTo(planOf(last.plan) ?? plan)}`} />} />;
 
-  const n = movesFor(picked).length;
+  if (nav.top === 'body') return (
+    <Screen tone="lift">
+      <Top title="Pick on the body" onBack={nav.back} />
+      <BodyPicker picked={picked} back={back} onPick={toggle} onSide={setBack} />
+      <div className="lb-side"><button type="button" className="lb-turn" aria-label="Turn it round" onClick={() => setBack(b => !b)}><I d={TURN} size={22} /></button><Seg items={['Front', 'Back']} on={back ? 1 : 0} onPick={i => setBack(i === 1)} /></div>
+      <div className="lb-go"><Btn disabled={!picked.length} onClick={() => open(picked)}>{picked.length ? `Train ${partsTitle(picked).toLowerCase()}` : 'Tap one or more parts'}</Btn></div>
+    </Screen>
+  );
+
+  const day = lifts[week.indexOf(new Date().toDateString())], todo = day && day !== 'rest' && !inWeek.some(x => dayKey(x.at) === new Date().toDateString()) ? day : null;
   return (
     <Screen tone="lift">
       <header className="sv-top"><Round d={P.back} label="Back to apps" href="/apps" /><span className="sv-top-c" /><Round d={CAL} label="My week" onClick={() => nav.go('week')} /></header>
-      <h1 className="lb-h1">What do you want to&nbsp;work on?</h1>
-      <BodyPicker picked={picked} back={back} onPick={toggle} onSide={setBack} />
-      <div className="lb-side"><button type="button" className="lb-turn" aria-label="Turn it round" onClick={() => setBack(b => !b)}><I d={TURN} size={22} /></button><Seg items={['Front', 'Back']} on={back ? 1 : 0} onPick={i => setBack(i === 1)} /></div>
-      {picked.length ? (
-        <section className="lb-tray" aria-live="polite"><h2>{partsTitle(picked)}</h2><p>{n} {n === 1 ? 'move' : 'moves'} for this. Tap another part to add it</p><Btn onClick={() => nav.go('setup')}>Build my workout</Btn></section>
-      ) : (
-        <section className="lb-from"><h2 className="sv-h3">Or start from here</h2><div className="lb-chips"><button type="button" onClick={() => { setPicked(FULL); nav.go('setup'); }}>Whole body</button>{lastPlan && <button type="button" onClick={() => { setPlanId(lastPlan.id); nav.go('plan'); }}>Last time</button>}<button type="button" onClick={() => { const l = FULL.filter(p => movesFor([p], set.kit).length); build([l[Math.floor(Math.random() * l.length)]]); nav.go('plan'); }}>Surprise me</button><button type="button" onClick={() => nav.go('ready')}>Ready-made</button></div><p>Drag to turn the body. Tap a part to choose it.</p></section>
-      )}
+      <h1 className="lb-h1">What are you training?</h1>
+      {todo ? <button type="button" className="lb-next" onClick={() => open(todo.parts, { mins: todo.mins })}><BodyPic parts={todo.parts} back={behind(todo.parts)} /><span><small>Today on your plan</small><b>{partsTitle(todo.parts)}</b><em>{todo.mins} min</em></span><I d={P.chev} size={22} /></button>
+        : lastPlan && <button type="button" className="lb-next" onClick={() => { setPlanId(lastPlan.id); nav.go('plan'); }}><BodyPic parts={partsIn(lastPlan)} back={behind(partsIn(lastPlan))} /><span><small>Same as last time</small><b>{lastPlan.title}</b><em>{minsOf(lastPlan)} min</em></span><I d={P.chev} size={22} /></button>}
+      <div className="lb-grid">{TILES.map(([name, parts]) => <button key={name} type="button" onClick={() => open(parts)}><BodyPic parts={parts} back={behind(parts)} /><b>{name}</b></button>)}</div>
+      <button type="button" className="lb-more" onClick={() => { setPicked([]); nav.go('body'); }}><b>Pick on the body instead</b><I d={P.chev} size={20} /></button>
     </Screen>
   );
 }
@@ -120,9 +118,6 @@ function Pick<V extends string | number | boolean>({ label, items, on, onPick }:
 }
 const Thumb = ({ move, size = 60 }: { move: Move; size?: number }) => <span className="fig-thumb" style={{ width: size, height: size }}><Figure move={move} size={size * 0.94} still ghost={false} /></span>;
 const Moves = ({ list, onOpen }: { list: Plan['moves']; onOpen: (m: Move) => void }) => <div className="lb-moves">{list.map((m, i) => <button key={m.move + i} type="button" onClick={() => onOpen(m.move)}><Thumb move={m.move} size={56} /><span><b>{m.name}</b><small>{workLine(m)}</small></span><I d={P.chev} size={19} /></button>)}</div>;
-const PlanRow = ({ p, onOpen }: { p: Plan; onOpen: () => void }) => (
-  <button type="button" className="lf-plan" onClick={onOpen}><Thumb move={p.move} size={76} /><span><b>{p.title}</b><small>{p.about}</small><em>{minsOf(p)} min, {levelName(p.level).toLowerCase()}{p.kit ? `, ${p.kit.toLowerCase()}` : ''}</em></span><I d={P.chev} size={20} /></button>
-);
 
 /* ── Done: what you trained, this week so far, and today's task ────────── */
 const TRAIN = /\b(gym|train|training|work ?out|exercise|lift|strength|push.?ups?|abs|legs?)\b/i;

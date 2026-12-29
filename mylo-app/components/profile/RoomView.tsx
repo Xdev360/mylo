@@ -1,4 +1,5 @@
 'use client';
+import { useUnlocks } from '@/lib/apps/unlocks';
 import { useTester } from '@/lib/apps';
 
 import Link from 'next/link';
@@ -22,6 +23,7 @@ const EH = 440, EF = 290;     // P10
 const TH = 275, TF = 181;     // the option previews, 100 x 70
 
 export default function RoomView() {
+  const { has } = useUnlocks();
   const hydrated = useHydrated();
   const router = useRouter();
   const params = useSearchParams();
@@ -64,7 +66,7 @@ export default function RoomView() {
           <button type="button" className="pf-btn is-dark" onClick={() => router.replace('/profile/room?edit=1', { scroll: false })}>
             <Icon name="profile/pencil" size={22} />Edit room
           </button>
-          <Link href="/visits" className="pf-btn"><Icon name="profile/room" size={22} />Invite over</Link>
+          {has('visits') && <Link href="/visits" className="pf-btn"><Icon name="profile/room" size={22} />Invite over</Link>}
         </div>
         <Link href="/pets" className="pf-inroom"><span className="t-body">In your room: {inRoom.join(', ')}</span><span className="t-body c-2">Change</span></Link>
       </section>

@@ -27,6 +27,7 @@ type App = { id: Glass; title: string; href: string; gate?: Feature };
 const PAGE_1: App[] = [
   { id: 'mylo', title: 'Mylo AI', href: '/ai' },
   { id: 'store', title: 'Store', href: '/store' },
+  { id: 'breathe', title: 'Breathe', href: '/breathe' },
   { id: 'focus', title: 'Focus', href: '/focus' },
   { id: 'vibe', title: 'Vibe', href: '/feed' },
   { id: 'journal', title: 'Journal', href: '/journal' },

@@ -98,3 +98,6 @@
   .hs-dots{ display:none; }
 }
 @media (prefers-reduced-motion:reduce){ .hs-app, .hs-widget{ transition:none; } .hs-pages{ scroll-behavior:auto; } }
+
+/* The Store's icons: the app's colour, a white glyph. */
+.gi.is-bold, :root[data-theme] .gi.is-bold{ --gi-mark:#fff; --gi-acc:#fff; --gi-hole:color-mix(in srgb, var(--gi-tone) 70%, #101014); --gi-rim:rgba(255,255,255,.42); --gi-rim-2:rgba(255,255,255,.12); --gi-edge:rgba(255,255,255,.9); --gi-line:#fff; background:linear-gradient(165deg, color-mix(in srgb, var(--gi-tone) 82%, #fff), color-mix(in srgb, var(--gi-tone) 88%, #14102a)); box-shadow:0 8px 18px color-mix(in srgb, var(--gi-tone) 26%, transparent); }

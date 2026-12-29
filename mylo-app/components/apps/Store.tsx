@@ -12,11 +12,10 @@ import CodeSheet from './CodeSheet';
 import { GlassIcon, TONE } from './GlassIcon';
 import { useRemoved } from './useRemoved';
 
-/* The Store (Figma "Mylo · Store and new apps", row 1). Every app is here so
-   people see what is coming; only what is out can be opened. Apps that come
-   with Mylo are already on the Apps screen, so they are not listed. */
-const SHELVES: [StoreApp['shelf'] | 'all', string][] = [['all', 'All'], ['together', 'Together'], ['focus', 'Lock in'], ['move', 'Move'], ['play', 'Play']];
-const FRONT = ['games', 'milestones', 'lift', 'comics', 'challenges'];
+/* The Store. What you can open now comes first, as big pictures; then what
+   opens with a code; then everything still locked, as one tidy grid. Apps that
+   come with Mylo are already on the Apps screen, so they are not listed. */
+const FRONT = ['breathe', 'games', 'challenges', 'milestones', 'lift', 'stride', 'focus'];
 const Ico = ({ d, s = 20 }: { d: string; s?: number }) => <svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 export const LOCK = 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2', KEYI = 'm15.5 7.5 2.300 2.300a1 1 0 0 0 1.400 0l2.100-2.100a1 1 0 0 0 0-1.400L19 4M21 2l-9.600 9.600M7.500 21a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11', CHEV = 'm9 18 6-6-6-6';
 
@@ -41,41 +40,32 @@ export default function Store() {
   const { removed } = useRemoved();
   const q = useSearchParams();
   const [asking, setAsking] = useState(!!q.get('code'));
-  const [week] = useState(() => Math.floor(Date.now() / 6048e5));
-  const [shelf, setShelf] = useState<StoreApp['shelf'] | 'all'>('all');
   const all = STORE.filter(a => outOf(a.id) !== 'hidden' || has(a.id));
-  const front = FRONT.map(storeApp).filter((a): a is StoreApp => !!a && all.includes(a)); const turn = week % Math.max(1, front.length);
-  const heroes = [...front.slice(turn), ...front.slice(0, turn)];
+  const live = (a: StoreApp) => has(a.id) || outOf(a.id) === 'open' || outOf(a.id) === 'code';
+  const heroes = FRONT.map(storeApp).filter((a): a is StoreApp => !!a && all.includes(a) && live(a)).slice(0, 4);
   const to = (a: StoreApp) => (has(a.id) && !removed.includes(a.id) ? a.href : `/store/${a.id}`);
   const row = (a: StoreApp, n?: number) => (
-    <Link key={a.id} href={to(a)} className={`st3-row${has(a.id) || outOf(a.id) === 'code' ? '' : ' is-shut'}`}>
-      {n !== undefined && <span className="st3-n">{n}</span>}<GlassIcon id={a.id} size={58} /><span className="st3-t"><b>{a.title}</b><small>{a.tag}</small></span>{known && <Chip has={has(a.id)} out={outOf(a.id)} saved={saved(a.id)} />}
+    <Link key={a.id} href={to(a)} className="st3-row">
+      {n !== undefined && <span className="st3-n">{n}</span>}<GlassIcon id={a.id} size={62} bold /><span className="st3-t"><b>{a.title}</b><small>{a.tag}</small></span>{known && <Chip has={has(a.id)} out={outOf(a.id)} saved={saved(a.id)} />}
     </Link>
   );
-  const pick = all.filter(a => shelf === 'all' || a.shelf === shelf), mine = pick.filter(a => has(a.id)), code = pick.filter(a => !has(a.id) && outOf(a.id) === 'code'), soon = pick.filter(a => !has(a.id) && (outOf(a.id) === 'soon' || outOf(a.id) === 'hidden')), phone = pick.filter(a => !has(a.id) && outOf(a.id) === 'phone');
-  const best = top.map(storeApp).filter((a): a is StoreApp => !!a && all.includes(a));
+  const mine = all.filter(a => has(a.id)), code = all.filter(a => !has(a.id) && outOf(a.id) === 'code'), locked = all.filter(a => !live(a));
+  const best = top.map(storeApp).filter((a): a is StoreApp => !!a && live(a));
   return (
     <main className="screen on-desk st2 st3">
       <ScreenHeader title="Store" fallback="/apps" actions={<button type="button" className="st3-key" aria-label="Type in a code" onClick={() => setAsking(true)}><Ico d={KEYI} s={21} /></button>} />
-      <div className="st3-chips" role="group" aria-label="Kinds of app">{SHELVES.map(([id, t]) => <button key={id} type="button" aria-pressed={shelf === id} onClick={() => setShelf(id)}>{t}</button>)}</div>
-
-      {shelf === 'all' && <div className="st3-heroes" aria-label="Featured">{heroes.map(a => {
-        const o = outOf(a.id), open = has(a.id);
-        return <Link key={a.id} href={to(a)} className="st3-hero">
-          <span className="st3-hero-h"><small>{open ? 'Yours' : o === 'code' ? 'Out now' : 'Coming soon'}</small><b>{a.title}</b><span>{a.tag}</span></span>
-          <span className={`st3-pic${a.tint ? ' is-cut' : ''}`} style={{ ['--p' as string]: a.tint ?? TONE[a.id] }}>{a.art ? <img src={a.art} alt="" /> : <GlassIcon id={a.id} size={120} />}<span className="st3-strip"><GlassIcon id={a.id} size={42} /><b>{a.title}</b>{known && <Chip has={open} out={o} saved={saved(a.id)} />}</span></span>
-        </Link>; })}</div>}
-
-      {shelf === 'all' && known && signedIn && !ember && <EmberCard xp={xp} />}
-      {shelf === 'all' && best.length > 2 && <section><h2>Top this week</h2><p>What people opened the most</p><div className="st3-rows">{best.map((a, i) => row(a, i + 1))}</div></section>}
-      {mine.length > 0 && <section><h2>Yours</h2><div className="st3-rows">{mine.map(a => row(a))}</div></section>}
-      {code.length > 0 && <section><h2>Open with a code</h2><p>Reach Ember, then use the code we post</p><div className="st3-rows">{code.map(a => row(a))}</div>
-        <button type="button" className="st3-got" onClick={() => setAsking(true)}><Ico d={KEYI} /><b>Got a code? Type it in</b><Ico d={CHEV} /></button></section>}
-      {soon.length > 0 && <section><h2>Coming soon</h2><p>Locked until we post that it is out</p>
-        <div className="st3-soon">{soon.filter(a => a.art).map(a => <Link key={a.id} href={`/store/${a.id}`} className="st3-card"><span className={`st3-pic${a.tint ? ' is-cut' : ''}`} style={{ ['--p' as string]: a.tint ?? TONE[a.id] }}><img src={a.art} alt="" loading="lazy" /><span className="st3-chip"><Ico d={LOCK} s={15} />Soon</span></span><b>{a.title}</b><small>{a.tag}</small></Link>)}</div>
-        <div className="st3-rows">{soon.filter(a => !a.art).map(a => row(a))}</div></section>}
-      {phone.length > 0 && <section><h2>When the phone app is out</h2><p>These need Mylo from the App Store to work</p><div className="st3-rows">{phone.map(a => row(a))}</div></section>}
-      {!pick.length && <p className="st2-p">Nothing here yet.</p>}
+      <div className="st3-heroes" data-n={heroes.length}>{heroes.map(a => (
+        <Link key={a.id} href={to(a)} className={`st3-hero${a.tint ? ' is-cut' : ''}`} style={{ ['--p' as string]: a.tint ?? TONE[a.id] }}>
+          {a.art ? <img src={a.art} alt="" /> : <span className="st3-hero-i"><GlassIcon id={a.id} size={132} bold /></span>}
+          <span className="st3-hero-t"><b>{a.title}</b><small>{a.tag}</small></span>{known && <Chip has={has(a.id)} out={outOf(a.id)} saved={saved(a.id)} />}
+        </Link>))}</div>
+      {known && signedIn && !ember && <EmberCard xp={xp} />}
+      {mine.length > 0 && <section><h2>Open now</h2><div className="st3-rows">{mine.map(a => row(a))}</div></section>}
+      {code.length > 0 && <section><h2>Opens with a code</h2><p>Reach Ember, then use the code from our posts</p><div className="st3-rows">{code.map(a => row(a))}</div>
+        <button type="button" className="st3-got" onClick={() => setAsking(true)}><Ico d={KEYI} /><b>Type in a code</b><Ico d={CHEV} /></button></section>}
+      {best.length > 2 && <section><h2>Top this week</h2><p>What people opened the most</p><div className="st3-rows">{best.map((a, i) => row(a, i + 1))}</div></section>}
+      {known && locked.length > 0 && <section><h2>Coming soon</h2><p>Tap one and we will tell you when it is out</p>
+        <div className="st3-grid">{locked.map(a => <Link key={a.id} href={`/store/${a.id}`} aria-label={`${a.title}, coming soon`}><span><GlassIcon id={a.id} size={72} bold /><i><Ico d={LOCK} s={13} /></i></span><b>{a.title}</b></Link>)}</div></section>}
       <CodeSheet open={asking} start={q.get('code') ?? ''} onClose={() => { setAsking(false); if (q.get('code')) window.history.replaceState(null, '', '/store'); }} />
     </main>
   );

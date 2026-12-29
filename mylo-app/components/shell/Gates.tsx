@@ -1,5 +1,6 @@
 'use client';
 
+import { storeApp } from '@/lib/apps/catalogue';
 import { useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { featureOf, gate, localBuild, useKnown, useTester } from '@/lib/apps';
@@ -49,9 +50,10 @@ export default function Gates() {
   const settled = useKnown();
   const state = r.ready && settled && known && feature && !(flag === '1' && localBuild()) ? gate(feature, r.level.index, tester || hasFeature(feature)) : 'open';
   useEffect(() => {
-    if (state === 'release') router.replace(feature === 'games' || feature === 'scrabble' || feature === 'rush' ? '/store/games' : feature === 'challenges' ? '/store/challenges' : '/apps?moment=later');
+    const own = storeApp(path.split('/')[1]);
+    if (state === 'release') router.replace(own ? `/store/${own.id}` : feature === 'games' || feature === 'scrabble' || feature === 'rush' ? '/store/games' : feature === 'challenges' ? '/store/challenges' : '/apps?moment=later');
     if (state === 'level' && feature !== 'chest') router.replace(`/apps?locked=${feature}`);
-  }, [state, feature, router]);
+  }, [state, feature, router, path]);
 
   // Only once the account has said which level was already celebrated, or
   // every sign in would open the level screen again.

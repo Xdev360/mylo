@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnlocks } from '@/lib/apps/unlocks';
 import { startTour } from '@/components/shell/Tour';
 import { enablePush } from '@/lib/account/push';
 import '@/styles/system.css';
@@ -260,6 +261,7 @@ function PushStatus() {
 
 /* ST13 · Your data */
 export function DataBody() {
+  const { has } = useUnlocks();
   const { user } = useSession();
   const [clear, setClear] = useState(false);
   const toast = useToast();
@@ -270,11 +272,11 @@ export function DataBody() {
         <span className="sys-box-text"><span className="sys-box-label">Download my data</span><span className="sys-box-sub">Everything, as a file</span></span>
         <Icon name="system/chevron" size={20} className="sys-row-chev" />
       </button>
-      <Link href="/journal" className="sys-box">
+      {has('journal') && <Link href="/journal" className="sys-box">
         <Icon name="system/lock" size={24} />
         <span className="sys-box-text"><span className="sys-box-label">Journal lock</span></span>
         <Icon name="system/chevron" size={20} className="sys-row-chev" />
-      </Link>
+      </Link>}
       <Link href="/ai" className="sys-box">
         <Icon name="system/brain" size={24} />
         <span className="sys-box-text"><span className="sys-box-label">Mylo AI memory</span><span className="sys-box-sub">What Mylo remembers about you</span></span>

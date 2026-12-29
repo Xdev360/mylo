@@ -50,11 +50,12 @@ export default function AppPage({ id, onIn }: { id: string; onIn?: () => void })
   const near = STORE.filter(x => x.id !== a.id && (x.shelf === a.shelf || x.shelf === 'focus') && outOf(x.id) !== 'hidden').slice(0, 2);
   const facts: [string, string, string][] = [['Opens with', mine ? 'Yours' : out === 'code' ? 'A code' : out === 'phone' ? 'Phone app' : 'A code', mine ? 'On your Apps' : 'From our posts'], ['Level', 'Ember', '500 XP'], ['Kind', KIND[a.shelf], a.group ? 'With friends' : 'On your own']];
   if (out === 'phone' && !mine) facts[0][2] = 'On the App Store';
+  if (out === 'open') { facts[0] = ['Opens with', 'Nothing', 'It is yours']; facts[1] = ['Level', 'Any', 'No XP needed']; }
   const ask = async () => { setBad(false); if (!(await remind(a.id, !told))) setBad(true); };
   return (
     <main className="screen on-desk st2 st3" style={{ ['--t' as string]: TONE[a.id] }}>
       <ScreenHeader fallback="/store" />
-      <div className="st2-head"><GlassIcon id={a.id} size={104} /><div><h1>{a.title}</h1><p>{a.tag}</p>{known && (mine ? <Link href={a.href} className="st2-now" onClick={() => putBack(a.id)}>Open</Link> : <Chip has={false} out={out} saved={kept} />)}</div></div>
+      <div className="st2-head"><GlassIcon id={a.id} size={104} bold /><div><h1>{a.title}</h1><p>{a.tag}</p>{known && (mine ? <Link href={a.href} className="st2-now" onClick={() => putBack(a.id)}>Open</Link> : <Chip has={false} out={out} saved={kept} />)}</div></div>
       <dl className="st3-facts">{facts.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}<small>{s}</small></dd></div>)}</dl>
 
       {known && shut && <section className="st3-note"><h2>{out === 'phone' ? 'Waiting for the phone app' : 'Locked until we post it'}</h2>
@@ -71,7 +72,7 @@ export default function AppPage({ id, onIn }: { id: string; onIn?: () => void })
       <p className="st2-about">{a.about}</p>
       <ul className="st2-does">{a.does.map(d => <li key={d}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>{d}</li>)}</ul>
       {!mine && PAGES.length > 0 && <section><h2>Where codes are posted</h2><p>Following is up to you</p><div className="st3-pages">{PAGES.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noreferrer">{n}</a>)}</div></section>}
-      <section><h2>Goes well with</h2><div className="st3-rows">{near.map(x => <Link key={x.id} href={`/store/${x.id}`} className="st3-row"><GlassIcon id={x.id} size={58} /><span className="st3-t"><b>{x.title}</b><small>{x.tag}</small></span>{known && <Chip has={has(x.id)} out={outOf(x.id)} saved={saved(x.id)} />}</Link>)}</div></section>
+      <section><h2>Goes well with</h2><div className="st3-rows">{near.map(x => <Link key={x.id} href={`/store/${x.id}`} className="st3-row"><GlassIcon id={x.id} size={62} bold /><span className="st3-t"><b>{x.title}</b><small>{x.tag}</small></span>{known && <Chip has={has(x.id)} out={outOf(x.id)} saved={saved(x.id)} />}</Link>)}</div></section>
       {mine && <button type="button" className="st2-link" onClick={() => (off ? putBack(a.id) : remove(a.id))}>{off ? 'Put it back with my apps' : 'Take it off my apps'}</button>}
       <CodeSheet open={asking} start={q.get('code') ?? ''} want={a.id} onClose={() => { setAsking(false); if (q.get('code')) window.history.replaceState(null, '', window.location.pathname); if (mine) onIn?.(); }} />
     </main>

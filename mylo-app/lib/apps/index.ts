@@ -77,6 +77,13 @@ export function useTester(): [boolean, (v: boolean) => void] {
   return [isStaff(profile) || (own === true && localBuild()), set];
 }
 
+/* Apps that are not out are for the founders only, badge and all. */
+export function useFounder(): boolean {
+  const { profile } = useSession(), [own] = useLocal<boolean | null>(TESTER_KEY, null);
+  const p = profile as { is_admin?: boolean | null; badge?: string | null } | null | undefined;
+  return (!!p && (p.is_admin === true || p.badge === 'founder')) || (own === true && localBuild());
+}
+
 /* Has the account said who this is? If it can't be reached, stop waiting
    after a few seconds and show what everyone sees. */
 export function useKnown() {

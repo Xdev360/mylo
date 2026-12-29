@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useSession } from '@/lib/account/session';
 import { supabase } from '@/lib/account/supabase';
-import { useTester, type Feature } from '@/lib/apps';
+import { useFounder, useTester, type Feature } from '@/lib/apps';
 import { useRewards } from '@/lib/rewards';
 
 /* Who can use which app. Every app in the Store is in one of these:
@@ -12,14 +12,13 @@ import { useRewards } from '@/lib/rewards';
      soon    in the Store, locked, until we post that it is out
      phone   locked until the Mylo phone app (step counts, app lock, alarm)
      hidden  not in the Store at all
+   The last three open for the founders and nobody else, testers included.
    The server holds the list and the founder changes it at /admin; what is
    written here is what counts until the server has answered. */
-export type CodeApp = 'journal' | 'milestones' | 'lift' | 'stride' | 'resub' | 'games' | 'challenges' | 'comics' | 'photo' | 'focus' | 'wake';
-export const CODE_APPS: CodeApp[] = ['journal', 'milestones', 'games', 'challenges', 'lift', 'comics', 'resub', 'photo', 'stride', 'focus', 'wake'];
+export type CodeApp = 'journal' | 'milestones' | 'lift' | 'stride' | 'resub' | 'games' | 'challenges' | 'comics' | 'photo' | 'focus' | 'wake' | 'visits' | 'widgets' | 'breathe';
+export const CODE_APPS: CodeApp[] = ['journal', 'milestones', 'games', 'challenges', 'lift', 'comics', 'resub', 'photo', 'stride', 'focus', 'wake', 'visits', 'widgets', 'breathe'];
 export type Out = 'open' | 'code' | 'soon' | 'phone' | 'hidden';
-export const OUT: Record<CodeApp, Out> = { milestones: 'code', journal: 'code', games: 'code', challenges: 'code', lift: 'soon', comics: 'soon', resub: 'soon', photo: 'soon', stride: 'phone', focus: 'phone', wake: 'phone' };
-/* If the server can't be reached, nobody is kept out of their own journal. */
-const SOFT: string[] = ['journal', 'milestones'];
+export const OUT: Record<CodeApp, Out> = { breathe: 'open', games: 'code', challenges: 'code', milestones: 'soon', journal: 'soon', visits: 'soon', widgets: 'soon', lift: 'soon', comics: 'soon', resub: 'soon', photo: 'soon', stride: 'phone', focus: 'phone', wake: 'phone' };
 const FEATURE: Partial<Record<Feature, CodeApp>> = { games: 'games', scrabble: 'games', rush: 'games', challenges: 'challenges', resub: 'resub' };
 
 type State = { uid: string | null; apps: string[]; early: string[]; remind: string[]; top: string[]; out: Partial<Record<string, Out>>; known: boolean; failed: boolean };
@@ -46,7 +45,7 @@ async function load(uid: string) {
 
 export function useUnlocks() {
   const { user, loading } = useSession();
-  const [tester] = useTester();
+  const [tester] = useTester(), founder = useFounder();
   const rw = useRewards();
   const ember = rw.ready && rw.level.index >= 1;
   const uid = user?.id ?? null;
@@ -58,10 +57,10 @@ export function useUnlocks() {
   const saved = useCallback((app: string) => !tester && outOf(app) === 'code' && mine.apps.includes(app) && !mine.early.includes(app) && !ember, [tester, outOf, mine, ember]);
   const has = useCallback((app: string) => {
     const o = outOf(app);
-    return tester || o === 'open' || (o === 'code' && ((mine.apps.includes(app) && (ember || mine.early.includes(app))) || (mine.failed && SOFT.includes(app))));
-  }, [tester, outOf, mine, ember]);
+    return founder || o === 'open' || (o === 'code' && (tester || (mine.apps.includes(app) && (ember || mine.early.includes(app)))));
+  }, [founder, tester, outOf, mine, ember]);
   const hasFeature = useCallback((f: Feature) => { const a = FEATURE[f]; return !!a && has(a); }, [has]);
-  const known = tester || (uid ? mine.known && rw.ready : !loading);
+  const known = founder || (uid ? mine.known && rw.ready : !loading);
   return { has, hasFeature, saved, outOf, top: mine.top, reminded: mine.remind, ember: tester || ember, xp: rw.ready ? rw.xp : 0, known, signedIn: !!uid };
 }
 /* Tell me when it's out. */

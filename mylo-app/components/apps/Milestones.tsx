@@ -83,12 +83,12 @@ function TrailView({ stops, top, onTap, close }: { stops: Milestone[]; top?: str
   const key = stops.map(m => `${m.id}:${close ? (m.id === last?.id ? 'next' : m.done ? 'done' : 'later') : m.done ? 'done' : m === next ? 'next' : 'later'}`).join('|');
   useEffect(() => { cb.current = onTap; });
   useEffect(() => {
-    let off = false, e: { destroy: () => void; jump: () => void } | null = null;
+    let off = false, e: { destroy: () => void } | null = null;
     import('./trail/trail3d').then(({ Trail3D }) => {
       if (off || !canvas.current) return;
       try {
         const mine = new Trail3D(canvas.current, key.split('|').map(x => { const i = x.lastIndexOf(':'); return { id: x.slice(0, i), state: x.slice(i + 1) as 'done' | 'next' | 'later' }; }), !!close, {
-          tap: id => cb.current?.(id), ready: () => { setOk('ok'); if (close) mine.jump(); },
+          tap: id => cb.current?.(id), ready: () => setOk('ok'),
           frame: (a, b) => { if (you.current) { you.current.style.translate = `${Math.min(a.x, (canvas.current?.clientWidth ?? 390) - 120)}px ${a.y}px`; } if (end.current) { end.current.style.translate = `${Math.min(b.x, (canvas.current?.clientWidth ?? 390) - (end.current.offsetWidth + 12))}px ${b.y}px`; end.current.style.opacity = b.show && b.y > 74 ? '1' : '0'; } }
         }); e = mine;
       } catch { setOk('none'); }

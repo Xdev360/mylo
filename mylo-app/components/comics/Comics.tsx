@@ -7,20 +7,20 @@ import { useEffect, useRef, useState } from 'react';
 import ShareSheet from '@/components/apps/mini/ShareSheet';
 import ScreenHeader from '@/components/ui/ScreenHeader';
 import { useLocal } from '@/lib/core/local';
-import { CHAPTERS, isOut, nextFriday, page } from '@/lib/comics';
+import { CHAPTERS, isOut, page } from '@/lib/comics';
 
 const READ = 'mylo.comics.read.v1';
 /* The shelf: this week's chapter, what comes next, and every one so far. */
 export default function Comics() {
   const [read] = useLocal<Record<string, number>>(READ, {});
   const list = CHAPTERS.filter(c => isOut(c)).sort((a, b) => b.n - a.n), top = list[0];
-  if (!top) return <main className="screen on-desk st2"><ScreenHeader title="Comics" fallback="/apps" /><p className="st2-p">The first chapter is on its way.</p></main>;
+  if (!top) return <main className="screen on-desk st2 st3 cm"><ScreenHeader title="Comics" fallback="/apps" /><section className="cm-none"><img src="/figma/apps/mylo-blue.svg" alt="" width={104} height={124} /><h2>No comics yet</h2><p>The first chapter is still being drawn. It will show up here.</p></section></main>;
   const at = read[top.n] ?? 0;
   return (
     <main className="screen on-desk st2 st3 cm">
       <ScreenHeader title="Comics" fallback="/apps" />
       <Link href={`/comics/${top.n}`} className="cm-top"><img src={page(top.n, 0)} alt={`Cover of chapter ${top.n}, ${top.title}`} /><span><small>Chapter {top.n}</small><b>{top.title}</b><p>{top.line}</p><em>{at >= top.pages - 1 ? 'Read it again' : at > 0 ? `Carry on, page ${at + 1}` : 'Read'}</em></span></Link>
-      <section className="cm-next"><b>Next chapter</b><p>{nextFriday().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}. A new one every Friday.</p></section>
+      <section className="cm-next"><b>Next chapter</b><p>It is being drawn now.</p></section>
       {list.length > 1 && <section><h2>All chapters</h2><div className="cm-all">{list.map(c => <Link key={c.n} href={`/comics/${c.n}`}><img src={page(c.n, 0)} alt="" loading="lazy" /><b>{c.n}. {c.title}</b></Link>)}</div></section>}
     </main>
   );
@@ -45,7 +45,7 @@ export function Reader({ n }: { n: number }) {
       <div className="cr-pages" dir="rtl" ref={box} onScroll={e => { const el = e.currentTarget; const i = Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)); setAt(i); if (i > 0) setHint(false); }}
            onPointerDown={e => { from.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={e => { const f = from.current; from.current = null; if (!f || Math.hypot(e.clientX - f.x, e.clientY - f.y) > 8 || (e.target as HTMLElement).closest('a,button')) return; const x = e.clientX / window.innerWidth; if (x < 0.34) go(at + 1); else if (x > 0.66) go(at - 1); else setBars(b => !b); }}>
         {Array.from({ length: pages }, (_, i) => <section key={i}><img src={page(n, i)} alt={`Page ${i + 1}`} draggable={false} loading={i > 2 ? 'lazy' : 'eager'} /></section>)}
-        <section className="cr-end"><div dir="ltr"><h2>That is chapter {n}</h2><p>The next one is out on {nextFriday().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}.</p><button type="button" className="st2-btn" onClick={share}>Send it to a friend</button><button type="button" className="st2-btn is-soft" onClick={() => go(0)}>Read it again</button><Link href="/comics" className="st2-link">All chapters</Link></div></section>
+        <section className="cr-end"><div dir="ltr"><h2>That is chapter {n}</h2><p>The next one is being drawn.</p><button type="button" className="st2-btn" onClick={share}>Send it to a friend</button><button type="button" className="st2-btn is-soft" onClick={() => go(0)}>Read it again</button><Link href="/comics" className="st2-link">All chapters</Link></div></section>
       </div>
       {hint && at === 0 && <p className="cr-hint" role="note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>Swipe this way. It reads right to left</p>}
       <div className="cr-bar" aria-hidden><i style={{ width: `${(Math.min(at, pages) / pages) * 100}%` }} /></div>

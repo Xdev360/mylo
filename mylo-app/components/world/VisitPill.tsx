@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnlocks } from '@/lib/apps/unlocks';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -17,7 +18,7 @@ export default function VisitPill() {
   const uid = user?.id ?? null;
   const path = usePathname();
   const visits = useMyVisits(uid);
-  const now = useNow();
+  const now = useNow(), { has } = useUnlocks();
   const { rooms, privates } = useRooms();
   const [shut, setShut] = useState<string[]>([]);
   const names = useMemo(() => {
@@ -25,7 +26,7 @@ export default function VisitPill() {
     for (const r of [...privates, ...rooms]) for (const p of r.members) m.set(p.id, p.name.split(' ')[0]);
     return m;
   }, [rooms, privates]);
-  if (!uid || !now || path.startsWith('/visits') || path.startsWith('/games')) return null;
+  if (!uid || !now || !has('visits') || path.startsWith('/visits') || path.startsWith('/games')) return null;
   const v = visits.find(x => !shut.includes(x.id) && (insideNow(x, now).some(id => id !== uid) || (x.host !== uid && x.status === 'invited' && now - Date.parse(x.created_at) < 15 * 60_000)));
   if (!v) return null;
   const inside = insideNow(v, now).filter(id => id !== uid);

@@ -1,5 +1,6 @@
 'use client';
 
+import { useUnlocks } from '@/lib/apps/unlocks';
 import { SoloStage } from './LiveVisit';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -47,6 +48,7 @@ export function HouseHome() {
   return <WorldPage className="w-house" tabs><HouseBody /></WorldPage>;
 }
 function HouseBody() {
+  const { has } = useUnlocks();
   const router = useRouter();
   const [house, setHouse] = useHouse();
   const [look] = useLook();
@@ -66,7 +68,7 @@ function HouseBody() {
       </header>
       <div className="w-house-grid">
         <img className="w-roof" src="/figma/world/roof.svg" alt="" />
-        {ROOMS.map(r => {
+        {ROOMS.filter(r => r.id !== 'photo' || has('photo')).map(r => {
           const art = r.id === 'bedroom' && house.bedroom !== 'classic' ? roomArt(house, 'bedroom') : TILE_ART[r.id] ?? r.art;
           const sub = r.id === 'living' ? (treats ? `${treats} treats to claim` : r.sub) : r.sub;
           return (
@@ -100,6 +102,7 @@ export function RoomView({ room }: { room: RoomId }) {
   return <WorldPage className="w-roomview" tabs={room !== 'garden'}><RoomBody room={room} /></WorldPage>;
 }
 function RoomBody({ room }: { room: RoomId }) {
+  const { has } = useUnlocks();
   const router = useRouter();
   const back = useBack('/house');
   const [house, setHouse] = useHouse();
@@ -120,7 +123,7 @@ function RoomBody({ room }: { room: RoomId }) {
             <Icon name={wi('home')} size={20} /><span>{r.label}</span><Icon name={wi('chevron-down')} size={16} className="c-2" />
           </button>
           <Menu open={menu} onClose={() => setMenu(false)}>
-            {ROOMS.map(x => (
+            {ROOMS.filter(x => x.id !== 'photo' || has('photo')).map(x => (
               <button key={x.id} type="button" role="menuitem" className="w-menu-item" aria-current={x.id === room ? 'true' : undefined} onClick={() => move(x.id)}>{x.label}</button>
             ))}
           </Menu>
@@ -131,7 +134,7 @@ function RoomBody({ room }: { room: RoomId }) {
       {room === 'living' || room === 'bedroom' || room === 'gym' || room === 'garden'
         ? <SoloStage room={room} art={room === 'living' ? 'living-night' : art} look={look} label={`${look.name} in the ${r.label.toLowerCase()}`} />
         : <Scene art={art} look={look} at={ROOM_AT[room]} className="w-scene-room" label={`${look.name} in the ${r.label.toLowerCase()}`} />}
-      {room !== 'kitchen' && <Link href="/visits/invite" className="w-grey-btn w-wide w-invite-here">Invite someone to your {r.label.toLowerCase()}</Link>}
+      {room !== 'kitchen' && has('visits') && <Link href="/visits/invite" className="w-grey-btn w-wide w-invite-here">Invite someone to your {r.label.toLowerCase()}</Link>}
       {room === 'living' && <Treats house={house} setHouse={setHouse} />}
       {room === 'garden' && <Walk />}
       {room === 'bedroom' && (

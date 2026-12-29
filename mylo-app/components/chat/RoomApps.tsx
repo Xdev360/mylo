@@ -17,6 +17,7 @@ export default function RoomApps({ open, room, onClose, onGame, onSchedule }: { 
   const rid = encodeURIComponent(room.id);
   const to = (id: string): (() => void) | string => id === 'games' ? onGame
     : id === 'resub' ? `/apps/soon/resub${room.privateWith ? '' : `?room=${rid}`}`
+    : id === 'breathe' ? `/breathe?room=${rid}`
     : id === 'challenges' ? `/challenges/new?room=${rid}` : GROUP_APPS.find(a => a.id === id)!.href;
   const items: { id: Glass; title: string; shut: boolean; go: () => void }[] = [
     ...GROUP_APPS.map(a => { const shut = !has(a.id), t = to(a.id); return { id: a.id, title: a.title, shut, go: () => { onClose(); if (shut) router.push(`/store/${a.id}`); else if (typeof t === 'string') router.push(t); else t(); } }; }),
