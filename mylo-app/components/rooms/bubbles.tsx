@@ -63,7 +63,7 @@ export const BUBBLES: Skin[] = [
   }
 ];
 
-export const bubbleOf = (id?: string | null) => BUBBLES.find(b => b.id === id) ?? BUBBLES[0];
+const bubbleOf = (id?: string | null) => BUBBLES.find(b => b.id === id) ?? BUBBLES[0];
 
 /* Your pick, kept on this device and stamped on each message you send. */
 const KEY = 'mylo.bubble.v1';

@@ -11,10 +11,10 @@
    - Every eye and mouth shares one stroke weight, one ink and one highlight
      style, so any eyes go with any mouth. */
 
-export const INK = '#1D1D22';
+const INK = '#1D1D22';
 const W = '#FFFFFF';
 /* Where the face sits. Skins keep out of it. */
-export const FACE_ZONE = { x1: 70, x2: 232, y1: 176, y2: 292 };
+const FACE_ZONE = { x1: 70, x2: 232, y1: 176, y2: 292 };
 
 /* ── Little helpers ─────────────────────────────────────────────────────── */
 function rng(seed: number) {
@@ -230,7 +230,6 @@ export function faceSvg(eyes: string | null | undefined, mouth: string | null | 
   const over = BITS.filter(b => bits.includes(b.id) && !under.includes(b));
   return under.map(b => b.svg).join('') + e.svg + m.svg + over.map(b => b.svg).join('');
 }
-export const PARTS = { eyes: EYES, mouth: MOUTHS, bits: BITS };
 
 /* The ready-made faces, built from the same parts so they match every
    built face. Keyed by the old face names, so saved looks keep their face. */

@@ -212,7 +212,7 @@ function ScenePanel({ look, set }: { look: Look; set: SetDraft }) {
 
 /* The ink passes from the old tab to the new one, in the direction you went,
    and a tab cut off at the edge scrolls into view. */
-export function Tabs<T extends string>({ tabs, value, onChange, className = '', dir, label }: {
+function Tabs<T extends string>({ tabs, value, onChange, className = '', dir, label }: {
   tabs: { id: T; label: string }[]; value: T; onChange: (t: T) => void; className?: string; dir?: string; label?: string;
 }) {
   return (

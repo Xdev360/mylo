@@ -41,7 +41,7 @@ export const EMPTY_ONBOARDING: Onboarding = {
 /* The steps behind /onboarding/[step], in order, one flow from O3 to O15
    with the age check (S1/S2) between "who" and "vibe". The progress bar
    counts the eight drawn with dashes. */
-export const STEPS = ['want', 'time', 'who', 'age', 'vibe', 'name', 'rhythm', 'goal', 'badge', 'save', 'username', 'look', 'photo', 'home', 'nudges', 'people', 'done'] as const;
+const STEPS = ['want', 'time', 'who', 'age', 'vibe', 'name', 'rhythm', 'goal', 'badge', 'save', 'username', 'look', 'photo', 'home', 'nudges', 'people', 'done'] as const;
 export type Step = typeof STEPS[number];
 export const PROGRESS_STEPS = 8;
 export const isStep = (s: string): s is Step => (STEPS as readonly string[]).includes(s);
@@ -77,7 +77,7 @@ export function prevStep(s: Step, { signedIn = false } = {}): Step | null {
 export const needsAge = (s: Step, ob: Onboarding) => stepIndex(s) > stepIndex('age') && !ob.birthday;
 
 /* ── Age check (S1, S2) ───────────────────────────────────────────────────── */
-export const AGE_KEY = 'mylo.signin.age.v1';
+const AGE_KEY = 'mylo.signin.age.v1';
 export const MIN_AGE = 13;
 export function ageOn(birth: Date, now = new Date()) {
   let a = now.getFullYear() - birth.getFullYear();
@@ -85,7 +85,7 @@ export function ageOn(birth: Date, now = new Date()) {
   if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) a--;
   return a;
 }
-export function blockedUntil(): number {
+function blockedUntil(): number {
   try { const v = JSON.parse(localStorage.getItem(AGE_KEY) ?? 'null') as { until?: number } | null; return v?.until ?? 0; } catch { return 0; }
 }
 export const isBlocked = () => blockedUntil() > Date.now();
@@ -100,7 +100,7 @@ export function blockUnder13() {
 /* ── Where to go after signing in ─────────────────────────────────────────── */
 const NEXT_KEY = 'mylo.signin.next';
 const EMAIL_KEY = 'mylo.signin.email';
-export const INVITE_KEY = 'mylo.signin.invite.v1';
+const INVITE_KEY = 'mylo.signin.invite.v1';
 export function setNext(path: string) { try { sessionStorage.setItem(NEXT_KEY, path); } catch { /* blocked */ } }
 export function takeNext(fallback = '/today') {
   try {
@@ -121,7 +121,7 @@ export function readInvite(): Invite | null {
     return v && v.roomId && v.room ? v : null;
   } catch { return null; }
 }
-export const hasInvite = () => readInvite() !== null;
+const hasInvite = () => readInvite() !== null;
 export function clearInvite() { try { localStorage.removeItem(INVITE_KEY); } catch { /* blocked */ } }
 
 /* ── Auth, the same rules as js/app.js ────────────────────────────────────── */
@@ -154,7 +154,7 @@ export function authMessage(e: unknown) {
 /* Which sign-in providers are switched on in Supabase. Apple only shows
    once its provider is set up there, so nobody taps a button that fails. */
 let providers: Promise<Record<string, boolean>> | null = null;
-export function providerSettings() {
+function providerSettings() {
   providers ??= fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_ANON_KEY } })
     .then(r => (r.ok ? r.json() : {}))
     .then((j: { external?: Record<string, boolean> }) => j.external ?? {})

@@ -15,8 +15,8 @@ export type Proof = { id: string; user_id: string; item_id: string; day: string;
 let pending: (ProofAsk & { resolve: (ok: boolean) => void }) | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach(f => f());
-export const proofAsk = () => pending;
-export const onProofAsk = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+const proofAsk = () => pending;
+const onProofAsk = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useProofAsk = () => useSyncExternalStore(onProofAsk, proofAsk, () => null);
 
 /* Opens the camera sheet; true once the photo is saved, false if they back out. */

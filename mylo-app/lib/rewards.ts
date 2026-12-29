@@ -48,13 +48,13 @@ export const OPENS: Record<string, string> = { flame: 'Flame opens Games and Cha
    the first tick after a missed day, never more than 120 in a day, and ticks
    less than 60 seconds apart do not count twice. Unticking takes it back,
    because the ledger is rebuilt from the ticks every time. */
-export const XP_TICK = 20;
-export const XP_PERFECT = 25;
-export const XP_JOURNAL = 10;
-export const XP_COMEBACK = 10;
-export const XP_DAY_CAP = 120;
-export const TICK_GAP_MS = 60_000;
-export type Gain = { id: string; label: string; day: string; xp: number; icon: string; tone: 'green' | 'blue' | 'amber' | 'red' };
+const XP_TICK = 20;
+const XP_PERFECT = 25;
+const XP_JOURNAL = 10;
+const XP_COMEBACK = 10;
+const XP_DAY_CAP = 120;
+const TICK_GAP_MS = 60_000;
+type Gain = { id: string; label: string; day: string; xp: number; icon: string; tone: 'green' | 'blue' | 'amber' | 'red' };
 export type Ledger = { total: number; byDay: Record<string, number>; gains: Gain[] };
 
 export function xpLedger(items: Item[], all: Record<string, Meta>, journal: Record<string, Entry>): Ledger {
@@ -159,7 +159,7 @@ export const CARDS: Card[] = [
 /* The set is numbered out of 30 (printed on each card), but these are the
    cards a chest can actually give; counts of "how many of how many" use
    this so the hub, a result and the collection grid agree. */
-export const CARD_TOTAL = 30;
+const CARD_TOTAL = 30;
 export const COLLECTABLE = CARDS.length;
 export const cardById = (id: string) => CARDS.find(c => c.id === id) ?? null;
 export const cardArt = (id: string) => `/figma/rewards/card-${id}.svg`;
@@ -174,7 +174,7 @@ export const TIERS: Record<Tier, { name: string; week: string }> = {
   silver: { name: 'Silver', week: 'Week 3' },
   gold: { name: 'Gold', week: 'Week 4' }
 };
-export const tierOf = (weekNo: number): Tier => (weekNo >= 4 ? 'gold' : weekNo === 3 ? 'silver' : 'wood');
+const tierOf = (weekNo: number): Tier => (weekNo >= 4 ? 'gold' : weekNo === 3 ? 'silver' : 'wood');
 const RANK: Record<Tier, number> = { wood: 0, silver: 1, gold: 2 };
 export const chestArt = (t: Tier) => `/figma/rewards/chest-${t}.svg`;
 /* What each chest can hold, for the odds chips (DT10). */
@@ -200,9 +200,9 @@ export const BASKET = 3;
 export const PET_HOUSE = 6;
 
 /* ── Badges (L3, L4, L8) ─────────────────────────────────────────────────── */
-export type BadgeId = 'streak_3' | 'streak_7' | 'first_goal' | 'room_duo' | 'streak_14' | 'goals_25' | 'streak_21' | 'streak_30';
-export type Badge = { id: BadgeId; name: string; title: string; line?: string; share?: string; days?: number; goals?: number; glow: string };
-export const BADGES: Badge[] = [
+type BadgeId = 'streak_3' | 'streak_7' | 'first_goal' | 'room_duo' | 'streak_14' | 'goals_25' | 'streak_21' | 'streak_30';
+type Badge = { id: BadgeId; name: string; title: string; line?: string; share?: string; days?: number; goals?: number; glow: string };
+const BADGES: Badge[] = [
   { id: 'streak_3', name: '3 Day Streak', title: '3 Day Streak', days: 3, share: '3 days in a row', glow: 'rgba(233,184,36,.28)' },
   { id: 'streak_7', name: 'Showing Up', title: 'Queen of Showing Up', line: 'Seven days, locked in', days: 7, share: '7 days in a row', glow: 'rgba(255,107,157,.28)' },
   { id: 'first_goal', name: 'First Win', title: 'First Win', goals: 1, glow: 'rgba(45,212,191,.28)' },
@@ -213,7 +213,6 @@ export const BADGES: Badge[] = [
   { id: 'streak_30', name: 'Perfect Month', title: 'Perfect Month', days: 30, share: '30 days in a row', glow: 'rgba(139,92,246,.28)' }
 ];
 export const badgeById = (id: string) => BADGES.find(b => b.id === id) ?? null;
-export const badgeArt = (id: string, earned = true) => `/figma/rewards/badge-${id}${earned ? '' : '-locked'}.svg`;
 
 /* ── App icons (XT2) ─────────────────────────────────────────────────────── */
 export const APP_ICONS = [
@@ -224,11 +223,11 @@ export const APP_ICONS = [
 ];
 
 /* ── Active days, streaks, weeks ─────────────────────────────────────────── */
-export const mondayOf = (d: Date) => iso(addDays(d, -((d.getDay() + 6) % 7)));
+const mondayOf = (d: Date) => iso(addDays(d, -((d.getDay() + 6) % 7)));
 
 /* A day is active when something was ticked or a system was checked in on
    (the same days the streak counts). */
-export function activeDays(items: Item[], checkins: string[] = []) {
+function activeDays(items: Item[], checkins: string[] = []) {
   return new Set([...items.filter(i => i.done && i.doneAt).map(i => iso(new Date(i.doneAt!))), ...checkins]);
 }
 
@@ -259,7 +258,7 @@ export type Week = {
   isSunday: boolean;
 };
 
-export function weekOf(days: Set<string>, now = new Date()): Week {
+function weekOf(days: Set<string>, now = new Date()): Week {
   const monday = mondayOf(now);
   const week = thisWeek(now).map(d => days.has(iso(d)));
   const count = week.filter(Boolean).length;
@@ -284,8 +283,8 @@ export function weekOf(days: Set<string>, now = new Date()): Week {
 /* ── What the chest has given, kept on the device ────────────────────────── */
 export type Opened = { week: string; tier: Tier; card: string; dup: boolean; egg?: EggKind; at: string; seen: boolean };
 export type Pet = { id: string; kind: PetKind; name?: string; at: string };
-export type Egg = { id: string; kind: EggKind; at: string; first?: boolean };
-export type Gift = { card: string; to: string; note: string; at: string };
+type Egg = { id: string; kind: EggKind; at: string; first?: boolean };
+type Gift = { card: string; to: string; note: string; at: string };
 export type RewardsState = {
   opened: Opened[];
   cards: Record<string, number>;
@@ -306,7 +305,7 @@ export type RewardsState = {
   keysSpent: number;                // keys used on room styles (H7)
   firstEgg: boolean;                // the first egg (EG1) has been given
 };
-export const EMPTY_REWARDS: RewardsState = {
+const EMPTY_REWARDS: RewardsState = {
   opened: [], cards: {}, shards: 0, goldSinceLegendary: 0, goldOpened: 0, eggs: [], nest: null, hatched: null,
   pets: [], out: null, wearing: null, gifts: [], pinned: null, seenBadges: [], appIcon: 'violet', lastLevel: 1,
   keysSpent: 0, firstEgg: false

@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useLocal } from './local';
-import { iso, todayIso } from './dates';
-import type { Item } from './store';
 import { EYES, MOUTHS, SKINS } from './mylo-parts';
 
 /* Mylo's world: the saved look, the house, the egg and pet, walks, photos
@@ -63,7 +61,7 @@ export const APP_STYLES = ['classic', 'web', 'doomsday', 'blush', 'gym', 'study'
 export type StyleId = typeof APP_STYLES[number];
 export type Mode = 'system' | 'light' | 'dark';
 /* Old saves held 'light', 'dark' or 'system' in the theme key. */
-export function readTheme(): { style: StyleId; mode: Mode } {
+function readTheme(): { style: StyleId; mode: Mode } {
   let style: StyleId = 'classic', mode: Mode = 'system';
   try {
     const t = JSON.parse(localStorage.getItem(KEYS.theme) ?? 'null');
@@ -75,7 +73,7 @@ export function readTheme(): { style: StyleId; mode: Mode } {
   return { style, mode };
 }
 const phoneDark = () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-export function stampTheme(style: StyleId, mode: Mode) {
+function stampTheme(style: StyleId, mode: Mode) {
   const root = document.documentElement;
   const dark = mode === 'dark' || (mode === 'system' && phoneDark());
   root.dataset.mode = dark ? 'dark' : 'light';
@@ -113,14 +111,6 @@ export function usePhoneIsDark() {
 /* ── Egg and pet (EG1, EG2, PT2) ───────────────────────────────────────── */
 
 export type Egg = { foundOn: string | null; named?: string };
-export const HATCH_DAYS = 5;
-/* Active days are days something got ticked, from the day the egg was kept
-   warm. Missed days pause it; they never take a day back. */
-export function activeDays(items: Item[], since: string | null) {
-  if (!since) return { days: 0, today: false };
-  const days = new Set(items.filter(i => i.done && i.doneAt).map(i => iso(new Date(i.doneAt!))).filter(d => d >= since));
-  return { days: days.size, today: days.has(todayIso()) };
-}
 
 /* ── House (H1 to H7) ──────────────────────────────────────────────────── */
 
@@ -140,7 +130,7 @@ export const ROOM_STYLES = [
   { id: 'summer', label: 'Summer', art: 'beach', season: true }
 ] as const;
 export type House = { here: RoomId; bedroom: string; owned: string[]; flipped: boolean; keys: number; treats: { id: string; title: string; at: string }[] };
-export const DEFAULT_HOUSE: House = { here: 'bedroom', bedroom: 'classic', owned: ['classic'], flipped: false, keys: 0, treats: [] };
+const DEFAULT_HOUSE: House = { here: 'bedroom', bedroom: 'classic', owned: ['classic'], flipped: false, keys: 0, treats: [] };
 export function useHouse() {
   const [house, setHouse] = useLocal<House>(KEYS.house, DEFAULT_HOUSE);
   return [{ ...DEFAULT_HOUSE, ...house }, setHouse] as const;

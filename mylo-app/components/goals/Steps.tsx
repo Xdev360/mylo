@@ -58,7 +58,7 @@ export function StepsEditor({ steps, onChange, id = 'steps', hint }: { steps: St
 
 /* Tick one step: a photo of it first, then it counts. The last one finishes
    the whole routine by itself; there is nothing else to press. */
-export function useStepTick(day = todayIso()) {
+function useStepTick(day = todayIso()) {
   const { patch } = useMeta();
   const { toggle } = useStore();
   const celebrate = useCelebrate(), announce = useAnnounce();

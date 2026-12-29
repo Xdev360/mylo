@@ -11,7 +11,7 @@ import { useLook, type Face, type Look } from '@/lib/world';
 
 export type Mood = 'sleep' | 'idle' | 'going' | 'almost' | 'done';
 
-export function moodOf(left: number, done: number, hour: number): Mood {
+function moodOf(left: number, done: number, hour: number): Mood {
   if (left === 0) return 'done';
   if (hour >= 23 || hour < 5) return 'sleep';
   if (left === 1) return 'almost';
@@ -35,8 +35,6 @@ const MOVES: Move[] = [
 const Spark = ({ i }: { i: number }) => (
   <svg className={`pg-spark is-${i}`} viewBox="-5 -5 10 10" aria-hidden><path d="M0 -5C.6 -1.6 1.6 -.6 5 0C1.6 .6 .6 1.6 0 5C-.6 1.6 -1.6 .6 -5 0C-1.6 -.6 -.6 -1.6 0 -5Z" fill="#FFD66B" /></svg>
 );
-
-
 
 export default function LiveMylo({ left, done, hour, pose }: { left: number; done: number; hour: number; day?: number; pose?: 'stand' | 'sit' | 'chair' | 'bed' }) {
   const [look] = useLook();

@@ -9,7 +9,7 @@ import Room from './Room';
 import { Avatar, RoleTag, Seal } from './bits';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
 import { DEFAULT_LOOK, type Look } from '@/lib/world';
-import { usePreview, type Preview } from '@/lib/preview';
+import { type Preview } from '@/lib/preview';
 import { useSession } from '@/lib/session';
 import { requestFriend, respondFriend } from '@/lib/social-sync';
 import { rooms } from '@/lib/rooms';
@@ -133,30 +133,5 @@ export function PreviewCard({ p, self = false }: { p: Preview; self?: boolean })
         </p>
       </div>
     </article>
-  );
-}
-
-/* Under a profile link sent in a chat. */
-export function ProfileLinkCard({ username }: { username: string }) {
-  const router = useRouter();
-  const { data, done } = usePreview(username);
-  if (!done) return <span className="pv-chat is-loading" aria-busy="true" />;
-  if (!data) return null;
-  const c = data.card;
-  const meta = [`@${data.username}`, c?.streak != null ? `${c.streak} day streak` : null, c?.level ? `Level ${c.level.number}` : null].filter(Boolean).join(' · ');
-  return (
-    <div role="link" tabIndex={0} className="pv-chat" aria-label={`Open ${data.name}'s profile`}
-         onClick={e => { e.stopPropagation(); router.push(`/u/${data.username}`); }}
-         onKeyDown={e => { if (e.key === 'Enter') router.push(`/u/${data.username}`); }}
-         onPointerDown={e => e.stopPropagation()}>
-      <Cover p={data} h={84} />
-      <span className="pv-chat-body">
-        <Avatar photo={data.photo} look={data.look} name={data.name} size={52} mode="initial" className="pv-avatar is-s" />
-        <Name p={data} size="s" />
-        <span className="pv-user">{meta}</span>
-        <Wins p={data} big={false} />
-        <Actions p={data} compact />
-      </span>
-    </div>
   );
 }

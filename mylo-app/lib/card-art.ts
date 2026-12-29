@@ -6,7 +6,7 @@ import { COLOURS, HEX, type Card, type Colour } from './rush';
 /* The Mylo Cards deck, in the brand's own material: every card is a slab of
    the level badges' glass with its number pressed in, and one small Mylo
    leaning in from the edge. Any colour and Pick 4 are Supernova. */
-export const CARD_GEM: Record<Colour, Gem> = { red: GEMS.blaze, blue: GEMS.blue, yellow: GEMS.spark, green: GEMS.green };
+const CARD_GEM: Record<Colour, Gem> = { red: GEMS.blaze, blue: GEMS.blue, yellow: GEMS.spark, green: GEMS.green };
 const gemOf = (c: Card['colour']): Gem => (c === 'any' ? GEMS.nova : CARD_GEM[c === 'white' ? 'green' : c]);
 type F = [string, string];
 const FACES: F[] = [['linked', 'smile'], ['happy', 'smile'], ['wink', 'tongue'], ['happy', 'laugh'], ['wide', 'ooh'], ['love', 'smile'], ['closed', 'smile'], ['starry', 'grin'], ['wink', 'smile'], ['starry', 'laugh']];

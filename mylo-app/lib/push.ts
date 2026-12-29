@@ -15,7 +15,7 @@ import { usePrefs, type Prefs } from './system';
 
    On iPhone this works once Mylo is added to the Home Screen (iOS 16.4 on). */
 
-export const PUSH_ON = 'mylo.push.on';
+const PUSH_ON = 'mylo.push.on';
 const b64ToBytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 const b64u = (b: ArrayBuffer | null) => b ? btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '';
 
@@ -50,16 +50,6 @@ export async function enablePush(prefs?: Prefs['reminders']): Promise<'on' | 'of
   if (error) return 'off';
   try { localStorage.setItem(PUSH_ON, '1'); } catch { /* blocked */ }
   return 'on';
-}
-
-export async function disablePush() {
-  try { localStorage.removeItem(PUSH_ON); } catch { /* blocked */ }
-  if (!pushSupported()) return;
-  const reg = await navigator.serviceWorker.getRegistration();
-  const sub = await reg?.pushManager.getSubscription();
-  if (!sub) return;
-  await supabase().from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
-  await sub.unsubscribe().catch(() => {});
 }
 
 /* Keeps this phone's subscription saved and its reminder choices current. */

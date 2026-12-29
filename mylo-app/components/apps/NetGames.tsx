@@ -332,7 +332,7 @@ function SlowLoad({ back }: { back: string }) {
 /* ── Watching a finished match again ────────────────────────────────────────
    Every move of a game is a message in the room, so the whole match can be
    played back, move by move, as often as anyone likes. */
-export function ReplayLink({ g, roomId }: { g: GamePlay; roomId: string }) {
+function ReplayLink({ g, roomId }: { g: GamePlay; roomId: string }) {
   if (g.game === 'chance' || partyOf(g)) return null;
   return <Link href={`${gameHref(roomId, g)}&replay=1`} className="ax-btn ax-btn-soft"><Icon name="apps/i-repeat" size={22} />Watch the match</Link>;
 }

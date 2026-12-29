@@ -19,7 +19,7 @@ const EARN = [
   { icon: 'rewards/i-streak', tone: 'amber', label: 'Keep your streak', xp: '+10 / day' }
 ];
 
-export function XpPill({ xp }: { xp: number }) {
+function XpPill({ xp }: { xp: number }) {
   return <Link href="/xp" className="rw-xp-pill"><Icon name="rewards/i-bolt" size={18} className="c-amber" /><span>{num(xp)} XP</span></Link>;
 }
 
@@ -109,7 +109,7 @@ export function AllLevels() {
 
 /* L2 · Level up: shown once when the server's XP passes a new level. */
 const PERK_LINE: Record<string, string> = { flame: 'Quick to-dos now hold 20. Mylo got a party hat.' };
-export function LevelUp() {
+function LevelUp() {
   const r = useRewards();
   const settled = useSettled();
   const { number, level, next } = r.level;

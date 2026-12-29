@@ -11,7 +11,7 @@ import { canGoBack, goBack } from '@/components/NavMotion';
    another origin the browser blocks the call; that shows as a failure here,
    never as a pretend success. */
 
-export const BUG_AREAS = ['Today', 'Goals', 'Calendar', 'Chat', 'Rooms', 'Apps & games', 'Mylo AI', 'Stories', 'Signing in', 'Something else'];
+const BUG_AREAS = ['Today', 'Goals', 'Calendar', 'Chat', 'Rooms', 'Apps & games', 'Mylo AI', 'Stories', 'Signing in', 'Something else'];
 const ENDPOINT = 'https://www.staymylo.com/api/bug';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error' | 'slow';

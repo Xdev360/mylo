@@ -9,7 +9,7 @@ import { COLOURS, STYLES, WEAR, DEFAULT_LOOK, type Look } from './world-data';
    screen and in the picture you download. */
 /* Which gem, and the small sign at its edge. Colours come from the levels. */
 type Art = { gem: GemId; sign: keyof typeof GLYPH | '25' | '5K' | '10K'; wings?: boolean };
-export const STICKER_ART: Record<string, Art> = {
+const STICKER_ART: Record<string, Art> = {
   streak_3: { gem: 'spark', sign: 'flame' }, streak_7: { gem: 'beacon', sign: 'crown' }, first_goal: { gem: 'teal', sign: 'flag' }, room_duo: { gem: 'blaze', sign: 'heart' },
   streak_14: { gem: 'flame', sign: 'bolt' }, goals_25: { gem: 'blue', sign: '25' }, streak_21: { gem: 'wildfire', sign: 'flame' }, streak_30: { gem: 'nova', sign: 'star', wings: true },
   // Stride

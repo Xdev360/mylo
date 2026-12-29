@@ -4,7 +4,7 @@
    interrupted, one animation loop for everything, and the timings and curves
    for the things that are not springs. Change a number here and every screen
    follows (styles/motion.css carries the same curves for CSS). */
-export const MOTION = {
+const MOTION = {
   responsive: { mass: 1, stiffness: 380, damping: 34 },
   standard: { mass: 1, stiffness: 260, damping: 28 },
   expressive: { mass: 1, stiffness: 180, damping: 22 },

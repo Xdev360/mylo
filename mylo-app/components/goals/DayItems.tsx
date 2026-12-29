@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Icon from '../Icon';
 import TaskSheet from './TaskSheet';
-import { Check, TICK_XP, XpPill, useBurst, useCelebrate } from './Tick';
+import { Check, XpPill, useBurst, useCelebrate } from './Tick';
 import { useStore } from '@/lib/store';
 import { dayThings, useMeta, type DayThing } from '@/lib/goals';
 import { todayIso } from '@/lib/dates';

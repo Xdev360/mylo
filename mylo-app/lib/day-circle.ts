@@ -44,7 +44,7 @@ export const dayXp = (p: DayPerson) => Math.min(120, p.done * 20 + (p.total > 0 
 
 /* The week (from Monday) or the month so far, for the leaderboard. */
 export type Range = 'week' | 'month';
-export function rangeDays(range: Range, now = new Date()) {
+function rangeDays(range: Range, now = new Date()) {
   const from = range === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : addDays(now, -((now.getDay() + 6) % 7));
   const days: string[] = [];
   for (let d = from; iso(d) <= iso(now); d = addDays(d, 1)) days.push(iso(d));

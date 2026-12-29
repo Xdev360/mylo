@@ -8,7 +8,7 @@ import { Art } from '../ui';
 /* ── O6 Meet your Mylo (877:107943), XT1a Gentle (797:90783), XT1b Coach
    (797:90898): one card in the middle, its neighbours smaller and faded on
    either side. Swipe, tap a neighbour, or use the arrow keys. ──────────── */
-export const VIBES: { id: Vibe; label: string; tag: string; line: string; tone: string }[] = [
+const VIBES: { id: Vibe; label: string; tag: string; line: string; tone: string }[] = [
   { id: 'gentle', label: 'Gentle', tag: 'GENTLE', line: 'Small steps. No guilt.', tone: '#ECFAF3' },
   { id: 'playful', label: 'Playful', tag: 'PLAYFUL', line: 'Cheers loud. Makes it fun.', tone: '#FFF3EC' },
   { id: 'coach', label: 'Coach', tag: 'COACH', line: 'Firm nudges when you drift.', tone: '#EEF4FF' }

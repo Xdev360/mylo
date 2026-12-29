@@ -35,13 +35,13 @@ const CAT_WORDS: [RegExp, Cat][] = [
   [/^(health|food|sleep|wellness|self)/i, 'Health'],
   [/^(social|family|friends|people|life|love)/i, 'Social']
 ];
-export function toCat(name?: string | null): Cat | null {
+function toCat(name?: string | null): Cat | null {
   if (!name) return null;
   const hit = CAT_WORDS.find(([re]) => re.test(name.trim()));
   return hit ? hit[1] : null;
 }
 /* An item already on Today carries a tag; read its colour back. */
-export const catOfTag = (tag?: Item['tag']) => toCat(tag?.label) ?? (tag?.label === 'Mind' ? 'Growth' : tag?.label === 'Family' ? 'Social' : null);
+const catOfTag = (tag?: Item['tag']) => toCat(tag?.label) ?? (tag?.label === 'Mind' ? 'Growth' : tag?.label === 'Family' ? 'Social' : null);
 
 /* ── Drafts ─────────────────────────────────────────────────────────────── */
 export type GoalDraft = {
@@ -80,7 +80,7 @@ export function fromAdd(a: Extract<Act, { do: 'add' }>): Draft {
    wider than a day is a goal. Repeat days and the reminder go in the goals
    area's details (lib/goals Meta), where Today, the calendar and E1 read
    them: a "Mon, Wed, Fri" draft lands on those days, not every day. */
-export function toItem(d: Draft): { item: Omit<Item, 'id' | 'done'>; meta: Meta } {
+function toItem(d: Draft): { item: Omit<Item, 'id' | 'done'>; meta: Meta } {
   const kind: Kind = d.repeat.length ? 'system' : d.scope === 'day' ? (d.todo ? 'todo' : 'task') : 'goal';
   const item = {
     kind, title: d.title.trim() || 'Goal', date: d.date, time: d.time, minutes: d.minutes,
@@ -126,7 +126,7 @@ export function whenLine(d: Draft) {
 export const planLine = (d: Draft) => [d.cat, d.shared ? 'Shared' : d.minutes ? `${d.minutes} min` : null].filter(Boolean).join(' · ');
 
 /* ── Chats, kept on the device ─────────────────────────────────────────── */
-export type Chip = { label: string; send: string };
+type Chip = { label: string; send: string };
 export type Msg =
   | { id: string; role: 'me'; text: string; at: string; voice?: { secs: number; bars: number[] }; status: 'sending' | 'sent' | 'failed'; why?: Fail }
   | { id: string; role: 'mylo'; text: string; at: string; drafts?: Draft[]; chips?: Chip[]; added?: boolean; replaced?: boolean; acts?: Act[]; did?: string[]; signin?: boolean };

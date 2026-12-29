@@ -27,7 +27,7 @@ import { DEFAULT_ROOM, type RoomState } from './room-data';
    (947:27867). Streak comes from the person's own ticks; level and XP are
    the server's and start at Spark, level 1, 0 XP as P3 draws them. */
 
-export const LOCKED_BADGES = [
+const LOCKED_BADGES = [
   { id: 'first_goal', name: 'First Win', art: 'badge-first-win-locked' },
   { id: 'streak_3', name: '3 Day Streak', art: 'badge-streak-3-locked' },
   { id: 'streak_7', name: 'Queen of Showing Up', art: 'badge-streak-7-locked' }
@@ -74,7 +74,7 @@ export function Stats({ days, level, xp }: { days: number; level: { name: string
   );
 }
 
-export function GoalCard({ g, pct }: { g: Item; pct: number }) {
+function GoalCard({ g, pct }: { g: Item; pct: number }) {
   const tone = g.tag ? TONE[g.tag.tone] : ['var(--surface)', 'var(--text-2)'];
   return (
     <Link href={`/goals/${g.id}`} className="pf-goal" style={{ background: tone[0] }}>

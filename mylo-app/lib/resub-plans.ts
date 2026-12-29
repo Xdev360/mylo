@@ -7,7 +7,7 @@
           'house'   one account with several screens, for people who live together
           'one'     one subscription for everyone in the plan, one bill split between them */
 export const CHECKED = 'December 2026';
-export const PER_DOLLAR = 1388;            // official rate, 7 Dec 2026
+const PER_DOLLAR = 1388;            // official rate, 7 Dec 2026
 export type Plan = { id: string; name: string; price: number; cur: 'NGN' | 'USD'; gives: string[]; share: 'family' | 'house' | 'one'; max: number; from?: boolean };
 export type Service = { id: string; name: string; bg: string; about: string; note?: string; plans: Plan[]; mark: number };
 

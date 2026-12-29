@@ -15,7 +15,7 @@ import {
    post and opens the reaction bar (VF11): slide to a Mylo and let go. */
 const QUOTE_SIZE = { Small: 17, Medium: 20, Large: 22 } as const;
 
-export function QuoteCard({ post, big = false }: { post: Pick<Post, 'text' | 'saidBy' | 'tone' | 'size'>; big?: boolean }) {
+function QuoteCard({ post, big = false }: { post: Pick<Post, 'text' | 'saidBy' | 'tone' | 'size'>; big?: boolean }) {
   const t = toneOf(post.tone);
   const fs = big ? { Small: 20, Medium: 24, Large: 28 }[post.size ?? 'Large'] : QUOTE_SIZE[post.size ?? 'Large'];
   return (

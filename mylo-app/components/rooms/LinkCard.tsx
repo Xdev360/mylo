@@ -10,7 +10,7 @@ import { minsOf, planOf } from '@/lib/workouts';
    profile or room on the right), then its title and address. Tapping it
    opens the profile, or the room's join page. */
 const ROOM_LINK = /(?:https?:\/\/)?(?:app\.)?(?:staymylo\.com|mylo\.vercel\.app|mylo-app[a-z0-9-]*\.vercel\.app|localhost:\d+)\/(?:r\/|rooms\/join\?code=)([a-z0-9]{4,12})\b/i;
-export const roomLinkIn = (text: string | null | undefined) => (text ? text.match(ROOM_LINK)?.[1]?.toUpperCase() ?? null : null);
+const roomLinkIn = (text: string | null | undefined) => (text ? text.match(ROOM_LINK)?.[1]?.toUpperCase() ?? null : null);
 /* A workout someone wants to do together (components/apps/soon/Lift.tsx). */
 const LIFT_LINK = /(?:app\.staymylo\.com|mylo-app[a-z0-9-]*\.vercel\.app|localhost:\d+)\/apps\/soon\/lift\?plan=([a-z0-9]+)/i;
 const liftIn = (text: string | null | undefined) => planOf(text?.match(LIFT_LINK)?.[1]);

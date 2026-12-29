@@ -135,7 +135,7 @@ export function useStreak() {
 }
 
 /* ── Weeks, repeats and progress ────────────────────────────────────────── */
-export const weekday = (d: Date) => (d.getDay() + 6) % 7;
+const weekday = (d: Date) => (d.getDay() + 6) % 7;
 export function weekOf(d = new Date()) {
   const monday = addDays(d, -weekday(d));
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -145,7 +145,6 @@ export const DAY_LONG = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Frid
 
 export const plannedDays = (g: Goal) => g.repeat === 'daily' ? [0, 1, 2, 3, 4, 5, 6] : g.repeat === 'days' ? [...g.days].sort() : [];
 export const isPlanned = (g: Goal, d: Date) => g.repeat === 'once' ? iso(d) === g.date : plannedDays(g).includes(weekday(d));
-export const doneOn = (g: Goal, day: string) => g.repeat === 'once' ? g.done && (!g.doneAt || iso(new Date(g.doneAt)) === day) : g.log.includes(day);
 
 /* "Mon, Wed, Fri 07:00", "Every day 06:30", "Once": how DT4 writes a rhythm. */
 export function rhythm(g: Goal) {
@@ -219,7 +218,7 @@ export const TONE = {
   orange: { tint: 'color-mix(in srgb, #F76707 14%, var(--bg))', ink: '#F76707' },
   grey: { tint: 'var(--surface-2)', ink: 'var(--text-2)' }
 } as const;
-export const TYPES: Tag[] = [
+const TYPES: Tag[] = [
   { label: 'Health', tone: 'green' }, { label: 'Mind', tone: 'amber' },
   { label: 'Work', tone: 'blue' }, { label: 'Money', tone: 'red' }
 ];

@@ -163,32 +163,25 @@ export type SceneId = typeof SCENES[number]['id'];
 
 export const CHAT_COLOURS = ['var(--primary)', '#3E7BFA', '#2FA36B', '#E2594B', '#7A5CD9', '#D99A1E', '#E0457A'];
 export const COVER_COLOURS = ['#F5A04A', '#5B8DEF', '#4BA37A', '#9B6BD6', '#E5574A', '#2B3150'];
-export const AVATAR_COLOURS = ['#E8A23A', '#5B8DEF', '#D9644E', '#4BA37A', '#9B6BD6', '#E0457A'];
+const AVATAR_COLOURS = ['#E8A23A', '#5B8DEF', '#D9644E', '#4BA37A', '#9B6BD6', '#E0457A'];
 export const REACTIONS: { key: ReactionKey; icon: string; tint?: boolean }[] = [
   { key: 'heart', icon: 'heart' }, { key: 'party', icon: 'party', tint: true }, { key: 'fire', icon: 'fire' },
   { key: 'star', icon: 'star' }, { key: 'hand', icon: 'hand', tint: true }
 ];
-export const NAME_TONES = ['#E0A82E', '#E2594B', '#3E7BFA', '#2FA36B', '#7A5CD9', '#E0457A'];
 
 /* ── Little helpers the screens share ────────────────────────────────────── */
 
 /* What I see: not hidden for me, not past the room's disappearing time. */
-export const DUST_AFTER = 3 * 60_000;
+const DUST_AFTER = 3 * 60_000;
 export function visible(list: Message[], room?: Room, now = Date.now()) {
   const ttl = room?.disappear === '24 hours' ? 864e5 : room?.disappear === '7 days' ? 6048e5 : 0;
   return list.filter(m => !m.hiddenFor?.includes(ME) && (!ttl || now - Date.parse(m.at) < ttl)
     && !(m.deleted && now - Date.parse(m.deletedAt ?? m.at) > DUST_AFTER));
 }
 
-/* Your name as the profile has it, or "You" before there is one. */
-export function myName() {
-  try { const n = JSON.parse(localStorage.getItem('mylo.profile.v1') ?? '{}').name; if (n) return String(n); } catch { /* none */ }
-  return 'You';
-}
-
 /* The current app lets you pull a message back for everyone for ten minutes
    after you sent it; after that it stands. */
-export const DELETE_FOR_ALL_MS = 10 * 60 * 1000;
+const DELETE_FOR_ALL_MS = 10 * 60 * 1000;
 // A game is the host's to remove at any time; no one else can.
 export const canDeleteForAll = (m: Message | null | undefined) =>
   !!m && !m.deleted && !m.pending && (m.kind === 'game' ? m.game?.hostId === ME

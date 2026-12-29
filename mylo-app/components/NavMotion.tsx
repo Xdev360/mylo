@@ -12,7 +12,7 @@ import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-
 const ROOTS = ['/today', '/goals', '/chats', '/apps', '/ai', '/rewards', '/profile', '/welcome', '/'];
 const depth = (p: string) => (ROOTS.includes(p) ? 0 : p.split('/').filter(Boolean).length);
 
-export function navDirection(from: string, to: string): 'push' | 'pop' | 'tab' {
+function navDirection(from: string, to: string): 'push' | 'pop' | 'tab' {
   const a = depth(from), b = depth(to);
   if (a === 0 && b === 0) return 'tab';
   return b > a ? 'push' : b < a ? 'pop' : 'tab';

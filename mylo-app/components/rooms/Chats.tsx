@@ -44,12 +44,6 @@ export default function Chats({ id }: { id?: string }) {
    Chats: Mylo first, then every room's chat and every private chat, newest on top.
    Rooms: the rooms you're in, as cards, with New room, join with a key, find one.
    People: friends, requests and finding anyone by username. */
-const CURRENT = 'mylo.rooms.current.v1';
-export function useCurrentRoom(list: { room: Room }[]) {
-  const [id, setId] = useLocal<string | null>(CURRENT, null);
-  const room = list.find(l => l.room.id === id)?.room ?? list[0]?.room;
-  return [room, setId] as const;
-}
 
 type Part = 'Chats' | 'Rooms' | 'People';
 function Phone({ list, people }: { list: { room: Room; last?: Message }[]; people: { room: Room; last?: Message }[] }) {

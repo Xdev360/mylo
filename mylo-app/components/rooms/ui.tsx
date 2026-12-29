@@ -47,7 +47,7 @@ export function Avatar({ name, size = 32, colour, ring = false, me = false, id }
 /* Opening a room from a list grows it out of its row, and going back folds
    it into the same row (the view transition named r-open in rooms.css).
    The row being opened, and the room to fold back into, live here. */
-export const roomFx = { back: null as string | null };
+const roomFx = { back: null as string | null };
 const canMorph = () => typeof document !== 'undefined' && 'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function morphOpen(row: HTMLElement) {
   if (!canMorph() || matchMedia('(min-width: 1024px)').matches) return;
@@ -134,7 +134,7 @@ export function RoomSeal({ room, size = 16 }: { room: Pick<Room, 'name' | 'priva
   );
 }
 
-export const roomColour = (room: Room) => room.cover.kind === 'colour' ? room.cover.colour : tone(room.name, COVER_COLOURS);
+const roomColour = (room: Room) => room.cover.kind === 'colour' ? room.cover.colour : tone(room.name, COVER_COLOURS);
 export function RoomTile({ room, className = '' }: { room: Room; className?: string }) {
   const cover: Cover = room.cover.kind === 'photo' ? room.cover : { kind: 'colour', colour: roomColour(room) };
   return <CoverArt cover={cover} name={room.name} className={className} />;

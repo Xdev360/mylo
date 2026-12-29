@@ -29,7 +29,7 @@ import { Hero, type Tone } from './ui';
    `permissionState(kind)` resolves 'granted' | 'denied' | 'prompt' | 'unsupported'
    so a screen can skip the primer when it is already granted. */
 export type PermissionKind = 'notifications' | 'camera' | 'microphone' | 'photos' | 'contacts';
-export type Contact = { name?: string[]; tel?: string[] };
+type Contact = { name?: string[]; tel?: string[] };
 export type PermissionResult = { state: 'granted' | 'denied' | 'dismissed' | 'unsupported'; files?: File[]; contacts?: Contact[] };
 
 type Copy = { tone: Tone; badge: string; title: string; body: string; points: [string, string][]; cta: string; thing: string; denied: string };
@@ -61,7 +61,7 @@ const COPY: Record<PermissionKind, Copy> = {
   }
 };
 
-export async function permissionState(kind: PermissionKind): Promise<'granted' | 'denied' | 'prompt' | 'unsupported'> {
+async function permissionState(kind: PermissionKind): Promise<'granted' | 'denied' | 'prompt' | 'unsupported'> {
   if (typeof window === 'undefined') return 'unsupported';
   if (kind === 'notifications') {
     if (!('Notification' in window)) return 'unsupported';

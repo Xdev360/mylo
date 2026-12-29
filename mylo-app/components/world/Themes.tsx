@@ -31,7 +31,7 @@ const APP_THEMES: { id: StyleId; label: string; note: string; moving?: boolean; 
 ];
 
 /* A small Today screen wearing the theme. */
-export function ThemePreview({ id, dark }: { id: StyleId; dark: boolean }) {
+function ThemePreview({ id, dark }: { id: StyleId; dark: boolean }) {
   const kind = SCENE_FX[id] ? SCENE_FX[id][dark ? 1 : 0] : AMBIENT[id];
   return (
     <span className={`thp${SCENES.has(id) ? ' has-scene' : ''}`} data-t={id} data-m={dark ? 'dark' : 'light'} aria-hidden>

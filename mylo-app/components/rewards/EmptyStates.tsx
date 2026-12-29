@@ -22,17 +22,8 @@ function Empty({ art, title, sub, cta, icon, href, onClick, compact }: {
   );
 }
 
-export function RewardsEmpty({ href = '/milestones', onClick, compact }: { href?: string; onClick?: () => void; compact?: boolean }) {
-  return <Empty art="/figma/rewards/mylo-starry.svg" title="Pick your first treat" sub="Netflix, a nap, a call. Mylo holds it until you finish."
-                cta="Add a reward" icon="rewards/i-gift" href={onClick ? undefined : href} onClick={onClick} compact={compact} />;
-}
-
 export function FriendsEmpty({ href = '/friends/add', onClick, compact }: { href?: string; onClick?: () => void; compact?: boolean }) {
   return <Empty art="/figma/rewards/mylo-love.svg" title="Mylo is better with friends" sub="Add 2 friends to unlock the Photo studio."
                 cta="Invite a friend" icon="rewards/i-user-plus" href={onClick ? undefined : href} onClick={onClick} compact={compact} />;
 }
 
-export function JournalEmpty({ href = '/journal', onClick, compact }: { href?: string; onClick?: () => void; compact?: boolean }) {
-  return <Empty art="/figma/rewards/mylo-calm.svg" title="One line a day" sub="Write what made today good. Takes 30 seconds."
-                cta="Write the first one" icon="rewards/i-pencil" href={onClick ? undefined : href} onClick={onClick} compact={compact} />;
-}

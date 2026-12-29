@@ -9,7 +9,7 @@ import { calm } from '@/lib/spring';
 /* Your own Mylo through the whole sign up, not a drawing of somebody else's:
    the one you picked on the first screen, dressed for each step. It breathes,
    lands with a bounce when the step opens and hops when you tap it. */
-export function hop(el: Element | null, high = 16) {
+function hop(el: Element | null, high = 16) {
   if (!el || calm()) return;
   el.animate([{ transform: 'none' }, { transform: 'scale(1.1,.88)', offset: .2 }, { transform: `translateY(${-high}px) scale(.95,1.06)`, offset: .5 }, { transform: 'scale(1.07,.92)', offset: .8 }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.34,1.2,.64,1)' });
 }

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
 import RwCard from './Card';
-import { BackBtn, CloseBtn, Confetti, Sparkles } from './bits';
+import { BackBtn, CloseBtn, Confetti } from './bits';
 import { FriendsEmpty } from './EmptyStates';
 import { CARDS, RARITY, cardById, since, useRewards, type Card } from '@/lib/rewards';
 import { firstName, initial, solidFor, useFriends } from '@/lib/social';
@@ -114,30 +114,3 @@ function GiftSent({ name, card, onDone }: { name: string; card: Card; onDone: ()
     </main>
   );
 }
-
-/* U6 · A friend gets the gift (879:191686). Shown to the person a gift was
-   sent to, once gifts travel through the server; nothing on this device can
-   receive one yet. */
-export function GiftReceived({ from, card, note, onWear, onThanks, onClose }: {
-  from: string; card: Card; note?: string; onWear: () => void; onThanks: () => void; onClose: () => void;
-}) {
-  return (
-    <main className="rw-reveal is-gift" aria-labelledby="rw-gift-title">
-      <div className="rw-reveal-col">
-        <span className="rw-reveal-close"><CloseBtn onClick={onClose} /></span>
-        <span className="avatar rw-gift-from" style={{ background: solidFor(from) }}>{initial(from)}</span>
-        <h1 id="rw-gift-title" className="rw-reveal-title is-24">{firstName(from)} sent you a gift</h1>
-        <div className="rw-reveal-stage is-gift">
-          <span className="rw-reveal-glow is-warm" />
-          <Sparkles />
-          <RwCard card={card} className={`rw-reveal-card is-${card.rarity}`} />
-        </div>
-        {note && <p className="rw-gift-note">“{note}”</p>}
-        <span className="spacer" />
-        <button type="button" className="rw-btn-white rw-wide" onClick={onWear}>Wear it now</button>
-        <button type="button" className="rw-btn-ghost rw-wide" onClick={onThanks}>Say thanks</button>
-      </div>
-    </main>
-  );
-}
-

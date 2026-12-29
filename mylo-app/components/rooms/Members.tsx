@@ -14,7 +14,7 @@ import { ME, errText, isAdmin, joinLink, rooms, useRoom, type Member, type Room 
 /* LB9 · Members and roles, with the room's link and code to invite people
    (the "Your room link" card from O14). */
 
-export function InviteSheet({ room, open, onClose }: { room: Room; open: boolean; onClose: () => void }) {
+function InviteSheet({ room, open, onClose }: { room: Room; open: boolean; onClose: () => void }) {
   const [toast, say] = useToast();
   const link = joinLink(room);
   const text = `Join ${room.name} on Mylo. Code ${room.code}: ${link}`;

@@ -10,8 +10,8 @@ import { streakInfo, useStore, type Item } from './store';
    worked out from their own ticks, routines and journal days by the same XP
    rules as the rest of the app. Journal words are never read, only counted. */
 export type Kind = 'day' | 'week' | 'month' | 'quarter' | 'year';
-export type Line = { label: string; value: string; sub?: string; task?: boolean; good?: boolean };
-export type Cell = { n?: string; s: 0 | 1 | 2 | -1 };              // rest, some, all done, not a day here yet
+type Line = { label: string; value: string; sub?: string; task?: boolean; good?: boolean };
+type Cell = { n?: string; s: 0 | 1 | 2 | -1 };              // rest, some, all done, not a day here yet
 export type Receipt = {
   kind: Kind; key: string; no: string; title: string; sub: string;
   week?: { letter: string; done: number; of: number }[];
@@ -31,7 +31,7 @@ const monday = (d: Date) => addDays(d, -((d.getDay() + 6) % 7));
 const Q = ['one', 'two', 'three', 'four'];
 const weekNo = (d: Date) => { const t = addDays(monday(d), 3), a = new Date(t.getFullYear(), 0, 4); return 1 + Math.round((+monday(t) - +monday(a)) / 6048e5); };
 
-export function keyFor(kind: Kind, d = new Date()) {
+function keyFor(kind: Kind, d = new Date()) {
   const y = d.getFullYear(), m = d.getMonth();
   return kind === 'day' ? iso(d) : kind === 'week' ? iso(monday(d)) : kind === 'month' ? `${y}-${String(m + 1).padStart(2, '0')}` : kind === 'quarter' ? `${y}-Q${Math.floor(m / 3) + 1}` : String(y);
 }
@@ -52,7 +52,7 @@ const range = (a: string, b: string) => { const out: string[] = []; for (let d =
 type Tick = { id: string; day: string; title: string; at?: string; together: boolean };
 export type Data = { items: Item[]; all: Record<string, Meta>; journal: Record<string, Entry>; ledger: Ledger; ticks: Tick[]; active: Set<string>; first: string | null };
 
-export function gather(items: Item[], all: Record<string, Meta>, journal: Record<string, Entry>): Data {
+function gather(items: Item[], all: Record<string, Meta>, journal: Record<string, Entry>): Data {
   const ticks: Tick[] = [];
   for (const i of items) {
     const m = all[i.id]; if (m?.hidden) continue;
@@ -73,7 +73,7 @@ export function useReceiptData() {
 
 const hhmm = (at: string) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 /* The same thing done many times, counted by its name. */
-export function most(ticks: Tick[]) {
+function most(ticks: Tick[]) {
   const by = new Map<string, { title: string; n: number }>();
   for (const t of ticks) { const k = t.title.toLowerCase(), h = by.get(k); if (h) h.n++; else by.set(k, { title: t.title, n: 1 }); }
   return [...by.values()].sort((a, b) => b.n - a.n);

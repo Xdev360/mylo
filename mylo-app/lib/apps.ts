@@ -39,7 +39,7 @@ const ORDER: Level[] = ['Spark', 'Ember', 'Kindle', 'Flame', 'Blaze', 'Beacon'];
 /* The gates are on and follow the roadmap: only Launch 1 is out. To ship an
    update, add its release here. A tester (see useTester) walks past every
    gate, so the later screens can still be reviewed. */
-export const GATES_ON = true;
+const GATES_ON = true;
 export const RELEASES: Release[] = ['launch1'];
 
 export type GateState = 'open' | 'level' | 'release';
@@ -65,7 +65,7 @@ export const featureOf = (path: string): Feature | null => PATHS.find(([p]) => p
    the account has answered, everyone sees the public app. The old ?tester=1
    switch opened everything for anyone who knew the link, so it only works on
    a developer's own machine now. */
-export const TESTER_KEY = 'mylo.tester.v1';
+const TESTER_KEY = 'mylo.tester.v1';
 export const localBuild = () => typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
 export function isStaff(who: unknown) {
   const p = who as { is_admin?: boolean | null; badge?: string | null } | null | undefined;
@@ -118,13 +118,6 @@ export type Vibe = { id: string; text: string; style: VibeStyle; at: string };
 export const VIBE_STYLES: VibeStyle[] = ['dots', 'sunburst', 'halftone', 'waves', 'stars', 'blobs'];
 const VIBES_KEY = 'mylo.apps.vibes.v1';
 export const useVibes = () => useLocal<Vibe[]>(VIBES_KEY, []);
-export function saveVibe(text: string, style?: VibeStyle) {
-  try {
-    const all: Vibe[] = JSON.parse(localStorage.getItem(VIBES_KEY) ?? '[]');
-    const pick = style ?? VIBE_STYLES[all.length % VIBE_STYLES.length];
-    localStorage.setItem(VIBES_KEY, JSON.stringify([{ id: crypto.randomUUID(), text, style: pick, at: new Date().toISOString() }, ...all]));
-  } catch { /* storage blocked */ }
-}
 
 /* ── Rewards you set yourself (W6) ─────────────────────────────────────── */
 export type Reward = { id: string; what: string; after: number; minutes?: number; paused: boolean; history: string[]; ready?: boolean };

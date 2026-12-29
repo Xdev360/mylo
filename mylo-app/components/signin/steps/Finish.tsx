@@ -14,7 +14,7 @@ import GoogleButton from '../GoogleButton';
 import Live from '../Live';
 
 /* ── O11 Save your Mylo (877:108139) ───────────────────────────────────── */
-export function AuthChoices({ next, onError, onEmail }: { next: string; onError: (m: string) => void; onEmail: () => void }) {
+function AuthChoices({ next, onError, onEmail }: { next: string; onError: (m: string) => void; onEmail: () => void }) {
   const [busy, setBusy] = useState<'google' | 'apple' | null>(null);
   const apple = useProvider('apple');
   const oauth = async (p: 'google' | 'apple') => {

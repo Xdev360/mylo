@@ -16,7 +16,7 @@ const VERB: Record<string, string> = {
 const VERBS = Object.values(VERB).join('|');
 const cap = (s: string) => s.replace(/^\w/, c => c.toUpperCase());
 
-export function cleanStep(raw: string) {
+function cleanStep(raw: string) {
   let t = raw.trim().replace(/^[\s\-*•.,:]+/, '').replace(/^\d+[.)]\s*/, '');
   for (let i = 0; i < 4; i++) t = t.replace(/^(and|then|next|after that|afterwards|also|first(ly)?|second(ly)?|third(ly)?|finally|lastly|i|i'?ll|i will|i want to|i need to|i have to|i would|i'?d like to|to|by|of|with|like|maybe|please|just|so)\s+/i, '');
   t = t.replace(/\b(and then|and|then|after that|etc\.?|et cetera|and so on|and stuff( like that)?|things like that)\s*$/i, '').replace(/[.!?,;]+$/, '').trim();

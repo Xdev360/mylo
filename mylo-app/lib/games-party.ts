@@ -14,12 +14,12 @@ import { firstUp, fits, freshDeck, handPoints, isWild, bestColour, picksFor, shu
    The table: { party: true, max, seats, started, ... }. Until the host taps
    Start anyone in the room can take a seat; after that the rest watch. */
 
-export const PARTY_GAMES = ['chance', 'rush'] as const;
+const PARTY_GAMES = ['chance', 'rush'] as const;
 export type PartyGame = typeof PARTY_GAMES[number];
-export const PARTY_MAX: Record<PartyGame, number> = { chance: 5, rush: 5 };
+const PARTY_MAX: Record<PartyGame, number> = { chance: 5, rush: 5 };
 
 export type { Card };
-export type ChanceRound = { locked: string[]; picks?: Record<string, ChancePick>; out?: string[] };
+type ChanceRound = { locked: string[]; picks?: Record<string, ChancePick>; out?: string[] };
 export type Party = {
   party: true; max: number; seats: string[]; started: boolean;
   // Chance

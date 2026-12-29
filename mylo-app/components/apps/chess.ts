@@ -7,15 +7,15 @@ export type Side = 'w' | 'b';
 export type Kind = 'P' | 'N' | 'B' | 'R' | 'Q' | 'K';
 export type Piece = `${Side}${Kind}`;
 export type Board = (Piece | null)[];
-export type Castling = { wK: boolean; wQ: boolean; bK: boolean; bQ: boolean };
+type Castling = { wK: boolean; wQ: boolean; bK: boolean; bQ: boolean };
 export type Position = { board: Board; turn: Side; castling: Castling; ep: number | null; half: number; full: number };
 export type Move = { from: number; to: number; piece: Piece; captured?: Piece; promo?: Kind; castle?: 'K' | 'Q'; ep?: boolean };
 export type Ending = 'checkmate' | 'stalemate' | 'repetition' | 'fifty' | 'material' | null;
 
 const FILES = 'abcdefgh';
-export const fileOf = (i: number) => i % 8;
-export const rankOf = (i: number) => 8 - Math.floor(i / 8);
-export const sqName = (i: number) => FILES[fileOf(i)] + rankOf(i);
+const fileOf = (i: number) => i % 8;
+const rankOf = (i: number) => 8 - Math.floor(i / 8);
+const sqName = (i: number) => FILES[fileOf(i)] + rankOf(i);
 const at = (f: number, r: number) => (f < 0 || f > 7 || r < 1 || r > 8 ? -1 : (8 - r) * 8 + f);
 const side = (p: Piece) => p[0] as Side;
 const kind = (p: Piece) => p[1] as Kind;
@@ -34,7 +34,7 @@ const ROOK = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const BISHOP = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 /* Is square `sq` attacked by `by`? */
-export function attacked(board: Board, sq: number, by: Side) {
+function attacked(board: Board, sq: number, by: Side) {
   const f = fileOf(sq), r = rankOf(sq);
   const dir = by === 'w' ? -1 : 1; // a white pawn attacks from one rank below
   for (const df of [-1, 1]) { const s = at(f + df, r + dir); if (s >= 0 && board[s] === `${by}P`) return true; }

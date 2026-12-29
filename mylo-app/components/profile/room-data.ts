@@ -2,11 +2,11 @@
    (879:178538 ...) and the cover picker P21 (879:180746). Every piece is a
    flat shape, so the whole room is drawn here rather than exported. */
 
-export type Wall = 'plain' | 'sage' | 'navy' | 'brick' | 'panels' | 'tiles' | 'stripes' | 'concrete';
-export type Win = 'wide' | 'double' | 'arch' | 'round' | 'none';
-export type Floor = 'oak' | 'walnut' | 'checker' | 'concrete' | 'carpet' | 'herringbone' | 'terrazzo';
-export type Rug = 'round' | 'striped' | 'shaggy' | 'none';
-export type Light = 'day' | 'sunset' | 'night' | 'neon';
+type Wall = 'plain' | 'sage' | 'navy' | 'brick' | 'panels' | 'tiles' | 'stripes' | 'concrete';
+type Win = 'wide' | 'double' | 'arch' | 'round' | 'none';
+type Floor = 'oak' | 'walnut' | 'checker' | 'concrete' | 'carpet' | 'herringbone' | 'terrazzo';
+type Rug = 'round' | 'striped' | 'shaggy' | 'none';
+type Light = 'day' | 'sunset' | 'night' | 'neon';
 export type DecorKind = 'plant' | 'lamp' | 'shelf' | 'poster' | 'sofa' | 'desk' | 'weights';
 /* A placed piece: moved by dx, dy (room units; dy as measured in the editor,
    whose floor is at EDIT_F, and scaled to each drawing's floor), sized by s,

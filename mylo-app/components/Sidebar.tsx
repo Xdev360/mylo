@@ -13,7 +13,7 @@ import { SlidePill, useSlidePill } from './SlidePill';
    Mylo AI, Apps, Rewards, with you at the foot. Desktop only; the phone has
    the tab bar. It folds to its icons for a wider view, like the website's,
    and remembers. The icons never move when it folds. */
-export const NAV = [
+const NAV = [
   { href: '/today', label: 'Today', icon: 'nav-today', match: ['/today'] },
   { href: '/goals', label: 'Goals', icon: 'nav-goals', match: ['/goals', '/calendar', '/journal', '/focus', '/plan', '/milestones'] },
   { href: '/chats', label: 'Chats', icon: 'nav-rooms', match: ['/chats', '/rooms', '/friends', '/people'] },

@@ -18,7 +18,7 @@ import { useRewards } from '@/lib/rewards';
    account: the moment it opens that is written on the account, so signing in
    again, or on another phone, never brings it back. Settings > Help can still
    start it. A step whose part isn't on screen shows as a centred note. */
-export const TOUR_KEY = 'mylo.tour.v2';
+const TOUR_KEY = 'mylo.tour.v2';
 type Step = { path: string; sel?: string[]; title: string; text: string };
 const ALL: Step[] = [
   { path: '/today', title: 'Welcome to Mylo', text: 'Here is a walk through the whole app, page by page. It takes about two minutes, or skip it and explore yourself.' },

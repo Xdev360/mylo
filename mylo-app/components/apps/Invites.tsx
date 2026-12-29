@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Icon from '@/components/Icon';
@@ -41,33 +40,5 @@ export function InviteWaiting({ game, who, room }: { game: GameId; who: string; 
       </div>
       {toast}
     </main>
-  );
-}
-
-/* G11 · Invite in chat (879:114833): the card a game invite makes in the
-   room's chat. For the rooms screens to drop into the message list. */
-export function GameInviteCard({ game, from, joined = [], minutesLeft = 10, mine = false }: {
-  game: GameId; from: string; joined?: string[]; minutesLeft?: number; mine?: boolean;
-}) {
-  return (
-    <article className="ax-invite-card">
-      <div className="ax-invite-top">
-        {game === 'chess' ? <ChessBoard board={START} className="is-invite" /> : <img src={`/figma/apps/app-${game}.svg`} alt="" width={96} height={96} className="ax-invite-icon" />}
-        <div className="ax-invite-text">
-          <p className="ax-12 ax-600 c-2">{gameName(game)}</p>
-          <p className="ax-invite-t">{mine ? 'You want to play' : `${from} wants to play`}</p>
-          <span className="spacer" />
-          <p className="t-caption c-2">{minutesLeft > 0 ? `Open for ${minutesLeft} min` : 'Closed'}</p>
-        </div>
-      </div>
-      {joined.length > 0 && <>
-        <p className="ax-13 ax-600">{joined.length === 1 ? `${joined[0]} joined` : `${joined.length} joined`}</p>
-        <div className="ax-joined">{joined.map(j => <Avatar key={j} name={j} size={28} tint="var(--tint-amber)" />)}</div>
-      </>}
-      <div className="ax-invite-btns">
-        <Link href={`/games/${game}`} className="ax-small-btn is-40">Play now</Link>
-        <Link href={`/games/${game}`} className="ax-small-btn is-40 is-light">Watch</Link>
-      </div>
-    </article>
   );
 }

@@ -31,8 +31,6 @@ export const I = ({ d, size = 20, className }: { d: string; size?: number; class
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}><path d={d} /></svg>
 );
 
-export const naira = (n: number) => `\u20a6${Math.round(n).toLocaleString('en-NG')}`;
-
 /* One app: a screen stack with a back button that walks it, leaving the app at the bottom. */
 export function useStack<S extends string>(first: S) {
   const router = useRouter();
@@ -124,7 +122,4 @@ export function MyloMove({ move, size = 200 }: { move: Move; size?: number }) {
   // The poses come from the Figma components (35:115), moving on their own.
   return <img className="sv-mylo is-pose" src={`/soon/mylo-${move}.svg`} alt="" width={size} height={Math.round(size * 200 / 240)} aria-hidden />;
 }
-export const Thumb = ({ move, size = 56 }: { move: Move; size?: number }) => (
-  <span className="sv-thumb" style={{ width: size, height: size }}><MyloMove move={move} size={size * 1.25} /></span>
-);
 export const stamp = () => Date.now();

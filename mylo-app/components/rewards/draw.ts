@@ -59,7 +59,7 @@ function sparkle(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numbe
 }
 
 /* The card, as RwCard draws it, w wide at (x, y). */
-export function drawCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, card: Card, img: HTMLImageElement, font: string) {
+function drawCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, card: Card, img: HTMLImageElement, font: string) {
   const u = w / 220; const h = 323 * u; const r = RARITY[card.rarity];
   const stops = { common: ['#F4F6FA', '#C3C9D6', '#9AA2B4'], rare: ['#BFD8FF', '#5B8EF0', '#2F5FD0'], epic: ['#E4D4FF', '#9B6BF0', '#5A2DC0'], legendary: ['#FFF1B8', '#F5C64A', '#B97A12'] }[card.rarity];
   ctx.save();

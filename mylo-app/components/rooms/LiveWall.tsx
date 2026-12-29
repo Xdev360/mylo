@@ -4,7 +4,7 @@
    through it (fireflies, bubbles, rain, stars, blobs, petals). It sits
    behind the chat, never catches a tap, and holds still for anyone who has
    asked their phone for less motion. */
-export const LIVE_WALLS = ['fireflies', 'bubbles', 'rain', 'stars', 'blobs', 'petals', 'snow', 'leaves', 'glow', 'hearts', 'embers', 'web'] as const;
+const LIVE_WALLS = ['fireflies', 'bubbles', 'rain', 'stars', 'blobs', 'petals', 'snow', 'leaves', 'glow', 'hearts', 'embers', 'web'] as const;
 export const isLive = (id: string | null | undefined) => !!id && (LIVE_WALLS as readonly string[]).includes(id);
 
 const COUNT: Record<string, number> = { fireflies: 18, bubbles: 14, rain: 34, stars: 40, blobs: 4, petals: 16, snow: 40, leaves: 14, glow: 10, hearts: 14, embers: 28, motes: 22, web: 1 };

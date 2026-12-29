@@ -10,7 +10,7 @@ import { supabase } from './supabase';
 
    Mount <SessionProvider> once in AppShell. useSession() also works without
    it (it then listens on its own), so the sign-in screens run either way. */
-export type Profile = {
+type Profile = {
   id: string;
   username?: string | null;
   display_name?: string | null;

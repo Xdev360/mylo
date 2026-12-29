@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import MicButton from '@/components/system/Mic';
 import { Avatar, RIcon } from './ui';
-import { Waveform, nameTone } from './Bubble';
+import { Waveform } from './Bubble';
 import { ME, type Message, type Room } from '@/lib/rooms';
 
 /* The composer, CT1 / CT17, and the voice note states CT2 to CT4. Type and

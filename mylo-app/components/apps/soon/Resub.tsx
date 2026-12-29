@@ -32,7 +32,7 @@ const svcOf = (id: string) => SERVICES.find(s => s.id === id) ?? OTHER;
 const DAY = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 const short = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-export const SvcTile = ({ id, size = 44, name }: { id: string; size?: number; name?: string }) => {
+const SvcTile = ({ id, size = 44, name }: { id: string; size?: number; name?: string }) => {
   const v = svcOf(id);
   return <span className="sv-svc" style={{ width: size, height: size, background: v.bg, fontSize: size * 0.42 }}>{v.id === 'other' ? (name?.trim()[0]?.toUpperCase() ?? '+') : <img src={`/brands/${v.id}.svg`} alt="" style={{ width: size * v.mark, height: size * v.mark }} />}</span>;
 };

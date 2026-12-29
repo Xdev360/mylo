@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import Sheet from '@/components/Sheet';
@@ -14,7 +13,7 @@ import { Avatar, Head, useToast, BackLink } from './ui';
    Mylo. Tap a rack tile, then a square; tap a tile you put down to take it
    back. Play word checks and scores it. The last word played drops onto
    the board tile by tile, and a score that changes counts up with a bump. */
-export type Who = 'you' | 'mylo';
+type Who = 'you' | 'mylo';
 export type Save = {
   id: string; board: S.Cell[]; bag: S.Tile[]; racks: Record<Who, S.Tile[]>; scores: Record<Who, number>;
   turn: Who; passes: number; over?: boolean; last?: { who: Who; word: string; score: number; cells?: number[] };

@@ -95,7 +95,7 @@ export function CloseBtn({ onClick, href, label = 'Close' }: { onClick?: () => v
   );
 }
 
-export function BackBtn({ fallback = '/apps' }: { fallback?: string }) {
+function BackBtn({ fallback = '/apps' }: { fallback?: string }) {
   const router = useRouter();
   return (
     <button type="button" className="back-btn" aria-label="Back"

@@ -9,7 +9,7 @@ export type VisitRoom = 'living' | 'bedroom' | 'gym' | 'garden';
 /* `here` is who is inside right now (user id to the last time their phone said
    so), so a chat card or the pill outside the room can say it too. */
 export type VisitState = { tv?: boolean; lamp?: boolean; style?: string; film?: string; movieAt?: string; here?: Record<string, number> };
-export const HERE_FOR = 45_000;
+const HERE_FOR = 45_000;
 export const insideNow = (v: Pick<HouseVisit, 'state' | 'status'> | null | undefined, now: number) =>
   v && v.status !== 'ended' ? Object.entries(v.state.here ?? {}).filter(([, t]) => now - t < HERE_FOR).map(([id]) => id) : [];
 /* A clock for the above, a beat every ten seconds. */

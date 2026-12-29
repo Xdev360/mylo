@@ -5,7 +5,7 @@ import type { Lift } from '@/components/apps/soon/Figure';
 
 /* The workouts in Lift. Every move is timed: you follow the figure until the
    ring runs out, rest, and the next one starts by itself. */
-export type Ex = { move: Lift; name: string; work: number; kg?: number };
+type Ex = { move: Lift; name: string; work: number; kg?: number };
 export type Plan = { id: string; title: string; about: string; move: Lift; tag: Tag; level: 'Easy' | 'Medium' | 'Hard'; rounds: number; rest: number; kit?: string; moves: Ex[] };
 export type Tag = 'Whole body' | 'Upper' | 'Lower' | 'Core' | 'Cardio';
 export const TAGS: ('All' | Tag)[] = ['All', 'Whole body', 'Upper', 'Lower', 'Core', 'Cardio'];
@@ -46,7 +46,7 @@ export function stepsOf(p: Plan): Step[] {
   });
   return out;
 }
-export const secsOf = (p: Plan) => stepsOf(p).reduce((a, s) => a + s.secs, 0);
+const secsOf = (p: Plan) => stepsOf(p).reduce((a, s) => a + s.secs, 0);
 export const minsOf = (p: Plan) => Math.max(1, Math.round(secsOf(p) / 60));
 
 /* What you finished. Kept on this phone. */

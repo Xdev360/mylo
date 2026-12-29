@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { addDays, iso, todayIso } from './dates';
+import { addDays, iso } from './dates';
 import type { Tone } from './parse';
 
 /* What a person has, and nothing else: an account starts empty, which is
@@ -99,4 +99,3 @@ export function streak(items: Item[], checkins: Iterable<string> = []) {
   return streakInfo(items, checkins).count;
 }
 
-export const isToday = (day: string) => day === todayIso();

@@ -37,7 +37,7 @@ export type Profile = {
   badges: string[];
 };
 
-export const EMPTY_PROFILE: Profile = {
+const EMPTY_PROFILE: Profile = {
   name: '', username: '', bio: '', photo: null, myloLook: false, showStreak: true, visibility: 'friends',
   badge: 'blue', verified: false, premium: false, showcase: [], pets: [], badges: []
 };
@@ -59,7 +59,7 @@ export const BADGE_COLOURS: { id: BadgeColour; label: string; hex: string }[] = 
 ];
 export const badgeHex = (c: BadgeColour) => BADGE_COLOURS.find(b => b.id === c)?.hex ?? '#3E7BFA';
 
-export const USERNAME = /^[a-z0-9_]{3,20}$/;
+const USERNAME = /^[a-z0-9_]{3,20}$/;
 export const cleanUsername = (s: string) => s.trim().toLowerCase().replace(/^@/, '');
 export const USERNAME_RULE = 'Username: 3 to 20 letters, numbers or _';
 /* What is wrong with a username, said plainly, or '' when it is fine. */
@@ -85,7 +85,7 @@ type Row = { id: string; username?: string | null; display_name?: string | null;
   bio?: string | null; visibility?: string | null;
   is_verified?: boolean | null; verified?: boolean | null; is_premium?: boolean | null; premium?: boolean | null };
 
-export const fromRow = (r: Row): Partial<Profile> => ({
+const fromRow = (r: Row): Partial<Profile> => ({
   name: r.display_name ?? '',
   username: r.username ?? '',
   photo: r.avatar_url ?? null,

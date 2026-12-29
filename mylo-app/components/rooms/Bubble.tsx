@@ -13,7 +13,7 @@ import { myId as realId } from '@/lib/rooms-remote';
 import { useVisits } from '@/lib/world';
 import { money, shareOf, useSubs } from '@/lib/subs';
 import { SERVICES } from '@/lib/resub-plans';
-import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, msgs, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
+import { ME, REACTIONS, cheer, gameTitle, msgs, stamp, sticker, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
 
 /* One message, every kind CT1 to CT15 draws: a text bubble (theirs on the
    left in grey, mine on the right in the chat colour), a sticker on its own,
@@ -30,7 +30,6 @@ type Props = {
   onVote?: (m: Message, i: number) => void; onReact?: (m: Message, k: ReactionKey) => void; onQuote?: (id: string) => void;
 };
 
-export const nameTone = (name: string) => tone(name, NAME_TONES);
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export function Waveform({ bars, done = 0, count = 24, className = '' }: { bars: number[]; done?: number; count?: number; className?: string }) {

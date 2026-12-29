@@ -3,14 +3,13 @@
 import Link from 'next/link';
 import Sheet from '@/components/Sheet';
 import { StoryRail } from './Stories';
-import FriendsCard from '@/components/rooms/FriendsCard';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PostCard from './PostCard';
 import { usePostSheets } from './PostSheets';
-import { Avatar, SIcon, useToast } from './ui';
+import { SIcon, useToast } from './ui';
 import {
-  K, refreshShared, ROOMS_KEY, toneOf, useBlocked, useFriends, useHidden, useMe, useMuted, usePosts, type Post
+  K, refreshShared, ROOMS_KEY, toneOf, useBlocked, useFriends, useHidden, useMuted, usePosts, type Post
 } from '@/lib/social';
 import { useHydrated } from '@/lib/local';
 
@@ -63,29 +62,10 @@ function Posting({ post, onDone, leaving }: { post: Post; onDone: () => void; le
   );
 }
 
-function QuoteTile({ post, onLove, loved }: { post: Post; onLove: () => void; loved: boolean }) {
-  const t = toneOf(post.tone);
-  const [bump, setBump] = useState(0);
-  return (
-    <div className="sx-qtile" style={{ background: post.tone === 'grey' ? 'var(--surface)' : t.bg, color: t.ink }}>
-      <Link href={`/feed/${post.id}`} className="sx-qtile-link">
-        <SIcon name="quote" size={22} className="sx-quote-mark" />
-        <span className="sx-qtile-text">{post.text}</span>
-      </Link>
-      <div className="sx-qtile-foot">
-        <span className="t-caption" style={{ color: t.sub }}>{post.saidBy || post.by.name}</span>
-        <button type="button" className={`sx-qtile-heart${loved ? ' is-on' : ''}${bump ? ' is-bumped' : ''}`} aria-pressed={loved} aria-label="Love"
-                onClick={() => { if (!loved) setBump(b => b + 1); onLove(); }}><SIcon key={bump} name="heart" /></button>
-      </div>
-    </div>
-  );
-}
-
 export default function FeedView() {
   const router = useRouter();
   const params = useSearchParams();
   const hydrated = useHydrated();
-  const me = useMe();
   const [posts, setPosts] = usePosts();
   const [friends] = useFriends();
   const [hidden] = useHidden();
@@ -129,24 +109,10 @@ export default function FeedView() {
     .filter(p => !hidden.includes(p.id) && !muted.includes(p.by.handle) && !blocked.includes(p.by.handle))
     .filter(p => !q || `${p.text} ${p.saidBy ?? ''} ${p.by.name}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => b.at - a.at), [posts, hidden, muted, blocked, q]);
-  const friendHandles = new Set(friends.map(f => f.handle));
   // One feed: everything your friends and you post, newest first.
   const list = visible;
   const shown = posting && landed !== posting.id ? list.filter(p => p.id !== posting.id) : list;
 
-  const loveTile = (p: Post) => setPosts(all => all.map(x => {
-    if (x.id !== p.id) return x;
-    const r = { ...x.reactions };
-    if (r[me.handle]) delete r[me.handle]; else r[me.handle] = 'love';
-    return { ...x, reactions: r };
-  }));
-  const pick = (t: Tab) => {
-    if (t === tab) return;
-    setWay(TABS.indexOf(t) > TABS.indexOf(tab) ? 'right' : 'left');
-    setTab(t);
-    const key = Object.entries(TAB_KEY).find(([, v]) => v === t)![0];
-    router.replace(key === 'foryou' ? '/feed' : `/feed?tab=${key}`, { scroll: false });
-  };
   const postingDone = () => {
     const id = postingId;
     // The bar folds away as the post drops in under it; then the address settles.

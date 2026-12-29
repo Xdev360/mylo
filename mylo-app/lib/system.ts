@@ -10,7 +10,7 @@ import { goBack, stampNav } from '@/components/NavMotion';
    muted people, hidden words, the signed-in person, device data export, the
    install prompt and the network state. Every list starts empty. */
 
-export const KEYS = {
+const KEYS = {
   prefs: 'mylo.system.prefs.v1',
   privacy: 'mylo.system.privacy.v1',
   blocked: 'mylo.system.blocked.v1',
@@ -22,7 +22,7 @@ export type Prefs = {
   haptics: boolean; sounds: boolean; language: string; timezone?: string;
   reminders: { task: boolean; evening: boolean; quiet: boolean; friends: boolean };
 };
-export const PREFS: Prefs = {
+const PREFS: Prefs = {
   haptics: true, sounds: false, language: 'English (UK)',
   reminders: { task: true, evening: true, quiet: true, friends: false }
 };
@@ -32,7 +32,7 @@ export type Privacy = {
   message: 'Friends' | 'Rooms' | 'Nobody';
   online: boolean; receipts: boolean; findByPhone: boolean;
 };
-export const PRIVACY: Privacy = { profile: 'Friends', message: 'Friends', online: true, receipts: true, findByPhone: false };
+const PRIVACY: Privacy = { profile: 'Friends', message: 'Friends', online: true, receipts: true, findByPhone: false };
 
 /* Someone blocked or muted. Other areas add to these lists (profile "More"
    menu) with the same shape; `at` is an ISO date. */
@@ -71,7 +71,7 @@ function readKey<T>(key: string, initial: T): T {
   return value;
 }
 function emit(key: string) { subs.get(key)?.forEach(f => f()); }
-export function useShared<T>(key: string, initial: T) {
+function useShared<T>(key: string, initial: T) {
   const subscribe = useCallback((cb: () => void) => {
       if (!subs.has(key)) subs.set(key, new Set());
       subs.get(key)!.add(cb);
@@ -107,7 +107,7 @@ export function usePeople(list: 'blocked' | 'muted') { return useShared<Person[]
 export function useWords() { return useShared<string[]>(KEYS.words, NO_WORDS); }
 
 /* Read the saved prefs outside React (for haptics and sounds anywhere). */
-export function readPrefs(): Prefs {
+function readPrefs(): Prefs {
   try { return { ...PREFS, ...JSON.parse(localStorage.getItem(KEYS.prefs) ?? '{}') }; } catch { return PREFS; }
 }
 
@@ -161,7 +161,7 @@ export function shortEmail(email?: string | null) {
 }
 
 /* ── Device data (ST13) ────────────────────────────────────────────────── */
-export function deviceData() {
+function deviceData() {
   const data: Record<string, unknown> = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {

@@ -22,7 +22,7 @@ function when(g: Goal) {
 }
 
 /* "Done 5 of the last 6 Mondays": the last six times it was on, before today. */
-export function history(g: Goal) {
+function history(g: Goal) {
   if (g.repeat === 'once') return null;
   const days: string[] = [];
   for (let d = addDays(new Date(), -1); days.length < 6 && iso(d) >= g.date; d = addDays(d, -1)) if (isPlanned(g, d)) days.push(iso(d));
@@ -32,7 +32,7 @@ export function history(g: Goal) {
   return `Done ${n} of the last ${days.length} ${p.length === 1 ? DAY_LONG[p[0]] : 'times'}`;
 }
 
-export function repeatLabel(g: Goal) {
+function repeatLabel(g: Goal) {
   if (g.repeat === 'daily') return 'Every day';
   if (g.repeat === 'days') return `Repeats ${plannedDays(g).map(d => DAY_LONG[d]).join(', ')}`;
   return null;

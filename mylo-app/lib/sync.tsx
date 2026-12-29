@@ -1,12 +1,11 @@
 'use client';
 
 import { markSettled } from './settled';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 import { useSession } from './session';
 import { useStore, type Item } from './store';
 import { useJournal, useMetaStore, type Entry, type Meta } from './goals';
-import { todayIso } from './dates';
 import { refreshLocal } from './local';
 
 /* Tasks, goals, journal and rewards, saved to the account.
@@ -201,26 +200,3 @@ export default function Sync() {
   return null;
 }
 
-/* ── What a room shares ─────────────────────────────────────────────────── */
-export type SharedThing = { userId: string; id: string; title: string; kind: Item['kind']; done: boolean; daily: boolean };
-export function useRoomShared(roomId: string | null | undefined) {
-  const { user } = useSession();
-  const [things, setThings] = useState<SharedThing[] | null>(null);
-  useEffect(() => {
-    if (!roomId || !user) return;
-    let off = false;
-    const load = async () => {
-      const { data, error } = await supabase().rpc('room_shared_items', { p_room_id: roomId });
-      if (off || error) return;
-      const today = todayIso();
-      setThings(((data ?? []) as { user_id: string; id: string; item: Item; meta: Meta }[]).map(r => {
-        const daily = (r.meta?.repeat ?? (r.item.kind === 'system' ? 'daily' : 'once')) !== 'once';
-        return { userId: r.user_id, id: r.id, title: r.meta?.title ?? r.item.title, kind: r.item.kind, daily, done: daily ? (r.meta?.log ?? []).includes(today) : !!r.item.done };
-      }));
-    };
-    void load();
-    const t = setInterval(load, 45_000);
-    return () => { off = true; clearInterval(t); };
-  }, [roomId, user]);
-  return things;
-}

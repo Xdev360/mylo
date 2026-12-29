@@ -12,7 +12,7 @@ import { CARDS, COLLECTABLE, CHEST_HOLDS, LEGENDARY_WITHIN, RARITY, TIERS, cardA
 
 const TIER_ORDER: Tier[] = ['wood', 'silver', 'gold'];
 
-export function chestLine(week: Week, everEarned: boolean) {
+function chestLine(week: Week, everEarned: boolean) {
   if (week.dropped) return 'You missed last week, so it dropped one level.';
   if (week.weekNo === 1) return everEarned ? 'Week 1 of showing up.' : 'Week 1. Show up 5 days to earn your first key.';
   if (week.weekNo === 2) return 'Week 2 of showing up. Silver unlocks next week.';

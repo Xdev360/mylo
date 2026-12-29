@@ -11,7 +11,7 @@ import { Avatar, Gate, PhotoPreview, RIcon, RoomBadge, Row, Toggle, useToast, Ro
 import Confirm from '@/components/system/Confirm';
 import { supabase } from '@/lib/supabase';
 import LiveWall, { isLive } from './LiveWall';
-import { CHAT_COLOURS, WALLPAPERS, caps, errText, msgs, people, rooms, useRoom, type Disappear, type Notify, type Room } from '@/lib/rooms';
+import { WALLPAPERS, caps, errText, msgs, people, rooms, useRoom, type Disappear, type Notify, type Room } from '@/lib/rooms';
 
 /* CT18 · Chat settings: colour, wallpaper and the chat's switches. */
 
@@ -108,7 +108,6 @@ export default function ChatSettings({ id }: { id: string }) {
         })}
       </nav>
 
-
       <section className="cs-sec">
         <h3 className="cs-title">Look</h3>
         <div className="cs-card">
@@ -187,7 +186,7 @@ const NIGHT_GAMES = [['any', 'Any game'], ['chance', 'Chance'], ['rush', 'Mylo C
 const pad = (n: number) => String(n).padStart(2, '0');
 /* Save someone under the name you know them by, like a phone contact. Only
    you see it, everywhere in your Mylo. */
-export function RenameSheet({ open, id, onClose }: { open: boolean; id: string; onClose: () => void }) {
+function RenameSheet({ open, id, onClose }: { open: boolean; id: string; onClose: () => void }) {
   const [v, setV] = useState(() => nick(id));
   return (
     <Sheet open={open} onClose={onClose} title="Save name as" sub="Only you see this name" labelId="rename-contact">

@@ -9,7 +9,7 @@ import { QUICK_LIMIT } from '@/lib/goals';
 /* N4 · Quick to-do (877:109146): no time, no scope. Today, tomorrow or
    someday (kept undated). Five a day, as the sheet says. */
 type When = 'Today' | 'Tomorrow' | 'Someday';
-export const SOMEDAY = 'someday';
+const SOMEDAY = 'someday';
 
 export default function QuickTodoSheet({ open, onClose, day }: { open: boolean; onClose: () => void; day?: string }) {
   const { items, add } = useStore();

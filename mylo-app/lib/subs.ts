@@ -7,7 +7,7 @@ import { msgs, useRooms } from './rooms';
 /* Resub: subscriptions a room shares. One plan, one bill, split between the
    people in it. Money goes straight from each person to the admin's bank;
    Mylo only keeps track of who has paid. */
-export const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 /* Money in whatever the person running the plan pays in. */
 export const CURRENCIES = ['USD', 'NGN', 'GBP', 'EUR', 'CAD', 'AUD', 'GHS', 'KES', 'ZAR', 'INR', 'BRL', 'MXN', 'AED', 'JPY'];
 const whole = (cur: string) => cur === 'NGN' || cur === 'JPY' || cur === 'KES';

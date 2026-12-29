@@ -263,7 +263,6 @@ function buildRoom(s: RoomRow): Room {
   const members: Member[] = list.map(m => ({ id: asId(m.user_id), name: nameOf(m.user_id), role: roleOf(m.role), joinedAt: m.joined_at ?? s.created_at, username: profiles.get(m.user_id)?.username ?? undefined, badge: badgeOf(m.user_id) }));
   if (!members.some(m => m.id === ME)) members.unshift({ id: ME, name: uid ? nameOf(uid) : 'You', role: myRole.get(s.id) ?? 'member', joinedAt: s.created_at });
   const p = prefs[s.id] ?? {};
-  const n = members.length;
   return {
     id: s.id, name: s.title || 'Room', about: s.blurb ?? '', code: s.code ?? '', createdAt: s.created_at,
     cover: coverOf(s.id, s.avatar_url), category: s.category ?? undefined,

@@ -29,7 +29,7 @@ export function NoticedCard({ slip, onOpen }: { slip: Slip; onOpen: () => void }
   );
 }
 
-export const fixLabel = (n?: SlipNote) => (n?.fix ? `${n.fix.title}${n.fix.time ? ` at ${n.fix.time}` : ''}` : '');
+const fixLabel = (n?: SlipNote) => (n?.fix ? `${n.fix.title}${n.fix.time ? ` at ${n.fix.time}` : ''}` : '');
 
 export function FixRow({ note, onApply }: { note: SlipNote; onApply: () => void }) {
   return (

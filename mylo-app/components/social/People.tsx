@@ -98,7 +98,7 @@ const SEEN_ROWS: { key: keyof Seen; label: string; sub: string }[] = [
   { key: 'focus', label: 'When I’m focusing', sub: 'Shows a timer on your card' },
   { key: 'streak', label: 'Streak and level', sub: 'Shown on your card in the room' }
 ];
-export function WhoSeesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function WhoSeesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [seen, setSeen] = useSeen();
   return (
     <Sheet open={open} onClose={onClose} title="What your room sees" sub="You choose. Changes apply right away." labelId="sx-seen">

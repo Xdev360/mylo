@@ -47,7 +47,7 @@ export function StoryRail({ className = '' }: { className?: string }) {
 
 const STEP = 5000;
 
-export function StoryViewer({ groups, start, onClose }: { groups: StoryGroup[]; start: number; onClose: () => void }) {
+function StoryViewer({ groups, start, onClose }: { groups: StoryGroup[]; start: number; onClose: () => void }) {
   const [gi, setGi] = useState(start);
   const g = groups[gi];
   const firstUnseen = Math.max(0, g?.stories.findIndex(s => !s.seen) ?? 0);

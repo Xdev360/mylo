@@ -1,6 +1,5 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 
 /* Names you save people as, like contacts on your phone: only you see them,
@@ -36,5 +35,4 @@ export async function setNickname(id: string, name: string) {
 }
 
 const sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
-export const useNickname = (id?: string | null) => useSyncExternalStore(sub, () => nick(id), () => '');
 export const onNicknames = sub;

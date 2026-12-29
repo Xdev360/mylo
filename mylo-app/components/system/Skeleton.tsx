@@ -11,7 +11,7 @@ import '@/styles/system.css';
 
    <Bone w={120} h={30} r={8} />   one shape, for drawing your own. */
 
-export function Bone({ w, h, r = 8, style }: { w?: number | string; h: number; r?: number; style?: React.CSSProperties }) {
+function Bone({ w, h, r = 8, style }: { w?: number | string; h: number; r?: number; style?: React.CSSProperties }) {
   return <span className="sk" style={{ width: w ?? '100%', height: h, borderRadius: r, ...style }} />;
 }
 

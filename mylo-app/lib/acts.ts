@@ -19,7 +19,7 @@ export type Act =
   | { do: 'journal'; line: string; mood?: Mood }
   | { do: 'milestone'; id: string; title: string; date?: string; reward?: string };
 
-export const PLACES: Record<string, string> = {
+const PLACES: Record<string, string> = {
   '/today': 'Today', '/calendar': 'Calendar', '/goals': 'Goals', '/goals/new': 'New goal', '/journal': 'Journal', '/focus': 'Focus timer', '/milestones': 'Milestones', '/chats': 'Chats', '/rooms': 'Rooms',
   '/friends/add': 'Find friends', '/leaderboard': 'Leaderboard', '/apps': 'Apps', '/games': 'Games', '/challenges': 'Challenges and dares', '/feed': 'Vibe', '/stories/new': 'New story', '/style': 'Dress your Mylo',
   '/themes': 'Themes', '/pets': 'Pets', '/rewards': 'Rewards', '/badges': 'Badges', '/chest': 'Sunday chest', '/receipts': 'Receipts', '/profile': 'Profile', '/profile/edit': 'Edit profile', '/streak': 'Streak', '/levels': 'Levels',

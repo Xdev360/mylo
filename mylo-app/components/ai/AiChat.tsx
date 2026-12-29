@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Icon from '../Icon';
 import { useLocal, useHydrated } from '@/lib/local';
-import { onDay, useStore } from '@/lib/store';
+import { useStore } from '@/lib/store';
 import { iso, todayIso } from '@/lib/dates';
 import {
   AiError, CHATS_KEY, DAILY, SLIPS_KEY, USAGE_KEY, ago, askMylo, fromAdd, fromGoal, readWeek, slipId, useAddDrafts, useNow, usedToday,
@@ -19,7 +19,7 @@ import { go } from '@/lib/system';
 import Wave from './Wave';
 import ActCard from './ActCard';
 import { useDictation, useDictationSupported, type DictFail } from './useDictation';
-import { VoiceNote, audioFor } from './VoiceBits';
+import { VoiceNote } from './VoiceBits';
 import { DraftReview, EditDraft, PlanCards } from './Drafts';
 import { NoticedCard, NoticedSheet } from './Noticed';
 import Limit from './Limit';
@@ -49,7 +49,6 @@ const STARTERS = ['Set up my morning routine', 'Plan my evening', 'What\u2019s l
 
 /* The server's fallback reply lists the drafts as bullets; the cards show them. */
 const tidy = (reply: string) => reply.split('\n').filter(l => !/^\s*[•\-*]\s/.test(l)).join('\n').replace(/\n{2,}/g, '\n').trim();
-const planText = (d: Draft) => `${d.title}${d.time ? ` at ${d.time}` : ''}${d.minutes ? ` for ${d.minutes} min` : ''}`;
 
 export default function AiChat() {
   const hydrated = useHydrated();
