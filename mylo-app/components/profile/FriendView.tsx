@@ -67,6 +67,7 @@ export default function FriendView({ username }: { username: string }) {
   const streak = useStreak();
   const back = () => leave(router, '/today');
   const [tester] = useTester();
+  const { has } = useUnlocks();
   const [opening, setOpening] = useState(false);
   const [tie, setTie] = useState<'friends' | 'sent' | 'incoming' | null | undefined>(undefined);
 
@@ -129,7 +130,6 @@ export default function FriendView({ username }: { username: string }) {
     else toast.show(r === 'error' ? 'Sign in to add friends' : 'Could not add right now');
   }
   // Dares come with Flame (update 1.1), with challenges.
-  const { has } = useUnlocks();
   const daresOpen = gate('challenges', rw.level.index, tester || has('challenges')) === 'open';
   async function sendDare() {
     const text = own.trim() || pick;
