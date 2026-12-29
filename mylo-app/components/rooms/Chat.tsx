@@ -1,9 +1,10 @@
 'use client';
 
+import { useUnlocks } from '@/lib/unlocks';
+import RoomApps from './RoomApps';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { gate, useTester } from '@/lib/apps';
 import Icon from '../Icon';
 import Bubble, { type Player } from './Bubble';
 import Composer from './Composer';
@@ -21,7 +22,7 @@ import Sheet from '../Sheet';
 import AddToRoom from './AddToRoom';
 import { RoomBoard, RoomStrip, RoomToday } from './RoomPanels';
 import StatusScreen from '../system/StatusScreen';
-import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message, isAdmin } from '@/lib/rooms';
+import { ME, canDeleteForAll, firstName, dayLabel, errText, msgs, shrinkPhoto, useRoom, useRooms, voiceClips, wallpaper, type Message } from '@/lib/rooms';
 import { canGoBack, goBack } from '@/components/NavMotion';
 
 /* CT1 · Room chat, with everything that happens in it (CT2 to CT17, CT21,
@@ -79,8 +80,7 @@ function useThread(messages: Message[], room: string, ready: boolean) {
 const still = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function Chat({ id, desk = false }: { id: string; desk?: boolean }) {
-  const [tester] = useTester();
-  const plansOpen = gate('resub', 0, tester) === 'open';
+  const { has } = useUnlocks();
   const router = useRouter();
   const { ready, signedOut, error, retry, room, messages, all, status, retryRoom, more, loadingOlder, loadOlder } = useRoom(id);
   const { recent, rooms: allRooms, privates: allPrivates } = useRooms();
@@ -99,7 +99,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<{ m: Message; el: HTMLElement; at?: { x: number; y: number } } | null>(null);
   // A game night's Play now lands here with ?play=: the game picker opens.
-  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game' | 'forward' | 'schedule'>(() =>
+  const [sheet, setSheet] = useState<null | 'cheer' | 'sticker' | 'poll' | 'delete' | 'react' | 'game' | 'forward' | 'schedule' | 'apps'>(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('play') ? 'game' : null);
   const [target, setTarget] = useState<Message | null>(null);
   const [add, setAdd] = useState<HTMLElement | null>(null);
@@ -488,9 +488,10 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Poll', icon: 'icon-vote', onClick: () => setSheet('poll') },
         { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') },
         { label: 'Schedule', icon: 'poll-clock', onClick: () => setSheet('schedule') },
-        // Only whoever runs the room can share a plan, because they are the one paid back.
-        ...(!room.privateWith && isAdmin(room) && plansOpen ? [{ label: 'Invite to a plan', icon: 'plan-share', onClick: () => router.push(`/apps/soon/resub?room=${encodeURIComponent(room.id)}`) }] : [])
+        { label: 'Share a sub', icon: 'plan-share', onClick: () => router.push(has('resub') ? `/apps/soon/resub${room.privateWith ? '' : `?room=${encodeURIComponent(room.id)}`}` : '/store/resub') },
+        { label: 'Apps', icon: 'grid', onClick: () => setSheet('apps') }
       ]} />}
+      <RoomApps open={sheet === 'apps'} room={room} onClose={() => setSheet(null)} onGame={() => setSheet('game')} onSchedule={() => setSheet('schedule')} />
       <GameNightSheet key={sheet === 'schedule' ? 'on' : 'off'} open={sheet === 'schedule'} roomId={room.id} onClose={() => setSheet(null)} />
       <PickGameSheet open={sheet === 'game'} onClose={() => setSheet(null)} room={room.name} only={NET_GAMES}
                      members={room.members.filter(x => x.id !== ME).map(x => ({ id: x.id, name: firstName(x.name) }))}

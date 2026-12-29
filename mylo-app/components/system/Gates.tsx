@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { featureOf, gate, localBuild, useKnown, useTester } from '@/lib/apps';
+import { useUnlocks } from '@/lib/unlocks';
 import { useRewards } from '@/lib/rewards';
 import { useSettled } from '@/lib/settled';
 
@@ -21,9 +22,10 @@ const CALM = ['/', '/today', '/goals', '/calendar', '/journal', '/apps', '/profi
 export function Held({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [tester] = useTester();
+  const { hasFeature } = useUnlocks();
   const r = useRewards();
   const f = featureOf(path);
-  if (!f || (f === 'chest' ? true : gate(f, r.ready ? r.level.index : 0, tester) === 'open')) return <>{children}</>;
+  if (!f || (f === 'chest' ? true : gate(f, r.ready ? r.level.index : 0, tester || hasFeature(f)) === 'open')) return <>{children}</>;
   return <main className="screen" aria-busy="true" />;
 }
 
@@ -32,6 +34,7 @@ export default function Gates() {
   const params = useSearchParams();
   const router = useRouter();
   const [tester, setTester] = useTester();
+  const { hasFeature, known } = useUnlocks();
   const r = useRewards();
   const flag = params.get('tester');
 
@@ -44,9 +47,9 @@ export default function Gates() {
   const feature = featureOf(path);
   // Wait for the profile: the founder's and testers' accounts skip the gates.
   const settled = useKnown();
-  const state = r.ready && settled && feature && !(flag === '1' && localBuild()) ? gate(feature, r.level.index, tester) : 'open';
+  const state = r.ready && settled && known && feature && !(flag === '1' && localBuild()) ? gate(feature, r.level.index, tester || hasFeature(feature)) : 'open';
   useEffect(() => {
-    if (state === 'release') router.replace('/apps?moment=later');
+    if (state === 'release') router.replace(feature === 'games' || feature === 'scrabble' || feature === 'rush' ? '/store/games' : feature === 'challenges' ? '/store/challenges' : '/apps?moment=later');
     if (state === 'level' && feature !== 'chest') router.replace(`/apps?locked=${feature}`);
   }, [state, feature, router]);
 

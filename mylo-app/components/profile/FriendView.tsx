@@ -22,6 +22,7 @@ import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
 import { petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
+import { useUnlocks } from '@/lib/unlocks';
 import { gate, useTester } from '@/lib/apps';
 import { requestFriend, respondFriend } from '@/lib/social-sync';
 import { sendDare as sendDareTo } from '@/lib/dares';
@@ -128,7 +129,8 @@ export default function FriendView({ username }: { username: string }) {
     else toast.show(r === 'error' ? 'Sign in to add friends' : 'Could not add right now');
   }
   // Dares come with Flame (update 1.1), with challenges.
-  const daresOpen = gate('challenges', rw.level.index, tester) === 'open';
+  const { has } = useUnlocks();
+  const daresOpen = gate('challenges', rw.level.index, tester || has('challenges')) === 'open';
   async function sendDare() {
     const text = own.trim() || pick;
     setDare(false); setOwn('');

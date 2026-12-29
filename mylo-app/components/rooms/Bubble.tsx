@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { insideNow, useHouseVisit, useNow } from '@/lib/house-visits';
 import { myId as realId } from '@/lib/rooms-remote';
 import { useVisits } from '@/lib/world';
-import { shareOf, useSubs } from '@/lib/subs';
+import { money, shareOf, useSubs } from '@/lib/subs';
 import { SERVICES } from '@/lib/resub-plans';
 import { ME, NAME_TONES, REACTIONS, cheer, gameTitle, msgs, stamp, sticker, tone, voiceClips, type Message, type ReactionKey, type Room } from '@/lib/rooms';
 
@@ -290,15 +290,15 @@ function SubCard({ m }: { m: Message }) {
   const v = SERVICES.find(x => x.id === s?.svc);
   const stop = (ev: React.PointerEvent | React.MouseEvent) => ev.stopPropagation();
   if (!s) return <div className="r-event"><p className="r-event-note">This plan has ended.</p></div>;
-  const amIn = s.in.includes(ME), left = s.people - s.in.length;
+  const amIn = s.in.includes(ME), left = s.people - s.in.length, boss = s.by === ME, wait = s.asked.includes(ME);
   return (
     <div className="r-event">
       <div className="r-event-top">
         <span className="r-event-art r-sub-art" style={{ background: v?.bg ?? '#6D4AE0' }} aria-hidden>{v ? <img src={`/brands/${v.id}.svg`} alt="" style={{ width: `${v.mark * 100}%` }} /> : s.name[0]}</span>
-        <span className="r-event-text"><span className="r-event-kicker">Share a plan</span><span className="r-event-title">{s.name}</span><span className="r-event-when">{`\u20a6${shareOf(s).toLocaleString('en-NG')} a month each`}</span></span>
+        <span className="r-event-text"><span className="r-event-kicker">Share a plan</span><span className="r-event-title">{s.name}</span><span className="r-event-when">{`${money(shareOf(s), s.cur)} a month each`}</span></span>
       </div>
-      <div className="r-event-foot"><span className="r-event-going"><span>{s.in.length} in{left > 0 ? `, ${left} left` : ''}</span></span>
-        <button type="button" className={`r-event-btn${amIn ? ' is-in' : ''}`} onPointerDown={stop} onClick={ev => { stop(ev); router.push(`/apps/soon/resub?plan=${s.id}`); }}>{amIn ? 'Open' : left > 0 ? 'Join' : 'See it'}</button></div>
+      <div className="r-event-foot"><span className="r-event-going"><span>{boss && s.asked.length ? `${s.asked.length} asking` : `${s.in.length} in${left > 0 ? `, ${left} left` : ''}`}</span></span>
+        <button type="button" className={`r-event-btn${amIn ? ' is-in' : ''}`} onPointerDown={stop} onClick={ev => { stop(ev); router.push(`/apps/soon/resub?plan=${s.id}`); }}>{boss && s.asked.length ? 'Answer' : amIn ? 'Open' : wait ? 'Asked' : left > 0 ? 'Ask to join' : 'See it'}</button></div>
     </div>
   );
 }

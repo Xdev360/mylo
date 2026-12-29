@@ -64,8 +64,8 @@ export const gameTitle = (g: string) => ({ chess: 'Chess', chance: 'Chance', rus
    people in it. `sent` is who says they paid each month, `got` who the admin
    confirmed. */
 export type Sub = {
-  id: string; roomId: string; by: string; at: string; svc: string; name: string; price: number; people: number; due: number;
-  bank: string; acct: string; holder: string; in: string[]; sent: Record<string, string[]>; got: Record<string, string[]>; access: boolean; ended: boolean;
+  id: string; roomId: string; by: string; at: string; svc: string; name: string; price: number; cur: string; people: number; due: number;
+  bank: string; acct: string; holder: string; in: string[]; asked: string[]; sent: Record<string, string[]>; got: Record<string, string[]>; access: boolean; ended: boolean;
 };
 export type StrideRow = { id: string; wk: string; km: number; n: number };
 

@@ -1198,6 +1198,7 @@ export async function openPrivate(spaceId: string | null, otherId: string): Prom
    Small append-only rows on the room, like "I'm in" for a game night. A plan
    and what happens to it are read back in order. Only a room's admin can make
    a plan or say money arrived; those rows from anyone else are ignored. */
+const ASK_FROM = '2026-12-29T00:00:00';
 function buildSubs(): Sub[] {
   const out: Sub[] = [];
   for (const [spaceId, list] of meta) {
@@ -1210,14 +1211,20 @@ function buildSubs(): Sub[] {
       if (act === 'new') {
         const x = p.plan && typeof p.plan === 'object' ? p.plan as Json : null;
         if (!x || by.has(id) || !admins.has(r.from_id)) continue;
-        by.set(id, { id, roomId: spaceId, by: asId(r.from_id), raw: r.from_id, at: r.created_at, svc: str(x.svc), name: str(x.name), price: Number(x.price) || 0, people: Math.max(2, Number(x.people) || 2), due: Math.min(28, Math.max(1, Number(x.due) || 1)),
-          bank: str(x.bank), acct: str(x.acct), holder: str(x.holder), in: [asId(r.from_id)], sent: {}, got: { }, access: false, ended: false });
+        by.set(id, { id, roomId: spaceId, by: asId(r.from_id), raw: r.from_id, at: r.created_at, svc: str(x.svc), name: str(x.name), price: Number(x.price) || 0, cur: /^[A-Z]{3}$/.test(str(x.cur)) ? str(x.cur) : 'NGN', people: Math.max(2, Number(x.people) || 2), due: Math.min(28, Math.max(1, Number(x.due) || 1)),
+          bank: str(x.bank), acct: str(x.acct), holder: str(x.holder), in: [asId(r.from_id)], asked: [], sent: {}, got: { }, access: false, ended: false });
         continue;
       }
       const s = by.get(id); if (!s) continue;
       const who = asId(r.from_id), boss = r.from_id === s.raw, month = str(p.month), other = str(p.who) ? asId(str(p.who)) : who;
       const put = (m: Record<string, string[]>, v: string, on = true) => { m[month] = (m[month] ?? []).filter(x => x !== v); if (on) m[month].push(v); };
-      if (act === 'in' && s.in.length < s.people && !s.in.includes(who)) s.in.push(who);
+      // Joining is a request: only whoever runs the plan can let someone in. ('in' is how
+      // joining worked before 29 Dec 2026: the ones from back then still count.)
+      if (act === 'in' && r.created_at < ASK_FROM && s.in.length < s.people && !s.in.includes(who)) s.in.push(who);
+      else if ((act === 'ask' || act === 'in') && !s.in.includes(who)) { if (!s.asked.includes(who)) s.asked.push(who); }
+      else if (act === 'unask') s.asked = s.asked.filter(x => x !== who);
+      else if (boss && act === 'no') s.asked = s.asked.filter(x => x !== other);
+      else if (boss && act === 'ok') { if (s.asked.includes(other) && s.in.length < s.people) { s.asked = s.asked.filter(x => x !== other); s.in.push(other); } }
       else if (act === 'out') s.in = s.in.filter(x => x !== (boss ? other : who) || x === s.by);
       else if (act === 'sent' && month) put(s.sent, who);
       else if (boss && act === 'got' && month) put(s.got, other, p.on !== false);
@@ -1228,7 +1235,7 @@ function buildSubs(): Sub[] {
   }
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
-export async function subAct(spaceId: string, id: string, act: 'new' | 'in' | 'out' | 'sent' | 'got' | 'access' | 'end', extra: Json = {}) {
+export async function subAct(spaceId: string, id: string, act: 'new' | 'ask' | 'unask' | 'ok' | 'no' | 'out' | 'sent' | 'got' | 'access' | 'end', extra: Json = {}) {
   const who = extra.who === ME ? uid : extra.who;
   await metaInsert(spaceId, { msg_kind: 'sub', id, act, ...extra, ...(who ? { who } : {}) });
 }

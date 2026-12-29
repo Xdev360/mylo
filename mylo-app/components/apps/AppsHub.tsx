@@ -3,11 +3,14 @@
 import '@/styles/home.css';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useArrange, useLayout } from './useArrange';
 import { GATES, featureOf, gate, useTester, type Feature } from '@/lib/apps';
 import { useStore } from '@/lib/store';
+import { useUnlocks } from '@/lib/unlocks';
+import { storeApp } from '@/lib/store-apps';
+import { useRemoved } from './useRemoved';
 import { useStreak } from '@/lib/goals';
 import { LEVELS, useRewards } from '@/lib/rewards';
 import { FlameUnlocked, FreezeSheet, LaterSheet, LockedSheet } from './Moments';
@@ -23,6 +26,7 @@ import { GlassIcon, TONE, type Glass } from './GlassIcon';
 type App = { id: Glass; title: string; href: string; gate?: Feature; soon?: boolean };
 const PAGE_1: App[] = [
   { id: 'mylo', title: 'Mylo AI', href: '/ai' },
+  { id: 'store', title: 'Store', href: '/store' },
   { id: 'focus', title: 'Focus', href: '/focus' },
   { id: 'vibe', title: 'Vibe', href: '/feed' },
   { id: 'journal', title: 'Journal', href: '/journal' },
@@ -41,14 +45,13 @@ const PAGE_1: App[] = [
 const PAGE_2: App[] = [
   { id: 'receipts', title: 'Receipts', href: '/receipts' },
   { id: 'resub', title: 'Resub', href: '/apps/soon/resub', gate: 'resub' },
-  { id: 'lift', title: 'Lift', href: '/apps/soon/lift', soon: true },
+  { id: 'lift', title: 'Lift', href: '/apps/soon/lift' },
   { id: 'stride', title: 'Stride', href: '/apps/soon/stride' },
   { id: 'wake', title: 'Wake', href: '/apps/soon/wake', soon: true },
   { id: 'style', title: 'Mylo style', href: '/style' }
 ];
 
 const ALL = new Map([...PAGE_1, ...PAGE_2].map(a => [a.id, a]));
-const HOME = [PAGE_1.map(a => a.id), PAGE_2.map(a => a.id)];
 
 export default function AppsHub() {
   const router = useRouter();
@@ -59,6 +62,8 @@ export default function AppsHub() {
   const lockedParam = params.get('locked') as Feature | null;
   const [locked, setLocked] = useState<Feature | null>(null);
   const [tester] = useTester();
+  const { has, hasFeature } = useUnlocks();
+  const { removed } = useRemoved();
   const [later, setLater] = useState(false);
   const [page, setPage] = useState(0);
   const pages = useRef<HTMLDivElement>(null);
@@ -66,17 +71,22 @@ export default function AppsHub() {
   const rw = useRewards();
   const xp = rw.ready ? rw.xp : 0;
 
-  const [layout, setLayout, keepLayout] = useLayout(HOME);
-  const arr = useArrange({ layout, setLayout, keep: keepLayout, pages });
-
   const stateOf = (a: App) => {
     if (a.soon) return 'soon' as const;
+    const code = storeApp(a.id)?.code;
+    if (code) return has(code) ? 'open' as const : 'soon' as const;
     const f = a.gate ?? featureOf(a.href);
-    const s = f ? gate(f, rw.level.index, tester) : 'open';
-    // Resub is finished and locked for launch: its tile opens the page that says so.
-    if (a.id === 'resub' && s === 'release') return 'soon' as const;
+    const s = f ? gate(f, rw.level.index, tester || hasFeature(f)) : 'open';
     return s === 'release' ? 'later' as const : s;
   };
+  // What you have sits here; everything else waits in the Store.
+  const shown = [PAGE_1, PAGE_2].map(p => p.filter(a => { const s = stateOf(a); return (s === 'open' || s === 'level') && !removed.includes(a.id); }).map(a => a.id));
+  if (shown[0].length + shown[1].length <= 16) shown[0].push(...shown[1].splice(0));   // one page while they fit
+  const shownKey = JSON.stringify(shown);
+  const home = useMemo(() => JSON.parse(shownKey) as Glass[][], [shownKey]);
+  const [layout, setLayout, keepLayout] = useLayout(home);
+  const arr = useArrange({ layout, setLayout, keep: keepLayout, pages });
+
   const levelXp = (f: Feature) => LEVELS.find(l => l.name === GATES[f].level)?.xp ?? 0;
   const pctTo = (target: number) => {
     const from = LEVELS.filter(l => l.xp <= xp).pop()?.xp ?? 0;
@@ -100,7 +110,7 @@ export default function AppsHub() {
         <span className="hs-ico">
           <GlassIcon id={a.id} />
           {st === 'level' && <span className="hs-lock" aria-hidden><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>}
-          {(st === 'later' || st === 'soon') && <span className="hs-soon">{a.id === 'resub' ? 'Locked' : 'Soon'}</span>}
+          {(st === 'later' || st === 'soon') && <span className="hs-soon">Soon</span>}
         </span>
         <span className="hs-name">{a.title}</span>
         {st === 'level' && f && <span className="hs-bar" aria-hidden><i style={{ width: `${Math.round(pctTo(levelXp(f)) * 100)}%` }} /></span>}
@@ -110,7 +120,7 @@ export default function AppsHub() {
     const style = { ['--gi-tone' as string]: TONE[a.id], ['--jig' as string]: `-${(a.id.length * 7 + a.id.charCodeAt(0)) % 26 / 100}s` };
     if (ghost) return <span className={cls} style={style}>{body}</span>;
     const grab = arr.bind(a.id);
-    if (st === 'open' || st === 'soon') return <Link key={a.id} href={a.href} className={cls} style={style} {...grab} aria-label={st === 'soon' ? `${a.title}, ${a.id === 'resub' ? 'locked for now' : 'coming soon'}` : a.title}>{body}</Link>;
+    if (st === 'open' || st === 'soon') return <Link key={a.id} href={a.href} className={cls} style={style} {...grab} aria-label={st === 'soon' ? `${a.title}, coming soon` : a.title}>{body}</Link>;
     return (
       <button key={a.id} type="button" className={cls} style={style} {...grab} aria-label={`${a.title}. ${st === 'level' ? `Opens at ${GATES[f!].level}` : 'Coming soon'}`}
               onClick={() => (st === 'level' ? setLocked(f!) : setLater(true))}>{body}</button>
@@ -158,7 +168,7 @@ export default function AppsHub() {
         {layout.map((ids, i) => <section key={i} className="hs-page" data-page={i} aria-label={`Apps, page ${i + 1}`}>{ids.map(id => tile(ALL.get(id)!))}</section>)}
       </div>
       <div className="hs-dots" role="tablist" aria-label="Pages">
-        {[0, 1].map(i => <button key={i} type="button" role="tab" aria-selected={page === i} aria-label={`Page ${i + 1}`} className={page === i ? 'is-on' : ''} onClick={() => goPage(i)} />)}
+        {layout[1]?.length > 0 && [0, 1].map(i => <button key={i} type="button" role="tab" aria-selected={page === i} aria-label={`Page ${i + 1}`} className={page === i ? 'is-on' : ''} onClick={() => goPage(i)} />)}
       </div>
 
       {arr.on && <p className="hs-tip" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 2v20M2 12h20M15 19l-3 3-3-3M19 9l3 3-3 3M5 9l-3 3 3 3M9 5l3-3 3 3" /></svg>Hold and drag to move apps</p>}

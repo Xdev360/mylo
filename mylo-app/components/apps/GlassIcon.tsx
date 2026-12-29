@@ -7,13 +7,13 @@
 import GlassMylo from './GlassMylo';
 
 export type Glass = 'mylo' | 'focus' | 'vibe' | 'journal' | 'milestones' | 'chest' | 'games' | 'challenges' | 'pets'
-  | 'house' | 'visits' | 'eggs' | 'photo' | 'customise' | 'themes' | 'widgets' | 'resub' | 'lift' | 'stride' | 'wake' | 'style' | 'receipts' | 'search';
+  | 'house' | 'visits' | 'eggs' | 'photo' | 'customise' | 'themes' | 'widgets' | 'resub' | 'lift' | 'stride' | 'wake' | 'style' | 'receipts' | 'search' | 'store';
 
 export const TONE: Record<Glass, string> = {
   mylo: '#8B5CF6', focus: '#3E7BFA', vibe: '#F04848', journal: '#22A55B', milestones: '#F0710F', chest: '#F5B302',
   games: '#7C5CFF', challenges: '#EC4F86', pets: '#18B57A', house: '#8B5CF6', visits: '#2F8BF0', eggs: '#F2B705',
   photo: '#9A9AA5', customise: '#E14FB5', themes: '#35B6C9', widgets: '#B4B4BE', resub: '#7C5CFF', lift: '#F0710F',
-  stride: '#18A05E', wake: '#2F6BF0', style: '#E14FB5', receipts: '#18A05E', search: '#9A9AA5'
+  stride: '#18A05E', wake: '#2F6BF0', style: '#E14FB5', receipts: '#18A05E', search: '#9A9AA5', store: '#2F8BF0'
 };
 const G = 'url(#gi-glass)';
 const S = 'var(--gi-edge)';
@@ -21,6 +21,7 @@ const S = 'var(--gi-edge)';
 function Glyph({ id, tone }: { id: Glass; tone: string }) {
   const p = { fill: G, stroke: S, strokeWidth: 1, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   switch (id) {
+    case 'store': return <><path d="M5 8h14l1 11.2a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19.2z" {...p} /><path d="M8.2 10.5V7a3.8 3.8 0 0 1 7.6 0v3.5" stroke="var(--gi-line)" strokeWidth="1.8" strokeLinecap="round" fill="none" /><path d="M12 12.6v4.6M9.7 14.9h4.6" stroke={tone} strokeWidth="2.1" strokeLinecap="round" /></>;
     case 'focus': return <><circle cx="12" cy="13.5" r="7.5" {...p} /><path d="M10 3.5h4" stroke="var(--gi-line)" strokeWidth="1.8" strokeLinecap="round" /><path d="M12 13.5l3.4-3.4" stroke={tone} strokeWidth="2.2" strokeLinecap="round" /></>;
     case 'vibe': return <><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" {...p} /><path d="M19 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill={tone} /></>;
     case 'journal': return <><path d="M3.5 5.5c3-1 5.5-.6 8.5 1 3-1.6 5.5-2 8.5-1v13c-3-1-5.5-.6-8.5 1-3-1.6-5.5-2-8.5-1z" {...p} /><path d="M12 6.5v13" {...p} fill="none" /><path d="M15.5 4.5v5l1.5-1 1.5 1v-5.4" fill={tone} /></>;

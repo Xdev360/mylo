@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/lib/session';
+import { CODE_APPS } from '@/lib/unlocks';
+import { storeApp } from '@/lib/store-apps';
 import { Seal, roleColour } from '../profile/bits';
 
 /* The founder's desk (the old Mylo CRM, rebuilt inside the app). It opens
@@ -12,8 +14,8 @@ import { Seal, roleColour } from '../profile/bits';
    number and action goes through the admin_* functions, which check again
    on the server. */
 const FOUNDER = 'xbigx';
-type Tab = 'Overview' | 'Bug desk' | 'Users' | 'Rooms' | 'Requests' | 'Waitlist';
-const TABS: Tab[] = ['Overview', 'Bug desk', 'Users', 'Rooms', 'Requests', 'Waitlist'];
+type Tab = 'Overview' | 'Codes' | 'Bug desk' | 'Users' | 'Rooms' | 'Requests' | 'Waitlist';
+const TABS: Tab[] = ['Overview', 'Codes', 'Bug desk', 'Users', 'Rooms', 'Requests', 'Waitlist'];
 
 type Json = Record<string, unknown>;
 const sb = () => supabase();
@@ -63,6 +65,7 @@ export default function Admin() {
       <main className="ad-main">
         {tab === 'Overview' && <Overview go={setTab} />}
         {tab === 'Bug desk' && <BugDesk />}
+        {tab === 'Codes' && <Codes />}
         {tab === 'Users' && <Users />}
         {tab === 'Rooms' && <Rooms />}
         {tab === 'Requests' && <Requests />}
@@ -168,6 +171,43 @@ function BugDesk() {
           </article>
         ))}
       </div>
+    </>
+  );
+}
+
+/* Codes that open apps in the Store. Make one, put it in a post, switch it
+   off when it has done its job. */
+type C = { code: string; apps: string[]; note: string | null; max_uses: number | null; uses: number; expires_at: string | null; active: boolean };
+function Codes() {
+  const { data, error, reload } = useRpc<C[]>('admin_app_codes', undefined, []);
+  const [code, setCode] = useState(''); const [apps, setApps] = useState<string[]>([]); const [max, setMax] = useState(''); const [days, setDays] = useState('');
+  const [bad, setBad] = useState(''); const [copied, setCopied] = useState('');
+  const name = (a: string) => storeApp(a)?.title ?? a;
+  const make = async () => {
+    const { error: e } = await sb().rpc('admin_make_app_code', { p_code: code, p_apps: apps, p_max: max ? Number(max) : null, p_days: days ? Number(days) : null, p_note: null });
+    if (e) { setBad(/duplicate/.test(e.message) ? 'That code already exists.' : e.message); return; }
+    setBad(''); setCode(''); setApps([]); setMax(''); setDays(''); void reload();
+  };
+  const flip = async (c: C) => { const { error: e } = await sb().rpc('admin_set_app_code', { p_code: c.code, p_active: !c.active }); if (e) alertLine(e.message); else void reload(); };
+  const copy = (c: string) => { void navigator.clipboard?.writeText(`${window.location.origin}/store?code=${c}`); setCopied(c); setTimeout(() => setCopied(''), 1500); };
+  return (
+    <>
+      <Head title="Codes" sub="Each code opens the apps you pick. Put the code, or its link, in a post." />
+      <article className="ad-card">
+        <div className="ad-acts"><input className="ad-search" placeholder="Code, like LOCKIN27" value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20))} />
+          <input className="ad-search" placeholder="How many people (blank: no limit)" inputMode="numeric" value={max} onChange={e => setMax(e.target.value.replace(/\D/g, ''))} />
+          <input className="ad-search" placeholder="Days it lasts (blank: no end)" inputMode="numeric" value={days} onChange={e => setDays(e.target.value.replace(/\D/g, ''))} /></div>
+        <div className="ad-acts">{CODE_APPS.map(a => <button key={a} type="button" aria-pressed={apps.includes(a)} className={`ad-btn${apps.includes(a) ? ' is-ink' : ''}`} onClick={() => setApps(l => (l.includes(a) ? l.filter(x => x !== a) : [...l, a]))}>{name(a)}</button>)}
+          <button type="button" className="ad-btn" onClick={() => setApps([...CODE_APPS])}>All of them</button></div>
+        {bad && <p className="t-body-s c-2" role="alert">{bad}</p>}
+        <div className="ad-acts"><button type="button" className="ad-btn is-ink" disabled={code.length < 4 || !apps.length} onClick={() => void make()}>Make this code</button></div>
+      </article>
+      {error && <p className="ad-empty">{error}</p>}
+      {data?.length === 0 && <p className="ad-empty">No codes yet.</p>}
+      {!!data?.length && <table className="ad-table"><thead><tr><th>Code</th><th>Opens</th><th>Used</th><th>Ends</th><th /></tr></thead><tbody>
+        {data.map(c => <tr key={c.code}><td><code>{c.code}</code></td><td>{c.apps.map(name).join(', ')}</td><td>{c.uses}{c.max_uses ? ` of ${c.max_uses}` : ''}</td><td>{!c.active ? 'Off' : c.expires_at ? new Date(c.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'No end'}</td>
+          <td className="ad-row-acts"><button type="button" className="ad-btn" onClick={() => copy(c.code)}>{copied === c.code ? 'Copied' : 'Copy link'}</button><button type="button" className="ad-btn" onClick={() => void flip(c)}>{c.active ? 'Turn off' : 'Turn on'}</button></td></tr>)}
+      </tbody></table>}
     </>
   );
 }
