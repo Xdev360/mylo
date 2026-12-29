@@ -1,12 +1,12 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Icon from '../Icon';
+import Icon from '@/components/ui/Icon';
 import { TEMPLATES, stepsOn, tickStep, uid, useMeta, type Goal, type Step } from '@/lib/goals';
-import { todayIso } from '@/lib/dates';
-import { tap } from '@/lib/spring';
-import { useStore } from '@/lib/store';
-import { askProof, dropProof } from '@/lib/proof';
+import { todayIso } from '@/lib/core/dates';
+import { tap } from '@/lib/core/spring';
+import { useStore } from '@/lib/goals/store';
+import { askProof, dropProof } from '@/lib/goals/proof';
 import { useAnnounce, useCelebrate } from './Tick';
 
 /* A routine is its steps. StepsEditor writes them (a new system, an edit, a

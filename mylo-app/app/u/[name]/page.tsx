@@ -1,6 +1,6 @@
 import '@/styles/profile.css';
 import FriendView from '@/components/profile/FriendView';
-import { loadPreview } from '@/lib/og-card';
+import { loadPreview } from '@/lib/server/og-card';
 
 export async function generateMetadata({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;

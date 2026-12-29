@@ -1,6 +1,6 @@
 // The card's own styles come with it, so it draws right on any page (profile, a friend's profile).
 import '@/styles/rewards.css';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { RARITY, cardArt, cardNo, type Card } from '@/lib/rewards';
 
 /* The collectible card, "Card · ·v4" (877:123663 and its smaller copies):

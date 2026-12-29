@@ -2,12 +2,12 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import Icon from '../Icon';
+import Icon from '@/components/ui/Icon';
 import { useMarkDone } from './TaskSheet';
-import { useStore } from '@/lib/store';
-import { useLocal, useHydrated } from '@/lib/local';
+import { useStore } from '@/lib/goals/store';
+import { useLocal, useHydrated } from '@/lib/core/local';
 import { merge, useMeta } from '@/lib/goals';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* C5 · Focus timer (877:109567). Counts down the task's length (25 minutes
    when it has none), keeps going if you leave and come back, plays a quiet

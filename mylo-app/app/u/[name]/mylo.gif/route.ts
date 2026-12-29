@@ -1,6 +1,6 @@
-import { loadPreview } from '@/lib/og-card';
-import { loadParts, myloWaveGif } from '@/lib/mylo-picture';
-import type { Look } from '@/lib/world-data';
+import { loadPreview } from '@/lib/server/og-card';
+import { loadParts, myloWaveGif } from '@/lib/server/mylo-picture';
+import type { Look } from '@/lib/mylo/data';
 
 /* This person's own Mylo, waving, as a GIF for emails (welcome, launch). */
 export const runtime = 'nodejs';

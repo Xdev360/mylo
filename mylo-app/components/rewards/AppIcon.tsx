@@ -1,6 +1,6 @@
 'use client';
 
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { BackBtn } from './bits';
 import { APP_ICONS, LEVELS, useRewards } from '@/lib/rewards';
 import { useTester } from '@/lib/apps';

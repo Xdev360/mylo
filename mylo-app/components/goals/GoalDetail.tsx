@@ -3,15 +3,15 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import Icon from '../Icon';
-import ScreenHeader from '../ScreenHeader';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import TaskSheet, { useMarkDone } from './TaskSheet';
-import { askProof, dropProof } from '@/lib/proof';
+import { askProof, dropProof } from '@/lib/goals/proof';
 import { StepsList } from './Steps';
 import { Check, XpPill, useBurst, useCelebrate } from './Tick';
-import { useStore } from '@/lib/store';
-import { useHydrated } from '@/lib/local';
-import { iso, todayIso } from '@/lib/dates';
+import { useStore } from '@/lib/goals/store';
+import { useHydrated } from '@/lib/core/local';
+import { iso, todayIso } from '@/lib/core/dates';
 import { isPlanned, lastWeeks, merge, progress, stepsOn, uid, useMeta, weekOf, weeksInRow, type Goal } from '@/lib/goals';
 
 /* E2 · Goal detail (877:110907) on a phone, DT4 (946:27524) from 1024. The

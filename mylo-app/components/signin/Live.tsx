@@ -2,9 +2,9 @@
 
 import '@/styles/world.css';
 import { useEffect, useRef } from 'react';
-import Mylo from '@/components/world/Mylo';
-import { useLook, type Face } from '@/lib/world';
-import { calm } from '@/lib/spring';
+import Mylo from '@/components/mylo/Mylo';
+import { useLook, type Face } from '@/lib/mylo';
+import { calm } from '@/lib/core/spring';
 
 /* Your own Mylo through the whole sign up, not a drawing of somebody else's:
    the one you picked on the first screen, dressed for each step. It breathes,

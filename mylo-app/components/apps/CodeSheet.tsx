@@ -4,10 +4,10 @@ import '@/styles/home.css';
 import '@/styles/store.css';
 import Link from 'next/link';
 import { useState } from 'react';
-import Sheet from '@/components/Sheet';
-import { tap } from '@/lib/spring';
-import { storeApp } from '@/lib/store-apps';
-import { redeem, useUnlocks } from '@/lib/unlocks';
+import Sheet from '@/components/ui/Sheet';
+import { tap } from '@/lib/core/spring';
+import { storeApp } from '@/lib/apps/catalogue';
+import { redeem, useUnlocks } from '@/lib/apps/unlocks';
 import { useRemoved } from './useRemoved';
 import { GlassIcon } from './GlassIcon';
 

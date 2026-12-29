@@ -2,9 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import Sheet from '@/components/Sheet';
-import { useHydrated } from '@/lib/local';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import { useHydrated } from '@/lib/core/local';
 import { uid, useRewards, type Reward } from '@/lib/apps';
 import { Head, Toggle } from './ui';
 

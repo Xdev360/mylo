@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import ScreenHeader from '../ScreenHeader';
-import Sheet from '../Sheet';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import Sheet from '@/components/ui/Sheet';
 import AddToRoom from './AddToRoom';
-import { LeaveSheet, useGone } from './ChatSettings';
-import { PopMenu } from './ChatSheets';
+import { LeaveSheet, useGone } from '@/components/chat/ChatSettings';
+import { PopMenu } from '@/components/chat/ChatSheets';
 import { Avatar, Gate, RIcon, useToast } from './ui';
 import { ME, errText, isAdmin, joinLink, rooms, useRoom, type Member, type Room } from '@/lib/rooms';
 

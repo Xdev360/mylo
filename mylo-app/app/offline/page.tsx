@@ -1,4 +1,4 @@
-import OfflineScreen from '@/components/system/OfflineScreen';
+import OfflineScreen from '@/components/settings/OfflineScreen';
 
 export const metadata = { title: 'No connection · Mylo' };
 

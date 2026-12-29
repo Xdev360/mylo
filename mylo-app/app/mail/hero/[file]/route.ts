@@ -1,7 +1,7 @@
-import { loadPreview } from '@/lib/og-card';
-import { loadParts } from '@/lib/mylo-picture';
-import { heroGif, heroPng, type HeroKind } from '@/lib/email-hero';
-import type { Look } from '@/lib/world-data';
+import { loadPreview } from '@/lib/server/og-card';
+import { loadParts } from '@/lib/server/mylo-picture';
+import { heroGif, heroPng, type HeroKind } from '@/lib/server/email-hero';
+import type { Look } from '@/lib/mylo/data';
 
 /* The picture at the top of each Mylo email, with the reader's own Mylo
    waving when the email says who they are (?u=username), and the plain

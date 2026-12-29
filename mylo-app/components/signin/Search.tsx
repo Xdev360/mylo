@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import Icon from '@/components/Icon';
-import { addDays, clock, fromIso, iso, shortDate } from '@/lib/dates';
-import { useSession } from '@/lib/session';
-import { useStore, type Item } from '@/lib/store';
-import { supabase } from '@/lib/supabase';
+import Icon from '@/components/ui/Icon';
+import { addDays, clock, fromIso, iso, shortDate } from '@/lib/core/dates';
+import { useSession } from '@/lib/account/session';
+import { useStore, type Item } from '@/lib/goals/store';
+import { supabase } from '@/lib/account/supabase';
 import { Screen } from './ui';
-import { canGoBack, goBack, stampNav } from '@/components/NavMotion';
+import { canGoBack, goBack, stampNav } from '@/components/shell/NavMotion';
 
 /* X3 Search (597:53531): the person's own tasks and goals, the rooms they
    are in, and people by name or username. Nothing shows until they type. */

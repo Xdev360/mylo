@@ -1,4 +1,4 @@
-import MessageInfo from '@/components/rooms/MessageInfo';
+import MessageInfo from '@/components/chat/MessageInfo';
 
 export default async function Page({ params }: { params: Promise<{ id: string; mid: string }> }) {
   const { id, mid } = await params;

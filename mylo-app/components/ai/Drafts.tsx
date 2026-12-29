@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import Icon from '../Icon';
-import Sheet from '../Sheet';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
 import { CATS, CAT_LOOK, planLine, whenLine, type Cat, type Draft } from '@/lib/ai';
-import { todayIso } from '@/lib/dates';
+import { todayIso } from '@/lib/core/dates';
 import { makeSteps, type Step } from '@/lib/goals';
 import { StepsEditor } from '../goals/Steps';
 

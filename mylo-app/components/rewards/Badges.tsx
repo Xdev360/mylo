@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import ScreenHeader from '@/components/ScreenHeader';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import BadgeStage from '@/components/motion/BadgeStage';
 import BadgeWatcher from './BadgeWatcher';
 import { shortDay, useRewards, type BadgeState } from '@/lib/rewards';

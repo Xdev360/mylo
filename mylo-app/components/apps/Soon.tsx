@@ -4,16 +4,16 @@ import Link from 'next/link';
 import '@/styles/soon.css';
 import '@/styles/soon3.css';
 import { Head } from './ui';
-import { useHydrated } from '@/lib/local';
-import Resub from './soon/Resub';
-import Lift from './soon/Lift';
+import { useHydrated } from '@/lib/core/local';
+import Resub from '@/components/apps/mini/Resub';
+import Lift from '@/components/apps/mini/Lift';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useUnlocks } from '@/lib/unlocks';
+import { useUnlocks } from '@/lib/apps/unlocks';
 import { NeedApp } from './AppPage';
 import CodeSheet from './CodeSheet';
-import Stride from './soon/Stride';
-import Wake from './soon/Wake';
+import Stride from '@/components/apps/mini/Stride';
+import Wake from '@/components/apps/mini/Wake';
 
 /* Lift can be looked round before you have it, or opened from a friend's
    invite; starting a workout is what needs the code. */

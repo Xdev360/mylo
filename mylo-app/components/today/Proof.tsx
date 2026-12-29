@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Sheet from '@/components/Sheet';
+import Sheet from '@/components/ui/Sheet';
 import { RIcon } from '@/components/rooms/ui';
-import { useLocal } from '@/lib/local';
+import { useLocal } from '@/lib/core/local';
 import { ME, msgs, useRooms, type Room } from '@/lib/rooms';
-import { shrinkPhoto } from '@/lib/rooms-core';
+import { shrinkPhoto } from '@/lib/rooms/core';
 import type { DayThing } from '@/lib/goals';
 
 /* C2 · Proof before tick. A task shared with a room asks for a photo of it

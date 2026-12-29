@@ -1,4 +1,4 @@
-import TodayView from '@/components/TodayView';
+import TodayView from '@/components/today/TodayView';
 
 export const metadata = { title: 'Today · Mylo' };
 

@@ -2,8 +2,8 @@
    at once, on a slow connection or none.
    - Built files (/_next/static, hashed, never change): from the device first.
    - Pictures and icons (/figma, /brand, icons): from the device, refreshed behind.
-   - Screens (page loads): always the network, so a new version shows at once;
-     the saved copy only when there is no connection, then the offline screen.
+   - Screens (page loads): the network first, so a new version shows at once;
+     the saved copy when it is too slow or gone, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
 const V = 'mylo-v10';
@@ -41,14 +41,23 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.mode === 'navigate') {
-    // Screens: the network every time, so the page and its code always match
-    // the newest version. The saved copy is only for when there is no connection.
-    e.respondWith(fetch(req).then(res => put(PAGES, req, res)).catch(async () =>
-      (await caches.match(req, { ignoreSearch: true })) || caches.match('/offline')));
+    // Screens: the network first, so the page and its code match the newest
+    // version. On a connection too slow to answer in a second and a half the
+    // saved copy opens instead, and the new one is kept for next time.
+    e.respondWith((async () => {
+      const net = fetch(req).then(res => put(PAGES, req, res));
+      const kept = await caches.match(req, { ignoreSearch: true });
+      try {
+        if (!kept) return await net;
+        const late = new Promise(r => setTimeout(r, 1500, null));
+        net.catch(() => {});
+        return (await Promise.race([net, late])) || kept;
+      } catch { return kept || caches.match('/offline'); }
+    })());
   }
 });
 
-// Push from the server (lib/push.ts): shown when Mylo is not open on screen.
+// Push from the server (lib/account/push.ts): shown when Mylo is not open on screen.
 // When it is open, the app tells you itself, so the tray stays quiet.
 self.addEventListener('push', e => {
   let m = {};

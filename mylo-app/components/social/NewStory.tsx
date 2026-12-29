@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { SIcon } from './ui';
 import { fileToDataUrl, QUOTE_TONES, type QuoteTone } from '@/lib/social';
-import { addStory } from '@/lib/stories';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { addStory } from '@/lib/social/stories';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* Add to your story: a line on a colour, or a photo with a caption. It stays
    up for a day, for your friends and the people in your rooms. */

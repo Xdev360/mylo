@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import { DAY_LETTERS, LevelBadge } from './bits';
 import { levelOf, num, useLedger } from '@/lib/rewards';
-import { fromIso, iso, shortDate, thisWeek, todayIso } from '@/lib/dates';
+import { fromIso, iso, shortDate, thisWeek, todayIso } from '@/lib/core/dates';
 
 /* L9 · XP (877:120858): the total, the level it buys, this week by day and
    the recent gains, all read from the one ledger in lib/rewards. */

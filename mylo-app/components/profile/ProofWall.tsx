@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import '@/styles/proof.css';
-import Icon from '@/components/Icon';
-import Sheet from '@/components/Sheet';
-import { useProofs, type Proof } from '@/lib/proof';
-import { fromIso } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import { useProofs, type Proof } from '@/lib/goals/proof';
+import { fromIso } from '@/lib/core/dates';
 
 const when = (day: string) => fromIso(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 

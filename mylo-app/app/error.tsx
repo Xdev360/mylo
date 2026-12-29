@@ -1,6 +1,6 @@
 'use client';
 
-import StatusScreen from '@/components/system/StatusScreen';
+import StatusScreen from '@/components/ui/StatusScreen';
 
 /* S28 · Something broke on our side, for any screen that throws. */
 export default function Error({ reset }: { error: Error; reset: () => void }) {

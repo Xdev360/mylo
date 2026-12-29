@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { GATES, type Feature } from '@/lib/apps';
 import { Confetti, MomentSheet } from './ui';
 

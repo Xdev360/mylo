@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Sheet from '@/components/Sheet';
+import Sheet from '@/components/ui/Sheet';
 import { SIcon } from './ui';
 import { firstName, useBlocked, useFriends, useReports, type Person } from '@/lib/social';
 

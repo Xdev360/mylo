@@ -1,20 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
-import { useHydrated } from '@/lib/local';
-import { profileUrl, useProfile } from '@/lib/profile';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import { useHydrated } from '@/lib/core/local';
+import { profileUrl, useProfile } from '@/lib/account/profile';
 import { useStreak } from '@/lib/goals';
 import { levelOf, useXp } from '@/lib/rewards';
-import { useLook } from '@/lib/world';
-import { useSession } from '@/lib/session';
-import { useProofs } from '@/lib/proof';
-import type { Preview } from '@/lib/preview';
+import { useLook } from '@/lib/mylo';
+import { useSession } from '@/lib/account/session';
+import { useProofs } from '@/lib/goals/proof';
+import type { Preview } from '@/lib/account/preview';
 import { copyText, useToast } from './bits';
 import { useCoverPhoto, useRoom } from './ProfileView';
 import { PreviewCard } from './ProfilePreview';
-import { savePicture } from '@/lib/picture';
+import { savePicture } from '@/lib/core/picture';
 
 /* P24 · Share profile, redrawn as a mini copy of your profile (Figma
    "01 · Profile preview"). Save image and Story hand over the same card,

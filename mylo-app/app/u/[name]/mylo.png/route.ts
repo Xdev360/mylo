@@ -1,6 +1,6 @@
-import { loadPreview } from '@/lib/og-card';
-import { loadParts, myloPng } from '@/lib/mylo-picture';
-import type { Look } from '@/lib/world-data';
+import { loadPreview } from '@/lib/server/og-card';
+import { loadParts, myloPng } from '@/lib/server/mylo-picture';
+import type { Look } from '@/lib/mylo/data';
 
 /* This person's own Mylo as a sharp transparent picture (?wave=1 raises a hand). */
 export const runtime = 'nodejs';

@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import Sheet from '../Sheet';
-import { canGoBack } from '../NavMotion';
+import Sheet from '@/components/ui/Sheet';
+import { canGoBack } from '@/components/shell/NavMotion';
 import { Avatars, CoverArt, Gate, RIcon, morphOpen, useToast, RoomSeal } from './ui';
-import { useLocal } from '@/lib/local';
+import { useLocal } from '@/lib/core/local';
 import { ME, errText, roomStreak, rooms, useRooms, type Message, type Room } from '@/lib/rooms';
 
 /* LB1 · Your rooms, and B3 · New room over it at /rooms/new. */

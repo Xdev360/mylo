@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { stampNav } from '@/components/NavMotion';
-import Icon from '@/components/Icon';
-import { useSession } from '@/lib/session';
-import { authMessage } from '@/lib/signin';
-import { supabase } from '@/lib/supabase';
+import { stampNav } from '@/components/shell/NavMotion';
+import Icon from '@/components/ui/Icon';
+import { useSession } from '@/lib/account/session';
+import { authMessage } from '@/lib/account/signin';
+import { supabase } from '@/lib/account/supabase';
 import { Art, BackButton, Cta, Foot, Notice, Screen } from './ui';
 
 /* A5 Reset password (365:55181). The reset email links here; Supabase reads

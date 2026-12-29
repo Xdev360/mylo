@@ -1,4 +1,4 @@
-import BubblePicker from '@/components/rooms/BubblePicker';
+import BubblePicker from '@/components/chat/BubblePicker';
 
 export const metadata = { title: 'Bubble style · Mylo' };
 

@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import Sheet from '@/components/Sheet';
-import { useHydrated } from '@/lib/local';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import { useHydrated } from '@/lib/core/local';
 import { usePosts, useSaved } from '@/lib/social';
 import { VIBE_STYLES, useVibes, type VibeStyle } from '@/lib/apps';
 import { Head, useToast } from './ui';

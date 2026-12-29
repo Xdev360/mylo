@@ -2,16 +2,16 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
-import Icon from '../Icon';
-import Sheet from '../Sheet';
-import { useStore } from '@/lib/store';
-import { useHydrated } from '@/lib/local';
-import { todayIso } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import { useStore } from '@/lib/goals/store';
+import { useHydrated } from '@/lib/core/local';
+import { todayIso } from '@/lib/core/dates';
 import { StepsEditor } from './Steps';
 import { TONE, goalsOf, makeSteps, merge, templateOf, useCategories, useMeta, type Meta, type Repeat, type Step, type Tag, type Template } from '@/lib/goals';
-import type { Tone } from '@/lib/parse';
-import { canGoBack, goBack, stampNav } from '@/components/NavMotion';
-import { SlidePill, useSlidePill } from '../SlidePill';
+import type { Tone } from '@/lib/goals/parse';
+import { canGoBack, goBack, stampNav } from '@/components/shell/NavMotion';
+import { SlidePill, useSlidePill } from '@/components/ui/SlidePill';
 
 /* D3 · New goal, repeat built in (878:114556). First pick a goal (done once)
    or a system (a routine that repeats); a system can start from a template.

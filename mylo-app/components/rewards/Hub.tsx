@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { BackBtn, Chest, DAY_LETTERS, KeyPill, LockDot } from './bits';
 import BadgeWatcher from './BadgeWatcher';
 import { CARDS, COLLECTABLE, CHEST_HOLDS, LEGENDARY_WITHIN, RARITY, TIERS, cardArt, useRewards, type Tier, type Week, LEVELS } from '@/lib/rewards';

@@ -1,8 +1,8 @@
 'use client';
 
 import { useId, useMemo } from 'react';
-import { stickerSvg } from '@/lib/sticker';
-import { useLook, type Look } from '@/lib/world';
+import { stickerSvg } from '@/lib/rewards/sticker';
+import { useLook, type Look } from '@/lib/mylo';
 
 /* A badge: the level gem with your Mylo's face pressed in (or a friend's, with
    `look`). It follows when you change your Mylo's face. */

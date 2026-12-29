@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { supabase } from '@/lib/supabase';
-import { authMessage, signInWithProvider } from '@/lib/signin';
+import { supabase } from '@/lib/account/supabase';
+import { authMessage, signInWithProvider } from '@/lib/account/signin';
 
 /* Continue with Google, through Google's own sign-in. Google's window then
    says it is signing you in to app.staymylo.com, instead of showing the

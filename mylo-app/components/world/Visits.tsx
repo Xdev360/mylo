@@ -4,14 +4,14 @@ import { useEffect, useState } from 'react';
 import '@/styles/rooms.css';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
-import Mylo from './Mylo';
+import Icon from '@/components/ui/Icon';
+import Mylo from '@/components/mylo/Mylo';
 import { NavButton, Scene, WorldHeader, WorldPage, useBack, useNow, wi } from './ui';
-import { ACTIVITIES, DEFAULT_LOOK, roomArt, useHouse, useLook, useVisits, type Look, type Visit } from '@/lib/world';
-import { createVisit, useMyVisits, type VisitRoom } from '@/lib/house-visits';
-import { useSession } from '@/lib/session';
+import { ACTIVITIES, DEFAULT_LOOK, roomArt, useHouse, useLook, useVisits, type Look, type Visit } from '@/lib/mylo';
+import { createVisit, useMyVisits, type VisitRoom } from '@/lib/social/house-visits';
+import { useSession } from '@/lib/account/session';
 import { ME, errText, msgs, rooms, useRooms } from '@/lib/rooms';
-import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
+import { MYLO_ID, faceOf } from '@/lib/rooms/remote';
 import { Avatar } from '@/components/rooms/ui';
 
 /* The other person's Mylo, when the visit is with a real account. */

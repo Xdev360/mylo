@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import ScreenHeader from '@/components/ScreenHeader';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import ReportBlockSheet from './ReportBlockSheet';
 import { SIcon, useToast } from './ui';
 import { firstName, tintFor, useFriends, useShared, type Person } from '@/lib/social';
-import { REQ_KEY, respondFriend, type Request } from '@/lib/social-sync';
+import { REQ_KEY, respondFriend, type Request } from '@/lib/social/sync';
 
 const NO_REQ: Request[] = [];
-import { useHydrated } from '@/lib/local';
+import { useHydrated } from '@/lib/core/local';
 
 /* FR1 · Friends: the people you have added, a heart to cheer each one, and
    (hold a row, or right-click) report or block (FR3). Starts empty. */

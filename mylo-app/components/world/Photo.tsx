@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
-import Mylo from './Mylo';
+import Icon from '@/components/ui/Icon';
+import Mylo from '@/components/mylo/Mylo';
 import { drawMylo, lookPicture, shareOrSave } from './compose';
 import { Scene, WorldHeader, WorldPage, wi } from './ui';
-import { useLocal } from '@/lib/local';
-import { MOODS, PHOTO_BGS, POSES, useLook, usePhotos, type Face, type Look, type Photo } from '@/lib/world';
+import { useLocal } from '@/lib/core/local';
+import { MOODS, PHOTO_BGS, POSES, useLook, usePhotos, type Face, type Look, type Photo } from '@/lib/mylo';
 
 /* The photo studio. With a friend it is PH1 to PH4 and their yes (PH3);
    friends come from the social area, so until there is one the photos are

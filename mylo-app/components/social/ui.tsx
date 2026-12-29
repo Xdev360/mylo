@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Face from '@/components/today/Face';
-import { useSession } from '@/lib/session';
-import { useLook } from '@/lib/world';
+import { useSession } from '@/lib/account/session';
+import { useLook } from '@/lib/mylo';
 import { useFriends } from '@/lib/social';
 import Link from 'next/link';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { initial, solidFor, tintFor } from '@/lib/social';
 
 /* An icon from this area's set, a mask that follows the text colour. */

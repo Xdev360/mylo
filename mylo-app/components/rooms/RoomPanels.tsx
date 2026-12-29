@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import Face from '../today/Face';
 import { RIcon } from './ui';
-import { dayXp, ranked, useDayCircle, type DayPerson } from '@/lib/day-circle';
-import { useLook } from '@/lib/world';
-import { useSession } from '@/lib/session';
+import { dayXp, ranked, useDayCircle, type DayPerson } from '@/lib/goals/day-circle';
+import { useLook } from '@/lib/mylo';
+import { useSession } from '@/lib/account/session';
 import { type Room } from '@/lib/rooms';
 
 /* B1 and B2 of the Chats redesign: a room's day and its board, as tabs above

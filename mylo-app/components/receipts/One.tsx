@@ -3,15 +3,15 @@
 import '@/styles/receipts.css';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
-import ScreenHeader from '@/components/ScreenHeader';
-import Sheet from '@/components/Sheet';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import Sheet from '@/components/ui/Sheet';
 import { RoomBadge } from '@/components/rooms/ui';
-import { savePicture } from '@/lib/picture';
-import { receiptOf, spanOf, useReceiptData, type Kind, type Receipt } from '@/lib/receipts';
+import { savePicture } from '@/lib/core/picture';
+import { receiptOf, spanOf, useReceiptData, type Kind, type Receipt } from '@/lib/goals/receipts';
 import { errText, msgs, useRooms } from '@/lib/rooms';
 import { fileToDataUrl, uid, useMe, usePosts } from '@/lib/social';
-import { useSession } from '@/lib/session';
-import { EASE, calm, tap } from '@/lib/spring';
+import { useSession } from '@/lib/account/session';
+import { EASE, calm, tap } from '@/lib/core/spring';
 import { BACKDROPS, poster } from './draw';
 import { Paper, useKit } from './Paper';
 

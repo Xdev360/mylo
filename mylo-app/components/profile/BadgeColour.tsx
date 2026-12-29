@@ -2,11 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import { useHydrated } from '@/lib/local';
-import { BADGE_COLOURS, badgeHex, useProfile, type BadgeColour as Colour } from '@/lib/profile';
-import { useStore } from '@/lib/store';
-import { flash, leave } from '@/lib/system';
+import Icon from '@/components/ui/Icon';
+import { useHydrated } from '@/lib/core/local';
+import { BADGE_COLOURS, badgeHex, useProfile, type BadgeColour as Colour } from '@/lib/account/profile';
+import { useStore } from '@/lib/goals/store';
+import { flash, leave } from '@/lib/account/system';
 import { Avatar, Seal } from './bits';
 
 /* P28 · Badge colour (932:130089): your seal, how it looks next to your name

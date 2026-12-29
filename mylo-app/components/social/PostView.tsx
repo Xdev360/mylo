@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import ScreenHeader from '@/components/ScreenHeader';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import PostCard from './PostCard';
 import { usePostSheets } from './PostSheets';
 import { Avatar, SIcon, useToast } from './ui';
 import { ago, isMe, uid, useMe, usePosts } from '@/lib/social';
-import { useHydrated } from '@/lib/local';
+import { useHydrated } from '@/lib/core/local';
 
 /* VF5 · Post and comments: the post, its comments newest or oldest first,
    a heart and Reply on each, and the comment box held at the bottom. */

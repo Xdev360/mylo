@@ -2,10 +2,10 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import ScreenHeader from '@/components/ScreenHeader';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import { ActionRow, SIcon } from './ui';
 import { firstName, useBlocked, useHidden, useMuted, usePosts, useReports } from '@/lib/social';
-import { useHydrated } from '@/lib/local';
+import { useHydrated } from '@/lib/core/local';
 
 /* VF13a · Report post, and VF13b · Report sent. */
 const REASONS = ['Bullying or harassment', 'Hate or abuse', 'Someone may be at risk', 'Nudity or sexual content', 'Spam or scam', 'Pretending to be someone', 'Something else'];

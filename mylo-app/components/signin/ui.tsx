@@ -3,8 +3,8 @@
 import '@/styles/signin.css';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import Icon from '@/components/ui/Icon';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* The pieces every sign-in and onboarding screen is made of.
 

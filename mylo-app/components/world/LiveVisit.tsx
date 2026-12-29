@@ -4,16 +4,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import '@/styles/visit-live.css';
-import Mylo from './Mylo';
+import Mylo from '@/components/mylo/Mylo';
 import { WorldPage, useBack } from './ui';
-import { DEFAULT_LOOK, useHouse, useLook, type Look } from '@/lib/world';
-import { supabase } from '@/lib/supabase';
-import { useSession } from '@/lib/session';
-import { faceOf } from '@/lib/rooms-remote';
+import { DEFAULT_LOOK, useHouse, useLook, type Look } from '@/lib/mylo';
+import { supabase } from '@/lib/account/supabase';
+import { useSession } from '@/lib/account/session';
+import { faceOf } from '@/lib/rooms/remote';
 import { Avatar } from '@/components/rooms/ui';
 import '@/styles/rooms.css';
 import { useRooms } from '@/lib/rooms';
-import { insideNow, setVisit, useHouseVisit, useNow, type HouseVisit, type VisitRoom, type VisitState } from '@/lib/house-visits';
+import { insideNow, setVisit, useHouseVisit, useNow, type HouseVisit, type VisitRoom, type VisitState } from '@/lib/social/house-visits';
 
 /* A live house visit: everyone in it is in the same room. Tap the floor and
    your Mylo walks there; tap the sofa, bed or bench to sit; the TV, the

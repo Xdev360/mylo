@@ -2,18 +2,18 @@
 
 import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { morph } from '@/components/apps/motion';
-import Mylo from './Mylo';
+import Mylo from '@/components/mylo/Mylo';
 import Orbit from '@/components/motion/Orbit';
 import { WorldHeader, WorldPage, wi } from './ui';
-import { useLocal } from '@/lib/local';
-import { onDay, useStore } from '@/lib/store';
+import { useLocal } from '@/lib/core/local';
+import { onDay, useStore } from '@/lib/goals/store';
 import { useStreak } from '@/lib/goals';
-import { dayLetter, greeting, iso, longDate, thisWeek, todayIso } from '@/lib/dates';
-import { KEYS, useLook, usePhoneIsDark, useTheme, type Mode, type StyleId } from '@/lib/world';
-import LiveWall from '@/components/rooms/LiveWall';
-import { AMBIENT, SCENES, SCENE_FX } from '@/components/system/Ambient';
+import { dayLetter, greeting, iso, longDate, thisWeek, todayIso } from '@/lib/core/dates';
+import { KEYS, useLook, usePhoneIsDark, useTheme, type Mode, type StyleId } from '@/lib/mylo';
+import LiveWall from '@/components/chat/LiveWall';
+import { AMBIENT, SCENES, SCENE_FX } from '@/components/shell/Ambient';
 
 /* ── T3 App theme library ─────────────────────────────────────────────────
    Every theme comes in light and dark. Pick Light, Dark or Auto (follows the

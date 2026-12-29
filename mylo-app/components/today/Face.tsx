@@ -1,7 +1,7 @@
 'use client';
 
-import MyloFace from '@/components/world/MyloFace';
-import type { Look } from '@/lib/world';
+import MyloFace from '@/components/mylo/MyloFace';
+import type { Look } from '@/lib/mylo';
 
 const TONES = ['#E8A23A', '#2B3150', '#D9644E', '#5B8DEF', '#3FA66B', '#8E6BE8', '#E0679A'];
 const tone = (s: string) => TONES[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % TONES.length];

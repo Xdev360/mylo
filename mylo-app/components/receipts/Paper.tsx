@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { calm, tap } from '@/lib/spring';
-import { loadImg } from '@/lib/picture';
-import { myloPicture } from '@/lib/sticker-picture';
-import { useLook } from '@/lib/world';
-import type { Receipt } from '@/lib/receipts';
+import { calm, tap } from '@/lib/core/spring';
+import { loadImg } from '@/lib/core/picture';
+import { myloPicture } from '@/lib/rewards/sticker-picture';
+import { useLook } from '@/lib/mylo';
+import type { Receipt } from '@/lib/goals/receipts';
 import { W, paint, printTime, type Kit } from './draw';
 
 /* What every receipt needs before it can print: the font, the app icon and

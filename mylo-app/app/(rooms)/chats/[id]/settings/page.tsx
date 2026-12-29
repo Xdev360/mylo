@@ -1,4 +1,4 @@
-import ChatSettings from '@/components/rooms/ChatSettings';
+import ChatSettings from '@/components/chat/ChatSettings';
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

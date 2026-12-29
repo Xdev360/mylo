@@ -1,7 +1,7 @@
 'use client';
 
-import Icon from '../Icon';
-import { useStore } from '@/lib/store';
+import Icon from '@/components/ui/Icon';
+import { useStore } from '@/lib/goals/store';
 import { DAILY, untilMidnight, useNow } from '@/lib/ai';
 
 /* AI8 · Daily AI limit reached. Ten a day, counted on this device; the

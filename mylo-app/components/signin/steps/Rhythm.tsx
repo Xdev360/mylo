@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Icon from '@/components/Icon';
-import { clock } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import { clock } from '@/lib/core/dates';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 
 /* ── O8 Daily rhythm (877:108021). The dial runs once round for an hour, in

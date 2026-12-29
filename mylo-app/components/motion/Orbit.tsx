@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
-import { LENS, ORBIT, Spring, calm, clamp, run, tap } from '@/lib/spring';
+import { LENS, ORBIT, Spring, calm, clamp, run, tap } from '@/lib/core/spring';
 
 /* Things on an invisible drum. In 'orbit' the one in front faces you and the
    rest turn away, smaller and further back; it follows the finger, keeps the

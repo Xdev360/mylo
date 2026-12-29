@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 
 /* EM1 · Rewards · empty (528:103886), EM2 · Friends · empty (528:103947),
    EM3 · Journal · empty (528:104008): Mylo in a disc, a line, one button.

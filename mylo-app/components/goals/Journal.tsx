@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
-import Icon from '../Icon';
-import { stampNav } from '../NavMotion';
-import ScreenHeader from '../ScreenHeader';
-import Sheet from '../Sheet';
+import Icon from '@/components/ui/Icon';
+import { stampNav } from '@/components/shell/NavMotion';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import Sheet from '@/components/ui/Sheet';
 import { Confetti } from './Moments';
-import { useHydrated } from '@/lib/local';
-import { fromIso, iso, todayIso, weekdayName } from '@/lib/dates';
+import { useHydrated } from '@/lib/core/local';
+import { fromIso, iso, todayIso, weekdayName } from '@/lib/core/dates';
 import { JOURNAL_TAGS, MOODS, nightsInRow, useJournal, useLock, weekOf, type Entry, type Mood } from '@/lib/goals';
 
 /* J1 How was today, J2 Saved · streak, J3 Journal entry, J4 Journal locked.

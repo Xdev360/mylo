@@ -2,9 +2,9 @@
 
 import '@/styles/world.css';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import Mylo from '@/components/world/Mylo';
-import { DEFAULT_LOOK, type Look } from '@/lib/world';
-import { Spring, calm, clamp, run } from '@/lib/spring';
+import Mylo from '@/components/mylo/Mylo';
+import { DEFAULT_LOOK, type Look } from '@/lib/mylo';
+import { Spring, calm, clamp, run } from '@/lib/core/spring';
 
 /* The leaderboard as a place: everyone's Mylo stands on their own bar, last
    on the left, first on the right. Slide it and the view climbs with the bars;

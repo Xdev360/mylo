@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import Icon from '../Icon';
-import MicButton from '@/components/system/Mic';
+import Icon from '@/components/ui/Icon';
+import MicButton from '@/components/ui/Mic';
 import { thingsOn } from './DayItems';
-import { useStore } from '@/lib/store';
-import { useHydrated } from '@/lib/local';
-import { addDays, fromIso, iso, todayIso, weekdayName } from '@/lib/dates';
+import { useStore } from '@/lib/goals/store';
+import { useHydrated } from '@/lib/core/local';
+import { addDays, fromIso, iso, todayIso, weekdayName } from '@/lib/core/dates';
 import { dayThings, momentOver, useJournal, useMeta, useMoments, useStreak, type Moments as Seen, type Mood } from '@/lib/goals';
-import { canGoBack, goBack, stampNav } from '../NavMotion';
+import { canGoBack, goBack, stampNav } from '@/components/shell/NavMotion';
 
 /* The daily loop's full-screen moments: C1 start your day, C6 perfect day,
    C9 welcome back and C10 evening wrap. `DailyMoments` decides when each

@@ -3,10 +3,10 @@ import { useTester } from '@/lib/apps';
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
-import { useHydrated } from '@/lib/local';
-import { flash, go, leave } from '@/lib/system';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import { useHydrated } from '@/lib/core/local';
+import { flash, go, leave } from '@/lib/account/system';
 import Room from './Room';
 import { useCoverPhoto, useRoom } from './ProfileView';
 import { COVERS, sameRoom } from './room-data';

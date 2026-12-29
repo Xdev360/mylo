@@ -180,5 +180,4 @@
 :root[data-theme="doomsday"] body{ background:var(--bg) url(/themes/doomsday-bg.svg) center bottom / 100% auto no-repeat; }
 :root[data-theme="doomsday"][data-mode="light"] body{ background-image:none; }
 :root[data-mode="dark"][data-theme] .hero-card.is-living{ background:var(--surface); border:1px solid var(--line); box-shadow:0 10px 28px rgba(0,0,0,.35); }
-:root[data-mode="dark"] .lv-stack .face{ border-color:var(--surface); }
 

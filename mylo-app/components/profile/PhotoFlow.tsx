@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Sheet from '@/components/Sheet';
-import { usePresence } from '@/lib/system';
+import Sheet from '@/components/ui/Sheet';
+import { usePresence } from '@/lib/account/system';
 import { SheetRow } from './bits';
 
 /* P25 · Change photo (877:116768) and P26 · Crop photo (877:116926). A real

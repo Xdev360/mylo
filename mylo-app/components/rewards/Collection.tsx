@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import RwCard, { LockedTile } from './Card';
 import { BackBtn } from './bits';
 import { useSlideDir } from '@/components/apps/ui';

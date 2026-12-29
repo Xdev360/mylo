@@ -3,12 +3,12 @@
 import '@/styles/receipts.css';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import ScreenHeader from '@/components/ScreenHeader';
-import Mylo from '@/components/world/Mylo';
-import { fromIso } from '@/lib/dates';
-import { MONTHS, longOpen, num, receiptOf, shelf, useReceiptData, type Kind, type Receipt } from '@/lib/receipts';
-import { useLook } from '@/lib/world';
-import { tap } from '@/lib/spring';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import Mylo from '@/components/mylo/Mylo';
+import { fromIso } from '@/lib/core/dates';
+import { MONTHS, longOpen, num, receiptOf, shelf, useReceiptData, type Kind, type Receipt } from '@/lib/goals/receipts';
+import { useLook } from '@/lib/mylo';
+import { tap } from '@/lib/core/spring';
 
 /* Every receipt you have, newest first (Figma "App · 2 Receipts"). */
 const TABS: [Kind, string][] = [['day', 'Days'], ['week', 'Weeks'], ['month', 'Months'], ['quarter', 'Quarters'], ['year', 'Years']];

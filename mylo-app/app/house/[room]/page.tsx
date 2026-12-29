@@ -1,10 +1,10 @@
 import { notFound, redirect } from 'next/navigation';
 import { RoomView } from '@/components/world/House';
-import type { RoomId } from '@/lib/world';
+import type { RoomId } from '@/lib/mylo';
 
 export const metadata = { title: 'Room · Mylo' };
 
-/* The page is a server component and lib/world is client code, so its
+/* The page is a server component and lib/mylo is client code, so its
    ROOMS list arrives here as a client reference, not an array. The ids are
    listed here instead (keep in step with ROOMS). */
 const ROOM_IDS: RoomId[] = ['bedroom', 'kitchen', 'living', 'gym', 'garden'];

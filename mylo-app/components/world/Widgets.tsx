@@ -1,13 +1,13 @@
 'use client';
 
-import { askProof } from '@/lib/proof';
+import { askProof } from '@/lib/goals/proof';
 import Link from 'next/link';
-import Mylo from './Mylo';
+import Mylo from '@/components/mylo/Mylo';
 import { NavButton, Scene, WorldPage, useBack, useNow } from './ui';
-import { onDay, useStore } from '@/lib/store';
+import { onDay, useStore } from '@/lib/goals/store';
 import { useStreak } from '@/lib/goals';
-import { todayIso } from '@/lib/dates';
-import { roomArt, useHouse, useLook } from '@/lib/world';
+import { todayIso } from '@/lib/core/dates';
+import { roomArt, useHouse, useLook } from '@/lib/mylo';
 
 /* WG1 Home screen widgets (879:192500) and WG2 Lock screen (879:192659):
    what Mylo's widgets show, filled from the person's own day. */

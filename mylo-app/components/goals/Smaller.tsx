@@ -2,11 +2,11 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '../Icon';
-import ScreenHeader from '../ScreenHeader';
-import { useStore } from '@/lib/store';
-import { useHydrated } from '@/lib/local';
-import { addDays, clock, iso } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import { useStore } from '@/lib/goals/store';
+import { useHydrated } from '@/lib/core/local';
+import { addDays, clock, iso } from '@/lib/core/dates';
 import { merge, plannedDays, DAY_SHORT, useMeta, type Goal } from '@/lib/goals';
 
 /* C4b · Make it smaller (877:109518), "Mylo's fix": the goal as it is, a

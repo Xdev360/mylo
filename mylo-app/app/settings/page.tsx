@@ -1,4 +1,4 @@
-import SettingsHome from '@/components/system/SettingsHome';
+import SettingsHome from '@/components/settings/SettingsHome';
 
 export const metadata = { title: 'Settings · Mylo' };
 

@@ -1,12 +1,12 @@
 'use client';
-import { useLinger } from '@/lib/linger';
-import MyloFace from '@/components/world/MyloFace';
-import { useLook, type Look } from '@/lib/world';
+import { useLinger } from '@/lib/core/linger';
+import MyloFace from '@/components/mylo/MyloFace';
+import { useLook, type Look } from '@/lib/mylo';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Icon from '@/components/Icon';
-import { useFlash } from '@/lib/system';
+import Icon from '@/components/ui/Icon';
+import { useFlash } from '@/lib/account/system';
 
 /* Small pieces the profile screens share. */
 
@@ -98,7 +98,7 @@ export function useTabMotion<T extends string>(order: readonly T[], initial: T) 
 }
 
 /* A bottom sheet without the title row, for P27's centred layout. Same
-   motion and dismissal as components/Sheet. */
+   motion and dismissal as components/ui/Sheet. */
 export function BareSheet({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: React.ReactNode }) {
   const there = useLinger(open);
   useEffect(() => {

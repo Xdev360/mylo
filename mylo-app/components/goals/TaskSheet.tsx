@@ -1,11 +1,11 @@
 'use client';
 
-import { askProof, dropProof } from '@/lib/proof';
+import { askProof, dropProof } from '@/lib/goals/proof';
 import { useRouter } from 'next/navigation';
-import Icon from '../Icon';
-import Sheet from '../Sheet';
-import { useStore } from '@/lib/store';
-import { addDays, clock, iso, todayIso } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import { useStore } from '@/lib/goals/store';
+import { addDays, clock, iso, todayIso } from '@/lib/core/dates';
 import { DAY_LONG, isPlanned, merge, plannedDays, stepsOn, useMeta, type Goal } from '@/lib/goals';
 import { useAnnounce, useCelebrate } from './Tick';
 import { StepsList } from './Steps';

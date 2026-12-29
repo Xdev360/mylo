@@ -1,4 +1,4 @@
-import { renderRoomCard } from '@/lib/og-room';
+import { renderRoomCard } from '@/lib/server/og-room';
 
 /* The card other apps show under a room invite link. */
 export const alt = 'Join my room on Mylo';

@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { confetti } from '@/components/today/Confetti';
-import Icon from '@/components/Icon';
-import { useSession } from '@/lib/session';
-import { supabase } from '@/lib/supabase';
-import { authMessage, blobToDataUrl, dataUrlToBlob, setNext, signInWithProvider, squareJpeg, stepPath, uploadAvatar, useProvider } from '@/lib/signin';
-import { useStore } from '@/lib/store';
+import Icon from '@/components/ui/Icon';
+import { useSession } from '@/lib/account/session';
+import { supabase } from '@/lib/account/supabase';
+import { authMessage, blobToDataUrl, dataUrlToBlob, setNext, signInWithProvider, squareJpeg, stepPath, uploadAvatar, useProvider } from '@/lib/account/signin';
+import { useStore } from '@/lib/goals/store';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art, Notice } from '../ui';
 import GoogleButton from '../GoogleButton';

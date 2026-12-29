@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import RwCard from './Card';
 import { BackBtn, CloseBtn, Confetti } from './bits';
 import { FriendsEmpty } from './EmptyStates';

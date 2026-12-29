@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { notFound, usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import Icon from '@/components/Icon';
-import { canGoBack, goBack, stampNav } from '@/components/NavMotion';
-import { refreshLocal, useHydrated } from '@/lib/local';
-import { useSession } from '@/lib/session';
+import Icon from '@/components/ui/Icon';
+import { canGoBack, goBack, stampNav } from '@/components/shell/NavMotion';
+import { refreshLocal, useHydrated } from '@/lib/core/local';
+import { useSession } from '@/lib/account/session';
 import {
   PROGRESS_STEPS, STEP_META, isBlocked, isStep, needsAge, nextStep, prevStep, stepIndex, stepPath, useOnboarding,
   ONBOARDING_KEY, type Onboarding, type Step, type StepMeta
-} from '@/lib/signin';
+} from '@/lib/account/signin';
 import Age from './Age';
 import { Walker } from './Live';
 import { Time, Want, Who } from './steps/Pick';

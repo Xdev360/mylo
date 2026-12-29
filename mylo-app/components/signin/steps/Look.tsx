@@ -3,7 +3,7 @@ import '@/styles/world.css';
 
 import { useState } from 'react';
 import { LookEditor } from '@/components/world/Customise';
-import { useLook, type Look } from '@/lib/world';
+import { useLook, type Look } from '@/lib/mylo';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 
 /* Make your Mylo, right after the username: colour, face, outfit, extras.

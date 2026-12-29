@@ -9,7 +9,8 @@ import '@/styles/scenes.css';
 import '@/styles/goals.css';
 import '@/styles/clear.css';
 import '@/styles/motion.css';
-import AppShell from '@/components/AppShell';
+import { SUPABASE_URL } from '@/lib/account/supabase';
+import AppShell from '@/components/shell/AppShell';
 
 /* Figtree at 500 and 600 only, the handoff's two weights. */
 const figtree = Figtree({ subsets: ['latin'], weight: ['500', '600'], display: 'swap', variable: '--font-figtree' });
@@ -37,6 +38,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={figtree.variable} suppressHydrationWarning>
+      {/* Shakes hands with the server while the app is still loading, so the first answer comes sooner. */}
+      <head><link rel="preconnect" href={SUPABASE_URL} crossOrigin="anonymous" /></head>
       <body>
         {/* A folded sidebar and a chosen theme are stamped before the first paint, so nothing jumps. */}
         <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement;if(localStorage.getItem('mylo.side')==='rail')d.dataset.side='rail';var t=JSON.parse(localStorage.getItem('mylo.world.theme.v1')||'null'),m=JSON.parse(localStorage.getItem('mylo.world.mode.v1')||'null');if(m!=='light'&&m!=='dark')m=(t==='light'||t==='dark')?t:'system';var k=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);d.dataset.mode=k?'dark':'light';if(['web','doomsday','blush','gym','study','ocean','petals','fireflies','rain','snow','autumn','candle','winter','summer','beach','forest','spring'].indexOf(t)>=0)d.dataset.theme=t;else if(m!=='system')d.dataset.theme=m;var p=JSON.parse(localStorage.getItem('mylo.system.prefs.v1')||'null'),L={'English (US)':'en-US','Français':'fr','Español':'es','Português':'pt','Deutsch':'de','Italiano':'it','Türkçe':'tr','Kiswahili':'sw','Yorùbá':'yo'};if(p&&L[p.language])d.lang=L[p.language]}catch(e){}" }} />

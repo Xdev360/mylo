@@ -131,26 +131,10 @@ html:has(.sx-feed){ overscroll-behavior-y:contain; }
 .sx-posting-n{ width:34px; text-align:right; }
 
 /* VF2 · the thought prompt. */
-.sx-prompt{ display:flex; align-items:center; gap:12px; height:56px; margin:0 -4px; padding:0 14px 0 12px; border-radius:18px; background:var(--surface); }
-.sx-prompt-text{ flex:1; color:var(--text-3); font-size:15px; line-height:18px; }
-.sx-prompt-photo{ color:var(--text-2); display:grid; place-items:center; }
 
 /* VF4 · friends along the top. */
-.sx-friends-row{ display:flex; gap:12px; margin:0 -20px; padding:0 20px 2px; overflow-x:auto; scrollbar-width:none; }
-.sx-friend-dot{ display:flex; flex-direction:column; align-items:center; gap:6px; width:52px; flex:none; }
-.sx-friend-dot .t-caption{ width:68px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.sx-friend-dot .sx-avatar{ border:2px solid var(--bg); }
-.sx-friend-dot .sx-avatar.has-ring{ border-color:var(--green); }
 
 /* VF3 · Quotes. */
-.sx-qgrid{ columns:2; column-gap:7px; margin:0 -4px; }
-.sx-qtile{ break-inside:avoid; display:flex; flex-direction:column; margin-bottom:8px; padding:14px; border-radius:20px; }
-.sx-qtile-link{ display:flex; flex-direction:column; gap:10px; color:inherit; }
-.sx-qtile-text{ font-size:17px; font-weight:600; line-height:21px; letter-spacing:-.01em; overflow-wrap:anywhere; }
-.sx-qtile-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
-.sx-qtile-heart{ color:var(--text-2); display:grid; place-items:center; transition:scale .2s cubic-bezier(.34,1.56,.64,1); }
-.sx-qtile-heart.is-on{ color:var(--red-t); }
-.sx-qtile-heart:active{ scale:.85; }
 
 /* VF14 · Empty feed. */
 .sx-empty{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:52px 0 24px; }
@@ -520,8 +504,8 @@ body:has(.sx-editor){ background:#0B0B0E; }
   transition:left .34s cubic-bezier(.22,1,.36,1); }
 .sx-tabs.is-slide::before{ background:var(--bg); box-shadow:0 1px 2px rgba(0,0,0,.06); }
 .sx-seg.is-slide::before{ background:var(--surface); box-shadow:inset 0 0 0 1px var(--line); }
-.sx-list.is-from-right, .sx-qgrid.is-from-right{ animation:sx-from-right .34s cubic-bezier(.22,1,.36,1) both; }
-.sx-list.is-from-left, .sx-qgrid.is-from-left{ animation:sx-from-left .34s cubic-bezier(.22,1,.36,1) both; }
+.sx-list.is-from-right{ animation:sx-from-right .34s cubic-bezier(.22,1,.36,1) both; }
+.sx-list.is-from-left{ animation:sx-from-left .34s cubic-bezier(.22,1,.36,1) both; }
 @keyframes sx-from-right{ from{ opacity:0; translate:28px 0; } }
 @keyframes sx-from-left{ from{ opacity:0; translate:-28px 0; } }
 
@@ -535,7 +519,7 @@ body:has(.sx-editor){ background:#0B0B0E; }
 .sx-posting.is-leaving{ animation:sx-fold .4s cubic-bezier(.22,1,.36,1) both; }
 @keyframes sx-fold{ to{ opacity:0; margin-bottom:-80px; scale:.96; } }
 
-.sx-heart.is-on.is-bumped .icon, .sx-qtile-heart.is-on.is-bumped .icon{ animation:sx-heart-pop .42s cubic-bezier(.34,1.56,.64,1); }
+.sx-heart.is-on.is-bumped .icon{ animation:sx-heart-pop .42s cubic-bezier(.34,1.56,.64,1); }
 @keyframes sx-heart-pop{ 0%{ scale:.6; } 45%{ scale:1.3; } 100%{ scale:1; } }
 .sx-react{ animation:sx-react-in .34s cubic-bezier(.34,1.56,.64,1) both; }
 .sx-react:nth-child(2){ animation-delay:.03s; } .sx-react:nth-child(3){ animation-delay:.06s; } .sx-react:nth-child(4){ animation-delay:.09s; } .sx-react:nth-child(5){ animation-delay:.12s; } .sx-react:nth-child(n+6){ animation-delay:.15s; }
@@ -543,21 +527,12 @@ body:has(.sx-editor){ background:#0B0B0E; }
 
 @media (prefers-reduced-motion:reduce){
   .sx-tabs.is-slide::before, .sx-seg.is-slide::before{ transition:none; }
-  .sx-list, .sx-qgrid, .sx-slot, .sx-slot-in, .sx-posting, .sx-heart .icon, .sx-qtile-heart .icon, .sx-react{ animation:none !important; }
+  .sx-list, .sx-slot, .sx-slot-in, .sx-posting, .sx-heart .icon, .sx-react{ animation:none !important; }
 }
 
 /* Vibe tabs, each with its own start: For you shares any kind, Quotes asks
    for a line, Friends finds and messages people. */
-.sx-compose{ display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:22px; background:var(--bg); border:1px solid var(--line); box-shadow:0 6px 20px rgba(15,15,20,.05); }
-.sx-compose-top{ display:flex; align-items:center; gap:12px; }
-.sx-compose-text{ flex:1; height:42px; display:flex; align-items:center; padding:0 14px; border-radius:999px; background:var(--surface); color:var(--text-3); font-size:15px; }
-.sx-compose-kinds{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-.sx-kind{ display:flex; align-items:center; justify-content:center; gap:6px; height:40px; border-radius:14px; background:var(--surface); color:var(--ink); font-size:14px; font-weight:500; }
-.sx-quote-prompt{ display:flex; align-items:center; gap:14px; padding:16px; border-radius:22px; background:var(--tint-amber); color:var(--ink); }
-.sx-quote-prompt > span{ display:flex; flex-direction:column; gap:2px; }
-.sx-quote-prompt-h{ font-size:15px; font-weight:600; line-height:20px; }
-.sx-quote-prompt-s{ font-size:13px; line-height:18px; color:var(--text-2); }
-.sx-compose ~ .sx-empty .sx-empty-mylo, .sx-quote-prompt ~ .sx-empty .sx-empty-mylo, .r-friends ~ .sx-empty .sx-empty-mylo{ width:84px; height:auto; }
+.r-friends ~ .sx-empty .sx-empty-mylo{ width:84px; height:auto; }
 .sx-matches{ display:flex; flex-direction:column; }
 .sx-matches .sx-result + .sx-result{ border-top:1px solid var(--line); }
 .sx-result-text{ display:flex; flex-direction:column; min-width:0; flex:1; }

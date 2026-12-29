@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
-import { useHydrated } from '@/lib/local';
-import { useProfile } from '@/lib/profile';
-import { leave } from '@/lib/system';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import { useHydrated } from '@/lib/core/local';
+import { useProfile } from '@/lib/account/profile';
+import { leave } from '@/lib/account/system';
 import { Tabs } from './bits';
 
 /* P22a/b/c · What friends see: Cards (877:115754), Pets (877:116472),

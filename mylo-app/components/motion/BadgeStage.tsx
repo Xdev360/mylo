@@ -2,9 +2,9 @@
 
 import '@/styles/world.css';
 import { useRef, useState } from 'react';
-import { EASE, calm, tap } from '@/lib/spring';
-import Mylo from '@/components/world/Mylo';
-import { useLook } from '@/lib/world';
+import { EASE, calm, tap } from '@/lib/core/spring';
+import Mylo from '@/components/mylo/Mylo';
+import { useLook } from '@/lib/mylo';
 import Orbit, { type OrbitHandle } from './Orbit';
 import Sticker from './Sticker';
 import Count from './Count';

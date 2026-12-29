@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { useLocal } from '@/lib/local';
-import { useSession } from '@/lib/session';
-import { supabase } from '@/lib/supabase';
+import { useLocal } from '@/lib/core/local';
+import { useSession } from '@/lib/account/session';
+import { supabase } from '@/lib/account/supabase';
 import type { Glass } from './GlassIcon';
 
 /* Move the apps around like on a phone. Hold an icon, everything jiggles, drag

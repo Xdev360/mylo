@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import Icon from '../Icon';
-import { useStore } from '@/lib/store';
-import { todayIso } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import { useStore } from '@/lib/goals/store';
+import { todayIso } from '@/lib/core/dates';
 import { dayThings, useMeta, useMoments } from '@/lib/goals';
-import { stampNav } from '../NavMotion';
-import { haptic } from '@/lib/system';
+import { stampNav } from '@/components/shell/NavMotion';
+import { haptic } from '@/lib/account/system';
 
 /* C3 · Tick moment (877:109660) and C3b · settled (877:109838). Ticking a row
    fills its circle green, bursts four stars and a "+20 XP" pill, and a glass

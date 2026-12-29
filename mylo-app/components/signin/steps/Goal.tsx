@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { todayIso } from '@/lib/dates';
-import { useStore } from '@/lib/store';
+import { todayIso } from '@/lib/core/dates';
+import { useStore } from '@/lib/goals/store';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art } from '../ui';
 import Live from '../Live';

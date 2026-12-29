@@ -2,18 +2,18 @@
 import '@/styles/rooms.css';
 
 import Link from 'next/link';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
-import { useHydrated, useLocal } from '@/lib/local';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import { useHydrated, useLocal } from '@/lib/core/local';
 import { useEffect, useState } from 'react';
-import { useActivity } from '@/lib/activity';
+import { useActivity } from '@/lib/account/activity';
 import { useShared } from '@/lib/social';
-import { REQ_KEY, respondFriend, type Request } from '@/lib/social-sync';
+import { REQ_KEY, respondFriend, type Request } from '@/lib/social/sync';
 import Face from '@/components/today/Face';
-import { ranked, useDayCircle } from '@/lib/day-circle';
-import { useDares, respondDare } from '@/lib/dares';
-import PermissionPrimer from '@/components/system/PermissionPrimer';
-import { enablePush, pushSupported } from '@/lib/push';
+import { ranked, useDayCircle } from '@/lib/goals/day-circle';
+import { useDares, respondDare } from '@/lib/social/dares';
+import PermissionPrimer from '@/components/ui/PermissionPrimer';
+import { enablePush, pushSupported } from '@/lib/account/push';
 import { Avatar as RoomAvatar } from '@/components/rooms/ui';
 
 /* "Allow notifications": shown until the phone says yes, so replies,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/account/supabase';
 
 /* Talk and it types (like Claude's mic): the words land in the text box
    while you are still speaking, and you send when ready. Nothing is sent as

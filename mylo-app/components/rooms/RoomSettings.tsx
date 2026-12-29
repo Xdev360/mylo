@@ -2,11 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import ScreenHeader from '../ScreenHeader';
-import Sheet from '../Sheet';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import Sheet from '@/components/ui/Sheet';
 import RoomPreview from './RoomPreview';
-import { Choices, LeaveSheet, useGone } from './ChatSettings';
-import { PopMenu } from './ChatSheets';
+import { Choices, LeaveSheet, useGone } from '@/components/chat/ChatSettings';
+import { PopMenu } from '@/components/chat/ChatSheets';
 import { RoomCard } from './YourRooms';
 import { Avatars, CoverArt, Gate, RIcon, Row, useToast, Fold, RoomSeal } from './ui';
 import { COVER_COLOURS, SCENES, adminName, caps, errText, isAdmin, isMember, roomStreak, rooms, shrinkPhoto, useRoom, wallpaper, type Cover, type Message, type Notify, type Room } from '@/lib/rooms';

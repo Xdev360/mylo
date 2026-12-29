@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { stampNav } from '@/components/NavMotion';
-import { useHydrated } from '@/lib/local';
-import { OTP_MAX, OTP_MIN, authMessage, clearInvite, isBlocked, isEmail, learnOtpLen, otpLen, pendingEmail, readInvite, setPendingEmail, takeNext, useOnboarding } from '@/lib/signin';
-import { supabase } from '@/lib/supabase';
+import { stampNav } from '@/components/shell/NavMotion';
+import { useHydrated } from '@/lib/core/local';
+import { OTP_MAX, OTP_MIN, authMessage, clearInvite, isBlocked, isEmail, learnOtpLen, otpLen, pendingEmail, readInvite, setPendingEmail, takeNext, useOnboarding } from '@/lib/account/signin';
+import { supabase } from '@/lib/account/supabase';
 import { Art, BackButton, Cta, Notice, Screen } from './ui';
 
 /* X1 Continue with email (597:53409) and X2 Enter the code (597:53484): a

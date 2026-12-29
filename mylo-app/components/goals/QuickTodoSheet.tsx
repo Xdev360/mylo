@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import Sheet from '../Sheet';
-import { useStore } from '@/lib/store';
-import { addDays, iso, todayIso } from '@/lib/dates';
+import Sheet from '@/components/ui/Sheet';
+import { useStore } from '@/lib/goals/store';
+import { addDays, iso, todayIso } from '@/lib/core/dates';
 import { QUICK_LIMIT } from '@/lib/goals';
 
 /* N4 · Quick to-do (877:109146): no time, no scope. Today, tomorrow or

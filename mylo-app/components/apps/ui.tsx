@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { initial, tintFor } from '@/lib/apps';
-import { backOr, canGoBack, goBack } from '@/components/NavMotion';
+import { backOr, canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* Small pieces the Apps screens share, drawn from the components page:
    avatars, the toggle, the pill tabs, the centred "moment" sheet (LX2, LX4,

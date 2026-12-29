@@ -21,7 +21,7 @@ reference for how things look; you decide how they behave where the frames don't
      progress, the main button, the tab bar) should stay put while only the content moves;
      forward and back move in opposite directions; tabs and segmented controls slide their
      highlight; lists animate items in/out; nothing pops without motion; nothing jumps.
-     Page-level transitions already exist (`components/NavMotion.tsx` + the view-transition
+     Page-level transitions already exist (`components/shell/NavMotion.tsx` + the view-transition
      rules at the end of `app/globals.css`: `stampNav('push'|'pop'|'tab')`, `goBack(router)`);
      use them, and for in-page changes use CSS transitions or the View Transitions API with
      `view-transition-name` on elements that persist. Respect `prefers-reduced-motion`.

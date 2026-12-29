@@ -4,8 +4,8 @@ import '@/styles/world.css';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LookEditor } from '@/components/world/Customise';
-import { useSession } from '@/lib/session';
-import { useLook, type Look } from '@/lib/world';
+import { useSession } from '@/lib/account/session';
+import { useLook, type Look } from '@/lib/mylo';
 import { useUsernameForm } from './steps/Username';
 import { Cta, Foot, Screen } from './ui';
 

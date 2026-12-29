@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Sheet from '../Sheet';
+import Sheet from '@/components/ui/Sheet';
 import Face from './Face';
 import { confetti } from './Confetti';
 import { Seal, roleColour } from '../profile/bits';
-import { useSession } from '@/lib/session';
-import { useLook } from '@/lib/world';
-import { supabase } from '@/lib/supabase';
+import { useSession } from '@/lib/account/session';
+import { useLook } from '@/lib/mylo';
+import { supabase } from '@/lib/account/supabase';
 
 /* Once per person: "You're a Mylo tester" (green) or a founder (orange), with
    confetti. Only for accounts made in the last few days, and marked seen on

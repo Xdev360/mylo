@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import RwCard from './Card';
 import { BackBtn, Sparkles } from './bits';
 import { LEGENDARY_WITHIN, RARITY, cardById, useRewards, type Card } from '@/lib/rewards';

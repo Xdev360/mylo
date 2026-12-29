@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import ScreenHeader from '../ScreenHeader';
-import { PopMenu } from './ChatSheets';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import { PopMenu } from '@/components/chat/ChatSheets';
 import { Avatars, Gate, RIcon, useToast } from './ui';
 import { adminName, errText, isMember, rooms, useRooms } from '@/lib/rooms';
 

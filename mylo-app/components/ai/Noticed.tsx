@@ -3,15 +3,15 @@
 import '@/styles/ai.css';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import Icon from '../Icon';
-import Sheet from '../Sheet';
-import { useHydrated, useLocal } from '@/lib/local';
-import { useStore } from '@/lib/store';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import { useHydrated, useLocal } from '@/lib/core/local';
+import { useStore } from '@/lib/goals/store';
 import {
   askMylo, DAILY, fromGoal, readWeek, REASONS, SLIPS_KEY, slipId, useAddDrafts, USAGE_KEY, useNow, usedToday,
   type Slip, type SlipNote, type Usage
 } from '@/lib/ai';
-import { addDays, iso } from '@/lib/dates';
+import { addDays, iso } from '@/lib/core/dates';
 
 /* AI9 · Mylo noticed. The card says what slipped this week; the sheet asks
    what got in the way and lets Mylo suggest one easier version. The answer

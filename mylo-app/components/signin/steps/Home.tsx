@@ -2,7 +2,7 @@
 
 import '@/styles/system.css';
 import { useEffect, useRef } from 'react';
-import { useInstallGuide } from '@/components/system/InstallGuide';
+import { useInstallGuide } from '@/components/settings/InstallGuide';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 
 /* Put Mylo on your home screen, just before nudges: on iPhone, notifications

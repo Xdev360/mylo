@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { EMPTY_ONBOARDING, ONBOARDING_KEY, isStep, stepPath, type Onboarding } from '@/lib/signin';
+import { EMPTY_ONBOARDING, ONBOARDING_KEY, isStep, stepPath, type Onboarding } from '@/lib/account/signin';
 
 /* Get started lands here: back on the step the person last reached (their
    answers are still on the device), or the first one. */

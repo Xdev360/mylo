@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import GamesHub from '@/components/apps/GamesHub';
+import GamesHub from '@/components/games/GamesHub';
 
 export const metadata = { title: 'Games · Mylo' };
 

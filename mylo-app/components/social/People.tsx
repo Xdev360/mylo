@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import Sheet from '@/components/Sheet';
-import ScreenHeader from '@/components/ScreenHeader';
+import Sheet from '@/components/ui/Sheet';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import { Avatar, Segment, SIcon } from './ui';
 import { firstName, useCheers, useMe, useRooms, useSeen, type RoomLite, type Seen } from '@/lib/social';
 import { useRooms as useAccountRooms } from '@/lib/rooms';
-import { onDay, streak, useStore, type Item } from '@/lib/store';
-import { clock, todayIso } from '@/lib/dates';
-import { useHydrated } from '@/lib/local';
+import { onDay, streak, useStore, type Item } from '@/lib/goals/store';
+import { clock, todayIso } from '@/lib/core/dates';
+import { useHydrated } from '@/lib/core/local';
 
 /* Room people: everyone in the room today (RP1), one person's day (RP2), the
    room's goals (RP3) and what the room sees of you (RP4). The room comes from

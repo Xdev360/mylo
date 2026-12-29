@@ -1,4 +1,4 @@
-import InstallGuide from '@/components/system/InstallGuide';
+import InstallGuide from '@/components/settings/InstallGuide';
 
 export const metadata = { title: 'Put Mylo on your home screen · Mylo' };
 

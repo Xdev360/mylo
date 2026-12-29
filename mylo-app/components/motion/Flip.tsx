@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Spring, calm, run } from '@/lib/spring';
+import { Spring, calm, run } from '@/lib/core/spring';
 
 /* A real card with two sides and an edge. Tap (or set `on`) and it turns over
    on a spring; under a finger it tips towards it, with the light moving

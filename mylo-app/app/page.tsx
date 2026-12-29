@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from '@/lib/session';
+import { useSession } from '@/lib/account/session';
 
 /* The front door. Someone signed in, who has been through onboarding, or who
    chose to look around first goes straight to Today; a first visit starts at

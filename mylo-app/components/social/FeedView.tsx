@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Sheet from '@/components/Sheet';
+import Sheet from '@/components/ui/Sheet';
 import { StoryRail } from './Stories';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,7 +11,7 @@ import { SIcon, useToast } from './ui';
 import {
   K, refreshShared, ROOMS_KEY, toneOf, useBlocked, useFriends, useHidden, useMuted, usePosts, type Post
 } from '@/lib/social';
-import { useHydrated } from '@/lib/local';
+import { useHydrated } from '@/lib/core/local';
 
 /* Vibe, the feed: For you (VF1), Thoughts (VF2), Quotes (VF3), Friends (VF4),
    empty (VF14), posting and posted (VF10a/b) and pull to refresh (VF17). */

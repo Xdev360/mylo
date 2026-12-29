@@ -1,7 +1,7 @@
 'use client';
 
-import Icon from '../Icon';
-import type { Act } from '@/lib/acts';
+import Icon from '@/components/ui/Icon';
+import type { Act } from '@/lib/ai/acts';
 
 export type Said = { title: string; verb: string; name: string; past: string; sub?: string; steps?: string[] };
 

@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import Sheet from '@/components/Sheet';
-import Mylo from '@/components/world/Mylo';
-import { Spring, calm, run, tap } from '@/lib/spring';
-import { useLocal } from '@/lib/local';
-import { todayIso } from '@/lib/dates';
-import { KEYS, useLook, type Egg as OldEgg } from '@/lib/world';
+import Sheet from '@/components/ui/Sheet';
+import Mylo from '@/components/mylo/Mylo';
+import { Spring, calm, run, tap } from '@/lib/core/spring';
+import { useLocal } from '@/lib/core/local';
+import { todayIso } from '@/lib/core/dates';
+import { KEYS, useLook, type Egg as OldEgg } from '@/lib/mylo';
 import { BASKET, EGGS, HATCH_DAYS, PETS, PET_HOUSE, eggArt, petArt, useRewards, type Pet } from '@/lib/rewards';
 import { BackBtn } from './bits';
 

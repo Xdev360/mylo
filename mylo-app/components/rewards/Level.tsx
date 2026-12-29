@@ -1,10 +1,10 @@
 'use client';
 
-import { useSettled } from '@/lib/settled';
+import { useSettled } from '@/lib/core/settled';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import { CloseBtn, LevelBadge } from './bits';
 import { LEVELS, OPENS, levelOf, num, useRewards, useXp } from '@/lib/rewards';
 

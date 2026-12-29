@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
-import Mylo from './Mylo';
-import { useHydrated } from '@/lib/local';
-import { useStampedTheme, type Look } from '@/lib/world';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import Icon from '@/components/ui/Icon';
+import Mylo from '@/components/mylo/Mylo';
+import { useHydrated } from '@/lib/core/local';
+import { useStampedTheme, type Look } from '@/lib/mylo';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* Pieces the world screens share: the pushed-screen header with a back or
    close button, a room scene with the person's own Mylo standing in it,

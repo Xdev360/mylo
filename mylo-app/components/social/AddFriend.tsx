@@ -3,16 +3,16 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePeopleSearch } from '@/lib/people-search';
-import Sheet from '@/components/Sheet';
+import { usePeopleSearch } from '@/lib/account/people-search';
+import Sheet from '@/components/ui/Sheet';
 import { qr } from './qr';
 import { Avatar, SIcon, useToast } from './ui';
 import { cleanHandle, inviteUrl, shareLink, useBlocked, useFriends, useMe, useShared } from '@/lib/social';
-import { REQ_KEY, requestFriend, type Request } from '@/lib/social-sync';
+import { REQ_KEY, requestFriend, type Request } from '@/lib/social/sync';
 
 const NO_REQ: Request[] = [];
-import { useHydrated } from '@/lib/local';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { useHydrated } from '@/lib/core/local';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* FR2 · Add a friend: search by username, your own code to scan, share an
    invite link, or scan a friend's code. An invite link opens here with their

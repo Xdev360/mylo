@@ -1,14 +1,14 @@
 'use client';
 
-import { savePicture } from '@/lib/picture';
+import { savePicture } from '@/lib/core/picture';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import { BGS, FORMATS, drawScene, loadImage, type Art, type Bg, type Format, type Scene } from './draw';
-import { useLook } from '@/lib/world';
-import { stickerPicture } from '@/lib/sticker-picture';
+import { useLook } from '@/lib/mylo';
+import { stickerPicture } from '@/lib/rewards/sticker-picture';
 import { badgeById, cardArt, cardById, levelArt, levelOf, useRewards, useXp } from '@/lib/rewards';
-import { useProfile } from '@/lib/profile';
+import { useProfile } from '@/lib/account/profile';
 
 /* SH1 · Download · new card (1002:30619), SH2 · badge (1002:31298), SH3 ·
    level up (1002:31606), SH4 · chess win (1002:32040). A real image, drawn

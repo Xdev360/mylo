@@ -1,4 +1,4 @@
-import { ChallengeDetail } from '@/components/apps/Challenges';
+import { ChallengeDetail } from '@/components/games/Challenges';
 
 export const metadata = { title: 'Challenge · Mylo' };
 

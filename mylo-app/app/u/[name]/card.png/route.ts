@@ -1,4 +1,4 @@
-import { renderPreview } from '@/lib/og-card';
+import { renderPreview } from '@/lib/server/og-card';
 
 /* The share card as a picture, for Save image and Story on the share screen. */
 export const dynamic = 'force-dynamic';

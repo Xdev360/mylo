@@ -2,10 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import ScreenHeader from '../ScreenHeader';
-import { PopMenu } from './ChatSheets';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import { PopMenu } from '@/components/chat/ChatSheets';
 import { Avatar, Gate, RIcon, useToast } from './ui';
-import { useGone } from './ChatSettings';
+import { useGone } from '@/components/chat/ChatSettings';
 import { errText, rooms, useRoom } from '@/lib/rooms';
 
 /* B6 · Join requests (admin). People who used the code, a link or Find a

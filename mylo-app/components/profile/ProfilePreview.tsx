@@ -3,15 +3,15 @@
 import '@/styles/preview.css';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import Mylo from '@/components/world/Mylo';
+import Icon from '@/components/ui/Icon';
+import Mylo from '@/components/mylo/Mylo';
 import Room from './Room';
 import { Avatar, RoleTag, Seal } from './bits';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
-import { DEFAULT_LOOK, type Look } from '@/lib/world';
-import { type Preview } from '@/lib/preview';
-import { useSession } from '@/lib/session';
-import { requestFriend, respondFriend } from '@/lib/social-sync';
+import { DEFAULT_LOOK, type Look } from '@/lib/mylo';
+import { type Preview } from '@/lib/account/preview';
+import { useSession } from '@/lib/account/session';
+import { requestFriend, respondFriend } from '@/lib/social/sync';
 import { rooms } from '@/lib/rooms';
 
 /* The mini profile (Figma "01 · Profile preview"): a small copy of someone's

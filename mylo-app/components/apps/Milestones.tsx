@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import Sheet from '@/components/Sheet';
-import { useHydrated } from '@/lib/local';
-import { useStore } from '@/lib/store';
-import { fromIso, todayIso } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import { useHydrated } from '@/lib/core/local';
+import { useStore } from '@/lib/goals/store';
+import { fromIso, todayIso } from '@/lib/core/dates';
 import { uid, useMilestones, type Milestone } from '@/lib/apps';
 
 /* M1 · Milestones (Figma "M1 · Milestones", Dec 2026). The big moments on the

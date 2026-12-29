@@ -16,9 +16,6 @@
 .tour-title{ margin:4px 0 6px; font-size:19px; font-weight:600; line-height:24px; }
 .tour-text{ font-size:14px; font-weight:500; line-height:21px; color:var(--text-2); }
 .tour-row{ display:flex; align-items:center; gap:8px; margin-top:16px; }
-.tour-dots{ flex:1; display:flex; gap:5px; justify-content:center; }
-.tour-dots i{ width:6px; height:6px; border-radius:50%; background:var(--text-3); opacity:.35; transition:all .2s ease; }
-.tour-dots i.is-on{ width:16px; border-radius:3px; opacity:1; background:var(--ink); }
 .tour-skip, .tour-back{ padding:10px 6px; font-size:14px; font-weight:500; color:var(--text-2); }
 .tour-next{ padding:11px 20px; border-radius:999px; font-size:14px; font-weight:600; background:var(--primary); color:var(--on-primary); }
 @media (prefers-reduced-motion: reduce){ .tour-hole, .tour-tip, .tour-hole::after{ animation:none; transition:none; } }

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import SettingsRoute from '@/components/system/SettingsRoute';
-import { SETTINGS_PAGES, type SettingsSlug } from '@/components/system/pages';
+import SettingsRoute from '@/components/settings/SettingsRoute';
+import { SETTINGS_PAGES, type SettingsSlug } from '@/components/settings/pages';
 
 /* ST2–ST13 and the pages they lead to. */
 type Props = { params: Promise<{ page: string }> };

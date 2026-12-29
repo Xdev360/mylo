@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Icon from '../Icon';
+import Icon from '@/components/ui/Icon';
 
 /* The pieces of a voice note: its bars, the bubble that plays it back (AI3),
    the recording bar (AI2) and Mylo listening in the middle of the chat. */

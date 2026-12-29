@@ -1,10 +1,10 @@
 'use client';
 
-import { addStory, postToStory } from '@/lib/stories';
+import { addStory, postToStory } from '@/lib/social/stories';
 import { msgs } from '@/lib/rooms';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
-import Sheet from '@/components/Sheet';
+import Sheet from '@/components/ui/Sheet';
 import { ActionRow, Avatar, MenuSheet, SIcon } from './ui';
 import {
   copyText, firstName, isMe, postUrl, REACTIONS, reactionArt, useBlocked, useFriends, useHidden, useMe, useMuted,

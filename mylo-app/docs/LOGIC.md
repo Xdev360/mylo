@@ -29,7 +29,7 @@ together, and rewards are the reason to come back.
   chests and what they drop, and which features are open. Otherwise anyone could give
   themselves a gold chest. Today the app computes keys, streak and chest results on the
   device because there is no server logic for them yet; the code keeps one place where the
-  server's answer will plug in (`lib/rewards.ts` `useXp()`, `lib/apps.ts` gates).
+  server's answer will plug in (`lib/rewards/index.ts` `useXp()`, `lib/apps/index.ts` gates).
 - **Supabase** is the server: accounts (email code, password, Google), the `profiles`
   table, rooms, members and messages (the current app already has them), the `mylo`
   function for Mylo AI, waitlist and bug reports.
@@ -84,7 +84,7 @@ screen widgets (WG1-WG2) need the store apps; phone calls in rooms are not desig
 | `u2_1` | Month 6 | Widgets, themes, app icon picker |
 
 All of them are built. At the owner's request every flag is on (`GATES_ON = false` in
-`lib/apps.ts`); turning the gates back on brings the staged rollout back without code changes.
+`lib/apps/index.ts`); turning the gates back on brings the staged rollout back without code changes.
 
 ## Order of work from here
 1. Rooms, chats and friends on Supabase with Realtime (people can finally talk).

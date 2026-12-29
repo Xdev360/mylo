@@ -1,16 +1,16 @@
 'use client';
 
-import Mylo from '../world/Mylo';
-import { useLook } from '@/lib/world';
+import Mylo from '@/components/mylo/Mylo';
+import { useLook } from '@/lib/mylo';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import Icon from '@/components/Icon';
-import Sheet from '@/components/Sheet';
-import Confirm from '@/components/system/Confirm';
-import { useHydrated } from '@/lib/local';
-import { cleanUsername, usernameProblem, usernameTaken, useProfile, VISIBILITY, type Profile, type Visibility } from '@/lib/profile';
-import { flash, leave, readDraft, writeDraft } from '@/lib/system';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import Confirm from '@/components/ui/Confirm';
+import { useHydrated } from '@/lib/core/local';
+import { cleanUsername, usernameProblem, usernameTaken, useProfile, VISIBILITY, type Profile, type Visibility } from '@/lib/account/profile';
+import { flash, leave, readDraft, writeDraft } from '@/lib/account/system';
 import Room from './Room';
 import PhotoFlow from './PhotoFlow';
 import { Avatar, useToast } from './bits';

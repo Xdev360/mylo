@@ -215,55 +215,27 @@ a.day:active{ scale:.94; }
 .hero-count .t-body{ color:var(--on-hero-2); }
 .hero-chips{ display:flex; gap:8px; white-space:nowrap; }
 .hero-chip{ display:inline-flex; align-items:center; gap:5px; padding:5px 12px 5px 8px; border-radius:999px; background:var(--hero-chip); }
-.hero-mylo{ flex:none; width:112px; height:135px; }
 
 .progress{ display:flex; flex-direction:column; gap:16px; padding:16px; }
 .bar{ position:relative; height:32px; }
 .bar::before,.bar-fill{ content:''; position:absolute; left:0; top:11px; height:10px; border-radius:5px; }
 .bar::before{ right:0; background:var(--surface-2); }
 .bar-fill{ background:var(--progress); }
-.bar-face{ position:absolute; top:2px; width:28px; height:28px; font-size:12px; line-height:16px; border:2px solid var(--surface); }
-.progress-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.see-all{ display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
-
-.next-level{ display:flex; align-items:center; gap:12px; padding:12px 16px; }
 .level-badge{ width:40px; height:40px; flex:none; }
-.next-level-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
-.xp-track{ display:block; height:6px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
-.xp-track > span{ display:block; height:100%; border-radius:99px; background:var(--amber); }
 
 .todo{ overflow:hidden; }
-.todo-row{ display:flex; align-items:center; gap:12px; width:100%; padding:12px 16px; text-align:left; transition:background-color .15s ease; }
-.todo-add{ padding-right:12px; }
 .todo-plus{ display:grid; place-items:center; width:22px; height:22px; border-radius:999px; background:var(--surface-2); color:var(--text-2); flex:none; }
 .todo-input{ flex:1; min-width:0; border:0; outline:none; background:none; color:var(--ink); font:inherit; font-size:15px; }
 .todo-input::placeholder{ color:var(--text-3); }
-.todo-key{ padding:3px 8px; border-radius:6px; background:var(--bg); border:1px solid var(--line); transition:color .15s ease, border-color .15s ease; }
-.todo-key.is-ready{ color:var(--ink); border-color:var(--text-3); }
-.todo-check{
-  display:grid; place-items:center; width:22px; height:22px; flex:none; border-radius:999px;
-  border:1.6px solid var(--text-3); color:var(--on-primary);
-  transition:background-color .2s ease, border-color .2s ease, scale .25s cubic-bezier(.34,1.56,.64,1);
-}
-.todo-row.is-done .todo-check{ background:var(--primary); border-color:var(--primary); }
-.todo-row:active .todo-check{ scale:.86; }
-.todo-text{ flex:1; min-width:0; }
 /* C3's tick moment on a row: green behind it, the circle filled green. */
-.todo-row.is-burst, .task-row.is-burst{ background-color:var(--tint-green); }
-.todo-row.is-burst .todo-check{ position:relative; background:var(--progress); border-color:var(--progress); color:#fff; animation:g-pop .45s cubic-bezier(.34,1.56,.64,1); }
+.task-row.is-burst{ background-color:var(--tint-green); }
 /* A ring rings out from the circle as it fills. */
-.todo-row.is-burst .todo-check::after{ content:''; position:absolute; inset:-2px; border-radius:50%; border:2px solid var(--progress); animation:tickRing .6s ease-out forwards; pointer-events:none; }
-@keyframes tickRing{ from{ scale:1; opacity:.7; } to{ scale:2.2; opacity:0; } }
-.todo-row.is-done .todo-text{ transition:color .25s ease; }
-.todo-row.is-done .todo-text{ color:var(--text-3); text-decoration:line-through; }
-@media (hover:hover){ button.todo-row:hover{ background:var(--surface-2); } }
 
 .task-row{ display:flex; align-items:center; gap:12px; width:100%; padding:16px; text-align:left; transition:background-color .15s ease; }
 .task-row.is-done .task-title{ color:var(--text-3); text-decoration:line-through; }
 @media (hover:hover){ .task-row:hover{ background:var(--surface-2); } }
 .task-bar{ width:4px; height:36px; border-radius:2px; flex:none; }
 .task-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-
 
 /* ──────────────────────────────────────────────────────────────────────────
    Phone or desktop. Below 1024 the phone screens and the glass tab bar; from
@@ -351,14 +323,6 @@ a.day:active{ scale:.94; }
 .desk-task .tag{ padding:4px 10px; border-radius:12px; line-height:1.3; color:var(--ink); }
 .desk-rail{ width:360px; flex:none; display:flex; flex-direction:column; gap:16px; }
 .hero-card.is-desk{ flex-direction:column; align-items:stretch; gap:12px; padding:20px; border-radius:16px; border:1px solid var(--hero-card-line); }
-.hero-desk-top{ display:flex; align-items:center; gap:16px; }
-.hero-desk-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.hero-desk-label{ letter-spacing:0; line-height:1.3; color:#A3A3AB; }
-.hero-desk-count{ font-size:56px; font-weight:600; line-height:1; }
-.hero-desk-words{ font-size:15px; font-weight:500; line-height:1.3; color:#A3A3AB; }
-.hero-desk-chips{ display:flex; gap:8px; white-space:nowrap; }
-.hero-desk-chip{ padding:6px 10px; border-radius:12px; background:var(--hero-desk-chip); font-size:12px; font-weight:500; line-height:1.3; }
-.hero-mylo-desk{ width:92px; height:110px; flex:none; }
 
 /* O17's empty state, and the same card in DT2's list column. */
 .empty-day{
@@ -469,9 +433,7 @@ html:has(.sheet-root.is-open){ overflow:hidden; }
 .type-sub{ font-size:12px; font-weight:500; line-height:1.36; color:var(--text-3); }
 
 /* Mylo's own soft shadow, lifted out of the drawings so Safari keeps them sharp. */
-.hero-mylo{ filter:drop-shadow(0 3px 8px rgba(15,15,26,.14)); }
 .empty-mylo{ filter:drop-shadow(0 2.55px 6.8px rgba(15,15,26,.14)); }
-
 
 /* The sidebar folds to its icons: 248 wide open, 88 folded. Every icon keeps
    its place; only the words go. */
@@ -522,7 +484,6 @@ body:has(.no-tabs) .tabbar{ display:none; }
 /* The logo is a round picture, not a mark: it sits in the column as a 32 disc. */
 .side-logo-img{ width:32px; height:32px; border-radius:50%; flex:none; }
 
-
 /* ──────────────────────────────────────────────────────────────────────────
    Moving between screens. Opening something slides it in from the right
    over the screen it came from; going back slides it away; switching tabs
@@ -571,13 +532,7 @@ body:has(.no-tabs) .tabbar{ display:none; }
 @media (hover:hover){
   a.card:hover,button.card:hover{ background:var(--surface-2); }
 }
-:where(button,[role="button"],a.card,a.side-item,a.tab,.chip,.task-row,.desk-task,.todo-row){
-  transition-property:background-color, color, opacity, scale, translate, box-shadow, border-color;
-  transition-duration:.14s; transition-timing-function:ease-out;
-}
-:where(button,[role="button"],a.card,a.side-item,a.tab,.chip,.task-row,.desk-task,.todo-row){ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 :where(button:not(:disabled),[role="button"],a.card,.chip):active{ scale:.97; transition-duration:.08s; }
-
 
 /* ──────────────────────────────────────────────────────────────────────────
    In-page motion: things that change on the screen move rather than pop.
@@ -668,12 +623,6 @@ body:has(.no-tabs) .tabbar{ display:none; }
 .pg-shadow{ position:absolute; left:18%; right:18%; bottom:-2px; height:9px; border-radius:50%; background:rgba(255,255,255,.1); }
 .pg-move, .pg-body{ display:block; transform-origin:50% 96%; }
 .pg-body{ filter:drop-shadow(0 3px 6px rgba(15,15,26,.16)); }
-.pg-say{
-  position:absolute; right:10px; bottom:calc(100% + 2px); z-index:3; width:max-content; max-width:210px; padding:7px 12px; border-radius:14px 14px 4px 14px;
-  background:#fff; color:#1D1D22; font-size:13px; font-weight:500; line-height:17px; box-shadow:0 6px 18px rgba(15,15,26,.18);
-  opacity:0; scale:.7; transform-origin:100% 100%; transition:opacity .18s ease, scale .28s cubic-bezier(.34,1.56,.64,1); pointer-events:none;
-}
-.pg-say.is-on{ opacity:1; scale:1; }
 .pg.is-idle .pg-move{ animation:lm-nod 2.4s ease-in-out infinite; }
 .pg.is-going .pg-move{ animation:lm-nod 1.1s ease-in-out infinite; }
 .pg.is-almost .pg-move{ animation:lm-bounce .62s cubic-bezier(.3,0,.5,1) infinite alternate; }
@@ -726,37 +675,18 @@ html, body{ overscroll-behavior-y:none; }
 
 /* Today card: the count first, then how far along, then what's next. */
 .hero-text{ gap:14px; }
-.hero-words{ font-size:17px; font-weight:500; color:var(--on-hero-2); }
-.hero-all{ font-size:34px; font-weight:600; line-height:1.1; letter-spacing:-.02em; }
-.hero-progress{ display:flex; flex-direction:column; gap:6px; max-width:180px; }
-.hero-bar{ display:block; height:6px; border-radius:3px; background:var(--hero-chip); overflow:hidden; }
-.hero-bar span{ display:block; height:100%; border-radius:3px; background:var(--green); transition:width .5s cubic-bezier(.22,1,.36,1); }
-.hero-of{ font-size:13px; font-weight:500; line-height:17px; color:var(--on-hero-2); }
-.hero-next{ display:flex; align-items:center; gap:6px; min-width:0; font-size:13px; font-weight:500; line-height:17px; color:var(--on-hero); }
-.hero-next svg, .hero-next img{ flex:none; opacity:.7; }
-.hero-next > span:first-of-type{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.hero-next-at{ flex:none; color:var(--on-hero-2); }
 
 /* Nothing on the screen is selectable text, except what you type into. */
 body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+input, textarea, [contenteditable="true"]{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
 
 /* Quick to-dos: hold to edit, hold and drag to reorder. */
-.todo-items{ position:relative; }
-.todo-items .row-wrap{ transition:transform .2s cubic-bezier(.22,1,.36,1); }
-.todo-items .row-wrap.is-lifted{ position:relative; z-index:2; }
-.todo-items .row-wrap.is-lifted .todo-row{ background:var(--bg); box-shadow:0 8px 24px rgba(15,15,26,.14); border-radius:14px; scale:1.02; }
-.todo-edit{ background:var(--surface); }
-.todo-del{ flex:none; padding:6px 10px; border-radius:10px; color:var(--red, #E5484D); }
 
 /* Phones zoom into any field under 16px when it is tapped; keep fields at 16px there. */
 @media (pointer:coarse){ input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select{ font-size:max(16px, 1em) !important; } }
 
 /* Small pills keep their drawn size but get a 44px tall place to tap. */
 :is(.ax-chip, .ai-chip, .ai-fix-apply, .r-pill-dark, .r-pill-soft, .r-pack, .r-cat, .sx-chip, .sx-chip-plain, .sx-act, .rw-chip, .g-chip, .g-sound, .g-chip-btn, .pf-chip, .si-skip){ position:relative; }
-:is(.ax-chip, .ai-chip, .ai-fix-apply, .r-pill-dark, .r-pill-soft, .r-pack, .r-cat, .sx-chip, .sx-chip-plain, .sx-act, .rw-chip, .g-chip, .g-sound, .g-chip-btn, .pf-chip, .si-skip, .pf-cover-act, .pf-change-cover, .pf-edit-room, .r-glass-pill)::after{
-  content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%);
-}
 .bell-btn{ position:relative; }
 .bell-dot{ position:absolute; top:7px; right:8px; width:9px; height:9px; border-radius:50%; background:var(--red); box-shadow:0 0 0 2px var(--bg); }
 
@@ -815,17 +745,6 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 .face > img{ width:100%; height:100%; object-fit:cover; }
 .face.is-mylo .mylo-face-pic{ position:absolute; inset:0; }
 .race{ padding:16px 16px 14px; display:flex; flex-direction:column; gap:6px; }
-.race-track{ position:relative; height:40px; margin:4px 15px 0; }
-.race-track::before{ content:''; position:absolute; left:-15px; right:-15px; top:16px; height:8px; border-radius:4px; background:var(--surface-2); }
-.race-fill{ position:absolute; left:-15px; top:16px; height:8px; border-radius:4px; background:linear-gradient(90deg, #5BE584, #1FA463); transition:width .7s cubic-bezier(.34,1.4,.64,1); }
-.race-rider{ position:absolute; top:5px; translate:-50% 0; transition:left .9s cubic-bezier(.34,1.56,.64,1); }
-.race-rider .face{ border:2px solid var(--surface); box-shadow:0 3px 8px rgba(15,15,26,.18); }
-.race-rider.is-me .face{ border-color:#1FA463; }
-.race-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.race-legend{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.race-link{ flex:none; display:inline-flex; align-items:center; gap:4px; color:var(--ink); font-weight:600; }
-.race-ahead{ margin-top:-2px; }
-@media (prefers-reduced-motion: reduce){ .race-rider, .race-fill{ transition:none; } }
 
 /* ── Leaderboard: podium, the rest, and you ── */
 .lb{ display:flex; flex-direction:column; gap:14px; padding-bottom:140px; }
@@ -902,7 +821,7 @@ input, textarea, [contenteditable="true"], .selectable{ -webkit-user-select:text
 /* Theme styles (light and dark for each) live in styles/themes.css. */
 
 /* Springy touch everywhere you can tap a row or a card. */
-a.card, button.card, .r-chatrow, .lb-row, .pf-note, .pf-board, .task-row, .race-link, .th-card{ transition:transform .45s cubic-bezier(.34,1.56,.64,1); }
+a.card, button.card, .r-chatrow, .lb-row, .pf-note, .pf-board, .task-row, .th-card{ transition:transform .45s cubic-bezier(.34,1.56,.64,1); }
 a.card:active, button.card:active, .r-chatrow:active, .pf-note:active, .pf-board:active, .task-row:active{ transform:scale(.975); transition-duration:.12s; }
 /* Rows in a list arrive one after another, falling into place. */
 .r-chatlist > .r-chatrow{ animation:row-drop .55s cubic-bezier(.34,1.56,.64,1) both; }
@@ -913,35 +832,12 @@ a.card:active, button.card:active, .r-chatrow:active, .pf-note:active, .pf-board
 /* Faces on the Today card, where the progress bar used to be. */
 .hero-card.is-tappable{ cursor:pointer; }
 .hero-card.is-tappable:active{ transform:scale(.985); transition:transform .12s; }
-.lv-faces{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin-top:8px; min-width:0; }
-.lv-stack{ display:flex; flex:none; }
-.lv-stack .face{ border:2px solid var(--bg); margin-left:-8px; transition:transform .5s cubic-bezier(.34,1.56,.64,1); animation:lv-pop .5s cubic-bezier(.34,1.56,.64,1) both; }
-.lv-stack .face:first-child{ margin-left:0; }
-.lv-stack .face:nth-child(2){ animation-delay:.05s; } .lv-stack .face:nth-child(3){ animation-delay:.1s; } .lv-stack .face:nth-child(4){ animation-delay:.15s; } .lv-stack .face:nth-child(5){ animation-delay:.2s; }
-.lv-stack .face.is-lead{ border-color:#F5B13D; z-index:2; }
-.lv-stack .face.is-me{ box-shadow:0 0 0 2px #1FA463; }
-@keyframes lv-pop{ from{ transform:scale(.4); opacity:0; } }
-.lv-lead{ font-size:12px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-:root[data-mode="dark"] .lv-stack .face{ border-color:var(--surface); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme]) .lv-stack .face{ border-color:var(--surface); } }
-@media (prefers-reduced-motion: reduce){ .lv-stack .face{ animation:none; } }
 /* Quick to-do: a round + opens the field; Add or Return saves. */
-.todo-head-right{ display:inline-flex; align-items:center; gap:10px; }
-.todo-new{ display:grid; place-items:center; width:34px; height:34px; border-radius:17px; background:var(--ink); color:var(--bg); transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
-.todo-new.is-open{ transform:rotate(45deg); }
-.todo-new:active{ transform:scale(.9); }
-.todo-new.is-open:active{ transform:rotate(45deg) scale(.9); }
-.todo-add.is-open{ animation:todo-open .4s cubic-bezier(.34,1.56,.64,1); }
-@keyframes todo-open{ from{ opacity:0; transform:translateY(-8px); } }
-.todo-add-btn{ flex:none; height:34px; padding:0 14px; border-radius:17px; background:var(--ink); color:var(--bg); font-size:14px; font-weight:600; transition:opacity .15s; }
-.todo-add-btn:disabled{ opacity:.3; }
 
 /* View leaderboard under the green bar on the Today card. */
 .lv-board{ display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:8px 12px; white-space:nowrap; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--ink); font-size:13px; font-weight:600; width:max-content; max-width:100%; transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
 .lv-board:not(:has(.lv-stack)){ padding-left:12px; }
 .lv-board:active{ transform:scale(.96); transition-duration:.1s; }
-.lv-board .lv-stack .face{ border-width:1.5px; margin-left:-6px; }
-.lv-board .lv-stack .face:first-child{ margin-left:0; }
 
 /* The badge moment: your face, the seal, one line. */
 .bm{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; padding:8px 4px 4px; }
@@ -952,7 +848,6 @@ a.card:active, button.card:active, .r-chatrow:active, .pf-note:active, .pf-board
 .bm .btn-primary{ width:100%; margin-top:6px; }
 @keyframes bm-pop{ from{ transform:scale(.4); opacity:0; } to{ transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce){ .bm-face, .bm-seal{ animation:none; } }
-.todo-check.is-ghost{ border-style:dashed; opacity:.6; }
 .lb-you.is-gone{ animation:lb-out .5s cubic-bezier(.5,0,.75,0) both; pointer-events:none; }
 @keyframes lb-out{ from{ transform:none; opacity:1; } to{ transform:translateY(160%); opacity:0; } }
 .tab-icon{ position:relative; display:inline-flex; }

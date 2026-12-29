@@ -3,16 +3,16 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '../Icon';
-import ScreenHeader from '../ScreenHeader';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import DayItems, { thingsOn } from './DayItems';
 import QuickTodoSheet from './QuickTodoSheet';
-import { useStore } from '@/lib/store';
-import { useHydrated } from '@/lib/local';
-import { addDays, fromIso, iso, todayIso, weekdayName } from '@/lib/dates';
+import { useStore } from '@/lib/goals/store';
+import { useHydrated } from '@/lib/core/local';
+import { addDays, fromIso, iso, todayIso, weekdayName } from '@/lib/core/dates';
 import { useMeta, weekOf } from '@/lib/goals';
-import { stampNav } from '../NavMotion';
-import { SlidePill, useSlidePill } from '../SlidePill';
+import { stampNav } from '@/components/shell/NavMotion';
+import { SlidePill, useSlidePill } from '@/components/ui/SlidePill';
 
 /* N7 · Plan another day (368:13716). Tomorrow unless ?day= says otherwise;
    the strip moves between days; what is already on the day can be ticked. */

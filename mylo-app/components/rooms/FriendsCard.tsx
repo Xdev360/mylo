@@ -6,10 +6,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar, RIcon } from './ui';
 import { rooms } from '@/lib/rooms';
-import { supabase } from '@/lib/supabase';
-import { cleanUsername } from '@/lib/profile';
+import { supabase } from '@/lib/account/supabase';
+import { cleanUsername } from '@/lib/account/profile';
 import { useFriends, useShared } from '@/lib/social';
-import { REQ_KEY, requestFriend, respondFriend, type Request } from '@/lib/social-sync';
+import { REQ_KEY, requestFriend, respondFriend, type Request } from '@/lib/social/sync';
 
 /* Friends inside the People tab: find someone by username and add them,
    answer requests, and open a private chat with any friend. A private chat

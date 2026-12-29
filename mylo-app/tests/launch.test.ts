@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readRoutine, splitSteps } from '../lib/understand';
-import { readActs } from '../lib/acts';
-import { GATES, RELEASES, featureOf, gate, isStaff, type Feature } from '../lib/apps';
-import { stepsOn, tickStep, TEMPLATES, type Goal } from '../lib/goals';
+import { readRoutine, splitSteps } from '../lib/goals/understand';
+import { readActs } from '../lib/ai/acts';
+import { GATES, RELEASES, featureOf, gate, isStaff, type Feature } from '../lib/apps/index';
+import { stepsOn, tickStep, TEMPLATES, type Goal } from '../lib/goals/index';
 import { heard } from '../components/ai/useDictation';
-import { detectBrowser } from '../lib/system';
+import { detectBrowser } from '../lib/account/system';
 
 test('steps someone lists are kept, in their order', () => {
   const want = ['Wake up', 'Pray nafl', 'Pray fajr', 'Read 2 pages of Baqarah'];

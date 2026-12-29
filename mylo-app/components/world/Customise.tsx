@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
-import Mylo from './Mylo';
+import Icon from '@/components/ui/Icon';
+import Mylo from '@/components/mylo/Mylo';
 import { bodyMarkup, lookPicture, shareOrSave } from './compose';
-import { BITS, EYES, MOUTHS, READY, SKINS, skinOf } from '@/lib/mylo-parts';
+import { BITS, EYES, MOUTHS, READY, SKINS, skinOf } from '@/lib/mylo/parts';
 import { useTester } from '@/lib/apps';
 import { bump } from '@/components/apps/motion';
 import { useSlideDir } from '@/components/apps/ui';
@@ -14,7 +14,7 @@ import { Switch, Toast, WorldHeader, WorldPage, useBack, wi } from './ui';
 import { EGGS, LEVELS, eggArt, petArt, petName, useRewards } from '@/lib/rewards';
 import {
   BACKDROPS, COLOURS, EXTRAS, FACES, OUTFITS, RARITY, SCENES, STYLES, shuffleLook, useLook, type Look, type Rarity
-} from '@/lib/world';
+} from '@/lib/mylo';
 
 type SetDraft = (f: (l: Look) => Look) => void;
 

@@ -1,4 +1,4 @@
-import { crispImage } from '@/lib/picture';
+import { crispImage } from '@/lib/core/picture';
 import { RARITY, cardNo, type Card } from '@/lib/rewards';
 
 /* Draws the SH download templates (SH1 to SH4) on a canvas, at any size: the
@@ -30,7 +30,7 @@ export type Art =
 
 export type Scene = { art: Art; title: string; sub?: string; name?: string; watermark: boolean; mylo: HTMLImageElement | null; font: string };
 
-/* SVGs painted at full detail, so saved pictures stay sharp (lib/picture). */
+/* SVGs painted at full detail, so saved pictures stay sharp (lib/core/picture). */
 export const loadImage = (src: string) => crispImage(src, 2400);
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number | number[]) {

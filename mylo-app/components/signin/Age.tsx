@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import Icon from '@/components/Icon';
-import { iso } from '@/lib/dates';
-import { EMPTY_ONBOARDING, MIN_AGE, ageOn, blockUnder13, isBlocked } from '@/lib/signin';
-import { haptic } from '@/lib/system';
+import Icon from '@/components/ui/Icon';
+import { iso } from '@/lib/core/dates';
+import { EMPTY_ONBOARDING, MIN_AGE, ageOn, blockUnder13, isBlocked } from '@/lib/account/signin';
+import { haptic } from '@/lib/account/system';
 import { useFoot, type StepProps } from './OnboardingFlow';
 import { Art } from './ui';
 

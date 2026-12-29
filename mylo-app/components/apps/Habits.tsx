@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import Icon from '@/components/Icon';
-import { useHydrated } from '@/lib/local';
-import { useStore } from '@/lib/store';
+import Icon from '@/components/ui/Icon';
+import { useHydrated } from '@/lib/core/local';
+import { useStore } from '@/lib/goals/store';
 import { useStreak } from '@/lib/goals';
-import { iso, thisWeek, todayIso } from '@/lib/dates';
+import { iso, thisWeek, todayIso } from '@/lib/core/dates';
 import { ANCHORS, IDENTITIES, uid, useHard, useIdentities, useOwnIdentities, useStacks, type Identity } from '@/lib/apps';
 import { CloseBtn, Head, Toggle } from './ui';
 

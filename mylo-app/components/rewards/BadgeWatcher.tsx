@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { AchBadge, CloseBtn, Confetti } from './bits';
-import { useSettled } from '@/lib/settled';
-import { addDays, iso } from '@/lib/dates';
+import { useSettled } from '@/lib/core/settled';
+import { addDays, iso } from '@/lib/core/dates';
 import type { BadgeState } from '@/lib/rewards';
 
 /* L4 · Badge unlocked (877:120996): the sheet that rises over whatever is on

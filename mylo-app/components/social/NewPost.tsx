@@ -9,8 +9,8 @@ import {
   CROPS, FILTERS, fileToDataUrl, QUOTE_TONES, REACTIONS, reactionArt, uid, useMe, usePosts,
   type Crop, type PhotoFilter, type Post, type QuoteSize, type QuoteTone, type ReactionKey
 } from '@/lib/social';
-import { useHydrated } from '@/lib/local';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { useHydrated } from '@/lib/core/local';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* New posts: a thought (VF6), a quote (VF7), or photos picked (VF8) and
    edited (VF9). Post hands over to the feed, which shows it going up (VF10a). */

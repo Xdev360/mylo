@@ -1,4 +1,4 @@
-import { num, type Receipt } from '@/lib/receipts';
+import { num, type Receipt } from '@/lib/goals/receipts';
 
 /* One receipt on a canvas, 320 units wide. `t` is seconds since it started to
    print: squares pop, bars and the barcode grow, the total counts up and the

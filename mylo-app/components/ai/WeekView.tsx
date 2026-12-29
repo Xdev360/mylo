@@ -2,17 +2,17 @@
 
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import Icon from '../Icon';
-import { useHydrated, useLocal } from '@/lib/local';
-import { useStore } from '@/lib/store';
+import Icon from '@/components/ui/Icon';
+import { useHydrated, useLocal } from '@/lib/core/local';
+import { useStore } from '@/lib/goals/store';
 import {
   CAT_LOOK, DAILY, SLIPS_KEY, USAGE_KEY, readWeek, slipId, useNow, usedToday, weekRange,
   type Slip, type SlipNote, type Usage
 } from '@/lib/ai';
-import { iso } from '@/lib/dates';
+import { iso } from '@/lib/core/dates';
 import { FixRow, NoticedSheet, useApplyFix } from './Noticed';
 import Limit from './Limit';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* AI10 · Your week, read by Mylo. Done, missed and on time come from the
    person's own Today this week; what slipped is every missed thing by name,

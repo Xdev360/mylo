@@ -1,4 +1,4 @@
-import { loadRoomCard } from '@/lib/og-room';
+import { loadRoomCard } from '@/lib/server/og-room';
 import Go from './Go';
 
 /* A short room invite link (/r/CODE): its preview is the room card, and

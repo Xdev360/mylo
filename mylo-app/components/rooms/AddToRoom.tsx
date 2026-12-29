@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Avatar, RIcon } from './ui';
-import { usePeopleSearch } from '@/lib/people-search';
+import { usePeopleSearch } from '@/lib/account/people-search';
 import { errText, rooms, type Room } from '@/lib/rooms';
 
 /* For a room's owner and admins: find anyone by username as you type and add

@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Sheet from '@/components/Sheet';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import Sheet from '@/components/ui/Sheet';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* L6 · Report a bug (368:72964): where, what happened, send. Posts to the
    website's live endpoint, which files it with the tester's username when

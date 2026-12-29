@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { DEFAULT_MYLO_NAME, type Vibe } from '@/lib/signin';
+import { DEFAULT_MYLO_NAME, type Vibe } from '@/lib/account/signin';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art } from '../ui';
 

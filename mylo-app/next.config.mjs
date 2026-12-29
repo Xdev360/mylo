@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Draws people's Mylo for emails and link cards (lib/mylo-picture.ts).
+  // Draws people's Mylo for emails and link cards (lib/server/mylo-picture.ts).
   serverExternalPackages: ['@resvg/resvg-js'],
   images: { unoptimized: true },
   // Icons and pictures are drawn as CSS masks; with no cache the phone asks

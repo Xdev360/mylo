@@ -5,7 +5,6 @@
 .pv-cover > img{ width:100%; height:100%; object-fit:cover; display:block; }
 .pv-room{ display:block; width:100%; height:100%; }
 .pv-mylo{ position:absolute; left:50%; bottom:9%; width:23%; max-width:84px; transform:translateX(-62%); pointer-events:none; }
-.pv-chat .pv-mylo{ width:22%; bottom:4%; }
 
 .pv-body{ position:relative; display:flex; flex-direction:column; gap:14px; padding:46px 20px 18px; }
 .pv-avatar{ position:absolute; left:18px; top:-40px; box-shadow:0 0 0 4px var(--bg); }
@@ -50,14 +49,8 @@
 .pv-link{ font-size:12px; color:var(--text-2); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 /* Inside a chat bubble */
-.pv-chat{ display:block; width:min(276px, 68vw); margin:8px -6px 2px; border-radius:16px; overflow:hidden; background:var(--bg); border:1px solid var(--line);
-  color:var(--ink); text-decoration:none; cursor:pointer; text-align:left; }
-.pv-chat.is-loading{ height:200px; background:var(--surface); animation:pv-pulse 1.2s ease-in-out infinite; }
 .pv-chat-body{ position:relative; display:flex; flex-direction:column; gap:8px; padding:32px 12px 12px; }
 .pv-avatar.is-s{ left:12px; top:-28px; box-shadow:0 0 0 3px var(--bg); }
-.pv-chat .pv-user{ font-size:12px; margin-top:-6px; }
-.pv-chat .pv-btn{ min-height:38px; font-size:13px; }
 @keyframes pv-pulse{ 50%{ opacity:.55; } }
-@media (prefers-reduced-motion: reduce){ .pv-chat.is-loading{ animation:none; } }
 .pf-share-hint{ margin-top:-6px; font-size:13px; font-weight:600; color:var(--ink); text-decoration:underline; }
 .pf-share .pv-card{ margin-top:8px; }

@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import Icon from '../Icon';
+import Icon from '@/components/ui/Icon';
 import TaskSheet from './TaskSheet';
 import { Check, XpPill, useBurst, useCelebrate } from './Tick';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/lib/goals/store';
 import { dayThings, useMeta, type DayThing } from '@/lib/goals';
-import { todayIso } from '@/lib/dates';
-import { askProof, dropProof } from '@/lib/proof';
+import { todayIso } from '@/lib/core/dates';
+import { askProof, dropProof } from '@/lib/goals/proof';
 
 /* What is on a day lives in lib/goals (dayThings), so Today, the calendar,
    the moments and N7 all count the same things. One row each, as the
@@ -19,7 +19,7 @@ export function useToggleThing(day: string) {
   const { toggle } = useStore();
   const { patch } = useMeta();
   const celebrate = useCelebrate();
-  // A tick counts once there's a photo of it (lib/proof); an untick takes the photo back.
+  // A tick counts once there's a photo of it (lib/goals/proof); an untick takes the photo back.
   return async (t: DayThing): Promise<boolean> => {
     if (!t.done && !(await askProof({ id: t.id, day, title: t.title, tag: t.tag?.label }))) return false;
     if (t.done) void dropProof(t.id, day);

@@ -3,10 +3,10 @@ import '@/styles/admin.css';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { useSession } from '@/lib/session';
-import { CODE_APPS } from '@/lib/unlocks';
-import { storeApp } from '@/lib/store-apps';
+import { supabase } from '@/lib/account/supabase';
+import { useSession } from '@/lib/account/session';
+import { CODE_APPS } from '@/lib/apps/unlocks';
+import { storeApp } from '@/lib/apps/catalogue';
 import { Seal, roleColour } from '../profile/bits';
 
 /* The founder's desk (the old Mylo CRM, rebuilt inside the app). It opens

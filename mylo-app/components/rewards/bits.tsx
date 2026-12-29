@@ -3,9 +3,9 @@
 import Sticker from '@/components/motion/Sticker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import { chestArt, levelArt, type Tier } from '@/lib/rewards';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* Small pieces shared by the rewards screens. */
 

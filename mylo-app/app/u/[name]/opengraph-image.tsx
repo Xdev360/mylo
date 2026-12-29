@@ -1,4 +1,4 @@
-import { renderPreview } from '@/lib/og-card';
+import { renderPreview } from '@/lib/server/og-card';
 
 /* The picture other apps show under a profile link (Figma "Outside Mylo"). */
 export const alt = 'Profile on Mylo';

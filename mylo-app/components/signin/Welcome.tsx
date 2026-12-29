@@ -3,17 +3,17 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { stampNav } from '@/components/NavMotion';
-import { useHydrated } from '@/lib/local';
-import { useSession } from '@/lib/session';
-import { EMPTY_ONBOARDING, ONBOARDING_KEY, isStep, stepPath, type Onboarding } from '@/lib/signin';
+import { stampNav } from '@/components/shell/NavMotion';
+import { useHydrated } from '@/lib/core/local';
+import { useSession } from '@/lib/account/session';
+import { EMPTY_ONBOARDING, ONBOARDING_KEY, isStep, stepPath, type Onboarding } from '@/lib/account/signin';
 import { Cta, Screen } from './ui';
 import Live from './Live';
 import '@/styles/world.css';
 import Orbit from '@/components/motion/Orbit';
-import Mylo from '@/components/world/Mylo';
-import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
-import { calm } from '@/lib/spring';
+import Mylo from '@/components/mylo/Mylo';
+import { DEFAULT_LOOK, useLook, type Look } from '@/lib/mylo';
+import { calm } from '@/lib/core/spring';
 
 /* O1 Splash (877:107697), then O2 Welcome (877:107708). The splash shows
    once a visit; a person who is already signed in goes on to Today. */

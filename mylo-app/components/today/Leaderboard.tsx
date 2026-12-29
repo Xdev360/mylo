@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import ScreenHeader from '@/components/ScreenHeader';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import Face from './Face';
-import { ranked, useBoard, type DayPerson, type Range } from '@/lib/day-circle';
+import { ranked, useBoard, type DayPerson, type Range } from '@/lib/goals/day-circle';
 import { useRooms } from '@/lib/rooms';
-import { useSession } from '@/lib/session';
-import { useLook } from '@/lib/world';
-import { SlidePill, useSlidePill } from '../SlidePill';
+import { useSession } from '@/lib/account/session';
+import { useLook } from '@/lib/mylo';
+import { SlidePill, useSlidePill } from '@/components/ui/SlidePill';
 
 /* The leaderboard, for this week or this month: number one in the middle of
    the podium, two and three beside, everyone else under it, and where you

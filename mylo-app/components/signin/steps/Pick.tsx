@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import type { Onboarding } from '@/lib/signin';
+import Icon from '@/components/ui/Icon';
+import type { Onboarding } from '@/lib/account/signin';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art } from '../ui';
 

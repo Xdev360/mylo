@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useLocal } from '@/lib/local';
+import { useLocal } from '@/lib/core/local';
 
 /* Apps taken off the Apps page. They stay yours, and come back from the Store. */
 const NONE: string[] = [];

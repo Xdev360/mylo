@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { Avatar } from '@/components/rooms/ui';
-import { useSession } from '@/lib/session';
+import { useSession } from '@/lib/account/session';
 import { useRooms } from '@/lib/rooms';
-import { insideNow, useMyVisits, useNow } from '@/lib/house-visits';
+import { insideNow, useMyVisits, useNow } from '@/lib/social/house-visits';
 import '@/styles/rooms.css';
 
 /* While a movie night (or any house visit) is on and you are not in it: a

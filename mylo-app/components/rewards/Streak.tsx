@@ -1,17 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import Icon from '@/components/Icon';
-import ScreenHeader from '@/components/ScreenHeader';
+import Icon from '@/components/ui/Icon';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import { AchBadge, DAY_LETTERS } from './bits';
 import BadgeWatcher from './BadgeWatcher';
-import { iso, thisWeek, todayIso } from '@/lib/dates';
+import { iso, thisWeek, todayIso } from '@/lib/core/dates';
 import { useRewards } from '@/lib/rewards';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/lib/goals/store';
 
 /* L8 · Streak (877:110450): the run of days in a row with something ticked,
    this week, the month and the streak badges. All from the person's ticks:
-   streak() in lib/store, the best run, and how much of each day got done. */
+   streak() in lib/goals/store, the best run, and how much of each day got done. */
 
 const STREAK_BADGES = ['streak_3', 'streak_7', 'streak_14', 'streak_21', 'streak_30'];
 

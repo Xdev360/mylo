@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { stampNav } from '@/components/NavMotion';
-import Icon from '@/components/Icon';
-import { useSession } from '@/lib/session';
-import { authMessage, resolveLoginEmail, signInWithProvider, takeNext, useProvider } from '@/lib/signin';
+import { stampNav } from '@/components/shell/NavMotion';
+import Icon from '@/components/ui/Icon';
+import { useSession } from '@/lib/account/session';
+import { authMessage, resolveLoginEmail, signInWithProvider, takeNext, useProvider } from '@/lib/account/signin';
 import GoogleButton from './GoogleButton';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/account/supabase';
 import { Art, BackButton, Cta, Foot, Notice, Screen } from './ui';
 
 /* O16 Sign in (877:108408) on a phone, DT1 Sign in (947:27601) from 1024.

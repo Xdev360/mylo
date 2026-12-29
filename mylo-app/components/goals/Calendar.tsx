@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import Icon from '../Icon';
+import Icon from '@/components/ui/Icon';
 import DayItems, { thingsOn } from './DayItems';
 import QuickTodoSheet from './QuickTodoSheet';
-import { useStore } from '@/lib/store';
-import { useHydrated } from '@/lib/local';
-import { fromIso, iso, todayIso, weekdayName } from '@/lib/dates';
+import { useStore } from '@/lib/goals/store';
+import { useHydrated } from '@/lib/core/local';
+import { fromIso, iso, todayIso, weekdayName } from '@/lib/core/dates';
 import { useMeta } from '@/lib/goals';
 
 /* E3 · Calendar, month (877:110956). Each day shows up to three dots: done,

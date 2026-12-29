@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import GameScreen from '@/components/apps/GameScreen';
+import GameScreen from '@/components/games/GameScreen';
 import type { GameId } from '@/lib/apps';
 
 /* The page is a server component and lib/apps is client code, so the ids

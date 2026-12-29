@@ -2,8 +2,6 @@
    chat's own theme or wallpaper is the background. */
 .ck{ flex:1; min-height:0; display:flex; flex-direction:column; position:relative; z-index:2; animation:ck-in .32s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes ck-in{ from{ opacity:0; translate:0 10px; } }
-.ck-bar{ flex:none; display:flex; align-items:center; gap:8px; padding:12px 16px 0; }
-.ck-title{ flex:1; font-size:15px; font-weight:600; line-height:20px; }
 .ck-round{ display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:var(--ink);
   background:color-mix(in srgb, var(--bg) 94%, transparent); border:1px solid color-mix(in srgb, var(--ink) 8%, transparent);
   backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); box-shadow:0 6px 18px rgba(15,15,26,.08);
@@ -36,10 +34,6 @@
   background:color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); animation:ck-fade .3s ease both; }
 .ck-name{ font-size:15px; font-weight:600; line-height:20px; }
 .ck-ago{ font-size:14px; font-weight:500; color:var(--text-3); }
-.ck-more{ position:relative; display:flex; }
-.ck-more > button{ display:grid; place-items:center; width:26px; height:26px; color:var(--text-2); }
-.ck-pop{ position:absolute; z-index:6; top:32px; right:-8px; display:flex; align-items:center; gap:8px; white-space:nowrap; padding:12px 16px; border-radius:16px;
-  font-size:14px; font-weight:500; color:var(--red-t); background:var(--bg); box-shadow:0 12px 32px rgba(15,15,26,.16); animation:ck-fade .2s ease both; }
 @keyframes ck-fade{ from{ opacity:0; translate:0 6px; } }
 
 /* Reactions: four Mylo faces and a +, in the Instants arc. */
@@ -81,26 +75,6 @@
 .ck-thumb-who .r-avatar{ box-shadow:0 0 0 2px var(--bg); }
 
 /* Posting: fit the photo in the frame. */
-.ck-crop{ position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center; gap:14px;
-  padding:max(14px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
-  background:color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter:blur(28px) saturate(1.4); -webkit-backdrop-filter:blur(28px) saturate(1.4); animation:ck-fade .25s ease both; }
-.ck-crop-top{ width:100%; display:flex; align-items:center; gap:8px; }
-.ck-crop-top .ck-title{ text-align:center; }
-.ck-crop-frame{ --sz:min(320px, 84vw, 46dvh); position:relative; width:var(--sz); height:var(--sz); margin-top:auto; overflow:hidden; touch-action:none; cursor:grab;
-  background:var(--surface); -webkit-mask:url(/figma/rooms/squircle.svg) center/100% 100% no-repeat; mask:url(/figma/rooms/squircle.svg) center/100% 100% no-repeat; }
-.ck-crop-frame img{ position:absolute; left:50%; top:50%; max-width:none; pointer-events:none; user-select:none; }
-.ck-crop-grid{ position:absolute; inset:0; pointer-events:none; opacity:.35;
-  background:linear-gradient(90deg, transparent 33%, #fff 33%, #fff calc(33% + 1px), transparent calc(33% + 1px), transparent 66%, #fff 66%, #fff calc(66% + 1px), transparent calc(66% + 1px)),
-             linear-gradient(180deg, transparent 33%, #fff 33%, #fff calc(33% + 1px), transparent calc(33% + 1px), transparent 66%, #fff 66%, #fff calc(66% + 1px), transparent calc(66% + 1px)); }
-.ck-crop-hint{ font-size:12px; font-weight:500; color:var(--text-3); }
-.ck-zoom{ width:min(260px, 70vw); }
-.ck-zoom input{ width:100%; accent-color:var(--ink); }
-.ck-caption{ width:min(320px, 84vw); height:46px; padding:0 18px; border-radius:23px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:15px; font-weight:500; outline:none; }
-.ck-caption:focus{ border-color:var(--text-3); }
-.ck-err{ font-size:13px; font-weight:500; color:var(--red-t); }
-.ck-post{ width:min(320px, 84vw); height:52px; margin-bottom:auto; border-radius:26px; font-size:15px; font-weight:600; background:var(--primary); color:var(--on-primary); transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
-.ck-post:active{ scale:.96; }
-.ck-post:disabled{ opacity:.5; }
 
 @media (prefers-reduced-motion: reduce){
   .ck, .ck-card, .ck-orb, .ck-meta, .ck-thumb, .ck-seen-one{ animation:none !important; transition:none !important; }

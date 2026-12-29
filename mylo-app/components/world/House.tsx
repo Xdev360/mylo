@@ -4,12 +4,12 @@ import { SoloStage } from './LiveVisit';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Icon from '@/components/Icon';
-import Sheet from '@/components/Sheet';
-import Mylo from './Mylo';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import Mylo from '@/components/mylo/Mylo';
 import { KeysChip, Menu, Scene, WorldHeader, WorldPage, useBack, useNow, wi } from './ui';
-import { todayIso } from '@/lib/dates';
-import { DECOR, ROOMS, ROOM_STYLES, WALK_GOAL, roomArt, useHouse, useLook, useWalks, type House, type RoomId } from '@/lib/world';
+import { todayIso } from '@/lib/core/dates';
+import { DECOR, ROOMS, ROOM_STYLES, WALK_GOAL, roomArt, useHouse, useLook, useWalks, type House, type RoomId } from '@/lib/mylo';
 import { useRewards } from '@/lib/rewards';
 import { keyLine } from '@/components/rewards/Hub';
 
@@ -24,7 +24,7 @@ const ROOM_AT: Record<RoomId, [number, number, number]> = {
 };
 const TILE_ART: Partial<Record<RoomId, string>> = { bedroom: 'tile-bedroom', living: 'tile-living', gym: 'tile-gym', garden: 'tile-garden' };
 
-/* Keys are the rewards keys (lib/rewards.ts): 5 active days in a week earn
+/* Keys are the rewards keys (lib/rewards/index.ts): 5 active days in a week earn
    one, the Sunday chest uses one, a room style uses one. The chip shows the
    same number the rewards hub does and opens what H7 says about them. */
 const KEY_RULE = '5 active days in a week earns 1 key. Level ups give 1 more.';

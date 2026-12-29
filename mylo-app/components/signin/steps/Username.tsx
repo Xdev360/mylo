@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Icon from '@/components/Icon';
-import { useSession } from '@/lib/session';
-import { USERNAME_RULE, cleanUsername, usernameProblem, usernameTaken, useProfile } from '@/lib/profile';
+import Icon from '@/components/ui/Icon';
+import { useSession } from '@/lib/account/session';
+import { USERNAME_RULE, cleanUsername, usernameProblem, usernameTaken, useProfile } from '@/lib/account/profile';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Notice } from '../ui';
 

@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import ScreenHeader from '@/components/ScreenHeader';
+import ScreenHeader from '@/components/ui/ScreenHeader';
 import { SIcon } from './ui';
 import { BGS, FORMATS, renderTemplate, saveBlob, shareBlob, toBlob, type Bg, type Format, type TemplateOpts } from './template';
 import { isMe, useMe, usePosts, type Post } from '@/lib/social';
-import { useHydrated } from '@/lib/local';
+import { useHydrated } from '@/lib/core/local';
 
 /* VF15 · Download, pick a template, and VF16 · Download, saved. The picture
    is drawn on a canvas at full size and saved as a PNG. */

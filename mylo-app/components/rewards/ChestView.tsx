@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { morph, pause } from '@/components/apps/motion';
-import Icon from '@/components/Icon';
+import Icon from '@/components/ui/Icon';
 import RwCard from './Card';
 import { BackBtn, Chest, CloseBtn, Confetti, KeyPill, Sparkles } from './bits';
 import { keyLine } from './Hub';

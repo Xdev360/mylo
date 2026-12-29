@@ -1,18 +1,18 @@
 'use client';
-import MyloFace from '@/components/world/MyloFace';
-import { MYLO_ID, faceOf } from '@/lib/rooms-remote';
-import { useLinger } from '@/lib/linger';
-import { useSeen } from '@/lib/seen';
-import { DEFAULT_LOOK, type Look } from '@/lib/world';
-import Mylo from '@/components/world/Mylo';
-import { useHydrated } from '@/lib/local';
+import MyloFace from '@/components/mylo/MyloFace';
+import { MYLO_ID, faceOf } from '@/lib/rooms/remote';
+import { useLinger } from '@/lib/core/linger';
+import { useSeen } from '@/lib/core/seen';
+import { DEFAULT_LOOK, type Look } from '@/lib/mylo';
+import Mylo from '@/components/mylo/Mylo';
+import { useHydrated } from '@/lib/core/local';
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import Icon from '../Icon';
-import Skeleton from '../system/Skeleton';
-import StatusScreen from '../system/StatusScreen';
-import { setNext } from '@/lib/signin';
+import Icon from '@/components/ui/Icon';
+import Skeleton from '@/components/ui/Skeleton';
+import StatusScreen from '@/components/ui/StatusScreen';
+import { setNext } from '@/lib/account/signin';
 import { COVER_COLOURS, ME, initial, sticker, tone, type Cover, type Member, type Room } from '@/lib/rooms';
 
 /* Small pieces every rooms screen shares. */

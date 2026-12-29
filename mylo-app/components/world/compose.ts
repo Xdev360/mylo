@@ -1,17 +1,17 @@
 'use client';
 
-import { crispImage, savePicture } from '@/lib/picture';
-import { ARMS, BODY } from './Mylo';
-import { armShade, lightSvg, lookFace, skinOf } from '@/lib/mylo-parts';
-import { COLOURS, STYLES, WEAR, type Look } from '@/lib/world';
+import { crispImage, savePicture } from '@/lib/core/picture';
+import { ARMS, BODY } from '@/components/mylo/Mylo';
+import { armShade, lightSvg, lookFace, skinOf } from '@/lib/mylo/parts';
+import { COLOURS, STYLES, WEAR, type Look } from '@/lib/mylo';
 
 /* Draws a saved look (and what is behind it) into a picture, for "Share my
    Mylo" and for saving a photo: the same Figma parts the screens use, laid
    on a canvas. */
-/* SVGs painted at full detail, so a saved Mylo is sharp (lib/picture). */
+/* SVGs painted at full detail, so a saved Mylo is sharp (lib/core/picture). */
 const load = (src: string) => crispImage(src, 2400);
 /* The body as one picture: arms, colour or skin, the light that makes it
-   round and a built face. Matches components/world/Mylo.tsx. */
+   round and a built face. Matches components/mylo/Mylo.tsx. */
 /* `lite` swaps the blurred light for gradients: much cheaper, for the many
    small tiles in Customise. */
 export function bodyMarkup(look: Pick<Look, 'colour' | 'skin' | 'eyes' | 'mouth' | 'bits'> & { face?: string }, id = 'x', lite = false) {

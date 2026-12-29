@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import Icon from '../Icon';
+import Icon from '@/components/ui/Icon';
 import TaskSheet from './TaskSheet';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/lib/goals/store';
 import { BOARD, TONE, goalsOf, nextUp, progress, rhythm, status, useCategories, useMeta, type Goal } from '@/lib/goals';
-import { useHydrated } from '@/lib/local';
-import { SlidePill, useSlidePill } from '../SlidePill';
+import { useHydrated } from '@/lib/core/local';
+import { SlidePill, useSlidePill } from '@/components/ui/SlidePill';
 
 /* E1 · Goals (877:110589) on a phone, DT3 · Goals (946:27380) from 1024.
    Active are one-off goals, Systems are the ones that repeat, Done is both

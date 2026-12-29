@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { NewChallenge } from '@/components/apps/Challenges';
+import { NewChallenge } from '@/components/games/Challenges';
 
 /* The address's ?query, read on the device, so the page itself is a fixed
    file that is ready before it is asked for. */

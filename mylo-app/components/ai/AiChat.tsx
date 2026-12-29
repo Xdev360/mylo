@@ -3,19 +3,19 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import Icon from '../Icon';
-import { useLocal, useHydrated } from '@/lib/local';
-import { useStore } from '@/lib/store';
-import { iso, todayIso } from '@/lib/dates';
+import Icon from '@/components/ui/Icon';
+import { useLocal, useHydrated } from '@/lib/core/local';
+import { useStore } from '@/lib/goals/store';
+import { iso, todayIso } from '@/lib/core/dates';
 import {
   AiError, CHATS_KEY, DAILY, SLIPS_KEY, USAGE_KEY, ago, askMylo, fromAdd, fromGoal, readWeek, slipId, useAddDrafts, useNow, usedToday,
   type Chat, type Draft, type Msg, type Slip, type SlipNote, type Usage
 } from '@/lib/ai';
-import { realIds, templateSteps, useAct, useAppState, useSay, type Act } from '@/lib/acts';
-import { readRoutine } from '@/lib/understand';
+import { realIds, templateSteps, useAct, useAppState, useSay, type Act } from '@/lib/ai/acts';
+import { readRoutine } from '@/lib/goals/understand';
 import { merge, useMeta } from '@/lib/goals';
 import { useMarkDone } from '../goals/TaskSheet';
-import { go } from '@/lib/system';
+import { go } from '@/lib/account/system';
 import Wave from './Wave';
 import ActCard from './ActCard';
 import { useDictation, useDictationSupported, type DictFail } from './useDictation';
@@ -24,7 +24,7 @@ import { DraftReview, EditDraft, PlanCards } from './Drafts';
 import { NoticedCard, NoticedSheet } from './Noticed';
 import Limit from './Limit';
 import { useAnnounce } from '../goals/Tick';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* Mylo AI. On a phone, the chat from AI2 to AI6 with the review (AI1), the
    edit sheet (AI7) and the daily limit (AI8); from 1024 wide, DT6: the chat in

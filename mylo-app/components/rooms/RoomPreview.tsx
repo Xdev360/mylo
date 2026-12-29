@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '../Icon';
+import Icon from '@/components/ui/Icon';
 import { RoomCard } from './YourRooms';
 import { Avatars, CoverArt, Gate, useToast, RoomSeal } from './ui';
-import { useGone } from './ChatSettings';
+import { useGone } from '@/components/chat/ChatSettings';
 import { adminName, caps, errText, inToday, isMember, roomStreak, rooms, useRoom } from '@/lib/rooms';
-import { canGoBack, goBack } from '@/components/NavMotion';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
 
 /* LB7 · Room preview, and LB8 · Request sent once you ask. A room you are
    not in shows only its public face: name, picture, category, head count. */

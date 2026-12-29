@@ -4,12 +4,12 @@ import '@/styles/receipts.css';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Count from '@/components/motion/Count';
-import { canGoBack, goBack } from '@/components/NavMotion';
-import Mylo from '@/components/world/Mylo';
-import { iso } from '@/lib/dates';
-import { MONTHS, longOpen, num, receiptOf, useReceiptData, yearStory } from '@/lib/receipts';
-import { useLook, type Look } from '@/lib/world';
-import { calm, tap } from '@/lib/spring';
+import { canGoBack, goBack } from '@/components/shell/NavMotion';
+import Mylo from '@/components/mylo/Mylo';
+import { iso } from '@/lib/core/dates';
+import { MONTHS, longOpen, num, receiptOf, useReceiptData, yearStory } from '@/lib/goals/receipts';
+import { useLook, type Look } from '@/lib/mylo';
+import { calm, tap } from '@/lib/core/spring';
 import { Paper, useKit } from './Paper';
 
 /* The long receipt as story cards (Figma "Year · 1" to "8"). Tap the right to

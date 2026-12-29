@@ -33,7 +33,6 @@ body:has(.si-root) .sidebar{ display:none !important; }
 .si-ring{ position:relative; display:block; flex:none; margin-inline:auto; border-radius:50%; background:var(--si-ring); overflow:hidden; }
 .si-ring > img{ position:absolute; }
 .si-center{ text-align:center; }
-.si-hide{ visibility:hidden; }
 
 /* ── Header: back, the eight dashes, Skip ───────────────────────────────── */
 .si-head{ position:relative; display:flex; align-items:center; justify-content:space-between; flex:none; height:40px; margin-top:4px; }
@@ -79,13 +78,6 @@ a.si-note, button.si-note{ padding:4px 10px; margin:-4px -10px; border-radius:8p
 .si-notice.is-info{ color:var(--text-2); }
 
 /* S1/S2's own buttons: 52 high, 16/500. */
-.si-cta-s{
-  width:100%; height:52px; border-radius:99px; background:var(--primary); color:var(--on-primary);
-  font-size:16px; font-weight:500; line-height:19px; transition:scale .2s cubic-bezier(.34,1.56,.64,1), opacity .15s ease;
-}
-.si-cta-s:active{ scale:.97; }
-.si-foot:has(> .si-cta-s){ padding-bottom:max(54px, calc(env(safe-area-inset-bottom) + 20px)); }
-.si-cta-s.is-soft{ background:var(--surface); color:var(--ink); }
 
 /* Chips. */
 .si-chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
@@ -124,10 +116,6 @@ button.si-chip:active{ scale:.95; }
 .si-welcome-gap.is-top{ flex:176 1 0; }
 .si-welcome-gap.is-mid{ flex:193 1 0; }
 .si-welcome-hero{ position:relative; z-index:1; flex:none; display:flex; flex-direction:column; align-items:center; }
-.si-welcome-logo{
-  display:block; flex:none; width:180px; height:180px; border-radius:50%; object-fit:cover;
-  background:var(--si-ring); border:1px solid var(--line); user-select:none; -webkit-user-select:none;
-}
 .si-welcome-hero .si-title{ margin-top:30px; max-width:300px; }
 .si-welcome .si-foot{ margin-top:0; }
 .si-sticky{
@@ -405,8 +393,6 @@ button.si-chip:active{ scale:.95; }
 .si-join-link:hover{ text-decoration:underline; text-underline-offset:2px; }
 
 /* ── O15 All set ────────────────────────────────────────────────────────── */
-.si-confetti{ position:absolute; z-index:-1; left:50%; top:-58px; translate:-50% 0; animation:si-confetti 1.1s cubic-bezier(.22,1,.36,1) both; }
-@keyframes si-confetti{ from{ opacity:0; translate:-50% -28px; } to{ opacity:1; translate:-50% 0; } }
 .si-done-art{ position:relative; flex:none; width:269px; height:269px; margin:80px auto 0; }
 .si-done-disc{ width:269px; height:269px; }
 .si-done-mylo{ position:absolute; left:24px; top:-40.5px; animation:si-pop .6s cubic-bezier(.34,1.56,.64,1) both .15s; }
@@ -661,27 +647,6 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .w-look-editor .w-stage-floor{ top:196px; width:140px; }
 
 /* ── Put Mylo on your home screen ─────────────────────────────────────── */
-.si-home-art{ position:relative; flex:none; width:220px; height:230px; margin:22px auto 0; display:grid; place-items:center; }
-.si-home-disc{ position:absolute; width:200px; height:200px; top:16px; left:10px; }
-.si-home-phone{ position:relative; width:132px; height:226px; border-radius:26px; background:var(--bg); border:5px solid var(--ink); box-shadow:0 18px 40px rgba(15,15,26,.16); overflow:hidden; }
-.si-home-notch{ position:absolute; top:6px; left:50%; width:34px; height:9px; margin-left:-17px; border-radius:6px; background:var(--ink); }
-.si-home-grid{ position:absolute; inset:26px 12px auto; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-.si-home-app{ aspect-ratio:1; border-radius:10px; background:var(--surface-2); animation:si-home-pop .5s var(--d) both; }
-.si-home-slot{ aspect-ratio:1; border-radius:10px; outline:2px dashed var(--line); outline-offset:-2px; position:relative; }
-.si-home-icon{ position:absolute; inset:-3px; width:calc(100% + 6px); height:auto; border-radius:11px; box-shadow:0 6px 14px rgba(15,15,26,.25); animation:si-home-drop 4.2s .6s cubic-bezier(.3,1.5,.5,1) infinite; }
-@keyframes si-home-pop{ from{ transform:scale(.6); opacity:0; } to{ transform:none; opacity:1; } }
-@keyframes si-home-drop{ 0%{ transform:translateY(-120px) scale(.7) rotate(-12deg); opacity:0; } 14%{ transform:translateY(4px) scale(1.06); opacity:1; } 20%{ transform:none; } 80%{ transform:none; opacity:1; } 92%,100%{ transform:scale(.8); opacity:0; } }
-.si-home-bar{ position:absolute; left:8px; right:8px; bottom:8px; height:24px; border-radius:12px; background:var(--surface-2); display:grid; place-items:center; }
-.si-home-share{ display:grid; place-items:center; width:22px; height:22px; border-radius:50%; color:var(--ink); animation:si-home-ping 1.6s ease-out infinite; }
-@keyframes si-home-ping{ 0%{ box-shadow:0 0 0 0 rgba(124,92,255,.55); } 100%{ box-shadow:0 0 0 10px rgba(124,92,255,0); } }
-.si-home-steps{ list-style:none; margin:18px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
-.si-home-step{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:18px; background:var(--surface); }
-.si-home-step.is-first{ box-shadow:0 0 0 2px var(--ink) inset; }
-.si-home-step-icon{ display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:12px; background:var(--bg); color:var(--ink); }
-.si-home-step-text{ display:flex; flex-direction:column; gap:1px; min-width:0; }
-.si-home-step-title{ font-size:15px; font-weight:600; line-height:20px; color:var(--ink); }
-.si-home-step-sub{ font-size:13px; font-weight:500; line-height:18px; color:var(--text-2); }
-@media (prefers-reduced-motion: reduce){ .si-home-app, .si-home-icon, .si-home-share{ animation:none; } }
 
 /* ── Sign up, alive ─────────────────────────────────────────────────────────
    Each step arrives in pieces, top to bottom, and your own Mylo is in it. The
@@ -689,9 +654,6 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 :where(.si-step.is-cur) > :where(*){ animation:si-piece .62s cubic-bezier(.16,1,.3,1) both; }
 :where(.si-step.is-cur) > :where(:nth-child(2)){ animation-delay:.05s; } :where(.si-step.is-cur) > :where(:nth-child(3)){ animation-delay:.11s; } :where(.si-step.is-cur) > :where(:nth-child(4)){ animation-delay:.17s; } :where(.si-step.is-cur) > :where(:nth-child(n+5)){ animation-delay:.23s; }
 @keyframes si-piece{ from{ opacity:0; transform:translateY(26px); } }
-:where(.si-step.is-cur) :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-pushes, .si-photo-btns, .si-share-row, .si-done-chips, .si-days) > :where(*){ animation:si-card .6s cubic-bezier(.2,1.25,.35,1) both; animation-delay:calc(.12s + var(--n, 0) * .055s); }
-@keyframes si-card{ from{ opacity:0; transform:translateY(34px) scale(.94); } }
-.si-step :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-pushes, .si-photo-btns, .si-share-row, .si-done-chips, .si-days) > :nth-child(2){ --n:1; } .si-step :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-pushes, .si-done-chips, .si-days) > :nth-child(3){ --n:2; } .si-step :where(.si-wants, .si-times, .si-who, .si-goal-chips, .si-auths, .si-days) > :nth-child(4){ --n:3; } .si-step :where(.si-wants, .si-days) > :nth-child(5){ --n:4; } .si-step :where(.si-wants, .si-days) > :nth-child(6){ --n:5; } .si-step .si-days > :nth-child(7){ --n:6; }
 .si-want-tile > img, .si-who-art > img{ animation:si-peek 3.6s ease-in-out infinite; transform-origin:50% 90%; } .si-want:nth-child(even) .si-want-tile > img, .si-who-card:nth-child(even) .si-who-art > img{ animation-delay:-1.7s; } .si-want:nth-child(3n) .si-want-tile > img{ animation-delay:-2.6s; }
 @keyframes si-peek{ 0%,100%{ transform:none; } 50%{ transform:translateY(-3px) rotate(2deg) scale(1.02); } }
 .si-want.is-on .si-want-tile > img, .si-who-card.is-on .si-who-art > img{ animation:si-cheer .7s cubic-bezier(.34,1.5,.64,1), si-peek 2.2s .7s ease-in-out infinite; } @keyframes si-cheer{ 25%{ transform:scale(1.1,.86); } 55%{ transform:translateY(-13px) rotate(-7deg) scale(.96,1.08); } 82%{ transform:scale(1.06,.94); } }

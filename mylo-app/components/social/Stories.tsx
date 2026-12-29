@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar, SIcon } from './ui';
 import { ago, firstName, toneOf } from '@/lib/social';
-import { deleteStory, markSeen, useStories, type Story, type StoryGroup } from '@/lib/stories';
+import { deleteStory, markSeen, useStories, type Story, type StoryGroup } from '@/lib/social/stories';
 
 /* The stories rail (Chats and Vibe): your story first, a plus to add one,
    then everyone with a story up, a ring on the ones you have not seen. Tap

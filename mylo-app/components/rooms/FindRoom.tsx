@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import ScreenHeader from '../ScreenHeader';
-import Skeleton from '../system/Skeleton';
-import StatusScreen from '../system/StatusScreen';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import Skeleton from '@/components/ui/Skeleton';
+import StatusScreen from '@/components/ui/StatusScreen';
 import { RoomCard } from './YourRooms';
 import { Gate, RIcon } from './ui';
 import { isMember, useDirectory } from '@/lib/rooms';

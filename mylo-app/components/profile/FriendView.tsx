@@ -7,26 +7,26 @@ import RwCard from '@/components/rewards/Card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Icon from '@/components/Icon';
-import Sheet from '@/components/Sheet';
-import Confirm from '@/components/system/Confirm';
-import { useHydrated, useLocal } from '@/lib/local';
-import { badgeHex, profileUrl, useFriend, useProfile } from '@/lib/profile';
-import { leave, usePeople } from '@/lib/system';
+import Icon from '@/components/ui/Icon';
+import Sheet from '@/components/ui/Sheet';
+import Confirm from '@/components/ui/Confirm';
+import { useHydrated, useLocal } from '@/lib/core/local';
+import { badgeHex, profileUrl, useFriend, useProfile } from '@/lib/account/profile';
+import { leave, usePeople } from '@/lib/account/system';
 import Room from './Room';
 import { PhotoPreview } from '@/components/rooms/ui';
 import { Avatar, BareSheet, RoleTag, Seal, SheetRow, Tabs, copyText, useTabMotion, useToast } from './bits';
 import { ProfileLoading, Stats, useCoverPhoto, useRoom } from './ProfileView';
-import Mylo from '../world/Mylo';
-import { DEFAULT_LOOK, useLook, type Look } from '@/lib/world';
+import Mylo from '@/components/mylo/Mylo';
+import { DEFAULT_LOOK, useLook, type Look } from '@/lib/mylo';
 import { petArt, petName, useRewards, useXp } from '@/lib/rewards';
 import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
-import { useUnlocks } from '@/lib/unlocks';
+import { useUnlocks } from '@/lib/apps/unlocks';
 import { gate, useTester } from '@/lib/apps';
-import { requestFriend, respondFriend } from '@/lib/social-sync';
-import { sendDare as sendDareTo } from '@/lib/dares';
-import { supabase } from '@/lib/supabase';
+import { requestFriend, respondFriend } from '@/lib/social/sync';
+import { sendDare as sendDareTo } from '@/lib/social/dares';
+import { supabase } from '@/lib/account/supabase';
 import { rooms } from '@/lib/rooms';
 
 /* A friend's profile: P4 (877:117049) and its Goals tab P5 (877:117845),
@@ -34,7 +34,7 @@ import { rooms } from '@/lib/rooms';
    means (877:119860). Only what their profiles row holds is shown; their
    room, cards and goals arrive with the social tables. */
 /* Blocked and muted people live in the same lists Settings shows (ST3 and
-   Muted people, lib/system), so unblocking there unblocks here. Removed
+   Muted people, lib/account/system), so unblocking there unblocks here. Removed
    friends and sent dares stay on this device until the social tables. */
 type People = { removed: string[]; dares: { to: string; text: string; proof: boolean; at: string }[] };
 const DARES = ['Cold shower tomorrow morning', '30 push-ups before bed', 'No phone for the first hour'];

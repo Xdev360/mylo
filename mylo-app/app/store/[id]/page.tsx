@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import AppPage from '@/components/apps/AppPage';
-import { STORE } from '@/lib/store-apps';
+import { STORE } from '@/lib/apps/catalogue';
 
 export const metadata = { title: 'Store · Mylo' };
 export function generateStaticParams() { return STORE.map(a => ({ id: a.id })); }

@@ -25,7 +25,6 @@
 /* Screens Figma draws without the tab bar: no room kept for it at the foot. */
 @media (max-width:1023px){ .screen.ax-no-tabs{ padding-bottom:calc(env(safe-area-inset-bottom) + 20px); } }
 
-
 /* Icons that are drawn ink-on-light and need flipping in the dark. */
 .ax-on-ink{ filter:invert(1); }
 @media (prefers-color-scheme: dark){ :root:not([data-mode="light"]) .ax-dark-invert{ filter:invert(1); } :root:not([data-mode="light"]) .ax-on-ink{ filter:none; } }
@@ -171,17 +170,6 @@
 @keyframes ax-fall{ from{ translate:0 -40px; opacity:0; } }
 
 /* ── LX1 · Apps ─────────────────────────────────────────────────────────── */
-.ax-hub{ gap:16px; }
-.ax-ask{
-  position:relative; display:flex; align-items:center; min-height:140px; padding:20px 20px 12px; border-radius:22px; overflow:hidden;
-  background:var(--primary); color:var(--on-primary); transition:scale .2s cubic-bezier(.34,1.56,.64,1);
-}
-.ax-ask:active{ scale:.98; }
-.ax-ask-text{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:flex-start; width:200px; }
-.ax-ask-label{ color:var(--text-3); line-height:13px; }
-.ax-ask-line{ margin-top:7px; font-size:17px; font-weight:600; line-height:21px; letter-spacing:-.01em; }
-.ax-ask-btn{ display:grid; place-items:center; width:110px; height:36px; margin-top:10px; background:var(--bg); color:var(--ink); font-size:15px; font-weight:500; border-radius:10px; }
-.ax-ask-mylo{ position:absolute; right:31px; top:14px; width:80px; height:96px; filter:drop-shadow(0 3px 8px rgba(15,15,26,.14)); }
 .ax-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 3px; }
 @media (min-width:600px){ .ax-grid{ gap:12px; } }
 .ax-tile{
@@ -203,18 +191,8 @@
 .ax-tile-sub.is-13{ font-size:13px; line-height:16px; }
 .ax-tile.is-locked .ax-tile-title{ color:var(--text-2); }
 .ax-tile.is-locked .ax-tile-sub{ color:var(--text-3); }
-.ax-tile-badge{ position:absolute; right:12px; top:12px; width:30px; height:30px; filter:drop-shadow(0 2.25px 4.88px rgba(249,115,22,.28)); }
-.ax-tile-lock{ position:absolute; right:14px; top:14px; }
 /* Each app leads with its own picture: one glyph from the icon set on a tint. */
-.ax-tile-ico{ display:grid; place-items:center; width:44px; height:44px; border-radius:14px; }
-.ax-tile-ico.is-blue{ background:var(--tint-blue); color:var(--blue-t); }
-.ax-tile-ico.is-green{ background:var(--tint-green); color:var(--green-t); }
-.ax-tile-ico.is-amber{ background:var(--tint-amber); color:var(--amber-t); }
-.ax-tile-ico.is-red{ background:var(--tint-red); color:var(--red-t); }
-.ax-place{ display:flex; flex-direction:column; gap:12px; margin-top:8px; }
-.ax-place-list{ overflow:hidden; }
 .ax-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:0 16px; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; transition:background-color .15s ease; }
-.ax-row-later{ font-size:12px; font-weight:500; color:var(--text-3); }
 .ax-row.is-locked .ax-row-t{ color:var(--text-2); }
 @media (hover:hover){ a.ax-row:hover{ background:var(--surface-2); } }
 .ax-row-t{ flex:1; font-size:15px; font-weight:500; }
@@ -422,23 +400,10 @@
 .ax-rush-draw img{ rotate:6deg; }
 .ax-rush-draw img{ width:86px; height:126px; filter:drop-shadow(0 6px 12px rgba(0,0,0,.18)); }
 .ax-rush-pile{ position:relative; width:92px; height:135px; }
-.ax-rush-pile .ax-card{ position:absolute; inset:0; }
 .ax-rush-pile .is-under{ rotate:-4deg; translate:-2px -7px; }
 .ax-rush-pile .is-top{ animation:ax-land .35s cubic-bezier(.22,1,.36,1); }
 @keyframes ax-land{ from{ translate:0 160px; rotate:-12deg; opacity:.4; } }
 .ax-rush-match{ display:flex; justify-content:center; margin-top:4px; }
-.ax-card{ position:relative; display:block; width:100%; height:100%; border-radius:16px; overflow:hidden; color:#fff; box-shadow:inset 0 0 0 4px #fff, 0 6px 14px rgba(15,15,26,.18), 0 0 0 1px rgba(15,15,26,.06); }
-.ax-card-disc{ position:absolute; left:50%; top:50%; width:74%; aspect-ratio:1; border-radius:50%; translate:-50% -50%; background:rgba(255,255,255,.18); }
-.ax-card-corner{ position:absolute; left:10px; top:8px; font-size:14px; font-weight:600; line-height:1.2; }
-.ax-card-corner.is-end{ left:auto; top:auto; right:10px; bottom:8px; rotate:180deg; }
-.ax-card-corner .ax-card-ic{ width:13px; height:13px; }
-.ax-card-n{ position:absolute; inset:0; display:grid; place-items:center; font-size:48px; font-weight:600; line-height:1; letter-spacing:-.04em; }
-.ax-card-ic{ width:44px; height:44px; display:block; }
-.ax-card-quad{ position:relative; display:grid; grid-template-columns:1fr 1fr; gap:3px; width:50px; height:50px; rotate:45deg; }
-.ax-card-quad i{ border-radius:7px; }
-.ax-card-quad b{ position:absolute; left:50%; top:50%; translate:-50% -50%; rotate:-45deg; padding:3px 6px; border-radius:9px; background:#fff; color:#111114; font-size:16px; font-weight:600; letter-spacing:-.02em; }
-.ax-card-dot4{ display:block; width:11px; height:11px; border-radius:50%; background:conic-gradient(#1D6FE8 25%, #17995B 0 50%, #F2AE00 0 75%, #E5383B 0); }
-.ax-card[data-want]{ box-shadow:inset 0 0 0 4px #fff, 0 0 0 4px var(--want), 0 8px 18px rgba(15,15,26,.2); }
 .ax-want{ width:12px; height:12px; border-radius:50%; flex:none; }
 .ax-rush-match .ax-chip-static{ display:inline-flex; align-items:center; gap:7px; }
 .ax-rush-news{ height:20px; margin-top:6px; text-align:center; font-size:14px; line-height:20px; font-weight:600; }
@@ -454,19 +419,14 @@
 .ax-rush-help{ display:grid; gap:12px; margin-bottom:12px; }
 .ax-rush-help > div{ display:flex; align-items:center; gap:14px; font-size:14px; line-height:19px; font-weight:500; color:var(--text-2); }
 .ax-rush-help b{ font-weight:600; color:var(--ink); }
-.ax-rush-help-c{ flex:none; width:44px; height:62px; } .ax-rush-help-c > .ax-card{ width:84px; height:118px; zoom:.525; }
+.ax-rush-help-c{ flex:none; width:44px; height:62px; }
 @media (prefers-reduced-motion:reduce){ .ax-rush-news span, .ax-pickcol *, .ax-pickcol-box{ animation:none !important; } }
 .ax-hand{ position:relative; height:160px; margin:34px auto 0; max-width:100%; }
 .ax-hand-card{ position:absolute; top:12px; width:84px; height:124px; padding:0; transform-origin:50% 120%; transition:translate .25s cubic-bezier(.34,1.56,.64,1), filter .2s ease; }
 
 .ax-hand-card.is-ok:active{ translate:0 -24px; }
 .ax-rush-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; }
-.ax-rush-btn{ width:100px; height:52px; font-size:15px; }
-.ax-rush-btn.is-pressed{ background:var(--green); color:#fff; opacity:1; }
 /* Down to two cards on your turn: Rush! asks to be pressed. */
-.ax-rush-btn.is-due{ background:#FF5A5F; color:#fff; box-shadow:0 0 0 0 rgba(255,90,95,.5); animation:ax-rush-due 1.1s ease-out infinite; }
-@keyframes ax-rush-due{ 0%{ box-shadow:0 0 0 0 rgba(255,90,95,.55); transform:scale(1); } 50%{ transform:scale(1.06); } 100%{ box-shadow:0 0 0 14px rgba(255,90,95,0); transform:scale(1); } }
-@media (prefers-reduced-motion: reduce){ .ax-rush-btn.is-due{ animation:none; } }
 
 /* ── G7 / G8 · Chance ───────────────────────────────────────────────────── */
 .ax-chance{ align-items:stretch; gap:0; }
@@ -499,8 +459,6 @@
 .ax-pick-row img{ border-radius:9px; }
 .ax-pick-text{ flex:1; display:flex; flex-direction:column; gap:4px; }
 .ax-pick-t{ font-size:16px; font-weight:600; line-height:19px; }
-.ax-invite{ display:flex; flex-direction:column; gap:8px; }
-.ax-invite .ax-chips{ gap:12px 50px; }
 .ax-waiting{ align-items:center; gap:0; }
 .ax-waiting .screen-header{ align-self:stretch; }
 .ax-wait-art{ position:relative; display:grid; place-items:center; width:300px; max-width:100%; margin-top:34px; }
@@ -510,13 +468,7 @@
 .ax-wait-avatar{ position:absolute; }
 .ax-waiting .ax-moment-title{ margin-top:30px; }
 .ax-wait-sub{ margin-top:9px; padding:0 20px; line-height:21px; }
-.ax-invite-card{ display:flex; flex-direction:column; gap:12px; width:290px; max-width:100%; padding:16px; border-radius:22px; background:var(--surface); }
-.ax-invite-top{ display:flex; gap:14px; }
-.ax-invite-icon{ border-radius:18px; }
-.ax-invite-text{ display:flex; flex-direction:column; gap:6px; }
 .ax-invite-t{ font-size:16px; font-weight:600; line-height:20px; }
-.ax-joined{ display:flex; gap:4px; }
-.ax-invite-btns{ display:flex; gap:8px; margin-top:2px; }
 
 /* ── CH1 to CH5 ─────────────────────────────────────────────────────────── */
 .ax-ch{ gap:16px; }
@@ -590,23 +542,6 @@
 .ax-reward-icon{ display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:12px; }
 
 /* ── I4 · Milestones ────────────────────────────────────────────────────── */
-.ax-miles{ gap:14px; }
-.ax-goal-chips{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:-8px -20px 0; padding:0 20px; }
-.ax-goal-chips .ax-chip{ flex:none; }
-.ax-miles-box{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:72px; padding:12px 16px; border-radius:22px; background:var(--surface); border:1px solid var(--line); }
-.ax-miles-box > span:first-child{ display:flex; flex-direction:column; }
-.ax-line{ position:relative; list-style:none; display:flex; flex-direction:column; gap:6px; margin-top:12px; }
-.ax-line::before{ content:''; position:absolute; left:26px; top:14px; bottom:24px; width:4px; border-radius:2px; background:var(--surface-2); }
-.ax-mile{ position:relative; display:flex; gap:20px; }
-.ax-mile-dot{ position:relative; display:grid; place-items:center; width:32px; height:32px; margin:2px 0 0 12px; flex:none; border-radius:16px; background:var(--surface-2); }
-.ax-mile.is-done .ax-mile-dot{ background:var(--green); color:#fff; }
-.ax-mile.is-next .ax-mile-dot{ width:48px; height:48px; margin:-6px -8px 0 4px; border-radius:24px; background:var(--surface); border:3px solid var(--ink); overflow:hidden; }
-.ax-mile.is-next .ax-mile-dot img{ width:45px; height:54px; margin-top:-6px; }
-.ax-mile.is-later .ax-mile-dot img{ opacity:.5; }
-.ax-mile-text{ display:flex; flex-direction:column; align-items:flex-start; gap:0; text-align:left; padding-bottom:4px; }
-.ax-mile.is-later .ax-mile-t{ color:var(--text-3); }
-.ax-mile-reward{ display:inline-flex; align-items:center; gap:4px; height:28px; margin-top:2px; padding:0 10px 0 8px; border-radius:99px; background:var(--surface-2); color:var(--text-3); font-size:12px; }
-.ax-mile-reward.is-ahead{ background:var(--tint-amber); color:var(--amber-t); }
 
 /* ── V6 · Saved vibes ───────────────────────────────────────────────────── */
 .ax-vibe-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 7px; }
@@ -655,9 +590,7 @@
 @keyframes ax-vt-in{ from{ opacity:0; scale:1.015; } }
 @keyframes ax-rise{ from{ opacity:0; translate:0 14px; } }
 @keyframes ax-bump{ 0%{ scale:1; } 40%{ scale:1.28; } 100%{ scale:1; } }
-@keyframes ax-slide-r{ from{ opacity:0; translate:28px 0; } }
 @keyframes ax-slide-l{ from{ opacity:0; translate:-28px 0; } }
-.ax-slide-r{ animation:ax-slide-r .32s cubic-bezier(.22,1,.36,1) both; }
 .ax-slide-l{ animation:ax-slide-l .32s cubic-bezier(.22,1,.36,1) both; }
 .ax-count{ display:inline-block; animation:ax-bump .4s cubic-bezier(.34,1.56,.64,1); }
 .ax-score{ display:inline-block; animation:ax-bump .45s cubic-bezier(.34,1.56,.64,1); }
@@ -730,7 +663,7 @@
 @keyframes ax-set{ 50%{ scale:1.18; } }
 
 @media (prefers-reduced-motion: reduce){
-  .ax-hand-icon, .ax-after > *, .ax-result > *, .ax-stile, .ax-count, .ax-score, .ax-pick, .ax-ending, .ax-slide-r, .ax-slide-l{ animation:none !important; }
+  .ax-hand-icon, .ax-after > *, .ax-result > *, .ax-stile, .ax-count, .ax-score, .ax-pick, .ax-ending, .ax-slide-l{ animation:none !important; }
   .ax-seg::before, .ax-hand-card{ transition:none; }
 }
 .ax-pane{ display:flex; flex-direction:column; gap:16px; }
@@ -741,16 +674,13 @@
 .ax-review-close{ position:absolute; top:calc(env(safe-area-inset-top) + 12px); right:20px; }
 .ax-track span{ animation:ax-grow .9s cubic-bezier(.22,1,.36,1) .15s both; }
 @keyframes ax-grow{ from{ width:0; } }
-.ax-mile.is-done .ax-mile-dot{ animation:ax-pop .45s cubic-bezier(.34,1.56,.64,1); }
-.ax-mile{ animation:ax-rise .4s cubic-bezier(.22,1,.36,1) both; }
 /* The hubs fill in tile by tile. */
-.ax-hub .ax-grid > *, .ax-games .ax-grid > *, .ax-recent > *, .ax-place-list > *{ animation:ax-rise .4s cubic-bezier(.22,1,.36,1) both; }
+.ax-games .ax-grid > *, .ax-recent > *{ animation:ax-rise .4s cubic-bezier(.22,1,.36,1) both; }
 .ax-grid > :nth-child(2){ animation-delay:.03s; } .ax-grid > :nth-child(3){ animation-delay:.06s; } .ax-grid > :nth-child(4){ animation-delay:.09s; }
 .ax-grid > :nth-child(5){ animation-delay:.12s; } .ax-grid > :nth-child(6){ animation-delay:.15s; } .ax-grid > :nth-child(7){ animation-delay:.18s; } .ax-grid > :nth-child(8){ animation-delay:.21s; }
 .ax-recent > :nth-child(2){ animation-delay:.04s; } .ax-recent > :nth-child(3){ animation-delay:.08s; } .ax-recent > :nth-child(n+4){ animation-delay:.12s; }
-.ax-place-list > *{ animation-delay:.2s; }
 .ax-ch-card, .ax-dare-in{ animation:ax-rise .4s cubic-bezier(.22,1,.36,1) both; }
-@media (prefers-reduced-motion: reduce){ .ax-grid > *, .ax-recent > *, .ax-place-list > *, .ax-ch-card, .ax-dare-in, .ax-mile, .ax-track span, .ax-mile-dot{ animation:none !important; } }
+@media (prefers-reduced-motion: reduce){ .ax-grid > *, .ax-recent > *, .ax-ch-card, .ax-dare-in, .ax-track span{ animation:none !important; } }
 
 /* Games with your room (NetGames.tsx). */
 .ax-friends{ margin:4px 0 8px; }
@@ -759,7 +689,6 @@
 .ax-net-over{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
 .ax-reveal.is-small{ margin:8px 0 0; }
 .ax-reveal.is-small .ax-hand-icon{ width:72px; height:72px; }
-.ax-place-list > .ax-row + .ax-row{ border-top:1px solid var(--line); }
 /* While a room's game loads: the board's place, softly pulsing. */
 .ax-net-wait{ display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:24px; }
 .ax-net-wait-board{ width:min(100%, 360px); aspect-ratio:1; border-radius:20px; background:var(--surface); animation:ax-wait 1.2s ease-in-out infinite alternate; }
@@ -782,18 +711,6 @@
 .gp-reveal-one{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px; border-radius:18px; background:var(--surface); border:1px solid var(--line); animation:gp-drop .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(var(--i) * 80ms); }
 .gp-reveal-one.is-out{ opacity:.45; }
 .gp-reveal-note{ width:100%; text-align:center; }
-.gp-table{ display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:8px; }
-.gp-player{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 6px; border-radius:20px; background:var(--surface); border:1.5px solid var(--line); text-align:center; }
-.gp-player.is-turn{ border-color:var(--ink); }
-.gp-pile{ display:flex; flex-direction:column; align-items:center; gap:8px; }
-.gp-card{ display:grid; place-items:center; width:64px; height:92px; border-radius:14px; color:#fff; font-size:30px; font-weight:600; box-shadow:0 8px 20px rgba(0,0,0,.12); border:3px solid #fff; }
-.gp-card.is-light{ color:#2B2B33; }
-.gp-hand{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
-.gp-hand-card{ transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
-.gp-hand-card:disabled{ opacity:.5; }
-.gp-hand-card.is-ok{ transform:translateY(-6px); }
-.gp-hand-card .gp-card{ width:48px; height:70px; font-size:22px; }
-.gp-acts{ display:flex; gap:8px; } .gp-acts > *{ flex:1; }
 @keyframes gp-drop{ from{ opacity:0; transform:translateY(-18px) scale(.9); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce){ .gp-seat, .gp-reveal-one{ animation:none; } }
 /* Colour Rush with up to four others: smaller seats in one row. */
@@ -822,7 +739,6 @@
 .ax-replay-btns button.is-main{ width:56px; height:56px; background:var(--primary); color:var(--on-primary); }
 .ax-replay-btns button:disabled{ opacity:.35; }
 .ax-replay-count{ font-size:12px; font-weight:500; color:var(--text-3); }
-.ax-soon-chip{ position:absolute; right:12px; top:12px; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600; background:var(--ink); color:var(--bg); }
 
 /* ── The Mylo deck: thick cards that turn over ─────────────────────────── */
 .mc{ position:relative; display:block; width:100%; aspect-ratio:2/3; border-radius:13%/8.7%; background:#fff;

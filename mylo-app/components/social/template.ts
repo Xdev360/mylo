@@ -1,5 +1,5 @@
 'use client';
-import { savePicture } from '@/lib/picture';
+import { savePicture } from '@/lib/core/picture';
 
 import { FILTERS, type Person, type Post } from '@/lib/social';
 
@@ -124,7 +124,7 @@ export async function renderTemplate(post: Post, by: Person, o: TemplateOpts, wi
 
 export const toBlob = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('blob'))), 'image/png'));
 
-/* Photos on iPhone, the gallery on Android (lib/picture). */
+/* Photos on iPhone, the gallery on Android (lib/core/picture). */
 export function saveBlob(blob: Blob, name: string) { void savePicture(blob, name); }
 
 /* Hands the picture to the phone's share sheet; false when it can't. */
