@@ -40,10 +40,10 @@ export function RoomCard({ room, list, action, href, find = false }: { room: Roo
 
 /* `replace` when the sheet has its own address (/rooms/new): the new room
    takes that place in history. Opened over another screen, it adds a step. */
-export function NewRoomSheet({ open, onClose, replace = false }: { open: boolean; onClose: () => void; replace?: boolean }) {
+export function NewRoomSheet({ open, onClose, replace = false, start = true }: { open: boolean; onClose: () => void; replace?: boolean; start?: boolean }) {
   const router = useRouter();
   const [name, setName] = useState('');
-  const [open_, setOpen] = useState(true);
+  const [open_, setOpen] = useState(start);
   const [busy, setBusy] = useState(false);
   const [toast, say] = useToast();
   const input = useRef<HTMLInputElement>(null);

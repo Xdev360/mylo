@@ -4,45 +4,71 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useSession } from '@/lib/account/session';
 import { supabase } from '@/lib/account/supabase';
 import { useTester, type Feature } from '@/lib/apps';
+import { useRewards } from '@/lib/rewards';
 
-/* Which apps a code has opened on this account. The server keeps the list
-   (my_app_unlocks) and is the only one that can read a code; this holds the
-   last answer so an app you own never flashes shut while it is asked again. */
-export type CodeApp = 'journal' | 'milestones' | 'lift' | 'stride' | 'resub' | 'games' | 'challenges';
-export const CODE_APPS: CodeApp[] = ['journal', 'milestones', 'lift', 'stride', 'resub', 'games', 'challenges'];
-/* Open to everyone until the server says otherwise: if it can't be reached,
-   nobody is kept out of their own journal. The rest wait for a yes. */
-const SOFT: string[] = ['journal', 'milestones', 'stride'];
+/* Who can use which app. Every app in the Store is in one of these:
+     open    everyone can use it
+     code    out now: reach Ember, then use the code from our posts
+     soon    in the Store, locked, until we post that it is out
+     phone   locked until the Mylo phone app (step counts, app lock, alarm)
+     hidden  not in the Store at all
+   The server holds the list and the founder changes it at /admin; what is
+   written here is what counts until the server has answered. */
+export type CodeApp = 'journal' | 'milestones' | 'lift' | 'stride' | 'resub' | 'games' | 'challenges' | 'comics' | 'photo' | 'focus' | 'wake';
+export const CODE_APPS: CodeApp[] = ['journal', 'milestones', 'games', 'challenges', 'lift', 'comics', 'resub', 'photo', 'stride', 'focus', 'wake'];
+export type Out = 'open' | 'code' | 'soon' | 'phone' | 'hidden';
+export const OUT: Record<CodeApp, Out> = { milestones: 'code', journal: 'code', games: 'code', challenges: 'code', lift: 'soon', comics: 'soon', resub: 'soon', photo: 'soon', stride: 'phone', focus: 'phone', wake: 'phone' };
+/* If the server can't be reached, nobody is kept out of their own journal. */
+const SOFT: string[] = ['journal', 'milestones'];
 const FEATURE: Partial<Record<Feature, CodeApp>> = { games: 'games', scrabble: 'games', rush: 'games', challenges: 'challenges', resub: 'resub' };
 
-type State = { uid: string | null; apps: string[]; known: boolean; failed: boolean };
-const EMPTY: State = { uid: null, apps: [], known: false, failed: false };
+type State = { uid: string | null; apps: string[]; early: string[]; remind: string[]; top: string[]; out: Partial<Record<string, Out>>; known: boolean; failed: boolean };
+const EMPTY: State = { uid: null, apps: [], early: [], remind: [], top: [], out: {}, known: false, failed: false };
 let state = EMPTY, asked: string | null = null;
 const subs = new Set<() => void>();
 const set = (s: State) => { state = s; subs.forEach(f => f()); };
-const KEY = (uid: string) => `mylo.unlocks.${uid}`;
+const KEY = (uid: string) => `mylo.apps.state.${uid}`;
+const keep = (s: State) => { try { if (s.uid) localStorage.setItem(KEY(s.uid), JSON.stringify(s)); } catch { /* storage blocked */ } };
 async function load(uid: string) {
   if (asked === uid) return; asked = uid;
-  let kept: string[] | null = null;
+  let kept: State | null = null;
   try { kept = JSON.parse(localStorage.getItem(KEY(uid)) ?? 'null'); } catch { /* storage blocked */ }
-  set({ uid, apps: kept ?? [], known: !!kept, failed: false });
-  const { data, error } = await supabase().rpc('my_app_unlocks');
+  set(kept ? { ...EMPTY, ...kept, uid, known: true, failed: false } : { ...EMPTY, uid });
+  const { data, error } = await supabase().rpc('my_app_state');
   if (state.uid !== uid) return;
-  if (error || !Array.isArray(data)) { asked = null; set({ ...state, known: true, failed: !kept }); return; }
-  try { localStorage.setItem(KEY(uid), JSON.stringify(data)); } catch { /* storage blocked */ }
-  set({ uid, apps: data as string[], known: true, failed: false });
+  if (!error && data) { const d = data as { apps: string[]; early: string[]; remind: string[]; top: string[]; releases: Record<string, Out> }; const n = { uid, apps: d.apps, early: d.early, remind: d.remind, top: d.top, out: d.releases, known: true, failed: false }; keep(n); set(n); return; }
+  // An older server only knows which apps a code opened.
+  const old = await supabase().rpc('my_app_unlocks');
+  if (state.uid !== uid) return;
+  if (old.error || !Array.isArray(old.data)) { asked = null; set({ ...state, known: true, failed: !kept }); return; }
+  const n = { ...state, apps: old.data as string[], early: old.data as string[], known: true, failed: false }; keep(n); set(n);
 }
 
 export function useUnlocks() {
   const { user, loading } = useSession();
   const [tester] = useTester();
+  const rw = useRewards();
+  const ember = rw.ready && rw.level.index >= 1;
   const uid = user?.id ?? null;
   useEffect(() => { if (uid) void load(uid); }, [uid]);
   const s = useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state, () => EMPTY);
   const mine = s.uid === uid ? s : EMPTY;
-  const has = useCallback((app: string) => tester || mine.apps.includes(app) || (mine.failed && SOFT.includes(app)), [tester, mine]);
+  const outOf = useCallback((app: string): Out => mine.out[app] ?? OUT[app as CodeApp] ?? 'open', [mine]);
+  /* A code used before Ember is kept, and the app opens the moment you get there. */
+  const saved = useCallback((app: string) => !tester && outOf(app) === 'code' && mine.apps.includes(app) && !mine.early.includes(app) && !ember, [tester, outOf, mine, ember]);
+  const has = useCallback((app: string) => {
+    const o = outOf(app);
+    return tester || o === 'open' || (o === 'code' && ((mine.apps.includes(app) && (ember || mine.early.includes(app))) || (mine.failed && SOFT.includes(app))));
+  }, [tester, outOf, mine, ember]);
   const hasFeature = useCallback((f: Feature) => { const a = FEATURE[f]; return !!a && has(a); }, [has]);
-  return { has, hasFeature, known: tester || (uid ? mine.known : !loading), signedIn: !!uid };
+  const known = tester || (uid ? mine.known && rw.ready : !loading);
+  return { has, hasFeature, saved, outOf, top: mine.top, reminded: mine.remind, ember: tester || ember, xp: rw.ready ? rw.xp : 0, known, signedIn: !!uid };
+}
+/* Tell me when it's out. */
+export async function remind(app: string, on: boolean): Promise<boolean> {
+  const was = state; set({ ...state, remind: on ? [...new Set([...state.remind, app])] : state.remind.filter(a => a !== app) });
+  const { error } = await supabase().rpc('remind_me_app', { p_app: app, p_on: on });
+  if (error) { set(was); return false; } keep(state); return true;
 }
 
 const WHY: Record<string, string> = {
@@ -56,6 +82,6 @@ export async function redeem(code: string): Promise<{ apps: string[]; had: boole
   if (error || !d) return { error: 'Couldn\u2019t check that code. Try again in a moment.' };
   if (!d.ok) return { error: WHY[d.why ?? ''] ?? WHY.wrong };
   const apps = d.apps ?? [];
-  if (state.uid) { const all = [...new Set([...state.apps, ...apps])]; try { localStorage.setItem(KEY(state.uid), JSON.stringify(all)); } catch { /* storage blocked */ } set({ ...state, apps: all, known: true, failed: false }); }
+  if (state.uid) { const n = { ...state, apps: [...new Set([...state.apps, ...apps])], known: true, failed: false }; keep(n); set(n); }
   return { apps, had: !!d.had };
 }

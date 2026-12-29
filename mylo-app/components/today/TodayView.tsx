@@ -1,4 +1,6 @@
 'use client';
+
+import NoRoom from '@/components/rooms/NoRoom';
 import { TONE as GOAL_TONE } from '@/lib/goals';
 import { useShared } from '@/lib/social';
 import { REQ_KEY, type Request } from '@/lib/social/sync';
@@ -272,6 +274,7 @@ export default function TodayView() {
           <p className="t-body c-2">{line}</p>
         </section>
         <div className="card week-card">{week}</div>
+        <NoRoom place="today" />
         <InstallNudge />
         {empty ? <EmptyDay /> : <>
           <div className={`today-arrive${arrive}`}><Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} /></div>
@@ -307,6 +310,7 @@ export default function TodayView() {
         <div className="desk-week">{week}</div>
         <div className="desk-cols">
           <section className="desk-tasks">
+            <NoRoom place="today" />
             {empty ? <EmptyDay big /> : <>
               <div className="desk-list-head"><h2 className="desk-list-title">Today</h2><span className="desk-list-count"><Roll value={d.done} /> of {d.mine.length} done</span></div>
               {listed.map(i => i.repeat || i.steps?.length ? <Routine key={i.id} item={i} desk burst={burst === i.id} onDone={() => finished(i)} /> : (

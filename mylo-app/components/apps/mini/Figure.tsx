@@ -7,7 +7,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
    and knee are worked out from bone lengths, so limbs never stretch. It goes
    down slowly, comes up faster, and holds at each end, the way a rep does. */
 export type Lift = 'push' | 'squat' | 'curl' | 'plank' | 'lunge' | 'press' | 'row' | 'bridge' | 'crunch'
-  | 'climber' | 'knees' | 'jump' | 'thrust' | 'kicks' | 'deadlift' | 'raise' | 'kickback' | 'pike' | 'wallsit' | 'donkey' | 'situp' | 'legraise' | 'bicycle' | 'superman';
+  | 'climber' | 'knees' | 'jump' | 'thrust' | 'kicks' | 'deadlift' | 'raise' | 'kickback' | 'pike' | 'wallsit' | 'donkey' | 'situp' | 'legraise' | 'bicycle' | 'superman' | 'fold' | 'child';
 type P = [number, number];
 type Pose = { hip: P; sho: P; hand: P; foot: P; foot2?: P; hand2?: P; look?: number };
 type Muscle = 'chest' | 'triceps' | 'shoulders' | 'biceps' | 'abs' | 'back' | 'quads' | 'hams' | 'glutes' | 'calves';
@@ -38,7 +38,10 @@ export const LIFTS: Record<Lift, Guide> = {
   situp: { a: { hip: [112, 166], sho: [166, 166], hand: [186, 152], foot: [58, 174], look: 0 }, b: { hip: [112, 166], sho: [126, 114], hand: [82, 122], foot: [58, 174], look: 0 }, elbow: -1, knee: 1, mat: true, lit: ['abs'], soft: ['quads'], works: 'Stomach', cues: ['Lie down with your knees bent', 'Sit all the way up', 'Roll back down slowly'] },
   legraise: { a: { hip: [124, 166], sho: [178, 166], hand: [128, 171], foot: [41, 164] }, b: { hip: [124, 166], sho: [178, 166], hand: [128, 171], foot: [116, 82] }, elbow: 1, knee: 1, mat: true, lit: ['abs'], soft: ['quads'], works: 'Lower stomach', cues: ['Lie flat, hands by your sides', 'Lift both legs, knees almost straight', 'Lower without touching the floor'] },
   bicycle: { a: { hip: [112, 166], sho: [156, 138], hand: [160, 114], foot: [34, 144], foot2: [84, 140], look: -14 }, b: { hip: [112, 166], sho: [156, 138], hand: [158, 116], foot: [84, 140], foot2: [34, 144], look: -14 }, elbow: -1, knee: 1, mat: true, pace: 2.2, lit: ['abs'], soft: ['quads'], works: 'Stomach and sides', cues: ['Lie back, shoulders off the floor', 'Pull one knee in, stretch the other', 'Swap like you are on a bike'] },
-  superman: { a: { hip: [112, 166], sho: [165, 166], hand: [220, 170], foot: [30, 170], look: 0 }, b: { hip: [112, 167], sho: [161, 149], hand: [212, 128], foot: [33, 146], look: 0 }, elbow: 1, knee: -1, mat: true, toe: 180, lit: ['back', 'glutes'], soft: ['shoulders', 'hams'], works: 'Lower back', cues: ['Lie on your front, arms long', 'Lift your arms, chest and legs', 'Hold a beat, then lower'] }
+  superman: { a: { hip: [112, 166], sho: [165, 166], hand: [220, 170], foot: [30, 170], look: 0 }, b: { hip: [112, 167], sho: [161, 149], hand: [212, 128], foot: [33, 146], look: 0 }, elbow: 1, knee: -1, mat: true, toe: 180, lit: ['back', 'glutes'], soft: ['shoulders', 'hams'], works: 'Lower back', cues: ['Lie on your front, arms long', 'Lift your arms, chest and legs', 'Hold a beat, then lower'] },
+  /* Two slow ones to finish with. */
+  fold: { a: { hip: [90, 99], sho: [134, 129], hand: [138, 171], foot: [112, 174], look: 14 }, b: { hip: [90, 99], sho: [133, 132], hand: [138, 174], foot: [112, 174], look: 20 }, elbow: 1, knee: -1, hold: true, lit: ['hams'], soft: ['back', 'calves'], works: 'Back of the legs', cues: ['Stand and let your body hang down', 'Bend your knees a little', 'Breathe out and let go'] },
+  child: { a: { hip: [92, 142], sho: [145, 152], hand: [200, 170], foot: [84, 171], look: 0 }, b: { hip: [92, 143], sho: [145, 154], hand: [201, 170], foot: [84, 171], look: 2 }, elbow: 1, knee: -1, mat: true, toe: 180, hold: true, lit: ['back'], soft: ['shoulders'], works: 'Back and shoulders', cues: ['Sit back on your heels', 'Reach your hands far in front', 'Breathe slowly into your back'] }
 };
 
 const L = { ua: 30, fa: 28, th: 43, sh: 42 };

@@ -1,5 +1,6 @@
 /* Coming soon apps, v3 (Figma 35:114). White screens, dark hero cards,
    Strava-style stat rows, one colour per app. */
+:root{ --sv-tone:#2F6BEB; --sv-tint:#EAF0FF; --sv-track:#ECEDF1; }
 .sv{ --sv-tone:#6D4AE0; --sv-tint:#EFEAFF; --sv-track:#ECEDF1; gap:16px; padding-bottom:calc(env(safe-area-inset-bottom) + 150px); }
 .sv.is-resub{ --sv-tone:#6D4AE0; --sv-tint:#EFEAFF; }
 .sv.is-lift{ --sv-tone:#E2621B; --sv-tint:#FFEDE2; }

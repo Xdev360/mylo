@@ -23,7 +23,7 @@ import { GlassIcon, TONE, type Glass } from './GlassIcon';
    not out yet says Soon. Hold an icon to arrange
    them (useArrange). The result
    moments that land here open with ?moment=flame, freeze or later. */
-type App = { id: Glass; title: string; href: string; gate?: Feature; soon?: boolean };
+type App = { id: Glass; title: string; href: string; gate?: Feature };
 const PAGE_1: App[] = [
   { id: 'mylo', title: 'Mylo AI', href: '/ai' },
   { id: 'store', title: 'Store', href: '/store' },
@@ -44,10 +44,11 @@ const PAGE_1: App[] = [
 ];
 const PAGE_2: App[] = [
   { id: 'receipts', title: 'Receipts', href: '/receipts' },
+  { id: 'comics', title: 'Comics', href: '/comics' },
   { id: 'resub', title: 'Resub', href: '/apps/soon/resub', gate: 'resub' },
   { id: 'lift', title: 'Lift', href: '/apps/soon/lift' },
   { id: 'stride', title: 'Stride', href: '/apps/soon/stride' },
-  { id: 'wake', title: 'Wake', href: '/apps/soon/wake', soon: true },
+  { id: 'wake', title: 'Wake', href: '/apps/soon/wake' },
   { id: 'style', title: 'Mylo style', href: '/style' }
 ];
 
@@ -72,9 +73,7 @@ export default function AppsHub() {
   const xp = rw.ready ? rw.xp : 0;
 
   const stateOf = (a: App) => {
-    if (a.soon) return 'soon' as const;
-    const code = storeApp(a.id)?.code;
-    if (code) return has(code) ? 'open' as const : 'soon' as const;
+        if (storeApp(a.id)) return has(a.id) ? 'open' as const : 'soon' as const;
     const f = a.gate ?? featureOf(a.href);
     const s = f ? gate(f, rw.level.index, tester || hasFeature(f)) : 'open';
     return s === 'release' ? 'later' as const : s;

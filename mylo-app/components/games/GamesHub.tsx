@@ -1,5 +1,6 @@
 'use client';
 
+import '@/styles/store.css';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -72,6 +73,7 @@ export default function GamesHub() {
         </section>
       )}
 
+      <Link href={roomId ? `/games/hide?room=${encodeURIComponent(roomId)}` : '/games/hide'} className="hg"><img src="/hide/garden-shot.webp" alt="" /><span><b>Hide and seek</b><small>One torch, one dark room, everyone hides</small></span><em>Play</em></Link>
       <button type="button" className="ax-btn ax-friends" onClick={() => setChoose(true)}><Icon name="apps/i-chat" size={22} />Play chess or Chance with your room</button>
 
       <section className="ax-block">

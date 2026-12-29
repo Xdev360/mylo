@@ -2,6 +2,7 @@
 
 import { askProof, dropProof } from '@/lib/goals/proof';
 import { useRouter } from 'next/navigation';
+import { useUnlocks } from '@/lib/apps/unlocks';
 import Icon from '@/components/ui/Icon';
 import Sheet from '@/components/ui/Sheet';
 import { useStore } from '@/lib/goals/store';
@@ -68,6 +69,7 @@ export default function TaskSheet({ id, onClose }: { id: string | null; onClose:
   const { items } = useStore();
   const { all, patch } = useMeta();
   const router = useRouter();
+  const { has } = useUnlocks();
   const mark = useMarkDone();
   const item = id ? items.find(i => i.id === id) : undefined;
   const g = item ? merge(item, all[item.id]) : null;
@@ -98,7 +100,7 @@ export default function TaskSheet({ id, onClose }: { id: string | null; onClose:
           <button type="button" className="btn-primary g-grow" aria-pressed={isDone} disabled={waiting || (!isDone && g.date > todayIso())} onClick={() => mark(g)}>
             <Icon name="goals/check-bold-16" size={20} />{isDone ? 'Done' : waiting ? `${ticked} of ${steps.length} steps done` : g.date > todayIso() ? `Opens ${shortDay(g.date)}` : 'Mark done'}
           </button>
-          <button type="button" className="g-icon-44" aria-label="Focus" onClick={() => router.push(`/focus?id=${g.id}`)}><Icon name="goals/timer" size={20} /></button>
+          {has('focus') && <button type="button" className="g-icon-44" aria-label="Focus" onClick={() => router.push(`/focus?id=${g.id}`)}><Icon name="goals/timer" size={20} /></button>}
           <button type="button" className="g-icon-44" aria-label="Edit" onClick={() => router.push(`/goals/new?edit=${g.id}`)}><Icon name="goals/pencil" size={20} /></button>
           {isGoal && <button type="button" className="g-icon-44" aria-label="Delete" onClick={() => { patch(g.id, { hidden: true }); onClose(); }}><Icon name="goals/trash" size={20} /></button>}
         </div>

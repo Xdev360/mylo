@@ -1,5 +1,6 @@
 'use client';
 
+import NoRoom from '@/components/rooms/NoRoom';
 import FriendsCard from '@/components/rooms/FriendsCard';
 import SwipeRow from './SwipeRow';
 import { Seal, roleColour } from '@/components/profile/bits';
@@ -110,7 +111,8 @@ function Phone({ list, people }: { list: { room: Room; last?: Message }[]; peopl
               <span className="r-chatrow-last">{showArchived ? 'Slide a chat left to bring it back' : 'Chats you slid away'}</span></span>
             </button>
           )}
-          {rows.length === 0 && (
+          {!showArchived && <NoRoom place="chats" />}
+          {rows.length === 0 && !!list.length && (
             <div className="r-chatrow is-note">
               <span className="r-chatrow-text">
                 <span className="r-chatrow-name">No chats yet</span>

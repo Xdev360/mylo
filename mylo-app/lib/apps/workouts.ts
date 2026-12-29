@@ -2,18 +2,19 @@
 
 import { useLocal } from '@/lib/core/local';
 import type { Lift } from '@/components/apps/mini/Figure';
+import { chosen, partsTitle, readAsk, type Part } from './body';
 
 /* The workouts in Lift. Every move is timed: you follow the figure until the
    ring runs out, rest, and the next one starts by itself. */
 type Ex = { move: Lift; name: string; work: number; kg?: number };
-export type Plan = { id: string; title: string; about: string; move: Lift; tag: Tag; level: 'Easy' | 'Medium' | 'Hard'; rounds: number; rest: number; kit?: string; moves: Ex[] };
+export type Plan = { id: string; title: string; about: string; move: Lift; tag: Tag; level: 'Easy' | 'Medium' | 'Hard'; rounds: number; rest: number; kit?: string; moves: Ex[]; warm?: Ex; cool?: Ex };
 export type Tag = 'Whole body' | 'Upper' | 'Lower' | 'Core' | 'Cardio';
 export const TAGS: ('All' | Tag)[] = ['All', 'Whole body', 'Upper', 'Lower', 'Core', 'Cardio'];
 
 const NAMES: Record<Lift, string> = {
   push: 'Push-ups', squat: 'Squats', curl: 'Curls', plank: 'Plank', lunge: 'Lunges', press: 'Shoulder press', row: 'Bent-over row', bridge: 'Glute bridge', crunch: 'Crunches',
   climber: 'Mountain climbers', knees: 'High knees', jump: 'Squat jumps', thrust: 'Squat thrusts', kicks: 'Heel kicks', deadlift: 'Deadlift', raise: 'Front raise', kickback: 'Arm kickbacks',
-  pike: 'Pike push-ups', wallsit: 'Wall sit', donkey: 'Donkey kicks', situp: 'Sit-ups', legraise: 'Leg raises', bicycle: 'Bicycle crunches', superman: 'Superman'
+  pike: 'Pike push-ups', wallsit: 'Wall sit', donkey: 'Donkey kicks', situp: 'Sit-ups', legraise: 'Leg raises', bicycle: 'Bicycle crunches', superman: 'Superman', fold: 'Hang and stretch', child: 'Child’s pose'
 };
 export const nameOf = (m: Lift) => NAMES[m];
 const X = (move: Lift, work = 40): Ex => ({ move, name: NAMES[move], work });
@@ -33,16 +34,26 @@ export const PLANS: Plan[] = [
   P('sweat', 'Quick sweat', 'Get your heart going', 'knees', 'Cardio', 'Hard', 3, 15, [X('knees', 30), X('climber', 30), X('jump', 25), X('kicks', 30), X('thrust', 25)]),
   P('easycardio', 'Easy cardio', 'No jumping, good for small flats', 'climber', 'Cardio', 'Easy', 2, 20, [X('kicks', 30), X('squat'), X('lunge'), X('knees', 25)])
 ];
-export const planOf = (id: string | null | undefined) => PLANS.find(p => p.id === id) ?? null;
+/* A ready-made one, or one built from the parts you picked (its id says how). */
+const built = new Map<string, Plan>();
+export function planOf(id: string | null | undefined): Plan | null {
+  if (!id) return null;
+  const had = PLANS.find(p => p.id === id) ?? built.get(id); if (had) return had;
+  const a = readAsk(id); if (!a) return null;
+  const c = chosen(a); if (!c.moves.length) return null;
+  const round = c.moves.length * (c.work + c.rest) + 15, rounds = Math.max(1, Math.round((a.mins * 60 - 110) / round));
+  const p: Plan = { id, title: partsTitle(a.parts), about: `${c.moves.length + 2} moves, made for you`, move: c.moves[0], tag: 'Whole body', level: a.level, rounds, rest: c.rest, kit: a.kit === 'bells' ? 'Dumbbells' : a.kit === 'bar' ? 'A bar' : undefined, moves: c.moves.map(m => X(m, c.work)), warm: X(c.warm, 40), cool: X(c.cool, 60) };
+  built.set(id, p); return p;
+}
 
 /* The whole workout laid out as steps: get ready, then work and rest in turn. */
-export type Step = { kind: 'ready' | 'work' | 'rest'; ex: Ex; secs: number; round: number };
+export type Step = { kind: 'ready' | 'work' | 'rest'; ex: Ex; secs: number; round: number; part: 'warm' | 'work' | 'cool' };
 export function stepsOf(p: Plan): Step[] {
-  const out: Step[] = [{ kind: 'ready', ex: p.moves[0], secs: 5, round: 1 }];
-  for (let r = 1; r <= p.rounds; r++) p.moves.forEach((ex, i) => {
-    out.push({ kind: 'work', ex, secs: ex.work, round: r });
-    const next = p.moves[i + 1] ?? (r < p.rounds ? p.moves[0] : null);
-    if (next) out.push({ kind: 'rest', ex: next, secs: i + 1 < p.moves.length ? p.rest : p.rest + 15, round: i + 1 < p.moves.length ? r : r + 1 });
+  const all: { ex: Ex; round: number; part: Step['part'] }[] = [...(p.warm ? [{ ex: p.warm, round: 1, part: 'warm' as const }] : []), ...Array.from({ length: p.rounds }, (_, r) => p.moves.map(ex => ({ ex, round: r + 1, part: 'work' as const }))).flat(), ...(p.cool ? [{ ex: p.cool, round: p.rounds, part: 'cool' as const }] : [])];
+  const out: Step[] = [{ kind: 'ready', ...all[0], secs: 5 }];
+  all.forEach((s, i) => {
+    out.push({ kind: 'work', ...s, secs: s.ex.work });
+    const next = all[i + 1]; if (next) out.push({ kind: 'rest', ...next, secs: s.part === 'work' && next.part === 'work' && next.round > s.round ? p.rest + 15 : p.rest });
   });
   return out;
 }
@@ -53,3 +64,7 @@ export const minsOf = (p: Plan) => Math.max(1, Math.round(secsOf(p) / 60));
 export type Session = { plan: string; at: number; secs: number; moves: number; reps: number };
 export const useSessions = () => useLocal<Session[]>('mylo.lift.sessions.v1', []);
 export const useLiftSound = () => useLocal<boolean>('mylo.lift.sound.v1', true);
+
+/* Your week: a day off, or what you train. Kept on this phone. */
+export type PlanDay = { parts: Part[]; mins: number } | 'rest' | null;
+export const useLiftWeek = () => useLocal<PlanDay[]>('mylo.lift.week.v1', []);

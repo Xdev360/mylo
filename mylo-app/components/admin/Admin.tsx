@@ -14,8 +14,8 @@ import { Seal, roleColour } from '../profile/bits';
    number and action goes through the admin_* functions, which check again
    on the server. */
 const FOUNDER = 'xbigx';
-type Tab = 'Overview' | 'Codes' | 'Bug desk' | 'Users' | 'Rooms' | 'Requests' | 'Waitlist';
-const TABS: Tab[] = ['Overview', 'Codes', 'Bug desk', 'Users', 'Rooms', 'Requests', 'Waitlist'];
+type Tab = 'Overview' | 'Apps' | 'Codes' | 'Bug desk' | 'Users' | 'Rooms' | 'Requests' | 'Waitlist';
+const TABS: Tab[] = ['Overview', 'Apps', 'Codes', 'Bug desk', 'Users', 'Rooms', 'Requests', 'Waitlist'];
 
 type Json = Record<string, unknown>;
 const sb = () => supabase();
@@ -65,6 +65,7 @@ export default function Admin() {
       <main className="ad-main">
         {tab === 'Overview' && <Overview go={setTab} />}
         {tab === 'Bug desk' && <BugDesk />}
+        {tab === 'Apps' && <Releases />}
         {tab === 'Codes' && <Codes />}
         {tab === 'Users' && <Users />}
         {tab === 'Rooms' && <Rooms />}
@@ -171,6 +172,30 @@ function BugDesk() {
           </article>
         ))}
       </div>
+    </>
+  );
+}
+
+/* Who can use each app. Changes show for everyone the next time they open
+   Mylo, with no new version. */
+type Rel = { app: string; state: string; waiting: number; has_it: number };
+const STATES: [string, string][] = [['hidden', 'Hidden'], ['soon', 'Soon'], ['phone', 'Phone app'], ['code', 'With a code'], ['open', 'Everyone']];
+function Releases() {
+  const { data, error, reload } = useRpc<Rel[]>('admin_app_releases', undefined, []);
+  const [tell, setTell] = useState<string | null>(null), [note, setNote] = useState('');
+  const set = async (r: Rel, state: string, say: boolean) => {
+    const { data: n, error: e } = await sb().rpc('admin_set_app_release', { p_app: r.app, p_state: state, p_tell: say, p_title: storeApp(r.app)?.title ?? r.app });
+    if (e) { alertLine(e.message); return; } setTell(null); setNote(say ? `Told ${n ?? 0} people` : 'Saved'); setTimeout(() => setNote(''), 2500); void reload();
+  };
+  return (
+    <>
+      <Head title="Apps" sub="Hidden: not in the Store. Soon and Phone app: shown, locked. With a code: Ember and a code. Everyone: open." />
+      {note && <p className="t-body-s" role="status">{note}</p>}
+      {error && <p className="ad-empty">{error}</p>}
+      {!!data?.length && <table className="ad-table"><thead><tr><th>App</th><th>Who can use it</th><th>Have it</th><th>Want a reminder</th><th /></tr></thead><tbody>
+        {data.map(r => <tr key={r.app}><td>{storeApp(r.app)?.title ?? r.app}</td><td><div className="ad-acts">{STATES.map(([id, t]) => <button key={id} type="button" aria-pressed={r.state === id} className={`ad-btn${r.state === id ? ' is-ink' : ''}`} onClick={() => { if (r.state !== id) void set(r, id, false); }}>{t}</button>)}</div></td><td>{r.has_it}</td><td>{r.waiting}</td>
+          <td className="ad-row-acts">{r.waiting > 0 && (r.state === 'code' || r.state === 'open') && (tell === r.app ? <><button type="button" className="ad-btn is-ink" onClick={() => void set(r, r.state, true)}>Send to {r.waiting}</button><button type="button" className="ad-btn" onClick={() => setTell(null)}>Cancel</button></> : <button type="button" className="ad-btn" onClick={() => setTell(r.app)}>Tell them</button>)}</td></tr>)}
+      </tbody></table>}
     </>
   );
 }
