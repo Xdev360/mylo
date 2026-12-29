@@ -14,5 +14,5 @@ const H = house as unknown as Pick<HideMap, 'solids' | 'spots'>, P = park as unk
 
 export const MAPS: Record<HideMap['id'], HideMap> = {
   house: { id: 'house', name: 'The big house', note: `${H.spots.length} places to hide`, about: 'Seven rooms, one long hall', half: [13, 10], start: [0, 0], chunks: ['hall', 'living', 'kitchen', 'garage', 'bedroom', 'bath', 'kids', 'study'], sky: 0x0b0f1f, light: 2.1, far: 34, open: false, ...H },
-  park: { id: 'park', name: 'The night park', note: `${P.spots.length} places to hide`, about: 'A maze, a playground, a pond and the woods', half: [18, 14], start: [0, -3.4], chunks: ['ground', 'middle', 'maze', 'play', 'pond', 'woods', 'east'], sky: 0x101a38, light: 2.1, far: 48, open: true, ...P }
+  park: { id: 'park', name: 'The night park', note: `${P.spots.length} places to hide`, about: 'A maze, a playground, a pond and the woods', half: [18, 14], start: [0, -3.4], chunks: ['ground', 'middle', 'maze', 'play', 'pond', 'woods', 'east'], sky: 0x2c3b7c, light: 2.8, far: 52, open: true, ...P }
 };

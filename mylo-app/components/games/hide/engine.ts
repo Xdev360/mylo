@@ -30,7 +30,7 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const rng = (s: number) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 export class HideGame {
-  private r: T.WebGLRenderer; private scene = new T.Scene(); private cam = new T.PerspectiveCamera(62, 1, 0.05, 60);
+  private r: T.WebGLRenderer; private scene = new T.Scene(); private cam = new T.PerspectiveCamera(62, 1, 0.05, 90);
   private loader = new GLTFLoader(); private world: T.Mesh[] = []; private room: T.Object3D | null = null; private body: T.Object3D | null = null; private kept = new Map<string, { room: T.Object3D; meshes: T.Mesh[] }>();
   private torch = new T.SpotLight(0xfff0d2, 0, 15, 0.44, 0.55, 1.0); private halo = new T.PointLight(0x9fb4ff, 0.5, 3.2, 1.6); private fill = new T.HemisphereLight(0xb9c6f5, 0x6a5f8c, 1.2); private beam: T.Mesh; 
   private actors: Actor[] = []; private map: HideMap = MAPS.house; private rand = Math.random;
@@ -90,15 +90,16 @@ export class HideGame {
       if (this.dead) return;
     }
     const k = this.kept.get(id)!; if (this.map !== map || !this.walk0.length) { this.map = map; this.seenFrom.clear(); this.paint(); } this.room = k.room; this.world = k.meshes; this.scene.add(k.room);
-    this.scene.background = new T.Color(map.sky); this.scene.fog = new T.Fog(map.sky, map.far * 0.45, map.far); this.night.visible = map.open;
+    this.scene.background = map.open ? this.dusk : new T.Color(map.sky); this.scene.fog = new T.Fog(map.sky, map.far * 0.45, map.far); this.night.visible = map.open;
     this.hooks.loaded(1);
     if (!this.raf) this.raf = requestAnimationFrame(t => this.frame(t));
   }
-  /* A moon and stars for the outdoor map. */
+  /* The outdoor sky: a gradient, a moon and stars. */
+  private dusk = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d')!, l = g.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, '#0a1030'); l.addColorStop(0.32, '#1f2f70'); l.addColorStop(0.5, '#3d4f9c'); l.addColorStop(1, '#3d4f9c'); g.fillStyle = l; g.fillRect(0, 0, 4, 256); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
   private night = (() => {
-    const g = new T.Group(), n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = i * 2.39996, h = 0.12 + ((i * 0.618) % 1) * 0.85, r = Math.sqrt(1 - h * h); p.set([Math.cos(a) * r * 48, h * 48, Math.sin(a) * r * 48], i * 3); }
+    const g = new T.Group(), n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = ((i * 0.5698403) % 1) * 6.2832, h = 0.1 + ((i * 0.7548777) % 1) * 0.87, r = Math.sqrt(1 - h * h); p.set([Math.cos(a) * r * 48, h * 48, Math.sin(a) * r * 48], i * 3); }
     const b = new T.BufferGeometry(); b.setAttribute('position', new T.BufferAttribute(p, 3)); const st = new T.Points(b, new T.PointsMaterial({ color: 0xdfe8ff, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 }));
-    const moon = new T.Mesh(new T.SphereGeometry(2.4, 32, 20), new T.MeshBasicMaterial({ color: 0xfff6df, fog: false })); moon.position.set(-20, 24, -34); g.add(st, moon); g.visible = false; this.scene.add(g); return g;
+    const moon = new T.Mesh(new T.SphereGeometry(2.4, 32, 20), new T.MeshBasicMaterial({ color: 0xfff6df, fog: false })); moon.position.set(-17, 19, -38); g.add(st, moon); g.visible = false; this.scene.add(g); return g;
   })();
 
   /* ── Finding a way ───────────────────────────────────────────────────── */
@@ -334,7 +335,7 @@ export class HideGame {
     const dir = this.aim(sk), hand = new T.Vector3(sk.x - Math.cos(sk.yaw) * 0.24 + Math.sin(sk.yaw) * 0.22, 0.42, sk.z + Math.sin(sk.yaw) * 0.24 + Math.cos(sk.yaw) * 0.22), on = this.phase !== 'hide' || sk.bot === false;
     const lit = this.phase === 'hide' ? 0 : 1; this.torch.position.copy(hand); this.torch.target.position.copy(hand).addScaledVector(dir, 4); this.torch.intensity += ((on && lit ? 34 : 0) - this.torch.intensity) * Math.min(1, dt * 8);
     this.beam.position.copy(hand); this.beam.lookAt(this.torch.target.position); const len = 3.4; this.beam.scale.set(Math.tan(0.36) * len, Math.tan(0.36) * len, len); (this.beam.material as T.ShaderMaterial).uniforms.p.value = 0.085 * lit;
-    this.halo.position.set(m.x, 1.0, m.z); this.halo.intensity = m.role === 'hide' ? 1 : 0.6; this.fill.intensity = this.phase === 'hide' ? 1.5 : m.role === 'hide' ? 1.3 : 0.95;
+    this.halo.position.set(m.x, 1.0, m.z); this.halo.intensity = m.role === 'hide' ? 1 : 0.6; this.fill.intensity = (this.phase === 'hide' ? 1.5 : m.role === 'hide' ? 1.3 : 0.95) * (this.map.open ? 1.35 : 1);
 
     // Who is in the light. Only the seeker's own screen (or the bot's) decides.
     let best = 0; const judge = this.phase === 'seek' && (sk.id === this.meId || (sk.bot && host));

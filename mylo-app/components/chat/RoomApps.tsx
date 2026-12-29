@@ -13,14 +13,14 @@ import { useUnlocks } from '@/lib/apps/unlocks';
    the people you are talking to. One you don't have yet opens its Store page. */
 export default function RoomApps({ open, room, onClose, onGame, onSchedule }: { open: boolean; room: Room; onClose: () => void; onGame: () => void; onSchedule: () => void }) {
   const router = useRouter();
-  const { has } = useUnlocks();
+  const { has, outOf } = useUnlocks();
   const rid = encodeURIComponent(room.id);
   const to = (id: string): (() => void) | string => id === 'games' ? onGame
     : id === 'resub' ? `/apps/soon/resub${room.privateWith ? '' : `?room=${rid}`}`
     : id === 'breathe' ? `/breathe?room=${rid}`
     : id === 'challenges' ? `/challenges/new?room=${rid}` : GROUP_APPS.find(a => a.id === id)!.href;
   const items: { id: Glass; title: string; shut: boolean; go: () => void }[] = [
-    ...GROUP_APPS.map(a => { const shut = !has(a.id), t = to(a.id); return { id: a.id, title: a.title, shut, go: () => { onClose(); if (shut) router.push(`/store/${a.id}`); else if (typeof t === 'string') router.push(t); else t(); } }; }),
+    ...GROUP_APPS.filter(a => has(a.id) || outOf(a.id) === 'code').map(a => { const shut = !has(a.id), t = to(a.id); return { id: a.id, title: a.title, shut, go: () => { onClose(); if (shut) router.push(`/store/${a.id}`); else if (typeof t === 'string') router.push(t); else t(); } }; }),
     ...(has('games') ? [{ id: 'games' as Glass, title: 'Hide and seek', shut: false, go: () => { onClose(); router.push(`/games/hide?room=${rid}`); } }] : []),
     ...(has('focus') ? [{ id: 'focus' as Glass, title: 'Focus', shut: false, go: () => { onClose(); router.push('/focus'); } }] : []),
     { id: 'wake', title: 'Plan a time', shut: false, go: () => { onClose(); onSchedule(); } },

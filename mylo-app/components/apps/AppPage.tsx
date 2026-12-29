@@ -30,7 +30,7 @@ function Preview({ a }: { a: StoreApp }) {
   if (!pics.length) return null;
   return <section aria-label="Preview"><h2>Preview</h2>
     <div className="st3-shots" ref={box} onPointerDown={() => { held.current = true; }} onScroll={e => { const el = e.currentTarget, w = pics.length > 1 ? (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft : 1; setAt(Math.min(pics.length - 1, Math.round(el.scrollLeft / w))); }}>
-      {pics.map((p, i) => <span key={p.src} className={p.art ? `is-art${a.tint ? ' is-cut' : ''}` : ''} style={{ ['--p' as string]: a.tint ?? TONE[a.id] }}><img src={p.src} alt={`${a.title}, picture ${i + 1}`} loading={i > 1 ? 'lazy' : 'eager'} /></span>)}
+      {pics.map((p, i) => <span key={p.src} className={p.art ? `is-art${a.tint ? ' is-cut' : ''}` : a.wide && p.src.endsWith('-1.webp') ? 'is-wide' : ''} style={{ ['--p' as string]: a.tint ?? TONE[a.id] }}><img src={p.src} alt={`${a.title}, picture ${i + 1}`} loading={i > 1 ? 'lazy' : 'eager'} /></span>)}
     </div>
     {pics.length > 1 && <div className="st3-dots" aria-hidden>{pics.map((p, i) => <i key={p.src} className={i === at ? 'is-on' : ''} />)}</div>}
   </section>;

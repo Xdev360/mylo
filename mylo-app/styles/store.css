@@ -69,3 +69,6 @@
 .cr-sheet{ color:var(--ink); }
 
 .cm-none{ display:grid; justify-items:center; gap:6px; margin:12vh auto 0; max-width:300px; text-align:center; } .cm-none h2{ margin-top:10px; font-size:24px; line-height:30px; font-weight:600; letter-spacing:-.02em; } .cm-none p{ font-size:16px; line-height:22px; font-weight:500; color:var(--text-2); }
+
+/* A game played with the phone on its side. */
+.st3-shots > .is-wide{ align-self:center; width:min(84vw, 460px); aspect-ratio:844/390; border-radius:28px; } .st3-shots > .is-wide img{ border-radius:22px; }

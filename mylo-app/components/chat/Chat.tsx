@@ -522,7 +522,8 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Poll', icon: 'icon-vote', onClick: () => setSheet('poll') },
         { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') },
         { label: 'Schedule', icon: 'poll-clock', onClick: () => setSheet('schedule') },
-        { label: 'Share a sub', icon: 'plan-share', onClick: () => router.push(has('resub') ? `/apps/soon/resub${room.privateWith ? '' : `?room=${encodeURIComponent(room.id)}`}` : '/store/resub') },
+        { label: 'Breathe together', icon: 'breathe', onClick: () => router.push(`/breathe?room=${encodeURIComponent(room.id)}`) },
+        ...(has('resub') ? [{ label: 'Share a sub', icon: 'plan-share' as const, onClick: () => router.push(`/apps/soon/resub${room.privateWith ? '' : `?room=${encodeURIComponent(room.id)}`}`) }] : []),
         { label: 'Apps', icon: 'grid', onClick: () => setSheet('apps') }
       ]} />}
       <RoomApps open={sheet === 'apps'} room={room} onClose={() => setSheet(null)} onGame={() => setSheet('game')} onSchedule={() => setSheet('schedule')} />
