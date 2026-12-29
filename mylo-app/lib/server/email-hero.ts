@@ -13,7 +13,7 @@ import { FIGTREE_500, FIGTREE_600 } from './email-fonts';
    so the whole scene is one GIF; only Mylo's arm moves, and the frames after
    the first carry just the pixels that changed, which keeps the file small. */
 
-export type HeroKind = 'welcome' | 'launch' | 'code' | 'password' | 'confirm' | 'email';
+export type HeroKind = 'welcome' | 'launch' | 'thanks' | 'code' | 'password' | 'confirm' | 'email';
 
 type Chip = { x: number; y: number; label: string; sub?: string; icon: keyof typeof ICONS; color: string };
 type Scene = { h: number; mylo: { cx: number; bottom: number; scale: number }; chips: Chip[]; sparkles: [number, number, number, string, string][] };
@@ -55,6 +55,15 @@ function scene(kind: HeroKind, name: string | null): Scene {
         { x: 28, y: 166, label: hi, sub: 'Your room is waiting', icon: 'users', color: '#2BB673' }
       ],
       sparkles: [sp(250, 40, 26, ORANGE), sp(468, 96, 16, PURPLE), sp(36, 52, 12, GREEN), sp(250, 250, 10, ORANGE)]
+    };
+    case 'thanks': return {
+      h: 300, mylo: { cx: 386, bottom: 280, scale: 1.15 },
+      chips: [
+        { x: 28, y: 66, label: name ? `Thank you, ${name}` : 'Thank you', icon: 'hand', color: '#7C5CFF' },
+        { x: 28, y: 122, label: 'Mylo is live', sub: 'You helped build it', icon: 'rocket', color: '#E5484D' },
+        { x: 28, y: 188, label: 'A letter for you', sub: 'It is waiting in Mylo', icon: 'mail', color: '#2BB673' }
+      ],
+      sparkles: [sp(262, 40, 26, ORANGE), sp(468, 96, 16, PURPLE), sp(262, 256, 12, GREEN)]
     };
     default: {
       const chip: Record<string, [string, keyof typeof ICONS, string]> = {

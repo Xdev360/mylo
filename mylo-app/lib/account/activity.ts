@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { useSession } from './session';
+import { myLetters } from './letters';
 import { useDares } from '@/lib/social/dares';
 
 /* What happened on your account lately, read from the server so it is the
@@ -66,6 +67,8 @@ export function useActivity(): Activity[] {
       for (const c of (comments ?? []) as { id: string; author: string; text: string; created_at: string }[]) {
         out.push({ id: `cm:${c.id}`, who: { id: c.author, name: nameOf(byId.get(c.author)) }, title: nameOf(byId.get(c.author)), sub: `Commented: ${c.text.slice(0, 80)}`, at: c.created_at, href: '/vibes', icon: 'chat', tone: 'blue' });
       }
+      // A letter from Mylo stays here for good, so it can be opened again.
+      for (const l of await myLetters().catch(() => [])) out.push({ id: `letter:${l.slug}`, title: 'A letter for you', sub: l.opened_at ? 'From Mylo. Open it again any time' : 'From Mylo. Tap to open it', at: l.sent_at, href: '/letter', icon: 'gift', tone: 'red' });
       // Rooms you joined or were added to lately.
       const { data: mine } = await sb.from('room_members').select('room_id,joined_at').eq('user_id', uid).is('archived_at', null).gte('joined_at', since);
       const rids = ((mine ?? []) as { room_id: string }[]).map(m => m.room_id);

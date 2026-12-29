@@ -10,7 +10,7 @@ import type { Look } from '@/lib/mylo/data';
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
-const KINDS: HeroKind[] = ['welcome', 'launch', 'code', 'password', 'confirm', 'email'];
+const KINDS: HeroKind[] = ['welcome', 'launch', 'thanks', 'code', 'password', 'confirm', 'email'];
 
 export async function GET(req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;

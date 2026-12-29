@@ -3,6 +3,7 @@
 // Supabase ones (magic-link, confirm-signup, change-email, reset-password,
 // reauthentication) go into Supabase > Authentication > Email Templates.
 // welcome and launch are sent by Mylo itself: replace {{name}} and {{username}}.
+// thanks is the launch letter to testers, sent from Brevo (contact fields).
 import { writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -10,6 +11,8 @@ import { fileURLToPath } from 'url';
 const here = dirname(fileURLToPath(import.meta.url));
 const APP = 'https://app.staymylo.com';
 const FONT = "Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+// The Instagram people can write to and follow. Empty leaves the line out.
+const IG = '';
 const INK = '#0F0F12', MUTED = '#5E5E69', SOFT = '#8A8A94';
 
 // The hero picture: the reader's own Mylo when we know their username.
@@ -34,6 +37,8 @@ const features = items => row(`<table role="presentation" width="100%" cellpaddi
 <td width="48" style="width:48px;vertical-align:middle;padding:${i ? '18px' : '0'} 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="48" height="48" align="center" style="width:48px;height:48px;background:#F2F3F7;border-radius:16px;"><img src="${APP}/email/i/${icon}.png" width="22" height="22" alt="" style="display:block;border:0;"></td></tr></table></td>
 <td style="vertical-align:middle;padding:${i ? '18px' : '0'} 0 0 16px;font-family:${FONT};"><p style="margin:0;font-size:16px;line-height:22px;font-weight:600;color:${INK};">${t}</p><p style="margin:2px 0 0 0;font-size:14px;line-height:20px;font-weight:500;color:#6B6B76;">${b}</p></td>
 </tr>`).join('')}</table>`);
+
+const letter = paras => row(paras.map(p => `<p style="margin:0 0 16px 0;font-family:${FONT};font-size:17px;line-height:27px;font-weight:500;color:#33323F;">${p}</p>`).join('\n'), '0 48px 12px 48px');
 
 const button = (href, label) => row(`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:${INK};background-image:linear-gradient(180deg,#34343D,${INK});box-shadow:0 10px 24px rgba(15,15,31,.24);">
 <a href="${href}" style="display:inline-block;padding:17px 26px 17px 30px;font-family:${FONT};font-size:16px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">${label}&nbsp;&nbsp;<img src="${APP}/email/i/arrow.png" width="18" height="18" alt="" style="display:inline-block;vertical-align:-3px;border:0;"></a>
@@ -118,6 +123,20 @@ const T = {
     copy('WELCOME', 'Welcome to Mylo, {{name}}', 'Mylo is where your goals live, with the people who keep you going. Here is how to start.'),
     features([['target', 'Set a goal that sticks', 'Daily tasks, streaks and a photo when you tick one off.'], ['users', 'Open a room', 'Bring your people in. Everyone sees the progress.'], ['camera', 'Share a check-in', 'Your proof photos show up for your room to react to.']]),
     button(`${APP}/today`, 'Open Mylo'), reactions(), footer()
+  ]),
+  thanks: page('Mylo is live, and you helped build it', 'A thank you from all of us at Mylo.', [
+    topBar(), hero(`${APP}/mail/hero/thanks.gif?u={{ contact.USERNAME }}`, 300, 'Your own Mylo waving, with the words thank you'),
+    copy(null, 'Dear {{ contact.FIRSTNAME }},', 'Mylo is live, and you are a big part of why.'),
+    letter([
+      'You came in when things were still breaking. You tried it anyway, and you stayed. We are so happy to finally launch this, and we did not get here alone.',
+      'We are past the testing phase now, but your voice still comes first. If anything bothers you, tell us and it goes to the top of our list. The people who helped, in big ways and small ones, will get a reward as Mylo grows. We will not forget you.',
+      'There is a letter waiting for you inside Mylo. It has a stamp with your own Mylo on it, yours to save and post.'
+    ]),
+    button(`${APP}/letter`, 'Open your letter'),
+    letter(['And if you know someone who keeps saying they will start in January, bring them in. Mylo is better with your people.',
+      `Something not working? Write in the Testers room, or <a href="${APP}/report-a-bug" style="color:${INK};">tell us here</a>.${IG ? ` You can message us on Instagram too, <a href="https://www.instagram.com/${IG}/" style="color:${INK};">@${IG}</a>.` : ''}`,
+      `Thank you for believing in us early.<br><br>With love,<br><b style="font-weight:600;color:${INK};">Mylo and everyone at Wintech Studio</b>`]),
+    footer()
   ]),
   launch: page('Mylo is live', 'Mylo is live. Your room is waiting.', [
     topBar(), hero(heroOwn('launch'), 300, 'Your Mylo waving hello'),

@@ -6,6 +6,8 @@ import { useStore } from '@/lib/goals/store';
 import { todayIso } from '@/lib/core/dates';
 import type { Note } from '@/components/profile/Notifications';
 import { notifyInApp } from '@/lib/account/notify';
+import { myLetters } from '@/lib/account/letters';
+import { useSession } from '@/lib/account/session';
 import { inGame } from '@/lib/games/playing';
 
 /* Notifications while Mylo is open or sitting in the background: a new
@@ -50,6 +52,13 @@ function dropOldMessages() {
 
 export default function Notifier() {
   useEffect(() => { dropOldMessages(); }, []);
+  // A letter nobody has opened yet knocks once each time Mylo is opened.
+  const { user } = useSession(), uid = user?.id;
+  useEffect(() => {
+    if (!uid) return;
+    const t = setTimeout(() => { if (['/letter', '/notifications'].includes(location.pathname) || inGame()) return; void myLetters().then(l => { const x = l.find(y => !y.opened_at); if (x) notifyInApp({ id: `letter-${x.slug}`, title: 'A letter for you', body: 'We wrote you something. Tap to open it', url: '/letter' }); }, () => {}); }, 3500);
+    return () => clearTimeout(t);
+  }, [uid]);
   // Only from the account's own list: what came in while Mylo was closed is not news to pop up.
   const { fresh: ready, rooms: real, privates, messages } = useRooms();
   const rooms = useMemo(() => [...real, ...privates], [real, privates]);
