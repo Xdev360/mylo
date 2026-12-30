@@ -30,7 +30,7 @@ export default function LetterPage() {
   // The founder can look at it before it is sent.
   const letter = sent ?? (sent === null && founder ? SAMPLE : sent);
   const name = ((profile.name || '').trim().split(/\s+/)[0] || profile.username || 'friend').slice(0, 16);
-  const who = useMemo<StampOf>(() => ({ name, role: letter?.role ?? 'tester', no: letter?.no ?? null, of: letter?.of_total ?? null }), [name, letter]);
+  const who = useMemo<StampOf>(() => ({ name, role: letter?.role === 'founder' ? 'founder' : 'tester', no: letter?.no ?? null, of: letter?.of_total ?? null }), [name, letter]);
   const [kit, setKit] = useState<Kit | null>(null), [open, setOpen] = useState<'shut' | 'opening' | 'open'>('shut'), [ink, setInk] = useState(INKS[0]), [shape, setShape] = useState<'post' | 'story'>('post'), [busy, setBusy] = useState(false), [note, setNote] = useState('');
   useEffect(() => {
     let off = false;
