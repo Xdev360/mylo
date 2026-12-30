@@ -27,7 +27,7 @@ export default function ProofSheet({ thing, room, onClose, onTicked }: { thing: 
   const close = () => { setShot(null); setErr(''); setBusy(false); onClose(); };
   const pick = async (f?: File | null) => {
     if (!f) return;
-    try { setShot(await shrinkPhoto(f, 1080)); setErr(''); } catch { setErr('Could not read that photo. Try another.'); }
+    try { setShot(await shrinkPhoto(f, 1600)); setErr(''); } catch { setErr('Could not read that photo. Try another.'); }
   };
   const post = async () => {
     if (!thing || !shot || !room) return;

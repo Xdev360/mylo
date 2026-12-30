@@ -61,6 +61,8 @@ export default function StreakView() {
         </div>
       </section>
 
+      {current > 0 && <Link href="/rewards/download?kind=streak" className="btn-primary rw-wide"><Icon name="rewards/i-share" size={22} />Share my streak</Link>}
+
       <div className="section-head">
         <h2 className="t-title-s">{now.toLocaleDateString('en-GB', { month: 'long' })}</h2>
         <span className="t-body-s c-2">{activeInMonth} of {elapsed} days</span>

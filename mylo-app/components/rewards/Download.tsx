@@ -6,9 +6,10 @@ import Icon from '@/components/ui/Icon';
 import ScreenHeader from '@/components/ui/ScreenHeader';
 import { BGS, FORMATS, drawScene, loadImage, type Art, type Bg, type Format, type Scene } from './draw';
 import { useLook } from '@/lib/mylo';
-import { stickerPicture } from '@/lib/rewards/sticker-picture';
+import { myloPicture, stickerPicture } from '@/lib/rewards/sticker-picture';
 import { badgeById, cardArt, cardById, levelArt, levelOf, useRewards, useXp } from '@/lib/rewards';
 import { useProfile } from '@/lib/account/profile';
+import { iso, thisWeek } from '@/lib/core/dates';
 
 /* SH1 · Download · new card (1002:30619), SH2 · badge (1002:31298), SH3 ·
    level up (1002:31606), SH4 · chess win (1002:32040). A real image, drawn
@@ -18,14 +19,15 @@ import { useProfile } from '@/lib/account/profile';
    /rewards/download?kind=card&id=winter-cozy
    /rewards/download?kind=badge&id=streak_14
    /rewards/download?kind=level
+   /rewards/download?kind=streak
    /rewards/download?kind=chess&vs=Tobi&moves=31                            */
 
 export type DownloadProps = { kind: string; id?: string; vs?: string; moves?: string };
-const DEFAULT_BG: Record<string, string> = { card: 'night', badge: 'mist', level: 'sky', chess: 'clean' };
+const DEFAULT_BG: Record<string, string> = { card: 'night', badge: 'mist', level: 'sky', chess: 'clean', streak: 'night' };
 
-type Spec = { src: string; title: string; sub?: string; art: 'card' | { w: number; h: number; glow?: string }; cardId?: string; file: string };
+type Spec = { src: string; title: string; sub?: string; art: 'card' | 'streak' | { w: number; h: number; glow?: string }; cardId?: string; file: string };
 
-function useSpec({ kind, id, vs, moves }: DownloadProps, latestCard: string | null): Spec | null {
+function useSpec({ kind, id, vs, moves }: DownloadProps, latestCard: string | null, streak: number): Spec | null {
   const xp = useXp();
   return useMemo<Spec | null>(() => {
     if (kind === 'card') {
@@ -44,6 +46,7 @@ function useSpec({ kind, id, vs, moves }: DownloadProps, latestCard: string | nu
         ? { src: '/figma/rewards/mylo-happy.svg', title: `I reached ${level.name}`, sub: `Level ${number} on Mylo`, art: { w: 92, h: 111 }, file: `mylo-level-${level.id}` }
         : { src: levelArt(level.id), title: `I reached ${level.name}`, sub: `Level ${number} on Mylo`, art: { w: 80, h: 80, glow: level.glow }, file: `mylo-level-${level.id}` };
     }
+    if (kind === 'streak') return streak > 0 ? { src: 'streak', title: `${streak} day streak`, art: 'streak', file: `mylo-streak-${streak}` } : null;
     if (kind === 'chess') {
       const who = (vs ?? 'Mylo').slice(0, 24);
       const n = Number(moves);
@@ -51,7 +54,7 @@ function useSpec({ kind, id, vs, moves }: DownloadProps, latestCard: string | nu
         art: { w: 86, h: 104 }, file: 'mylo-chess-win' };
     }
     return null;
-  }, [kind, id, vs, moves, latestCard, xp]);
+  }, [kind, id, vs, moves, latestCard, xp, streak]);
 }
 
 export default function Download(props: DownloadProps) {
@@ -59,7 +62,7 @@ export default function Download(props: DownloadProps) {
   const { profile } = useProfile();
   const [look] = useLook();
   const latest = r.state.opened.at(-1)?.card ?? r.owned[0]?.id ?? null;
-  const spec = useSpec(props, latest);
+  const spec = useSpec(props, latest, r.current);
   const [format, setFormat] = useState<Format>(FORMATS[0]);
   const [bg, setBg] = useState<Bg>(() => BGS.find(b => b.id === DEFAULT_BG[props.kind]) ?? BGS[0]);
   const [showName, setShowName] = useState(true);
@@ -74,7 +77,7 @@ export default function Download(props: DownloadProps) {
   useEffect(() => {
     if (!src) return;
     let live = true;
-    Promise.all([src.startsWith('badge:') ? stickerPicture(src.slice(6), look) : loadImage(src), loadImage('/figma/rewards/mylo-plain.svg'), document.fonts?.ready]).then(([art, mylo]) => {
+    Promise.all([src === 'streak' ? myloPicture(look, look.style ? undefined : 'laugh', 1600) : src.startsWith('badge:') ? stickerPicture(src.slice(6), look) : loadImage(src), loadImage('/figma/rewards/mylo-plain.svg'), document.fonts?.ready]).then(([art, mylo]) => {
       if (!live) return;
       const font = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
       setImgs({ src, art, mylo, font });
@@ -82,13 +85,15 @@ export default function Download(props: DownloadProps) {
     return () => { live = false; };
   }, [src, look]);
 
+  const week = useMemo(() => thisWeek(new Date()).map(d => r.days.has(iso(d))), [r.days]);
   const scene = useMemo<Scene | null>(() => {
     if (!spec || !imgs || imgs.src !== spec.src) return null;
     const art: Art = spec.art === 'card'
       ? { kind: 'card', card: cardById(spec.cardId!)!, img: imgs.art }
+      : spec.art === 'streak' ? { kind: 'streak', n: r.current, week, mylo: imgs.art }
       : { kind: 'image', img: imgs.art, ...spec.art };
     return { art, title: spec.title, sub: spec.sub, name: showName && name ? name : undefined, watermark: mark, mylo: imgs.mylo, font: imgs.font };
-  }, [spec, imgs, showName, mark, name]);
+  }, [spec, imgs, showName, mark, name, r, week]);
 
   useEffect(() => {
     if (!scene) return;

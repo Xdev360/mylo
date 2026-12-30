@@ -26,6 +26,7 @@ import Ambient from './Ambient';
 import { useStampedTheme } from '@/lib/mylo';
 import { TickProvider } from '@/components/goals/Tick';
 import EmailReact from './EmailReact';
+import StreakHello from '@/components/today/StreakHello';
 import { LANGUAGES, usePrefs } from '@/lib/account/system';
 import { applyLanguage } from '@/lib/core/translate';
 
@@ -83,6 +84,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <div className="app-main"><Held>{children}</Held></div>
         </div>
         <TabBar />
+        <StreakHello />
         {Later && <Later />}
       </TickProvider>
     </StoreProvider>

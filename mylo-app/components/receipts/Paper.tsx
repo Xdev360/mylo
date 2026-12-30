@@ -15,7 +15,7 @@ export function useKit(hide = false): Kit | null {
   const [kit, setKit] = useState<Omit<Kit, 'hide'> | null>(null);
   useEffect(() => {
     let live = true;
-    void Promise.all([loadImg('/icon-192.png?v=20261214').catch(() => null), myloPicture(look, look.style ? undefined : 'laugh').catch(() => null), document.fonts?.ready, document.fonts?.load(`600 20px ${getComputedStyle(document.body).fontFamily}`).catch(() => null)])
+    void Promise.all([loadImg('/icon-512.png').catch(() => null), myloPicture(look, look.style ? undefined : 'laugh', 1400).catch(() => null), document.fonts?.ready, document.fonts?.load(`600 20px ${getComputedStyle(document.body).fontFamily}`).catch(() => null)])
       .then(([icon, mylo]) => { if (live) setKit({ font: getComputedStyle(document.body).fontFamily || 'sans-serif', icon, mylo }); });
     return () => { live = false; };
   }, [look]);

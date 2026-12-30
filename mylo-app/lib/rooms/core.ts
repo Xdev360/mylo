@@ -250,7 +250,7 @@ export function roomStreak(list: Message[]) {
 export const inToday = (list: Message[]) => new Set(list.filter(m => new Date(m.at).toDateString() === new Date().toDateString()).map(m => m.authorId)).size;
 
 /* Photos are shrunk before they go: 1080 on the long side for the chat. */
-export async function shrinkPhoto(file: File, max = 1080): Promise<string> {
+export async function shrinkPhoto(file: File, max = 1600): Promise<string> {
   /* Phone photos can be HEIC or very large; createImageBitmap reads more of
      them than <img> does, and turns them the right way up. */
   let src: CanvasImageSource, w: number, h: number, url = '';
@@ -269,8 +269,8 @@ export async function shrinkPhoto(file: File, max = 1080): Promise<string> {
   const c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
   const ctx = c.getContext('2d'); if (!ctx) throw new Error('Could not read that photo');
-  ctx.drawImage(src, 0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, 0, 0, c.width, c.height);
   if (url) URL.revokeObjectURL(url);
   if (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap) src.close();
-  return c.toDataURL('image/jpeg', 0.82);
+  return c.toDataURL('image/jpeg', 0.88);
 }

@@ -26,6 +26,7 @@ export const BGS: Bg[] = [
 
 export type Art =
   | { kind: 'card'; card: Card; img: HTMLImageElement }
+  | { kind: 'streak'; n: number; week: boolean[]; mylo: HTMLImageElement | null }
   | { kind: 'image'; img: HTMLImageElement; w: number; h: number; glow?: string };
 
 export type Scene = { art: Art; title: string; sub?: string; name?: string; watermark: boolean; mylo: HTMLImageElement | null; font: string };
@@ -94,6 +95,24 @@ function drawCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number
   for (let i = 0; i < 5; i++) { ctx.fillStyle = i < r.stars ? r.pill : '#D9D9DE'; sparkle(ctx, ix + 156 * u + i * 9 * u, iy + 295.5 * u, 3.5 * u); }
 }
 
+/* The streak flame, drawn 48 by 48 (the same shape as the opening animation). */
+export const FLAME = 'M24 3C33 10 38.500 17.500 39.500 26C40.500 37 34.500 43.500 24 45.500C13.500 43.500 7.500 37 8.500 27C9.200 21 11.800 17 16 13.500C16.600 18 18.200 20.500 21 21.300C21.700 15 22.500 9 24 3Z';
+function drawStreak(ctx: CanvasRenderingContext2D, w: number, h: number, k: number, bg: Bg, a: { n: number; week: boolean[]; mylo: HTMLImageElement | null }, font: string) {
+  const tall = h / w > 1.2, F = (tall ? 132 : 88) * k, top = h * (tall ? .43 : .4) - (F + 46 * k) / 2, x0 = (w - F) / 2;
+  const glow = ctx.createRadialGradient(w / 2, top + F * .55, 0, w / 2, top + F * .55, F * .95); glow.addColorStop(0, 'rgba(255,150,40,.34)'); glow.addColorStop(1, 'rgba(255,150,40,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.translate(x0, top); ctx.scale(F / 48, F / 48);
+  const g = ctx.createLinearGradient(0, 3, 0, 46); g.addColorStop(0, '#FFC23D'); g.addColorStop(.55, '#FF8A1F'); g.addColorStop(1, '#F4511E'); ctx.fillStyle = g; ctx.fill(new Path2D(FLAME)); ctx.restore();
+  // The number sits in the belly of the flame, smaller as it gets longer.
+  const s = String(a.n), fs = F * (s.length > 2 ? .26 : .36); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff'; ctx.font = `600 ${fs}px ${font}`; ctx.fillText(s, w / 2, top + F * .66 + fs * .36);
+  if (a.mylo) { const mh = F * .56, mw = mh * a.mylo.width / a.mylo.height; ctx.drawImage(a.mylo, x0 + F * .74, top + F * .5, mw, mh); }
+  let y = top + F + 22 * k; ctx.fillStyle = bg.ink; ctx.font = `600 ${17 * k}px ${font}`; ctx.fillText(a.n === 1 ? 'day streak' : 'days in a row', w / 2, y);
+  y += 20 * k; const r = 7 * k, gap = 19 * k; a.week.forEach((on, i) => { const cx = w / 2 + (i - 3) * gap;
+    ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.fillStyle = on ? '#FF8A1F' : bg.sub; ctx.globalAlpha = on ? 1 : .22; ctx.fill(); ctx.globalAlpha = 1;
+    if (on) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.7 * k; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 2.8 * k, y + .2 * k); ctx.lineTo(cx - .7 * k, y + 2.3 * k); ctx.lineTo(cx + 3 * k, y - 2.1 * k); ctx.stroke(); }
+    ctx.fillStyle = bg.sub; ctx.font = `500 ${7 * k}px ${font}`; ctx.fillText('MTWTFSS'[i], cx, y + 17 * k); });
+}
+
 /* One template, w by h. */
 export function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, bg: Bg, s: Scene) {
   const k = w / 208;
@@ -102,6 +121,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, b
   else ctx.fillStyle = bg.fill;
   ctx.fillRect(0, 0, w, h);
 
+  if (s.art.kind === 'streak') drawStreak(ctx, w, h, k, bg, s.art, s.font); else {
   // The art and the words, centred a little above the middle.
   const artH = s.art.kind === 'card' ? 159 : s.art.h;
   const block = artH + 22 + 18 + (s.sub ? 26 : 0);
@@ -121,11 +141,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, b
   ctx.fillText(s.title, w / 2, (y + 14) * k, w - 32 * k);
   if (s.sub) { ctx.fillStyle = bg.sub; ctx.font = `500 ${10.4 * k}px ${s.font}`; ctx.fillText(s.sub, w / 2, (y + 38) * k, w - 32 * k); }
 
+  }
+
   // Footer: the wordmark, your name, Mylo.
   ctx.textAlign = 'left';
   const fy = h - 22 * k;
   ctx.fillStyle = bg.ink; ctx.font = `600 ${11.44 * k}px ${s.font}`;
   ctx.fillText('mylo', 21 * k, fy);
   if (s.name) { const mw = ctx.measureText('mylo').width; ctx.fillStyle = bg.sub; ctx.font = `500 ${10.4 * k}px ${s.font}`; ctx.fillText(s.name, 21 * k + mw + 6 * k, fy); }
-  if (s.watermark && s.mylo) ctx.drawImage(s.mylo, w - 41 * k, h - 42 * k, 21 * k, 25 * k);
+  if (s.watermark && s.mylo && s.art.kind !== 'streak') ctx.drawImage(s.mylo, w - 41 * k, h - 42 * k, 21 * k, 25 * k);
 }

@@ -75,7 +75,9 @@ export default function NewPost() {
     if (!files?.length) return;
     setBusy(true);
     try {
-      const urls = await Promise.all([...files].filter(f => f.type.startsWith('image/')).slice(0, MOST).map(f => fileToDataUrl(f)));
+      const some = [...files].filter(f => f.type.startsWith('image/')).slice(0, MOST);
+      // Many photos at once are kept a little smaller, so they all fit on the device until they are sent.
+      const urls = await Promise.all(some.map(f => fileToDataUrl(f, some.length > 5 ? 1080 : some.length > 2 ? 1280 : 1600)));
       if (!urls.length) return;
       const n = urls.length;
       setLibrary(lib => [...urls, ...lib]);

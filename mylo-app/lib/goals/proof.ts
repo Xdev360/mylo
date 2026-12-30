@@ -35,7 +35,7 @@ export async function saveProof(a: ProofAsk, file: File): Promise<'ok' | 'signed
   const { data: u } = await sb.auth.getUser();
   if (!u.user) return 'signed-out';
   try {
-    const blob = await toBlob(await shrinkPhoto(file, 1280));
+    const blob = await toBlob(await shrinkPhoto(file, 1600));
     const safe = a.id.replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'task';
     const path = `${u.user.id}/proof-${safe}-${a.day}-${Date.now().toString(36)}.jpg`;
     const { error } = await sb.storage.from('vibe').upload(path, blob, { contentType: 'image/jpeg', upsert: false });

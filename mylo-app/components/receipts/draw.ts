@@ -102,11 +102,13 @@ export function paint(ctx: CanvasRenderingContext2D | null, r: Receipt, kit: Kit
 }
 
 export const BACKDROPS = ['#FFFFFF', '#111114', '#3A7BFF', '#2FA56B', '#8A5CF6', '#F5B03A', '#E8574A'];
-/* A picture to share: the receipt on a colour, 9:16 or taller when it is long. */
+/* A picture to share: the receipt on a colour. Always a full 9:16 story, at
+   twice a story's size, so nothing is cropped or stretched when it is posted.
+   A long receipt is made smaller to fit instead of making the picture taller. */
 export function poster(r: Receipt, kit: Kit, bg: string): HTMLCanvasElement {
-  const H = paint(null, r, kit), w = 1080, k = Math.min(2.55, (w - 200) / W), h = Math.max(1920, Math.round(H * k + 220));
+  const H = paint(null, r, kit), w = 2160, h = 3840, k = Math.min(5.1, (h - 400) / H);
   const paper = document.createElement('canvas'); paper.width = Math.round(W * k); paper.height = Math.round(H * k); paint(paper.getContext('2d')!, r, kit, k, Infinity, H);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!;
-  x.fillStyle = bg; x.fillRect(0, 0, w, h); x.shadowColor = 'rgba(10,10,20,.2)'; x.shadowBlur = 60; x.shadowOffsetY = 26;
-  x.drawImage(paper, (w - paper.width) / 2, (h - paper.height) / 2); return c;
+  x.fillStyle = bg; x.fillRect(0, 0, w, h); x.shadowColor = 'rgba(10,10,20,.2)'; x.shadowBlur = 120; x.shadowOffsetY = 52;
+  x.drawImage(paper, Math.round((w - paper.width) / 2), Math.round((h - paper.height) / 2)); return c;
 }

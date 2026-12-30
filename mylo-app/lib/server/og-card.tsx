@@ -171,8 +171,8 @@ export async function renderPreview(username: string, kind: 'og' | 'card') {
     return new ImageResponse(el, { width: W, height: H, fonts, headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400' } });
   }
 
-  // Portrait card, 2x the 340-wide card on the share screen.
-  const k = 3, W = 340 * k;
+  // Portrait card, 4x the 340-wide card on the share screen, so it stays sharp in a story.
+  const k = 4, W = 340 * k;
   const bio = r?.bio ?? null;
   const H = (150 + 46 + (bio ? 72 : 50) + 78 + (proofs.length ? 168 : 0) + 58 + 22 + 22) * k;
   if (!r) return new Response('Not found', { status: 404 });

@@ -287,16 +287,16 @@ export async function shareLink(url: string, title: string, text?: string): Prom
   return (await copyText(url)) ? 'copied' : 'failed';
 }
 
-/* A picked photo, shrunk to at most 1080 on its long side and kept as a JPEG
+/* A picked photo, shrunk to at most 1600 on its long side and kept as a JPEG
    data URL, so a few of them fit in the device's storage. */
-export async function fileToDataUrl(file: File, max = 1080): Promise<string> {
+export async function fileToDataUrl(file: File, max = 1600, quality = .88): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
     const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.82);
+    const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', quality);
   } finally { URL.revokeObjectURL(url); }
 }

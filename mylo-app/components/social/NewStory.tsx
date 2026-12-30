@@ -68,7 +68,7 @@ export default function NewStory() {
           </button>
           <input ref={pick} type="file" accept="image/*" hidden onChange={async e => {
             const f = e.target.files?.[0]; if (!f) return;
-            setPhoto(await fileToDataUrl(f, 1280));
+            setPhoto(await fileToDataUrl(f, 1920, .9));
           }} />
           <label className="sx-field">
             <span className="t-body-s c-2">Caption</span>

@@ -2,7 +2,7 @@
 
 import '@/styles/receipts.css';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ScreenHeader from '@/components/ui/ScreenHeader';
 import Sheet from '@/components/ui/Sheet';
 import { RoomBadge } from '@/components/rooms/ui';
@@ -41,6 +41,17 @@ export default function OneReceipt({ kind, id }: { kind: Kind; id: string }) {
   const me = useMe();
   const [, setPosts] = usePosts();
 
+  // The full size picture is made as soon as Share opens, so the phone's share
+  // sheet answers the tap at once instead of waiting for it to be drawn.
+  const made = useRef<{ key: string; blob: Promise<Blob | null> } | null>(null);
+  const key = r && kit ? `${r.name}|${bg}|${hide}` : '';
+  const blob = () => {
+    if (!r || !kit) return Promise.resolve(null);
+    if (made.current?.key !== key) made.current = { key, blob: new Promise<Blob | null>(ok => poster(r, kit, bg).toBlob(ok, 'image/png')) };
+    return made.current.blob;
+  };
+  useEffect(() => { if (!open || !key) return; const t = setTimeout(() => void blob(), 260); return () => clearTimeout(t); }, [open, key]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!data) return <main className="screen on-desk" aria-busy="true" />;
   if (!r) return <main className="screen on-desk rc"><ScreenHeader title="Receipt" fallback="/receipts" /><p className="rc-none">{spanOf(kind, id) ? 'Nothing was ticked then, so there is no receipt.' : 'This receipt does not exist.'}</p></main>;
 
@@ -49,19 +60,19 @@ export default function OneReceipt({ kind, id }: { kind: Kind; id: string }) {
     if (el && !calm()) await el.animate([{ transform: 'none' }, { transform: 'translateY(9px) rotate(-1.200deg)', offset: .3, easing: 'cubic-bezier(.4,0,1,1)' }, { transform: 'translateY(70px) rotate(5deg) scale(.96)', opacity: .0 }], { duration: 420, easing: EASE.standard }).finished.catch(() => {});
     setOpen(true); window.scrollTo({ top: 0 });
   };
-  const picture = () => (kit ? poster(r, kit, bg) : null);
-  const blob = async () => { const c = picture(); return c ? new Promise<Blob | null>(ok => c.toBlob(ok, 'image/png')) : null; };
   const run = async (f: () => Promise<string | void>) => { if (busy) return; setBusy(true); setNote(''); try { const m = await f(); if (m) setNote(m); } catch (e) { if ((e as Error).name !== 'AbortError') setNote(errText(e)); } finally { setBusy(false); } };
-  const asPhoto = async () => { const b = await blob(); if (!b) throw new Error('The picture could not be made. Try again.'); return b; };
+  const asPhoto = async () => { const b = await blob(); if (!b) { made.current = null; throw new Error('The picture could not be made. Try again.'); } return b; };
+  // Posted inside Mylo: big enough that every line on the paper can be read.
+  const asPost = async () => fileToDataUrl(new File([await asPhoto()], 'r.png', { type: 'image/png' }), 2160, .92);
   const save = () => run(async () => { const how = await savePicture(await asPhoto(), `${r.name}.png`, r.title); return how === 'saved' ? 'Saved' : undefined; });
   const more = () => run(async () => { const b = await asPhoto(), file = new File([b], `${r.name}.png`, { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: r.title }); else { await savePicture(b, file.name, r.title); return 'Saved'; } });
   const vibe = () => run(async () => {
-    const src = await fileToDataUrl(new File([await asPhoto()], 'r.png', { type: 'image/png' })), pid = uid();
+    const src = await asPost(), pid = uid();
     const ok = setPosts(all => [{ id: pid, by: me, at: Date.now(), audience: 'Friends', reactions: {}, comments: [], reposts: [], kind: 'photo', text: '', photos: [src], filter: 'Normal', crop: 'Original' }, ...all]);
     if (!ok) return 'There is no room left on this device for this post.'; router.push(`/feed?posting=${pid}`);
   });
   const send = (room: string) => run(async () => {
-    setPick(false); const src = await fileToDataUrl(new File([await asPhoto()], 'r.png', { type: 'image/png' }));
+    setPick(false); const src = await asPost();
     await msgs.send(room, { kind: 'photo', photo: { src, once: false, openedBy: [] } }); router.push(`/chats/${room}`);
   });
 
@@ -76,7 +87,7 @@ export default function OneReceipt({ kind, id }: { kind: Kind; id: string }) {
         <button type="button" className="is-main" onClick={save} disabled={busy || !kit}><i><Ico d={SAVE} /></i>Save</button>
         {user && <button type="button" onClick={vibe} disabled={busy || !kit}><i><Ico d={HEART} /></i>Vibe</button>}
         {user && <button type="button" onClick={() => setPick(true)} disabled={busy || !kit}><i><Ico d={CHAT} /></i>A room</button>}
-        <button type="button" onClick={more} disabled={busy || !kit}><i><Ico d={UP} /></i>More</button>
+        <button type="button" onClick={more} disabled={busy || !kit}><i><Ico d={UP} /></i>Story</button>
       </div>
       <p className="rc-note" role="status">{note}</p>
       <Sheet open={pick} onClose={() => setPick(false)} title="Send it to">
