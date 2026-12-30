@@ -25,7 +25,7 @@ import { useStreak } from '@/lib/goals';
 import { DEFAULT_ROOM, type RoomState } from './room-data';
 import { useUnlocks } from '@/lib/apps/unlocks';
 import { gate, useTester } from '@/lib/apps';
-import { requestFriend, respondFriend } from '@/lib/social/sync';
+import { respondFriend } from '@/lib/social/sync';
 import { sendDare as sendDareTo } from '@/lib/social/dares';
 import { supabase } from '@/lib/account/supabase';
 import { rooms } from '@/lib/rooms';
@@ -125,13 +125,7 @@ export default function FriendView({ username }: { username: string }) {
     try { const chat = await rooms.openPrivate(null, f.id); router.push(`/chats/${chat}`); }
     catch { setOpening(false); toast.show('Could not open the chat. Try again.'); }
   }
-  async function addFriend() {
-    if (ties === 'incoming') { await respondFriend(f.id, true); setTie('friends'); toast.show(`You and ${first} are friends`); return; }
-    const r = await requestFriend(f.username);
-    if (r === 'friends') { setTie('friends'); toast.show(`You and ${first} are friends`); }
-    else if (r === 'pending') { setTie('sent'); toast.show(`Request sent to ${first}`); }
-    else toast.show(r === 'error' ? 'Sign in to add friends' : 'Could not add right now');
-  }
+  async function accept() { await respondFriend(f.id, true); setTie('friends'); toast.show(`You and ${first} are friends`); }
   // Dares come with Flame (update 1.1), with challenges.
   const daresOpen = gate('challenges', rw.level.index, tester || has('challenges')) === 'open';
   async function sendDare() {
@@ -183,15 +177,14 @@ export default function FriendView({ username }: { username: string }) {
       {blocked && !isMe ? (
         <div className="pf-actions"><button type="button" className="pf-btn" onClick={() => { block(false); toast.show(`${first} unblocked`); }}>Unblock</button></div>
       ) : (
-        <div className="pf-actions is-friend">
+        // Someone you do not know is for looking, not adding: friends come from a username, a code or a link.
+        (isMe || ties === 'friends' || ties === 'incoming') && <div className="pf-actions is-friend">
           {isMe
             ? <button type="button" className="pf-btn is-dark" onClick={preview}><Icon name="profile/chat" size={22} />Message</button>
             : ties === 'friends'
               ? <button type="button" className="pf-btn is-dark" disabled={opening} onClick={message}><Icon name="profile/chat" size={22} />{opening ? 'Opening' : 'Message'}</button>
-              : <button type="button" className="pf-btn is-dark" disabled={ties === 'sent'} onClick={addFriend}>
-                  <Icon name="social/user-plus" size={22} />{ties === 'sent' ? 'Request sent' : ties === 'incoming' ? 'Accept request' : 'Add friend'}
-                </button>}
-          <button type="button" className="pf-btn is-narrow" onClick={() => (isMe ? preview() : daresOpen ? setDare(true) : toast.show('Dares open at Flame'))}><Icon name="profile/swords" size={22} />Dare</button>
+              : <button type="button" className="pf-btn is-dark" onClick={accept}><Icon name="social/user-plus" size={22} />Accept request</button>}
+          {ties !== 'incoming' && <button type="button" className="pf-btn is-narrow" onClick={() => (isMe ? preview() : daresOpen ? setDare(true) : toast.show('Dares open at Flame'))}><Icon name="profile/swords" size={22} />Dare</button>}
         </div>
       )}
 
@@ -203,7 +196,7 @@ export default function FriendView({ username }: { username: string }) {
       {tab === 'overview' ? (nothing ? (
         <div className="pf-empty-card">
           <Mylo look={{ ...look, face: 'sleepy', eyes: null, mouth: null, outfit: null, extras: [], style: null }} size={56} shadow={false} />
-          <p className="t-body-s c-2">{isMe ? 'Nothing on show yet. Cards from your Sunday chest, badges and pets show here.' : !f.visible ? `${first} keeps their profile for friends. Add them to see more.` : `Cards, badges and pets ${first} shows will appear here.`}</p>
+          <p className="t-body-s c-2">{isMe ? 'Nothing on show yet. Cards from your Sunday chest, badges and pets show here.' : !f.visible ? `${first} keeps their profile for friends.` : `Cards, badges and pets ${first} shows will appear here.`}</p>
         </div>
       ) : <>
         {cards.length > 0 && (

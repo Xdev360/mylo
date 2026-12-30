@@ -8,10 +8,13 @@ import { useSession } from './session';
 export type Letter = { slug: string; role: 'tester' | 'founder' | 'friend'; no: number | null; of_total: number | null; notes: number; sent_at: string; opened_at: string | null };
 export const myLetters = async () => (((await supabase().rpc('my_letters')).data ?? []) as Letter[]);
 
+/* The gift box with the founder's message (components/gift). */
+export const GIFT = 'welcome-gift';
+
 /* What each one is called in Notifications, and where it opens. */
 const THANKS = { title: 'A letter for you', fresh: 'From Mylo. Tap to open it', again: 'From Mylo. Open it again any time', knock: 'We wrote you something. Tap to open it', href: '/letter' };
 const KINDS: Record<string, typeof THANKS> = {
-  'follow-x': { title: 'Mylo has 0 followers', fresh: 'He is being brave about it. Tap to see', again: 'Go and cheer him up again', knock: 'He is being brave about it. Tap to see', href: '/letter/follow' }
+  [GIFT]: { title: 'A gift from Oladele', fresh: 'Tap to open it', again: 'Open it again any time', knock: 'Tap to open it', href: '/gift' }
 };
 export const letterKind = (slug: string) => KINDS[slug] ?? THANKS;
 

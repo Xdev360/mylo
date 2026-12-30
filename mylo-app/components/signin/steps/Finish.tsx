@@ -1,13 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { confetti } from '@/components/today/Confetti';
 import Icon from '@/components/ui/Icon';
 import { useSession } from '@/lib/account/session';
 import { supabase } from '@/lib/account/supabase';
 import { authMessage, blobToDataUrl, dataUrlToBlob, setNext, signInWithProvider, squareJpeg, stepPath, uploadAvatar, useProvider } from '@/lib/account/signin';
+import { enablePush, markAsked } from '@/lib/account/push';
 import { useStore } from '@/lib/goals/store';
+import { inviteUrl } from '@/lib/social';
 import { useFoot, type StepProps } from '../OnboardingFlow';
 import { Art, Notice } from '../ui';
 import GoogleButton from '../GoogleButton';
@@ -121,48 +123,60 @@ function NudgePreview({ name, small = false }: { name: string; small?: boolean }
   );
 }
 
-export function Nudges({ ob, update, next }: StepProps) {
-  const [busy, setBusy] = useState(false);
-  // iPhone in Safari (not opened from the home screen) cannot ask for notifications.
-  const needsHome = typeof window !== 'undefined' && !('Notification' in window) && /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const turnOn = async () => {
-    if (busy) return;
-    setBusy(true);
-    let on = false;
-    try { if ('Notification' in window) on = (await Notification.requestPermission()) === 'granted'; } catch { /* not supported */ }
-    update({ nudges: on ? 'on' : 'off' });
+/* The phone's own question comes up as the step arrives (the tap that brought
+   you here still counts as asking); the button asks again if that was missed. */
+export const iphoneNeedsHome = () => typeof window !== 'undefined' && !('Notification' in window) && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+export function useAskNudges(done: (on: boolean) => void) {
+  const [busy, setBusy] = useState(false), [no, setNo] = useState(false), end = useRef(done), asked = useRef(false);
+  useEffect(() => { end.current = done; });
+  const ask = useCallback(async () => {
+    markAsked(); setBusy(true);
+    let r: NotificationPermission | 'none' = 'none';
+    try { if ('Notification' in window) r = await Notification.requestPermission(); } catch { /* not supported */ }
     setBusy(false);
-    next();
-  };
-  useFoot({
-    label: ob.nudges === 'on' ? 'Continue' : 'Turn on nudges', busy, onClick: () => (ob.nudges === 'on' ? next() : turnOn()),
-    note: 'Not now', onNote: () => { update({ nudges: 'off' }); next(); }
-  });
+    if (r === 'granted') { void enablePush().catch(() => {}); end.current(true); return; }
+    if (r === 'denied') setNo(true);
+    return r;
+  }, []);
+  useEffect(() => {
+    if (asked.current || !('Notification' in window)) return; asked.current = true;
+    if (Notification.permission === 'granted') { const t = setTimeout(() => end.current(true), 0); return () => clearTimeout(t); }
+    if (Notification.permission === 'default') setTimeout(() => void ask(), 450);
+    else setTimeout(() => setNo(true), 0);
+  }, [ask]);
+  return { busy, no, ask };
+}
+export function NudgesView({ name, no }: { name: string; no: boolean }) {
   return (
     <>
-      <h1 className="si-title si-title-top">Let {ob.myloName} nudge you</h1>
-      <p className="t-body c-2 si-sub">{needsHome ? 'On iPhone, open Mylo from your home screen first, then turn these on in Settings.' : 'Only when it matters. Never spam.'}</p>
+      <h1 className="si-title si-title-top">Let {name} nudge you</h1>
+      <p className="t-body c-2 si-sub">{iphoneNeedsHome() ? 'On iPhone these work from your home screen. Open Mylo there and it will ask you.' : no ? 'They are off for now. You can turn them on in your phone settings, under Mylo.' : 'Tap Allow, so you hear from your friends and never miss your day.'}</p>
       <div className="si-nudge-art">
         <span className="si-disc si-nudge-disc" />
         <Live w={160} face="wow" className="si-nudge-mylo" />
       </div>
       <div className="si-pushes">
-        <NudgePreview name={ob.myloName} />
-        <NudgePreview name={ob.myloName} small />
+        <NudgePreview name={name} />
+        <NudgePreview name={name} small />
       </div>
     </>
   );
 }
+export function Nudges({ ob, update, next }: StepProps) {
+  const go = (on: boolean) => { update({ nudges: on ? 'on' : 'off' }); next(); };
+  const { busy, no, ask } = useAskNudges(go), plain = no || iphoneNeedsHome();
+  useFoot({ label: plain ? 'Continue' : 'Turn on notifications', busy, onClick: () => (plain ? go(false) : void ask()), note: plain ? undefined : 'Not now', onNote: () => go(false) });
+  return <NudgesView name={ob.myloName} no={no} />;
+}
 
 /* ── O14 Bring your people (877:108309). The link is the person's own page
-   (/u/username) once they have an account, so a friend can find them. ── */
+   (/friends/add?u=username) once they have an account, ready to add them. ── */
 export function People({ next, leave }: StepProps) {
   const { profile } = useSession();
   const [copied, setCopied] = useState(false);
   // Only drawn after hydration (OnboardingStep waits), so window is here.
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
-  const path = profile?.username ? `/u/${profile.username}` : '/welcome';
-  const url = `${origin}${path}`;
+  const url = profile?.username ? inviteUrl(profile.username) : `${origin}/welcome`;
   const shown = url.replace(/^https?:\/\//, '');
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1600); } catch { /* blocked */ }
@@ -183,7 +197,7 @@ export function People({ next, leave }: StepProps) {
       </div>
       <div className="si-link">
         <Icon name="signin/i-link" size={22} />
-        <span className="si-link-text"><span className="t-body si-link-url">{shown}</span><span className="t-caption c-2">Your room link</span></span>
+        <span className="si-link-text"><span className="t-body si-link-url">{shown}</span><span className="t-caption c-2">Your invite link</span></span>
         <button type="button" className="si-copy" onClick={copy} aria-live="polite">{copied ? 'Copied' : 'Copy'}</button>
       </div>
       <div className="si-share-row">

@@ -12,36 +12,7 @@ import { REQ_KEY, respondFriend, type Request } from '@/lib/social/sync';
 import Face from '@/components/today/Face';
 import { ranked, useDayCircle } from '@/lib/goals/day-circle';
 import { useDares, respondDare } from '@/lib/social/dares';
-import PermissionPrimer from '@/components/ui/PermissionPrimer';
-import { enablePush, pushSupported } from '@/lib/account/push';
 import { Avatar as RoomAvatar } from '@/components/rooms/ui';
-
-/* "Allow notifications": shown until the phone says yes, so replies,
-   friend requests and your turn in a game reach you when Mylo is closed. */
-function AllowCard() {
-  const [state, setState] = useState<'hide' | 'ask' | 'denied'>('hide');
-  const [primer, setPrimer] = useState(false);
-  useEffect(() => {
-    if (!pushSupported()) return;
-    const p = Notification.permission;
-    const t = setTimeout(() => setState(p === 'granted' ? 'hide' : p === 'denied' ? 'denied' : 'ask'), 0);
-    if (p === 'granted') void enablePush().catch(() => {});
-    return () => clearTimeout(t);
-  }, []);
-  if (state === 'hide') return null;
-  return (
-    <section className="pf-allow" aria-label="Allow notifications">
-      <span className="pf-allow-icon"><Icon name="profile/bell" size={22} /></span>
-      <span className="pf-allow-text">
-        <span className="pf-allow-title">{state === 'denied' ? 'Notifications are off' : 'Allow notifications'}</span>
-        <span className="pf-allow-sub">{state === 'denied' ? 'Turn them on for Mylo in your phone settings.' : 'Know when friends reply, cheer or it is your move.'}</span>
-      </span>
-      <button type="button" className="pf-allow-btn" onClick={() => setPrimer(true)}>{state === 'denied' ? 'How' : 'Allow'}</button>
-      <PermissionPrimer kind="notifications" open={primer} onClose={() => setPrimer(false)}
-                        onResult={r => { setPrimer(false); if (r.state === 'granted') { setState('hide'); void enablePush(); } else if (r.state === 'denied') setState('denied'); }} />
-    </section>
-  );
-}
 
 /* What needs an answer from you: friend requests and dares sent your way.
    They sit above everything else until you answer them. */
@@ -181,7 +152,6 @@ export default function Notifications() {
       <main className="screen pf-notes only-phone">
         <ScreenHeader title="Notifications" fallback="/today"
                       actions={notes.length ? <Link href="/settings" className="icon-btn pf-icon-40" aria-label="Settings"><Icon name="profile/settings" size={22} /></Link> : undefined} />
-        <AllowCard />
         <DayBoard />
         <Asks />
         {notes.length === 0 ? <Empty /> : <>
@@ -206,7 +176,6 @@ export default function Notifications() {
         </header>
         <div className="pf-notes-cols">
           <div className="pf-notes-list">
-            <AllowCard />
             <Asks />
                 {notes.length === 0 ? <div className="empty-day is-big"><Empty /></div> : <>
               {sorted.filter(n => new Date(n.at).toDateString() === today).length > 0 && <h2 className="t-label c-2">Today</h2>}

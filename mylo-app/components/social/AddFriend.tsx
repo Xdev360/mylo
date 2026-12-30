@@ -87,7 +87,8 @@ export default function AddFriend() {
   const sent = requests.some(r => r.handle === handle && !r.incoming);
   const self = handle === me.handle;
 
-  const matches = usePeopleSearch(handle);
+  // Only the exact username: this is for people you know, not a list to pick from.
+  const near = usePeopleSearch(handle), matches = near && near.filter(m => m.username.toLowerCase() === handle.toLowerCase());
   const [added, setAdded] = useState<string[]>([]);
   const addHandle = async (h: string) => {
     if (busy) return;
@@ -123,7 +124,7 @@ export default function AddFriend() {
       <form className="sx-find" onSubmit={e => { e.preventDefault(); add(); }}>
         <SIcon name="search" size={24} className="c-3" />
         <label className="sr-only" htmlFor="sx-user">Search by username</label>
-        <input id="sx-user" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
+        <input id="sx-user" value={q} onChange={e => setQ(e.target.value)} placeholder="Their exact username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
       </form>
       {hydrated && handle && matches && matches.length > 0 && (
         <div className="sx-matches">

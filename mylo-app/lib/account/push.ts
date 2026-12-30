@@ -21,6 +21,11 @@ const b64u = (b: ArrayBuffer | null) => b ? btoa(String.fromCharCode(...new Uint
 
 export const pushSupported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
+/* Mylo asks for notifications once on each phone, then leaves it to Settings. */
+const ASKED = 'mylo.push.asked.v1';
+export const markAsked = () => { try { localStorage.setItem(ASKED, '1'); } catch { /* blocked */ } };
+export const shouldAsk = () => { try { return pushSupported() && Notification.permission === 'default' && !localStorage.getItem(ASKED); } catch { return false; } };
+
 export async function enablePush(prefs?: Prefs['reminders']): Promise<'on' | 'off' | 'unsupported' | 'denied' | 'signed-out'> {
   if (!pushSupported()) return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';

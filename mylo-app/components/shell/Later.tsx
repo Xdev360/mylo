@@ -7,15 +7,15 @@ import MyloBanner from './MyloBanner';
 import Notifier from './Notifier';
 import ProofSheet from './ProofSheet';
 import PullRefresh from './PullRefresh';
-import Tour from './Tour';
+import FirstRun from './FirstRun';
 
-/* The parts of the app that wait for you: the new-task sheet, the tour, the
-   photo before a tick, banners and the rest. Nothing here is needed to draw a
+/* The parts of the app that wait for you: the new-task sheet, the gift box and the
+   first-time tips, the photo before a tick, banners and the rest. Nothing here is needed to draw a
    screen, so AppShell loads it just after the first one is up. */
 export default function Later() {
   return (
     <>
-      <Tour />
+      <FirstRun />
       <PullRefresh />
       <Notifier />
       <MyloBanner />

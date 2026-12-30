@@ -28,7 +28,7 @@ export default function FriendsCard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState('');
 
-  /* Suggestions as you type: usernames starting with it, names containing it. */
+  /* Only the exact username: friends are people you know, not a list to pick from. */
   useEffect(() => {
     const u = cleanUsername(q);
     if (u.length < 2) { const t = setTimeout(() => setFound(null), 0); return () => clearTimeout(t); }
@@ -37,7 +37,7 @@ export default function FriendsCard() {
       setFound(f => (Array.isArray(f) ? f : 'looking'));
       const { data } = await supabase().rpc('search_people', { p_q: u });
       if (!live) return;
-      const rows = (data ?? []) as { id: string; username: string; display_name?: string | null; friend?: Found['tie'] }[];
+      const rows = ((data ?? []) as { id: string; username: string; display_name?: string | null; friend?: Found['tie'] }[]).filter(d => d.username.toLowerCase() === u.toLowerCase());
       setFound(rows.length ? rows.map(d => ({ id: d.id, username: d.username, name: d.display_name?.trim() || d.username, tie: d.friend ?? null })) : 'none');
     }, 180);
     return () => { live = false; clearTimeout(t); };
