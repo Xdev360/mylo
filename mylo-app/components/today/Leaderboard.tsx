@@ -15,6 +15,12 @@ import { SlidePill, useSlidePill } from '@/components/ui/SlidePill';
    the podium, two and three beside, everyone else under it, and where you
    stand pinned at the bottom. Everyone you share a room or chat with, or one
    room (?room=). */
+/* Tap anyone and their profile opens; your own opens yours. */
+const toProfile = (p: DayPerson) => (p.me ? '/profile' : p.username ? `/u/${p.username}` : null);
+function Tap({ p, className, children }: { p: DayPerson; className: string; children: React.ReactNode }) {
+  const href = toProfile(p);
+  return href ? <Link href={href} className={className} aria-label={p.me ? 'Your profile' : `${p.name}'s profile`}>{children}</Link> : <span className={className}>{children}</span>;
+}
 const first = (p: DayPerson) => (p.me ? 'You' : p.name.split(' ')[0]);
 
 export default function Leaderboard() {
@@ -60,9 +66,11 @@ export default function Leaderboard() {
             return (
               <div key={p.id} className={`lb-step is-${place}${p.me ? ' is-me' : ''}`}>
                 {place === 1 && p.done > 0 && <span className="lb-crown" aria-hidden><svg viewBox="0 0 24 16" width="26" height="18"><path d="M2 14 4 3l5 5 3-7 3 7 5-5 2 11z" fill="#F5B13D" stroke="#C8901A" strokeWidth="1.2" strokeLinejoin="round" /></svg></span>}
-                <Face name={p.name} photo={p.photo} look={p.look} size={place === 1 ? 72 : 56} className="lb-face" />
-                <span className="lb-step-name">{first(p)}</span>
-                <span className="lb-step-n">{p.done} done</span>
+                <Tap p={p} className="lb-tap">
+                  <Face name={p.name} photo={p.photo} look={p.look} size={place === 1 ? 72 : 56} className="lb-face" />
+                  <span className="lb-step-name">{first(p)}</span>
+                  <span className="lb-step-n">{p.done} done</span>
+                </Tap>
                 <span className="lb-plinth"><span className="lb-place">{place}</span><span className="lb-xp">+{(p.done * 20).toLocaleString('en-GB')} XP</span></span>
               </div>
             );
@@ -73,12 +81,12 @@ export default function Leaderboard() {
       {rest.length > 0 && (
         <ol className="lb-list" start={4}>
           {rest.map((p, i) => (
-            <li key={p.id} className={`lb-row${p.me ? ' is-me' : ''}`} style={{ '--i': i } as React.CSSProperties}>
+            <li key={p.id} className="lb-li" style={{ '--i': i } as React.CSSProperties}><Tap p={p} className={`lb-row${p.me ? ' is-me' : ''}`}>
               <span className="lb-rank">{i + 4}</span>
               <Face name={p.name} photo={p.photo} look={p.look} size={36} />
               <span className="lb-who"><span className="t-title-s">{p.me ? 'You' : p.name}</span><span className="lb-bar"><span style={{ width: `${people[0].done ? (p.done / people[0].done) * 100 : 0}%` }} /></span></span>
               <span className="lb-count">{p.done} <span className="c-3">done</span></span>
-            </li>
+            </Tap></li>
           ))}
         </ol>
       )}

@@ -1,0 +1,11 @@
+/* Profile · Posts (components/profile/PostWall.tsx). */
+.pw{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.pw-tile{ position:relative; display:grid; place-items:center; aspect-ratio:1; overflow:hidden; border-radius:16px; background:var(--surface); color:var(--ink); animation:pw-in .4s calc(var(--i, 0) * 35ms) cubic-bezier(.16,1,.3,1) both; transition:scale .2s; }
+.pw-tile:active{ scale:.96; }
+.pw-tile img{ width:100%; height:100%; object-fit:cover; }
+.pw-text{ display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; padding:0 12px; font-size:13px; line-height:17px; font-weight:600; text-align:center; overflow-wrap:anywhere; }
+.pw-many{ position:absolute; right:7px; top:7px; display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:rgba(15,15,18,.5); color:#fff; }
+.pw.is-loading .pw-tile{ animation:pw-wait 1.1s ease-in-out infinite alternate; }
+@keyframes pw-in{ from{ transform:translateY(10px); opacity:0; } }
+@keyframes pw-wait{ to{ opacity:.5; } }
+@media (prefers-reduced-motion: reduce){ .pw-tile, .pw.is-loading .pw-tile{ animation:none; transition:none; } }

@@ -63,6 +63,8 @@ export function useShared<T>(key: string, initial: T) {
 
 /* ── Shapes ──────────────────────────────────────────────────────────────── */
 export type Person = { name: string; handle: string };
+/* Where a tap on someone's name goes: their profile, open on their posts. */
+export const personHref = (p: Person, me: Person) => (isMe(p, me) ? '/profile' : `/u/${encodeURIComponent(p.handle)}?tab=posts`);
 export type ReactionKey = 'love' | 'laughing' | 'proud' | 'letsgo' | 'shocked' | 'sad';
 export type QuoteTone = 'amber' | 'green' | 'red' | 'grey' | 'ink';
 export type QuoteSize = 'Small' | 'Medium' | 'Large';

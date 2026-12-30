@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import '@/styles/profile.css';
 import FriendView from '@/components/profile/FriendView';
 import { loadPreview } from '@/lib/server/og-card';
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
 
 export default async function Page({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  return <FriendView username={decodeURIComponent(name)} />;
+  return <Suspense fallback={<main className="screen on-desk" aria-busy="true" />}><FriendView username={decodeURIComponent(name)} /></Suspense>;
 }
 
 /* Pages and their link previews are drawn again every five minutes. */

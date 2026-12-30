@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar, SIcon } from './ui';
 import {
-  ago, CROPS, FILTERS, firstName, isMe, KIND_LABEL, REACTIONS, reactionArt, toneOf, usePosts, useMe,
+  ago, CROPS, FILTERS, firstName, isMe, KIND_LABEL, personHref, REACTIONS, reactionArt, toneOf, usePosts, useMe,
   type Post, type ReactionKey
 } from '@/lib/social';
 
@@ -125,11 +125,13 @@ export default function PostCard({ post, detail = false, onReactions, onShare, o
       {picking && <button type="button" className="sx-dim" aria-label="Close reactions" onClick={() => setPicking(false)} />}
       <article className="sx-post" aria-label={`${name}, ${KIND_LABEL[post.kind]}`}>
         <header className="sx-post-head">
-          <Avatar name={name} me={isMe(post.by, me)} handle={post.by.handle} />
-          <div className="sx-post-who">
-            <span className="t-body sx-name">{name}</span>
-            <span className="t-caption c-2">{meta}</span>
-          </div>
+          <Link href={personHref(post.by, me)} className="sx-post-by" aria-label={`${name}'s profile and posts`}>
+            <Avatar name={name} me={isMe(post.by, me)} handle={post.by.handle} />
+            <span className="sx-post-who">
+              <span className="t-body sx-name">{name}</span>
+              <span className="t-caption c-2">{meta}</span>
+            </span>
+          </Link>
           <button type="button" className="sx-more" aria-label="Post options" onClick={() => onMenu(post)}><SIcon name="more" size={24} /></button>
         </header>
 

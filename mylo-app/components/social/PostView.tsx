@@ -7,7 +7,7 @@ import ScreenHeader from '@/components/ui/ScreenHeader';
 import PostCard from './PostCard';
 import { usePostSheets } from './PostSheets';
 import { Avatar, SIcon, useToast } from './ui';
-import { ago, isMe, uid, useMe, usePosts } from '@/lib/social';
+import { ago, isMe, personHref, uid, useMe, usePosts } from '@/lib/social';
 import { useHydrated } from '@/lib/core/local';
 
 /* VF5 · Post and comments: the post, its comments newest or oldest first,
@@ -71,9 +71,9 @@ export default function PostView() {
             const liked = c.likes.includes(me.handle);
             return (
               <li key={c.id} className="sx-comment">
-                <Avatar name={c.by.name} size={32} me={isMe(c.by, me)} />
+                <Link href={personHref(c.by, me)} aria-label={`${c.by.name}'s profile`}><Avatar name={c.by.name} size={32} me={isMe(c.by, me)} handle={c.by.handle} /></Link>
                 <div className="sx-comment-main">
-                  <p className="sx-comment-top"><span className="sx-comment-name">{isMe(c.by, me) ? me.name : c.by.name}</span><span className="t-caption c-3">{ago(c.at)}</span></p>
+                  <p className="sx-comment-top"><Link href={personHref(c.by, me)} className="sx-comment-name">{isMe(c.by, me) ? me.name : c.by.name}</Link><span className="t-caption c-3">{ago(c.at)}</span></p>
                   <p className="sx-comment-text">{c.text}</p>
                   <button type="button" className="sx-reply" onClick={() => { setText(`@${c.by.handle} `); input.current?.focus(); }}>Reply</button>
                 </div>
