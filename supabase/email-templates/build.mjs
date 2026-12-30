@@ -134,7 +134,7 @@ const T = {
     ]),
     button(`${APP}/letter`, 'Open your letter'),
     letter(['And if you know someone who keeps saying they will start in January, bring them in. Mylo is better with your people.',
-      `Something not working? Write in the Testers room, or <a href="${APP}/report-a-bug" style="color:${INK};">tell us here</a>.${IG ? ` You can message us on Instagram too, <a href="https://www.instagram.com/${IG}/" style="color:${INK};">@${IG}</a>.` : ''}`,
+      `Something not working? <a href="${APP}/report-a-bug" style="color:${INK};">Tell us here</a> and it goes to the top of our list.${IG ? ` You can message us on Instagram too, <a href="https://www.instagram.com/${IG}/" style="color:${INK};">@${IG}</a>.` : ''}`,
       `Thank you for believing in us early.<br><br>With love,<br><b style="font-weight:600;color:${INK};">Mylo and everyone at Wintech Studio</b>`]),
     footer()
   ]),

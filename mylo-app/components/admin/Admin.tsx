@@ -34,9 +34,12 @@ export default function Admin() {
 
   useEffect(() => {
     if (loading) return;
-    if (!user || !founder) { setOk(false); return; }
+    if (!user) { setOk(false); return; }
+    // Signed in, but the profile is still on its way: wait for it before saying no.
+    if (!profile) { const t = setTimeout(() => setOk(false), 8000); return () => clearTimeout(t); }
+    if (!founder) { setOk(false); return; }
     void sb().rpc('is_app_admin').then(({ data }) => setOk(!!data));
-  }, [loading, user, founder]);
+  }, [loading, user, profile, founder]);
 
   if (loading || ok === null) return <main className="ad-gate"><p className="t-body-s c-2">Checking your account…</p></main>;
   if (!ok) return (

@@ -669,3 +669,6 @@ button.si-resend{ text-decoration:underline; text-underline-offset:2px; }
 .si-flow .si-cta:not(:disabled) .si-cta-label{ display:inline-block; }
 .si-flow .si-cta{ transition:transform .42s cubic-bezier(.34,1.4,.64,1), background-color .3s, color .3s, opacity .3s; }
 @media (prefers-reduced-motion:reduce){ .si-step *, .si-step > *, .si-live, .si-live *, .si-disc, .si-wordmark span, .si-walker{ animation:none !important; transition:none !important; } }
+/* No Google button inside (iPhone, or Google blocked): the tap goes to our own button. */
+.si-gslot:empty{ pointer-events:none; }
+a.si-dbtn{ display:flex; align-items:center; justify-content:center; }

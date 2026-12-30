@@ -102,6 +102,12 @@ const NEXT_KEY = 'mylo.signin.next';
 const EMAIL_KEY = 'mylo.signin.email';
 const INVITE_KEY = 'mylo.signin.invite.v1';
 export function setNext(path: string) { try { sessionStorage.setItem(NEXT_KEY, path); } catch { /* blocked */ } }
+/* The page that sent someone to sign in (/signin?next=/admin), or Today. */
+export function askedNext(fallback = '/today') {
+  if (typeof window === 'undefined') return fallback;
+  const n = new URLSearchParams(window.location.search).get('next');
+  return n && /^\/(?![/\\])/.test(n) ? n : fallback;
+}
 export function takeNext(fallback = '/today') {
   try {
     const n = sessionStorage.getItem(NEXT_KEY); sessionStorage.removeItem(NEXT_KEY);

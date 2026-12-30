@@ -1,5 +1,6 @@
 'use client';
 
+import { useSession as useAccount } from '@/lib/account/session';
 import '@/styles/system.css';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -37,6 +38,9 @@ function zones(): string[] {
 export default function SettingsHome({ logout = false }: { logout?: boolean }) {
   const router = useRouter();
   const { ready, user } = useSession();
+  const { profile: mine } = useAccount();
+  // The founder's way into the CRM from inside the app. The desk itself checks again on the server.
+  const boss = !!user && mine?.is_admin === true && String(mine.username ?? '').toLowerCase() === 'xbigx';
   const toast = useToast();
   const profile = useProfile(user);
   const who = whoIs(user, profile);
@@ -94,6 +98,7 @@ export default function SettingsHome({ logout = false }: { logout?: boolean }) {
       <main className="screen sys-screen only-phone">
         <ScreenHeader title="Settings" fallback="/profile" />
         {meCard}
+        {boss && <div style={{ marginTop: 12 }}><Group><Row icon="system/layers" label="Mylo CRM" href="/admin" /></Group></div>}
         {/* Signed out, the account rows have nothing to change: the me card above says Sign in. */}
         {(!ready || user) && <>
           <SectionLabel>Account</SectionLabel>
@@ -143,6 +148,7 @@ export default function SettingsHome({ logout = false }: { logout?: boolean }) {
           <div className="dt8-main" key={tab}>
             {tab === 'account' && (
               <>
+                {boss && <section className="dt8-card"><DeskRow label="Mylo CRM" value="" href="/admin" /></section>}
                 <section className="dt8-card" aria-labelledby="dt8-account">
                   <h2 id="dt8-account" className="dt8-card-head">Account</h2>
                   <DeskRow label="Name" value={user ? who.name : ''} href={user ? '/profile/edit' : '/signin'} />

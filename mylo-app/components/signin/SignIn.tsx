@@ -6,9 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 import { stampNav } from '@/components/shell/NavMotion';
 import Icon from '@/components/ui/Icon';
 import { useSession } from '@/lib/account/session';
-import { authMessage, resolveLoginEmail, signInWithProvider, takeNext, useProvider } from '@/lib/account/signin';
+import { askedNext, authMessage, resolveLoginEmail, setNext, signInWithProvider, takeNext, useProvider } from '@/lib/account/signin';
 import GoogleButton from './GoogleButton';
 import { supabase } from '@/lib/account/supabase';
+import { useHydrated } from '@/lib/core/local';
 import { Art, BackButton, Cta, Foot, Notice, Screen } from './ui';
 
 /* O16 Sign in (877:108408) on a phone, DT1 Sign in (947:27601) from 1024.
@@ -39,7 +40,7 @@ function useSignIn() {
         throw new Error(p.banned_at ? 'This account is banned' : 'This account is disabled');
       }
       stampNav('tab');
-      router.replace(takeNext('/today'));
+      router.replace(askedNext(takeNext('/today')));
     } catch (e) {
       setBusy(null); setMsg({ text: authMessage(e), tone: 'error' });
     }
@@ -63,7 +64,7 @@ function useSignIn() {
   const oauth = async (p: 'google' | 'apple') => {
     if (busy) return;
     setBusy(p); setMsg({ text: '', tone: 'error' });
-    try { await signInWithProvider(p, '/today'); } catch (e) { setBusy(null); setMsg({ text: authMessage(e), tone: 'error' }); }
+    try { await signInWithProvider(p, askedNext()); } catch (e) { setBusy(null); setMsg({ text: authMessage(e), tone: 'error' }); }
   };
 
   const oauthError = (m: string) => setMsg({ text: m, tone: 'error' });
@@ -76,8 +77,9 @@ export default function SignIn() {
   const router = useRouter();
   const { session, loading } = useSession();
   const f = useSignIn();
+  const next = useHydrated() ? askedNext() : '/today';
   const apple = useProvider('apple');
-  useEffect(() => { if (!loading && session && !f.busy) router.replace('/today'); }, [loading, session, f.busy, router]);
+  useEffect(() => { if (!loading && session && !f.busy) router.replace(askedNext()); }, [loading, session, f.busy, router]);
 
   const passRef = useRef<Record<string, HTMLInputElement | null>>({});
   const fields = (desk: boolean) => (
@@ -108,12 +110,13 @@ export default function SignIn() {
         <h1 className="si-title">Welcome back</h1>
         <p className="t-body c-2 si-sub">Your Mylo missed you</p>
         <form id="si-signin-phone" className="si-signin-form" onSubmit={e => { e.preventDefault(); f.submit(); }}>
-          <GoogleButton className="si-auth is-google" next="/today" disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>
+          <GoogleButton className="si-auth is-google" next={next} disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>
             <img src="/figma/signin/google.svg" alt="" width={20} height={20} />Continue with Google
           </GoogleButton>
           {apple && <button type="button" className="si-auth is-apple" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>
             <Icon name="signin/i-apple" size={20} />Continue with Apple
           </button>}
+          <Link href="/signin/email" className="si-auth is-email" onClick={() => setNext(next)}><Icon name="system/mail" size={20} />Email me a code</Link>
           <p className="si-or"><span>or</span></p>
           {fields(false)}
           <button type="button" className="t-body-s c-2 si-forgot" onClick={f.forgot} disabled={f.busy !== null}>Forgot password?</button>
@@ -142,7 +145,8 @@ export default function SignIn() {
             <Notice text={f.msg.text} tone={f.msg.tone} />
             <p className="si-or is-desk"><span>or</span></p>
             {apple && <button type="button" className="si-dbtn" onClick={() => f.oauth('apple')} disabled={f.busy !== null}>Continue with Apple</button>}
-            <GoogleButton className="si-dbtn" next="/today" disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>Continue with Google</GoogleButton>
+            <GoogleButton className="si-dbtn" next={next} disabled={f.busy !== null} onError={f.oauthError} onBusy={f.oauthBusy}>Continue with Google</GoogleButton>
+            <Link href="/signin/email" className="si-dbtn" onClick={() => setNext(next)}>Email me a code</Link>
             <p className="si-dnew">New here? <Link href="/welcome">Create your Mylo</Link></p>
           </form>
         </section>

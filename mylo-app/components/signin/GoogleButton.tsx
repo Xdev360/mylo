@@ -9,7 +9,11 @@ import { authMessage, signInWithProvider } from '@/lib/account/signin';
    Supabase address the old redirect went through. Our own button stays on
    screen; Google's button sits invisibly on top of it and takes the tap.
    Inside the phone app Google does not allow its own button, so there (and
-   if Google's script cannot load) the tap falls back to the redirect. */
+   if Google's script cannot load) the tap falls back to the redirect.
+   On an iPhone or iPad it always redirects: opened from the home screen icon
+   or inside another app, Google's window loses the page that opened it and
+   stays white after you pick an account. The page itself going to Google and
+   back has no second window to lose. */
 const CLIENT_ID = '535245596123-8iigjlr7cpq7esebngti7k4nebo5pph3.apps.googleusercontent.com';
 
 type GsiId = {
@@ -17,6 +21,9 @@ type GsiId = {
   renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
 };
 declare global { interface Window { google?: { accounts?: { id?: GsiId } }; Capacitor?: { isNativePlatform?: () => boolean } } }
+
+const apple = () => typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const standalone = () => typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches;
 
 let loading: Promise<GsiId | null> | null = null;
 function loadGsi(): Promise<GsiId | null> {
@@ -48,7 +55,7 @@ export default function GoogleButton({ className, next, disabled, onBusy, onErro
   useEffect(() => { cbs.current = { next, onBusy, onError, onDone }; }, [next, onBusy, onError, onDone]);
 
   useEffect(() => {
-    if (window.Capacitor?.isNativePlatform?.()) return;
+    if (window.Capacitor?.isNativePlatform?.() || apple() || standalone()) return;
     let gone = false;
     (async () => {
       const gsi = await loadGsi();
