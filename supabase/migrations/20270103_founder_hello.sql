@@ -38,11 +38,13 @@ begin
 
   first := initcap(split_part(coalesce(nullif(trim(who.display_name), ''), who.username, 'there'), ' ', 1));
   first := coalesce(nullif(regexp_replace(first, '[^[:alpha:]''-]', '', 'g'), ''), 'there');
-  txt := 'Hi ' || first || ', I''m Oladele, the founder of Mylo. ' ||
-    case when who.badge = 'tester' then 'Thank you for testing Mylo with us. You helped build it, and I appreciate you.'
-         else 'Thank you for joining us. I''m really happy you''re here.' end
-    || E'\n\n' || 'If anything is not working, or you have an idea, just text me here. I''ll reply within 3 hours.'
-    || E'\n\n' || 'So tell me, what''s the one thing you want to get done this week?';
+  if who.badge = 'tester' then      -- testers know him already: only a thank you
+    txt := 'Hi ' || first || ', thank you for testing the app with us. You helped build Mylo, and I really appreciate you.';
+  else
+    txt := 'Hi ' || first || ', I''m Oladele, the founder of Mylo. Thank you for joining us. I''m really happy you''re here.'
+      || E'\n\n' || 'If anything is not working, or you have an idea, just text me here. I''ll reply within 3 hours.'
+      || E'\n\n' || 'So tell me, what''s the one thing you want to get done this week?';
+  end if;
   insert into messages (room_id, from_id, kind, body, payload) values (dm, boss, 'text', txt, '{}'::jsonb);
   update founder_hellos set room_id = dm where user_id = p_user;
   return true;
