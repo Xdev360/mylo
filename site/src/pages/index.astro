@@ -35,16 +35,16 @@ const places = [
 <script>
   const d = document, ok = () => { try { return !!d.createElement('canvas').getContext('webgl2') } catch { return false } };
   const go = async () => {
-    d.documentElement.classList.add('driving');
-    try { const m = await import('../site/app.js'); await m.start3d() }
-    catch (e) { console.error(e); d.documentElement.classList.remove('driving') }
+    d.documentElement.classList.add('hopping');
+    try { const m = await import('../site/app.js'); d.documentElement.classList.add('driving'); await m.start3d() }
+    catch (e) { console.error(e); d.documentElement.classList.remove('driving', 'hopping') }
   };
   const c = (navigator as any).connection;
   if (!ok()) { /* the plain page is the page */ }
   else if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) {
     /* someone counting megabytes chooses for themselves */
     const b = d.getElementById('hop')!; b.hidden = false; b.onclick = go;
-  } else requestAnimationFrame(() => setTimeout(go, 0));
+  } else setTimeout(go, 0);
 </script>
 
 <style is:global>
@@ -56,6 +56,9 @@ const places = [
   #plain li a{display:block;background:#FFF6EA;border-radius:20px;padding:14px 20px}
   #plain li b{display:block;font:400 22px/26px 'Lilita One',sans-serif}
   #plain .row{display:flex;gap:10px}#plain nav{display:flex;gap:18px;font-weight:600;margin-top:22px}
+  /* while the world downloads only the headline stays, where the loading screen puts it */
+  .hopping #plain{text-align:center;padding-top:64px;overflow:hidden}.hopping #plain>*:not(h1){display:none}
+  .hopping #plain h1{max-width:7em}@media(max-width:820px){.hopping #plain{padding-top:120px}}
   .driving #plain{visibility:hidden}
   html:not(.driving) #c,html:not(.driving) #ui{display:none}
   /* the loading screen uses the picture already on screen */
