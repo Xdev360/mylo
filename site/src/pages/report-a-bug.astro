@@ -1,0 +1,46 @@
+---
+import Text from '../layouts/Text.astro';
+import { BUG_PAGE as B } from '../lib/content';
+const copy = { title: B.title, lead: B.lead, sections: [], contact: null };
+---
+<Text copy={copy}>
+  <section id="bug">
+    <form novalidate data-fail={B.failed} data-slow={B.slowDown} data-area={B.pickArea} data-short={B.tooShort} data-sending={B.sending}>
+      <fieldset><legend>{B.whereLabel}</legend>
+        <div class="chips">{B.areas.map((a) => <label class="pick"><input type="radio" name="area" value={a} /><span>{a}</span></label>)}</div>
+      </fieldset>
+      <label>{B.whatLabel}<textarea name="detail" rows="5" maxlength="2000" placeholder={B.placeholder}></textarea></label>
+      <label>{B.userLabel}<input name="username" maxlength="21" autocomplete="off" placeholder={B.userPlaceholder} /></label>
+      <input name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="fine">{B.fine}</p>
+      <p class="err" role="alert" hidden></p>
+      <button class="btn">{B.cta}</button>
+    </form>
+    <div class="done" role="status" hidden><h2>{B.sentTitle}</h2><p>{B.sentBody} <b id="ref"></b></p><button class="btn" id="again">{B.again}</button></div>
+  </section>
+  <section><h2>{B.amount}</h2><p>{B.pay}. {B.duplicates}</p></section>
+</Text>
+<script>
+  const box = document.getElementById('bug')!, f = box.querySelector('form')!, err = f.querySelector<HTMLElement>('.err')!, b = f.querySelector('button')!, done = box.querySelector<HTMLElement>('.done')!;
+  const say = (t = '') => { err.textContent = t; err.hidden = !t };
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (b.disabled) return;
+    const v = Object.fromEntries(new FormData(f)) as Record<string, string>, d = f.dataset;
+    if (!v.area) return say(d.area); if ((v.detail || '').trim().length < 15) return say(d.short);
+    say(); const was = b.textContent; b.disabled = true; b.textContent = d.sending!;
+    try {
+      const r = await fetch('/api/bug', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) });
+      if (!r.ok) say(r.status === 429 ? d.slow : d.fail);
+      else { const j = await r.json(); const ref = document.getElementById('ref')!; ref.textContent = j.ref || ''; ref.parentElement!.hidden = !j.ref; f.hidden = true; done.hidden = false }
+    } catch { say(d.fail) }
+    b.disabled = false; b.textContent = was;
+  });
+  document.getElementById('again')!.onclick = () => { f.reset(); f.hidden = false; done.hidden = true };
+</script>
+<style>
+  form{display:grid;gap:20px}fieldset{border:0;padding:0;margin:0}legend,form>label{font-weight:600;font-size:17px;line-height:26px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pick input{position:absolute;opacity:0}.pick span{display:block;padding:10px 16px;border-radius:99px;background:#EFEFF3;font-weight:600;font-size:16px;cursor:pointer}
+  .pick input:checked+span{background:#17171D;color:#fff}.pick input:focus-visible+span{outline:3px solid #FFC23C}
+  textarea,form>label input{display:block;width:100%;box-sizing:border-box;margin-top:8px;border:0;border-radius:18px;background:#EFEFF3;padding:14px 18px;font:500 17px/26px Figtree,sans-serif;color:inherit;resize:vertical}
+  .hp{position:absolute;left:-9999px}.fine{color:#6B6B73}.err{font-weight:600;color:#B3261E}form .btn,.done .btn{justify-self:start}.done p{margin:0 0 16px}[hidden]{display:none!important}
+</style>

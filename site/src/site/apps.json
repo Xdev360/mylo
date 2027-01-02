@@ -1,0 +1,86 @@
+{
+ "breathe": {
+  "name": "Breathe",
+  "state": "open",
+  "about": "Hold your thumb on the screen and Mylo breathes in. Let go and he breathes out. Do it alone before bed, or with your room at the same time.",
+  "href": "/breathe"
+ },
+ "resub": {
+  "name": "Resub",
+  "state": "soon",
+  "about": "One Netflix, one Spotify, a few friends. Friends ask to join, you let them in, and everyone sees who has paid.",
+  "href": "/apps/soon/resub"
+ },
+ "games": {
+  "name": "Games",
+  "state": "code",
+  "about": "Hide in a big house or a park at night while one of you hunts with a torch. Or play chess, cards and more in the chat.",
+  "href": "/games"
+ },
+ "challenges": {
+  "name": "Challenges",
+  "state": "code",
+  "about": "Pick a thing, pick your people and see who keeps it up.",
+  "href": "/challenges"
+ },
+ "journal": {
+  "name": "Journal",
+  "state": "soon",
+  "about": "How was today? Pick a mood, write a line and look back on it later.",
+  "href": "/journal"
+ },
+ "milestones": {
+  "name": "Milestones",
+  "state": "soon",
+  "about": "Break a big goal into stops on a path and give yourself something at each one.",
+  "href": "/milestones"
+ },
+ "lift": {
+  "name": "Lift",
+  "state": "soon",
+  "about": "Tap the part of the body you want to train. Lift builds the workout, counts you through it and tells you when to rest.",
+  "href": "/apps/soon/lift"
+ },
+ "stride": {
+  "name": "Stride",
+  "state": "phone",
+  "about": "Track a walk or a run and see how your room is doing this week.",
+  "href": "/apps/soon/stride"
+ },
+ "focus": {
+  "name": "Focus",
+  "state": "phone",
+  "about": "Pick a task and the apps that pull you away. They stay locked until you finish.",
+  "href": "/focus"
+ },
+ "comics": {
+  "name": "Comics",
+  "state": "soon",
+  "about": "Short manga about people trying to keep their word to themselves. The first chapter is still being drawn.",
+  "href": "/comics"
+ },
+ "photo": {
+  "name": "Photo studio",
+  "state": "soon",
+  "about": "Put your Mylo and your friends’ in one picture, pose them and keep it.",
+  "href": "/photo"
+ },
+ "visits": {
+  "name": "Visits",
+  "state": "soon",
+  "about": "Knock on a friend’s door, or let them into yours, and hang out as your Mylos.",
+  "href": "/visits"
+ },
+ "widgets": {
+  "name": "Widgets",
+  "state": "soon",
+  "about": "See today, your streak and your room without opening the app.",
+  "href": "/widgets"
+ },
+ "wake": {
+  "name": "Wake",
+  "state": "phone",
+  "about": "An alarm you have to earn your way out of. It needs the phone app, so it comes with that.",
+  "href": "/apps/soon/wake"
+ }
+}

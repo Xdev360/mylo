@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/live.css';
+/* The page is readable before, and without, the 3D: a picture, the words and
+   real links come first. The world is fetched after that and covers them. */
+const places = [
+  ['home', 'About Mylo', 'A goals app for you and the friends who will ask if you did it.', '/questions'],
+  ['apps', 'The apps', '14 little apps inside Mylo, like Breathe, Games and Focus.', 'https://app.staymylo.com'],
+  ['comics', 'Read a comic', 'Episode 1, Five More Minutes, is being drawn.', '#comics'],
+  ['try', 'Try our app', 'It runs in your browser. Nothing to download.', 'https://app.staymylo.com'],
+  ['wintech', 'Build something like this', 'Wintech Studio designed and built Mylo.', 'https://wintechstudio.com']
+];
+---
+<Base title="Mylo · Goals with your people" description="A goals app for you and the friends who will ask if you did it. Hop in and drive through Mylo's world, then try our app in your browser." body="live">
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/w/poster-m.webp" type="image/webp" media="(max-width:820px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/w/poster.webp" type="image/webp" media="(min-width:821px)" fetchpriority="high" />
+  </Fragment>
+  <picture class="poster" aria-hidden="true">
+    <source media="(max-width:820px)" srcset="/w/poster-m.webp" />
+    <img src="/w/poster.webp" alt="" width="1440" height="900" />
+  </picture>
+  <main id="plain">
+    <h1>Mylo is on his way.</h1>
+    <p>A goals app for you and the friends who will ask if you did it.</p>
+    <ul>{places.map(([id, t, d, h]) => <li><a href={h} data-place={id}><b>{t}</b><span>{d}</span></a></li>)}</ul>
+    <p class="row"><a class="btn" href="https://app.staymylo.com">Open Mylo</a><button class="btn wh" id="hop" hidden>Hop in</button></p>
+    <nav><a href="/help">Help</a><a href="/questions">Questions</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/report-a-bug">Report a bug</a></nav>
+  </main>
+  <canvas id="c"></canvas>
+  <div id="ui"></div>
+  <div id="wipe"></div>
+</Base>
+
+<script>
+  const d = document, ok = () => { try { return !!d.createElement('canvas').getContext('webgl2') } catch { return false } };
+  const go = async () => {
+    d.documentElement.classList.add('driving');
+    try { const m = await import('../site/app.js'); await m.start3d() }
+    catch (e) { console.error(e); d.documentElement.classList.remove('driving') }
+  };
+  const c = (navigator as any).connection;
+  if (!ok()) { /* the plain page is the page */ }
+  else if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) {
+    /* someone counting megabytes chooses for themselves */
+    const b = d.getElementById('hop')!; b.hidden = false; b.onclick = go;
+  } else requestAnimationFrame(() => setTimeout(go, 0));
+</script>
+
+<style is:global>
+  .poster img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+  #plain{position:fixed;inset:0;overflow:auto;padding:clamp(90px,14vh,150px) clamp(18px,7vw,96px) 40px;color:#2A1B12}
+  #plain h1{font:400 clamp(44px,7vw,96px)/1 'Lilita One',sans-serif;text-transform:uppercase;background:#FFF6EA;display:inline-block;padding:.2em .35em;border-radius:.28em;max-width:9em}
+  #plain>p{font-size:20px;line-height:30px;font-weight:600;margin:18px 0;max-width:520px}
+  #plain ul{list-style:none;padding:0;margin:22px 0;display:grid;gap:10px;max-width:520px}
+  #plain li a{display:block;background:#FFF6EA;border-radius:20px;padding:14px 20px}
+  #plain li b{display:block;font:400 22px/26px 'Lilita One',sans-serif}
+  #plain .row{display:flex;gap:10px}#plain nav{display:flex;gap:18px;font-weight:600;margin-top:22px}
+  .driving #plain{visibility:hidden}
+  html:not(.driving) #c,html:not(.driving) #ui{display:none}
+  /* the loading screen uses the picture already on screen */
+  .live .scene[data-name="Loading"]{display:none!important}
+  #c{opacity:0;transition:opacity .5s}.ready #c{opacity:1}
+</style>

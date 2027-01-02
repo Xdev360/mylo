@@ -1,0 +1,33 @@
+---
+import '../styles/fonts.css';
+import '../styles/site.css';
+const { title, description, body = '' } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+const url = new URL(path, Astro.site);
+// Vercel serves its own counter; anywhere else the file does not exist
+const counted = !!process.env.VERCEL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#FFC9DE" />
+    <link rel="icon" href="/mylo-icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/lilita-one-400.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:url" content={url} /><meta property="og:type" content="website" /><meta property="og:site_name" content="Mylo" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {counted && <script is:inline defer src="/_vercel/insights/script.js"></script>}
+    <slot name="head" />
+  </head>
+  <body class={body}><slot /></body>
+</html>

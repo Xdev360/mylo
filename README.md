@@ -21,7 +21,7 @@ The full logic is in [mylo-app/docs/LOGIC.md](mylo-app/docs/LOGIC.md).
 | Folder | What it is |
 | --- | --- |
 | `mylo-app/` | The app. Next.js and React as a PWA, wrapped with Capacitor for the App Store and Google Play (`ios/`, `android/`). It covers onboarding, today, goals, rooms and chat, feed, friends, rewards, chests, pets, levels, badges, games, Mylo AI, themes and widgets. |
-| `site/` | The marketing site and waitlist at staymylo.com. Next.js 16, Tailwind and Resend email. |
+| `site/` | The website at staymylo.com: a 3D world you drive through with Mylo. Astro and Three.js, with small serverless functions for the forms. |
 | `supabase/` | Database schema, migrations and edge functions shared by everything. |
 | `figma-plugin/` | A small Figma plugin I wrote for the design workflow. |
 | `Mylo Character/` | The mascot system: personas, reactions, stickers and accessories. |
@@ -38,7 +38,7 @@ Every screen is built from its Figma frame, in light and dark, from 360 to 430 p
 | --- | --- |
 | Design | Figma, FigJam, custom Figma plugin |
 | App | Next.js, React 19, TypeScript, Capacitor 7 (iOS and Android) |
-| Site | Next.js 16, Tailwind CSS, Resend |
+| Site | Astro, Three.js, Resend |
 | Backend | Supabase (Postgres, Auth, Storage, Edge Functions, row-level security) |
 | Hosting | Vercel |
 

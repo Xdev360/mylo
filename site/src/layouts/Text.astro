@@ -1,0 +1,33 @@
+---
+import Base from './Base.astro';
+const { copy } = Astro.props;
+const links = [['/help','Help'],['/questions','Questions'],['/safety','Safety'],['/privacy','Privacy'],['/terms','Terms'],['/report-a-bug','Report a bug']];
+---
+<Base title={`${copy.title} · Mylo`} description={copy.lead} body="text">
+  <header class="top"><a class="logo cap" href="/"><img src="/mylo-icon.svg" alt="" width="34" height="34" /><span>mylo</span></a><a class="btn sm" href="https://app.staymylo.com">Open Mylo</a></header>
+  <main>
+    <h1>{copy.title}</h1>
+    <p class="lead">{copy.lead}</p>
+    <slot />
+    {copy.sections.map((s) => (
+      <section><h2>{s.title}</h2>{s.body && <p>{s.body}</p>}{s.bullets && <ul>{s.bullets.map((b) => <li>{b}</li>)}</ul>}</section>
+    ))}
+    {copy.contact && <section class="ask"><h2>{copy.contact.title}</h2><p>{copy.contact.body}</p><a class="btn" href={copy.contact.href}>{copy.contact.cta}</a></section>}
+    <nav>{links.map(([h, l]) => <a href={h} aria-current={Astro.url.pathname.replace(/\.html$|\/$/, '') === h ? 'page' : undefined}>{l}</a>)}<a href="/">Back to the road</a></nav>
+  </main>
+</Base>
+<style is:global>
+  body.text{background:#FFC9DE url(/w/poster.webp) center top/cover fixed no-repeat;color:#2A1B12;min-height:100vh;height:auto;overflow:auto}
+  .text .top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:24px clamp(16px,4vw,40px)}
+  .text .top .logo{display:flex;gap:10px;align-items:center}
+  .text main{max-width:760px;margin:clamp(20px,6vh,70px) auto 80px;padding:0 16px;display:grid;gap:14px}
+  .text h1{font:400 clamp(40px,7vw,72px)/1.02 'Lilita One',sans-serif;text-transform:uppercase;background:#FFF6EA;border-radius:24px;padding:22px 28px;justify-self:start}
+  .text .lead{font-size:19px;line-height:29px;font-weight:600;background:#FFF6EA;border-radius:22px;padding:18px 24px}
+  .text section{background:#fff;border-radius:26px;padding:24px 28px}
+  .text h2{font:400 26px/30px 'Lilita One',sans-serif;margin:0 0 8px}
+  .text section p,.text section li{font-size:17px;line-height:27px}
+  .text section ul{margin:10px 0 0;padding-left:20px;list-style:disc}
+  .text .ask{background:#17171D;color:#fff}.text .ask .btn{background:#fff;color:#17171D;margin-top:16px}
+  .text nav{display:flex;flex-wrap:wrap;gap:8px}.text nav a{background:#FFF6EA;border-radius:99px;padding:10px 18px;font-weight:600}
+  .text nav a[aria-current]{background:#17171D;color:#fff}
+</style>
