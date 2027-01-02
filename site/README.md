@@ -29,7 +29,7 @@ Double click **Start website.command** (Mac), or:
 | --- | --- |
 | `/api/waitlist` | Saves an email in Supabase (`waitlist`, source `site:<what they want>`) and tells the team. |
 | `/api/bug` | Files a bug report. **The Mylo app uses this too, keep the address.** |
-| `/api/inquiry` | Emails "Want one like this?" to hello@wintechstudio.com (`INQUIRY_EMAIL` changes it). If mail is down the page offers WhatsApp. |
+| `/api/inquiry` | Saves "Want one like this?" in `bug_reports` (kind `inquiry`) and emails hello@wintechstudio.com once mail is set up (`INQUIRY_EMAIL` changes it). If both fail the page offers WhatsApp. |
 
 Mail needs `RESEND_API_KEY` or `BREVO_API_KEY` in Vercel.
 
