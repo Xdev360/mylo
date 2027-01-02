@@ -11,6 +11,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/ui/Icon';
 import LiveMylo from '@/components/mylo/LiveMylo';
 import { InstallNudge } from '@/components/settings/InstallGuide';
+import Board from './Board';
+import LittleCards from './LittleCards';
 import { GREETING, POSE, SceneBack, SceneFront, slotOf } from './Scene';
 import ProofSheet, { useProofRoom } from './Proof';
 import { confetti } from './Confetti';
@@ -172,9 +174,9 @@ function Hero({ left, done, total, next, hour, desk = false }: { left: number; d
         <BoardLink />
       </div>
       <div className={`sc is-${slot}`}>
-        <SceneBack slot={slot} />
+        <SceneBack slot={slot} k={desk ? 'd-' : ''} />
         <LiveMylo left={left} done={done} hour={hour} pose={POSE[slot]} />
-        <SceneFront slot={slot} />
+        <SceneFront slot={slot} k={desk ? 'd-' : ''} />
       </div>
     </section>
   );
@@ -218,7 +220,6 @@ export default function TodayView() {
   const d = useDay();
   const fresh = useFresh(d.mine.map(i => i.id));
   const [startedEmpty] = useState(() => d.mine.length === 0);
-  const [q, setQ] = useState('');
   // Before the device has answered, the screen's own outline: the same boxes
   // in the same places, so Today is there at once and nothing jumps as it fills.
   if (!d.ready) return (
@@ -236,8 +237,7 @@ export default function TodayView() {
   const arrive = !d.ready || !startedEmpty ? '' : ' is-arriving';
   // The card below already counts what's left, so the line here doesn't repeat it.
   const line = empty ? 'Day one. Start with something small.' : d.left === 0 ? 'Nice work today.' : d.done === 0 ? 'Start with the easiest one.' : 'Keep it going.';
-  const listed = d.mine
-    .filter(i => !q || i.title.toLowerCase().includes(q.toLowerCase()))
+  const listed = [...d.mine]
     // In the day's own order, so a row stays where it is when it is ticked.
     .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'));
 
@@ -252,6 +252,7 @@ export default function TodayView() {
       <DailyMoments />
       <MyloNoticed />
       <BadgeMoment />
+      <LittleCards />
       {/* ── Phone: C2, or O17 before anything is added ─────────────────── */}
       <main className="screen only-phone">
         <header className="today-top">
@@ -292,24 +293,14 @@ export default function TodayView() {
       </main>
 
       {/* ── Desktop: DT2 ──────────────────────────────────────────────── */}
-      <main className="desk only-desk">
+      <main className="desk today-board only-desk">
         <header className="desk-head">
-          <div className="desk-hello">
-            <p className="desk-date">{longDate(d.now)}</p>
-            <h1 className="desk-greeting">{greeting(d.now)}{name ? `, ${name}` : ''}</h1>
-            <p className="desk-line">{line}</p>
-          </div>
-          <label className="desk-search">
-            <Icon name="search" size={18} />
-            <span className="sr-only">Search</span>
-            <input type="search" placeholder="Search tasks, goals, rooms" value={q} onChange={e => setQ(e.target.value)} />
-          </label>
+          <div className="desk-hello"><h1 className="desk-greeting">{greeting(d.now)}{name ? `, ${name}` : ''}</h1><p className="desk-line">{longDate(d.now)}. {line}</p></div>
+          <Link href="/search" className="desk-bell" aria-label="Search"><Icon name="search" size={20} /></Link>
           <Link href="/notifications" className="desk-bell bell-btn" aria-label={asks ? `Notifications, ${asks} waiting on you` : 'Notifications'}><Icon name="nav-bell" size={20} />{asks > 0 && <span className="bell-dot" aria-hidden />}</Link>
           <button type="button" className="desk-new" onClick={openCapture}><Icon name="plus-18" size={18} />New task</button>
         </header>
-        <div className="desk-week">{week}</div>
-        <div className="desk-cols">
-          <section className="desk-tasks">
+        <Board hero={<Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} desk />} list={<>
             <NoRoom place="today" />
             {empty ? <EmptyDay big /> : <>
               <div className="desk-list-head"><h2 className="desk-list-title">Today</h2><span className="desk-list-count"><Roll value={d.done} /> of {d.mine.length} done</span></div>
@@ -325,15 +316,9 @@ export default function TodayView() {
                     : i.tag && <span className="tag" style={{ background: TONE[i.tag.tone][0] }}>{i.tag.label}</span>}
                 </button>
               ))}
-              {q && listed.length === 0 && <p className="t-body c-2">Nothing on today matches &ldquo;{q}&rdquo;.</p>}
+              <button type="button" className="bd-add" onClick={openCapture}>Add another</button>
             </>}
-          </section>
-          {!empty && (
-            <aside className="desk-rail">
-              <Hero hour={d.now.getHours()} day={d.now.getDay()} left={d.left} done={d.done} total={d.mine.length} next={d.next} desk />
-            </aside>
-          )}
-        </div>
+        </>} />
       </main>
     </>
   );

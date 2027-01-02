@@ -7,6 +7,7 @@ import { Avatar } from '@/components/rooms/ui';
 import { nameIn } from '@/lib/games/net';
 import { errText, type ChancePick, type GamePlay, type Room } from '@/lib/rooms';
 import { beginChance, chanceLock, chanceSettle, dealRush, join, me, rushDraw, rushOver, rushPlay, rushTimeout, sendParty, stillIn, type Party } from '@/lib/games/party';
+import ShowOff from './ShowOff';
 import Sheet from '@/components/ui/Sheet';
 import RushCard, { CardBack, TurnCard, ColourPick } from './RushCard';
 import { ACTION, HEX, cardName, fits, isWild, matchText, type Card, type Colour } from '@/lib/games/rush';
@@ -14,7 +15,9 @@ import { ACTION, HEX, cardName, fits, isWild, matchText, type Card, type Colour 
 /* Group Chance and Mylo Cards for up to five people in a room. First a
    lobby where everyone takes a seat (faces fill the circles), then the
    host starts and everyone plays; anyone else in the room watches. */
-type P = { g: GamePlay; s: Party; room: Room; roomId: string; pending: boolean; back: string };
+type P = { g: GamePlay; s: Party; room: Room; roomId: string; pending: boolean; back: string; link?: LinkTable };
+/* At a link table: what stands between rounds (sign in, or who we are waiting for) and after the last one. */
+export type LinkTable = { between: React.ReactNode | null; after: React.ReactNode; leave: () => void };
 const first = (room: Room, id: string) => (id === me() ? 'You' : nameIn(room, id));
 
 export default function PartyScreen(p: P) {
@@ -130,7 +133,7 @@ function ChanceParty({ g, s, room, roomId, pending, back }: P) {
   );
 }
 
-function RushParty({ g, s, room, roomId, pending, back }: P) {
+function RushParty({ g, s, room, roomId, pending, back, link }: P) {
   const [toast, say] = useToast();
   const [left, setLeft] = useState(45);
   const me_ = me();
@@ -236,15 +239,16 @@ function RushParty({ g, s, room, roomId, pending, back }: P) {
       {toast}
       <ColourPick card={asked} onCancel={() => setAsking(null)} onPick={want => { const c = asked!; setAsking(null); put(c, want); }} />
       <Sheet open={between} onClose={() => {}} title={s.roundOut === me_ ? 'You’re out' : `${first(room, s.roundOut ?? '')} is out`}
-             sub={`${first(room, s.roundWinner ?? '')} emptied their hand first. ${first(room, s.roundOut ?? '')} had the most cards left (${s.left?.[s.roundOut ?? ''] ?? 0}). ${live.length} play on.`}>
+             sub={`${first(room, s.roundWinner ?? '')} emptied ${s.roundWinner === me() ? 'your' : 'their'} hand first. ${first(room, s.roundOut ?? '')} had the most cards left (${s.left?.[s.roundOut ?? ''] ?? 0}). ${live.length} play on.`}>
         <img className="ax-sticker ax-round-sticker" src={s.roundOut === me_ ? '/figma/apps/mylo-sad.svg' : '/figma/apps/mylo-laugh.svg'} alt="" width={124} height={124} />
-        {live.includes(me_) && <button type="button" className="ax-btn" onClick={() => go(dealRush(s, (s.round ?? 1) + 1), `Mylo Cards · ${live.length} left`)}>Next round</button>}
-        <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
+        {link?.between ?? (live.includes(me_) && <button type="button" className="ax-btn" onClick={() => go(dealRush(s, (s.round ?? 1) + 1), `Mylo Cards · ${live.length} left`)}>Next round</button>)}
+        {link ? <button type="button" className="ax-btn ax-btn-soft" onClick={link.leave}>Leave the table</button> : <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>}
       </Sheet>
       <Sheet open={over} onClose={() => {}} title={s.winner === me_ ? 'You win!' : `${first(room, s.winner ?? '')} wins`}
              sub={`Last one standing. ${first(room, s.roundOut ?? '')} went out in the final.`}>
         <img className="ax-sticker ax-round-sticker" src={s.winner === me_ ? '/figma/apps/mylo-laugh.svg' : '/figma/apps/mylo-sad.svg'} alt="" width={124} height={124} />
-        <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>
+        {over && <ShowOff pic={{ game: 'rush', card: top, won: s.winner === me_, title: s.winner === me_ ? 'Out of cards. Out of mercy.' : `${first(room, s.winner ?? '')} cleaned us out`, line: `${s.winner === me_ ? 'I' : first(room, s.winner ?? '')} won, last of ${s.seats.length}`, sub: `${first(room, s.roundOut ?? '') === 'You' ? 'I' : first(room, s.roundOut ?? '')} still had ${s.left?.[s.roundOut ?? ''] ?? 0} cards` }} />}
+        {link ? link.after : <BackLink href={back} className="ax-btn ax-btn-soft">Back to chat</BackLink>}
       </Sheet>
     </main>
   );

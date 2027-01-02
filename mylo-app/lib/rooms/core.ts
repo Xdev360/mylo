@@ -89,6 +89,8 @@ export type Message = {
   event?: { game: string; at: string; note?: string; title?: string; going: string[] }; // game 'reminder' = a plain reminder
   /* An invite to a shared subscription (lib/apps/subs.ts). */
   sub?: { id: string };
+  /* Answers to tap under it, and a way to stop messages like it (the founder's notes). */
+  quick?: string[]; stop?: boolean;
   /* What the reply quoted, as it was sent, for when that message is not loaded. */
   quote?: { id: string; authorId: string; text: string };
   editedAt?: string;
@@ -200,7 +202,7 @@ export function preview(m: Message | undefined) {
   if (!m) return '';
   const who = m.authorId === ME ? 'You: ' : `${m.authorName}: `;
   if (m.deleted) return m.authorId === ME ? 'You deleted this' : `${m.authorName} deleted this message`;
-  const body = m.kind === 'text' ? m.text : m.kind === 'sticker' ? `${sticker(m.sticker!).label} sticker`
+  const body = m.kind === 'text' ? (m.text ?? '').replace(/\*\*/g, '').replace(/\s*\n+\s*/g, ' ') : m.kind === 'sticker' ? `${sticker(m.sticker!).label} sticker`
     : m.kind === 'cheer' ? cheer(m.cheer!).label : m.kind === 'poll' ? `Poll · ${m.poll!.question}`
     : m.kind === 'voice' ? 'Voice note' : m.kind === 'game' ? gameTitle(m.game!.game) : m.photo?.once ? 'View once' : 'Photo';
   return who + body;

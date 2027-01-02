@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/ui/Icon';
+import ShowOff from './ShowOff';
 import Sheet from '@/components/ui/Sheet';
 import { useHydrated, useLocal } from '@/lib/core/local';
 import { uid, useResults } from '@/lib/apps';
@@ -16,7 +17,7 @@ import { Avatar, Head, useToast, BackLink } from '@/components/apps/ui';
 type Who = 'you' | 'mylo';
 export type Save = {
   id: string; board: S.Cell[]; bag: S.Tile[]; racks: Record<Who, S.Tile[]>; scores: Record<Who, number>;
-  turn: Who; passes: number; over?: boolean; last?: { who: Who; word: string; score: number; cells?: number[] };
+  turn: Who; passes: number; over?: boolean; best?: Partial<Record<Who, { word: string; score: number }>>; last?: { who: Who; word: string; score: number; cells?: number[] };
 };
 export function fresh(): Save {
   const bag = S.newBag();
@@ -64,7 +65,7 @@ export default function ScrabbleGame() {
 
 /* `net` is a game with a person in a room (NetGames.tsx): no Mylo moves, the
    other side's name is theirs, and the round ends in the chat, not here. */
-export function ScrabblePlay({ save, setSave, net }: { save: Save; setSave: (s: Save) => void; net?: { vs: string; watching?: boolean; back: string; onRematch?: () => void } }) {
+export function ScrabblePlay({ save, setSave, net }: { save: Save; setSave: (s: Save) => void; net?: { vs: string; watching?: boolean; back: string; onRematch?: () => void; after?: React.ReactNode } }) {
   const VS = net?.vs ?? 'Mylo';
   const [, setResults] = useResults();
   const [toast, showToast] = useToast();
@@ -155,9 +156,9 @@ export function ScrabblePlay({ save, setSave, net }: { save: Save; setSave: (s: 
     const board = save.board.slice();
     for (const t of tiles) board[t.idx] = t.tile;
     const left = rack.filter((_, i) => !used.has(i));
-    const main = r.words[0].word;
+    const main = r.words[0].word, top = save.best?.you, best = { ...save.best, you: !top || r.score > top.score ? { word: main, score: r.score } : top };
     setPlaced([]); setSel(null);
-    finish(settle(refill({ ...save, board, racks: { ...save.racks, you: left }, scores: { ...save.scores, you: save.scores.you + r.score }, turn: 'mylo', passes: 0, last: { who: 'you', word: main, score: r.score, cells: tiles.map(t => t.idx) } }, 'you')));
+    finish(settle(refill({ ...save, best, board, racks: { ...save.racks, you: left }, scores: { ...save.scores, you: save.scores.you + r.score }, turn: 'mylo', passes: 0, last: { who: 'you', word: main, score: r.score, cells: tiles.map(t => t.idx) } }, 'you')));
     showToast(`${main} for ${r.score}`);
   };
   const doSwap = () => {
@@ -174,6 +175,7 @@ export function ScrabblePlay({ save, setSave, net }: { save: Save; setSave: (s: 
   const pass = () => { setMenu(false); setPlaced([]); finish(settle({ ...save, turn: 'mylo', passes: save.passes + 1 })); };
 
   const lead: Who | null = save.scores.you === save.scores.mylo ? null : save.scores.you > save.scores.mylo ? 'you' : 'mylo';
+  const best = save.best?.you;
   const newCells = new Set(placed.map(p => p.idx));
   const dropped = save.last?.cells ?? [];
   return (
@@ -241,8 +243,11 @@ export function ScrabblePlay({ save, setSave, net }: { save: Save; setSave: (s: 
       </Sheet>
       <Sheet open={!!save.over && !overSeen} onClose={() => (net ? setOverSeen(true) : setSave(fresh()))}
              title={net?.watching ? 'Game over' : lead === 'you' ? `You beat ${VS}` : lead === 'mylo' ? `${VS} won` : 'Even match'} sub={`You ${save.scores.you}, ${VS} ${save.scores.mylo}.`}>
+        {save.over && !net?.watching && <ShowOff pic={best ? { game: 'scrabble', word: best.word, title: `${best.score} points in one word`, line: `Me ${save.scores.you}, ${VS} ${save.scores.mylo}`, sub: `Scrabble with ${VS}` } : { game: 'scrabble', word: 'MYLO', title: lead === 'you' ? 'Words win' : 'We ran out of words', line: `Me ${save.scores.you}, ${VS} ${save.scores.mylo}`, sub: `Scrabble with ${VS}` }} />}
+        {net?.after ?? <>
         {(!net || net.onRematch) && <button type="button" className="ax-btn" onClick={() => (net ? net.onRematch?.() : setSave(fresh()))}><Icon name="apps/i-repeat" size={22} />Rematch</button>}
         <BackLink href={net?.back ?? '/games'} className="ax-btn ax-btn-soft">{net ? 'Back to chat' : 'All games'}</BackLink>
+        </>}
       </Sheet>
     </main>
   );

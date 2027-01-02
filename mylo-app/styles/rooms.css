@@ -1302,3 +1302,8 @@ a.r-name, a.r-author{ text-decoration:none; }
 .r-house-dot{ display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:#1FA463; }
 
 .r-mc{ position:absolute; width:76px; transform:translateX(var(--x)) rotate(var(--r)); }
+
+/* Answers to tap under a note from Oladele (components/chat/QuickReplies). */
+.r-quick{ flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:8px 20px 10px; } .r-quick p{ font-size:13px; font-weight:500; color:var(--text-2); }
+.r-quick div{ display:flex; flex-wrap:wrap; gap:8px; } .r-quick div button{ min-height:44px; padding:0 18px; border-radius:22px; border:1.5px solid var(--ink); background:var(--bg); color:var(--ink); font-size:15px; font-weight:600; transition:scale .2s; } .r-quick div button:active{ scale:.96; }
+.r-quick-stop{ align-self:center; min-height:40px; padding:0 14px; font-size:13px; font-weight:600; color:var(--text-2); }

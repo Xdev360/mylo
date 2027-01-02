@@ -6,7 +6,7 @@
      the saved copy when it is too slow or gone, then the offline screen.
    - Everything else (the router's data, Supabase, the API) goes to the network
      untouched, so nothing live is ever served stale. */
-const V = 'mylo-v11';
+const V = 'mylo-v12';
 const STATIC = `${V}-static`, ART = `${V}-art`, PAGES = `${V}-pages`;
 const SHELL = ['/today', '/goals', '/chats', '/apps', '/offline'];
 

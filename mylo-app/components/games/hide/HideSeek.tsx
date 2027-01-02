@@ -1,5 +1,6 @@
 'use client';
 
+import ShowOff from '../ShowOff';
 import './hide.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { HideGame, Person, Skin, Snap, Start, Wire } from './engine';
@@ -63,7 +64,7 @@ function Radar({ s, plan }: { s: Snap; plan: ReturnType<HideGame['plan']> }) {
   return <canvas ref={c} className="hx-radar" width={W * 2} height={H * 2} style={{ width: W, height: H }} aria-hidden />;
 }
 
-export default function HideSeek({ base = '/hide', files, room, onLeave }: { base?: string; files?: Record<string, string>; room?: RoomPlay; onLeave?: () => void }) {
+export default function HideSeek({ base = '/hide', files, room, onLeave, link }: { base?: string; files?: Record<string, string>; room?: RoomPlay; onLeave?: () => void; link?: { ended: () => void; after: React.ReactNode | null } }) {
   const canvas = useRef<HTMLCanvasElement>(null), game = useRef<HideGame | null>(null), turned = useTurned();
   const [part, setPart] = useState(0), [loading, setLoading] = useState<HideMap['id'] | null>('house'), [broken, setBroken] = useState(false), [first, setFirst] = useState(true);
   const [map, setMap] = useState<HideMap['id']>('house'), [role, setRole] = useState<'seek' | 'hide'>('seek'), [many, setMany] = useState(5);
@@ -129,6 +130,7 @@ export default function HideSeek({ base = '/hide', files, room, onLeave }: { bas
   };
   const up = (e: React.PointerEvent) => { if (walk.current?.id === e.pointerId) { walk.current = null; game.current?.move(0, 0); pad.current?.classList.remove('is-on'); if (knob.current) knob.current.style.translate = '0 0'; if (pad.current) pad.current.style.left = pad.current.style.top = ''; } if (see.current?.id === e.pointerId) { see.current = null; if (game.current) game.current.held = false; } };
 
+  const ended = s?.phase === 'end', tell = link?.ended; useEffect(() => { if (ended) tell?.(); }, [ended]); // eslint-disable-line react-hooks/exhaustive-deps
   const hiders = s?.people.filter(p => p.id !== s.seeker) ?? [], me = s?.people.find(p => p.id === s.me), left = hiders.filter(p => !p.found).length;
   const dark = s?.phase === 'hide' && s.role === 'seek', mine = !room || room.host === room.wire.me;
   const seeker = s?.people.find(p => p.id === s.seeker), last = s?.phase === 'end' ? hiders.filter(p => !p.found) : [], short = !!room && room.people.length < 2;
@@ -163,7 +165,8 @@ export default function HideSeek({ base = '/hide', files, room, onLeave }: { bas
       {s?.phase === 'end' && !loading && <div className="hx-end"><div className="hx-card">
         <div><h2>{s.won === 'seek' ? (s.role === 'seek' ? 'You found everyone' : `${seeker?.name} found everyone`) : last.length === 1 ? `${last[0].id === s.me ? 'You' : last[0].name} won` : s.role === 'seek' ? 'They got away' : 'The hiders won'}</h2>
           <p>{s.won === 'seek' ? 'Nobody was left hiding.' : last.length === 1 ? 'The last one hiding.' : 'Time ran out.'}</p>
-          {mine ? <><button type="button" className="hx-go" onClick={go}>Play again</button><button type="button" className="hx-soft" onClick={menu}>Change the map</button></> : <button type="button" className="hx-go" disabled>Waiting for the next round</button>}</div>
+          {link?.after ?? (mine ? <><button type="button" className="hx-go" onClick={go}>Play again</button><button type="button" className="hx-soft" onClick={menu}>Change the map</button></> : <button type="button" className="hx-go" disabled>Waiting for the next round</button>)}
+          <ShowOff className="hx-soft" pic={{ game: 'hide', title: s.won === 'seek' ? (s.role === 'seek' ? 'Nobody can hide from me' : `${seeker?.name} found us all`) : last.length === 1 ? `Nobody found ${last[0].id === s.me ? 'me' : last[0].name}` : 'They never found us', line: `${last.length ? `${last.length} never found` : 'Everyone found'}`, sub: `${MAPS[map].name}, ${s.people.length} people` }} /></div>
         <ol>{[...hiders].sort((a, b) => (b.found ? b.out : 99) - (a.found ? a.out : 99)).map((p, i) => <li key={p.id}><span>{i + 1}</span><Face p={p} size={34} /><b>{p.id === s.me ? 'You' : p.name}</b><small>{p.found ? `Found ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][p.out - 1] ?? 'late'}` : 'Never found'}</small></li>)}</ol>
       </div></div>}
       {news && !loading && s?.phase !== 'end' && <p key={news.k} className="hx-news" role="status">{news.text}</p>}

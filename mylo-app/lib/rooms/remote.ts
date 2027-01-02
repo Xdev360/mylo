@@ -171,7 +171,11 @@ const asId = (id: string) => (id === uid ? ME : id);
 const toId = (id: string) => (id === ME ? uid ?? id : id);
 /* Someone's picture: their photo, 'mylo' for their Mylo look, or nothing. */
 export const MYLO_ID = 'mylo-ai';
+/* People at a link table have no profile: their Mylo came with their seat. */
+const guests = new Map<string, Record<string, unknown>>();
+export const setGuestFace = (id: string, look: Record<string, unknown>) => { guests.set(id, look); };
 export function faceOf(id: string): { photo: string | null; look: Record<string, unknown> | null } {
+  const g = guests.get(id); if (g) return { photo: 'mylo', look: g };
   const p = profiles.get(id === ME ? uid ?? '' : id);
   return { photo: p?.avatar_url ?? null, look: p?.look ?? null };
 }
@@ -354,6 +358,7 @@ function toMessage(r: Row, spaceId: string, del: { all: Map<string, string>; min
     replyTo: reply ? str(reply.id) || undefined : undefined,
     quote: reply && str(reply.id) ? { id: str(reply.id), authorId: asId(str(reply.from_id)), text: str(reply.text) } : undefined,
     pending: r._pending || undefined,
+    ...(Array.isArray(p.quick) ? { quick: p.quick.filter((x): x is string => typeof x === 'string').slice(0, 5).map(x => x.slice(0, 40)) } : {}), ...(p.stop === true ? { stop: true } : {}),
     bubble: typeof p.bubble === 'string' && p.bubble ? p.bubble : undefined
   };
   if (del.mine.has(r.id)) base.hiddenFor = [ME];

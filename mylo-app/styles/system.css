@@ -315,7 +315,7 @@ html:has(.sys-offline.is-on:not(.is-inline)) .app-main{ padding-top:calc(env(saf
 .splash.is-out{ opacity:0; pointer-events:none; }
 
 /* ── DT8 · Settings, desktop ──────────────────────────────────────────── */
-.dt8{ flex-direction:column; gap:24px; min-height:100dvh; padding:32px 40px; max-width:1240px; }
+.dt8{ flex-direction:column; gap:24px; min-height:100dvh; padding:32px 40px; width:100%; }
 .dt8-title{ font-size:28px; font-weight:600; line-height:36px; letter-spacing:-.02em; }
 .dt8-cols{ display:flex; gap:24px; align-items:flex-start; }
 .dt8-nav{ position:sticky; top:32px; width:240px; flex:none; display:flex; flex-direction:column; gap:2px; }

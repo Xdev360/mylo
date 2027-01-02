@@ -569,3 +569,15 @@ body:has(.sx-editor){ background:#0B0B0E; }
 
 .sx-pick-tip{ font-size:13px; font-weight:500; color:var(--text-2); }
 .sx-post-by{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; border-radius:14px; transition:opacity .2s; } .sx-post-by:active{ opacity:.6; }
+
+/* ── Somebody on Vibe (components/social/VibeProfile) ─────────────────── */
+.vbp-cover{ height:calc(150px + env(safe-area-inset-top)); background-color:var(--surface-2); }
+.vbp-top{ display:flex; align-items:flex-end; justify-content:space-between; }
+.vbp-btn{ height:46px; padding:0 22px; display:grid; place-items:center; border-radius:23px; background:var(--primary); color:var(--on-primary); font-size:15px; font-weight:600; transition:scale .2s; } .vbp-btn:active{ scale:.96; }
+.vbp-mylo{ display:inline-block; margin-top:6px; font-size:14px; font-weight:600; color:var(--text-2); text-decoration:underline; text-underline-offset:3px; }
+.vbp .sx-seg{ height:48px; margin:16px 0 14px; } .vbp .sx-seg-btn{ font-size:15px; }
+.vbp-pane{ animation:vbp-in .32s cubic-bezier(.22,1,.36,1); } @keyframes vbp-in{ from{ opacity:0; transform:translateY(10px); } }
+.vbp-none{ padding:44px 20px; text-align:center; font-size:15px; font-weight:500; color:var(--text-2); }
+.sx-playme{ display:inline-grid; place-items:center; height:44px; margin-top:12px; padding:0 22px; border-radius:22px; background:var(--primary); color:var(--on-primary); font-size:15px; font-weight:600; }
+.sx-me{ display:block; border-radius:50%; }
+@media (prefers-reduced-motion:reduce){ .vbp-pane{ animation:none; } }

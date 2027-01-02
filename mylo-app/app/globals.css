@@ -272,7 +272,7 @@ a.day:active{ scale:.94; }
 @media (hover:hover){ a.side-item:not([aria-current="page"]):hover{ background:var(--surface-2); color:var(--ink); } }
 
 /* DT2 main column. */
-.desk{ flex-direction:column; gap:24px; min-height:100dvh; padding:32px 40px; max-width:1240px; }
+.desk{ flex-direction:column; gap:24px; min-height:100dvh; padding:32px 40px; }
 .desk-head{ display:flex; align-items:center; gap:16px; }
 .desk-hello{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
 .desk-greeting{ font-size:28px; font-weight:600; line-height:1.3; }
@@ -880,3 +880,6 @@ font{ background:none !important; }
 .desk-week .week.is-strip .day{ width:calc((100% - 48px) / 7); }
 .desk-week .week.is-strip .day.is-today{ background:var(--primary); }
 .desk-week .week.is-strip .day.is-today::before{ display:none; }
+
+/* Reading screens stay readable on a very wide one; Today fills it all. */
+.desk:not(.today-board){ width:100%; max-width:1680px; }

@@ -25,6 +25,7 @@ export function chess(el: HTMLElement, o: { name: string; face: () => string; si
     destroy: () => { dead = true; }, fresh, status: (f: (s: string) => void) => { told = f; f(status()); }, get line() { return line; }, get done() { return done; },
     /* Their move, or the whole game as the server has it. False: it was not allowed. */
     take(m: Step) { const x = legal(pos).find(y => y.from === m[0] && y.to === m[1] && (!y.promo || y.promo === ((m[2] as Kind) ?? 'Q'))); if (!x || pos.turn === me || done) return false; say.theirs?.(); make(x); return true; },
+    shot: () => ({ board: [...pos.board] as (string | null)[], last: last ?? undefined }),
     load(l: Step[]) { const r = replay(l); if (!r) return false; pos = r.pos; seen = r.seen; line = [...l]; last = l.length ? [l[l.length - 1][0], l[l.length - 1][1]] : null; done = ''; settle(); say.set?.(pos.board); draw(); return true; }
   };
 }

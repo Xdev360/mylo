@@ -39,17 +39,17 @@ function Beam({ x, y, w, colour }: { x: number; y: number; w: number; colour: st
   </>;
 }
 
-export function SceneBack({ slot }: { slot: Slot }) {
+export function SceneBack({ slot, k = '' }: { slot: Slot; k?: string }) {
   if (slot === 'morning') return (
     <svg className="sc-layer" viewBox={V} aria-hidden>
       <defs>
-        <linearGradient id="sc-m-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A5D8FF" /><stop offset="1" stopColor="#FFE3BF" /></linearGradient>
-        <clipPath id="sc-m-win"><rect x="70" y="16" width="66" height="48" rx="9" /></clipPath>
+        <linearGradient id={`${k}sc-m-sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A5D8FF" /><stop offset="1" stopColor="#FFE3BF" /></linearGradient>
+        <clipPath id={`${k}sc-m-win`}><rect x="70" y="16" width="66" height="48" rx="9" /></clipPath>
       </defs>
       <Room wall="#FFF6E9" floor="#F3E2C9" id="m" />
       <rect x="66" y="12" width="74" height="56" rx="12" fill="#fff" />
-      <rect x="70" y="16" width="66" height="48" rx="9" fill="url(#sc-m-sky)" />
-      <circle className="sc-sun is-rise" cx="103" cy="56" r="11" fill="#FFD43B" clipPath="url(#sc-m-win)" />
+      <rect x="70" y="16" width="66" height="48" rx="9" fill={`url(#${k}sc-m-sky)`} />
+      <circle className="sc-sun is-rise" cx="103" cy="56" r="11" fill="#FFD43B" clipPath={`url(#${k}sc-m-win)`} />
       <rect x="60" y="10" width="8" height="62" rx="4" fill="#FFC9C9" />
       <rect x="140" y="10" width="8" height="62" rx="4" fill="#FFC9C9" />
       <Beam x={74} y={60} w={52} colour="#FFE8A3" />
@@ -59,10 +59,10 @@ export function SceneBack({ slot }: { slot: Slot }) {
   );
   if (slot === 'afternoon') return (
     <svg className="sc-layer" viewBox={V} aria-hidden>
-      <defs><linearGradient id="sc-a-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4DABF7" /><stop offset="1" stopColor="#A5D8FF" /></linearGradient></defs>
+      <defs><linearGradient id={`${k}sc-a-sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4DABF7" /><stop offset="1" stopColor="#A5D8FF" /></linearGradient></defs>
       <Room wall="#EEF4FF" floor="#D9E4F5" id="a" />
       <rect x="72" y="12" width="70" height="52" rx="12" fill="#fff" />
-      <rect x="76" y="16" width="62" height="44" rx="9" fill="url(#sc-a-sky)" />
+      <rect x="76" y="16" width="62" height="44" rx="9" fill={`url(#${k}sc-a-sky)`} />
       <circle cx="125" cy="29" r="7" fill="#FFD43B" />
       <g className="sc-cloud"><ellipse cx="97" cy="35" rx="13" ry="5" fill="#fff" /><ellipse cx="104" cy="30.5" rx="8" ry="4.5" fill="#fff" /></g>
       <Beam x={80} y={60} w={48} colour="#D0EBFF" />
@@ -72,13 +72,13 @@ export function SceneBack({ slot }: { slot: Slot }) {
   if (slot === 'evening') return (
     <svg className="sc-layer" viewBox={V} aria-hidden>
       <defs>
-        <linearGradient id="sc-e-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#845EF7" /><stop offset=".35" stopColor="#F06595" /><stop offset=".7" stopColor="#FF922B" /><stop offset="1" stopColor="#FFD43B" /></linearGradient>
-        <clipPath id="sc-e-win"><rect x="80" y="14" width="58" height="46" rx="9" /></clipPath>
+        <linearGradient id={`${k}sc-e-sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#845EF7" /><stop offset=".35" stopColor="#F06595" /><stop offset=".7" stopColor="#FF922B" /><stop offset="1" stopColor="#FFD43B" /></linearGradient>
+        <clipPath id={`${k}sc-e-win`}><rect x="80" y="14" width="58" height="46" rx="9" /></clipPath>
       </defs>
       <Room wall="#FFEDE3" floor="#F1D3C3" id="e" />
       <rect x="76" y="10" width="66" height="54" rx="12" fill="#fff" />
-      <rect x="80" y="14" width="58" height="46" rx="9" fill="url(#sc-e-sky)" />
-      <circle className="sc-sun is-set" cx="109" cy="53" r="11" fill="#FFE066" clipPath="url(#sc-e-win)" />
+      <rect x="80" y="14" width="58" height="46" rx="9" fill={`url(#${k}sc-e-sky)`} />
+      <circle className="sc-sun is-set" cx="109" cy="53" r="11" fill="#FFE066" clipPath={`url(#${k}sc-e-win)`} />
       <Beam x={84} y={58} w={46} colour="#FFC078" />
       <path d="M16 88a22 22 0 0 1 22-22h52a22 22 0 0 1 22 22v28H16z" fill="#F783AC" />
       <rect x="10" y="92" width="16" height="32" rx="8" fill="#E64980" />
@@ -100,7 +100,7 @@ export function SceneBack({ slot }: { slot: Slot }) {
   );
 }
 
-export function SceneFront({ slot }: { slot: Slot }) {
+export function SceneFront({ slot, k = '' }: { slot: Slot; k?: string }) {
   if (slot === 'afternoon') return (
     <svg className="sc-layer is-front" viewBox={V} aria-hidden>
       <rect x="3" y="110" width="146" height="8" rx="4" fill="#C8956C" />

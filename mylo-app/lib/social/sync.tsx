@@ -180,13 +180,14 @@ export default function SocialSync() {
       if (!alive) return;
       const posts = (rows ?? []) as Row[];
       const ids = posts.map(p => p.id);
-      const [{ data: reacts }, { data: comments }] = ids.length
+      const [{ data: reacts }, { data: comments }, { data: again }] = ids.length
         ? await Promise.all([
           sb.from('vibe_reactions').select('post_id,user_id,reaction').in('post_id', ids),
-          sb.from('vibe_comments').select('id,post_id,author,text,created_at').in('post_id', ids).order('created_at')
+          sb.from('vibe_comments').select('id,post_id,author,text,created_at').in('post_id', ids).order('created_at'),
+          sb.from('vibe_reposts').select('post_id,user_id').in('post_id', ids)
         ])
-        : [{ data: [] }, { data: [] }];
-      const who = new Set<string>([uid, ...posts.map(p => p.author), ...(reacts ?? []).map(r => r.user_id), ...(comments ?? []).map(c => c.author)]);
+        : [{ data: [] }, { data: [] }, { data: [] }];
+      const who = new Set<string>([uid, ...posts.map(p => p.author), ...(reacts ?? []).map(r => r.user_id), ...(comments ?? []).map(c => c.author), ...(again ?? []).map(x => x.user_id as string)]);
       const { data: people } = await sb.rpc('people', { p_ids: [...who] });
       if (!alive) return;
       const byId = new Map<string, Prof>(((people ?? []) as Prof[]).map(p => [p.id, p]));
@@ -202,8 +203,8 @@ export default function SocialSync() {
         return {
           id: r.id, kind: r.kind, by: personOf(byId.get(r.author)), at: Date.parse(r.created_at), audience: 'Friends', text: r.text,
           saidBy: d.saidBy as string | undefined, tone: d.tone as Post['tone'], size: d.size as Post['size'],
-          photos: d.photos as string[] | undefined, filter: d.filter as Post['filter'], crop: d.crop as Post['crop'], sticker: d.sticker as Post['sticker'], pattern: d.pattern as string | undefined, book: bookOf(d.book),
-          reactions: rx, comments: cm, reposts: Array.isArray(d.reposts) ? d.reposts as string[] : []
+          photos: d.photos as string[] | undefined, filter: d.filter as Post['filter'], crop: d.crop as Post['crop'], sticker: d.sticker as Post['sticker'], pattern: d.pattern as string | undefined, book: bookOf(d.book), play: typeof d.play === 'string' && /^(chess|rush|scrabble|hide)$/.test(d.play) ? d.play : undefined,
+          reactions: rx, comments: cm, reposts: [...new Set([...(Array.isArray(d.reposts) ? d.reposts as string[] : []), ...(again ?? []).filter(x => x.post_id === r.id).map(x => handleOf(x.user_id))])]
         };
       });
       const have = new Set(server.map(p => p.id));
@@ -247,7 +248,7 @@ export default function SocialSync() {
             pending.current.add(p.id);
             try {
               const photos = p.photos ? await Promise.all(p.photos.map((s, i) => uploadPhoto(s, i, id))) : undefined;
-              const data = { saidBy: p.saidBy, tone: p.tone, size: p.size, photos, filter: p.filter, crop: p.crop, sticker: p.sticker, pattern: p.pattern, book: p.book, reposts: [] };
+              const data = { saidBy: p.saidBy, tone: p.tone, size: p.size, photos, filter: p.filter, crop: p.crop, sticker: p.sticker, pattern: p.pattern, book: p.book, play: p.play, reposts: [] };
               const { error } = await sb.from('vibe_posts').insert({ id, kind: p.kind, text: p.text.slice(0, 500), data });
               if (error) throw error;
               await pull();
@@ -273,10 +274,15 @@ export default function SocialSync() {
             }
           }
           for (const c of old.comments) if (!newIds.has(c.id) && isUuid(c.id)) await sb.from('vibe_comments').delete().eq('id', c.id);
-          // Reposts are kept in the post's details, so only the author can change them.
+          // My repost is a row of its own, so it stays whoever wrote the post.
+          if (h && !mine(p) && old.reposts.includes(h) !== p.reposts.includes(h)) {
+            if (p.reposts.includes(h)) await sb.from('vibe_reposts').upsert({ post_id: p.id, user_id: uid });
+            else await sb.from('vibe_reposts').delete().eq('post_id', p.id).eq('user_id', uid);
+          }
+          // Reposts of my own posts are kept in the post's details.
           if (mine(p) && JSON.stringify(old.reposts) !== JSON.stringify(p.reposts)) {
             const { data } = await sb.from('vibe_posts').select('data').eq('id', p.id).maybeSingle();
-            if (data) await sb.from('vibe_posts').update({ data: { ...data.data, reposts: p.reposts } }).eq('id', p.id);
+            if (data) await sb.from('vibe_posts').update({ data: { ...data.data, reposts: p.reposts.filter(x => x === h) } }).eq('id', p.id);
           }
         }
         for (const p of prev) if (!after.has(p.id) && mine(p) && isUuid(p.id)) await sb.from('vibe_posts').delete().eq('id', p.id);

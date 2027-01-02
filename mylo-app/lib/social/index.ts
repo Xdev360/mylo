@@ -63,8 +63,8 @@ export function useShared<T>(key: string, initial: T) {
 
 /* ── Shapes ──────────────────────────────────────────────────────────────── */
 export type Person = { name: string; handle: string };
-/* Where a tap on someone's name goes: their profile, open on their posts. */
-export const personHref = (p: Person, me: Person) => (isMe(p, me) ? '/profile' : `/u/${encodeURIComponent(p.handle)}?tab=posts`);
+/* Where a tap on someone's name goes: who they are on Vibe. */
+export const personHref = (p: Person, me: Person) => (isMe(p, me) && me.handle === 'you' ? '/profile' : `/feed/u/${encodeURIComponent(isMe(p, me) ? me.handle : p.handle)}`);
 export type ReactionKey = 'love' | 'laughing' | 'proud' | 'letsgo' | 'shocked' | 'sad';
 export type QuoteTone = 'amber' | 'green' | 'red' | 'grey' | 'ink';
 export type QuoteSize = 'Small' | 'Medium' | 'Large';
@@ -76,6 +76,7 @@ export type Post = {
   text: string;
   saidBy?: string; tone?: QuoteTone; size?: QuoteSize;              // quotes
   photos?: string[]; filter?: PhotoFilter; crop?: Crop; sticker?: ReactionKey; // photos (and a thought's sticker)
+  play?: string;                                                     // a picture of a finished game: which one
   book?: { id: string; say?: string };                               // a line kept in Reads
   pattern?: string;                                                  // a thought's patterned card (apps VIBE_STYLES)
   reactions: Record<string, ReactionKey>; comments: Comment[]; reposts: string[];

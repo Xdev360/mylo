@@ -2,11 +2,10 @@
 
 import Sticker from '@/components/motion/Sticker';
 import ProofWall from './ProofWall';
-import PostWall from './PostWall';
 import RwCard from '@/components/rewards/Card';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Icon from '@/components/ui/Icon';
 import Sheet from '@/components/ui/Sheet';
@@ -39,20 +38,18 @@ import { rooms } from '@/lib/rooms';
    friends and sent dares stay on this device until the social tables. */
 type People = { removed: string[]; dares: { to: string; text: string; proof: boolean; at: string }[] };
 const DARES = ['Cold shower tomorrow morning', '30 push-ups before bed', 'No phone for the first hour'];
-const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'posts', label: 'Posts' }, { id: 'goals', label: 'Goals' }] as const;
+const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'goals', label: 'Goals' }] as const;
 const ORDER = TABS.map(t => t.id);
 
 export default function FriendView({ username }: { username: string }) {
   const hydrated = useHydrated();
-  // A tap on someone in Vibe opens their profile on their posts (?tab=posts).
-  const startAt = useSearchParams().get('tab') === 'posts' ? 'posts' : 'overview';
   const router = useRouter();
   const state = useFriend(username);
   const { profile: me } = useProfile();
   const [, setPeople] = useLocal<People>('mylo.profile.people.v1', { removed: [], dares: [] });
   const [blockedList, setBlocked] = usePeople('blocked');
   const [mutedList, setMuted] = usePeople('muted');
-  const [tab, setTab, pane] = useTabMotion<typeof ORDER[number]>(ORDER, startAt);
+  const [tab, setTab, pane] = useTabMotion<typeof ORDER[number]>(ORDER, 'overview');
   const [menu, setMenu] = useState(false);
   const [askBlock, setAskBlock] = useState(false);
   const [peeking, setPeeking] = useState(false);
@@ -172,6 +169,7 @@ export default function FriendView({ username }: { username: string }) {
         </h1>
         <p className="pf-handle">@{f.username}</p>
         {(isMe ? me.bio : f.bio) && <p className="t-body pf-bio">{isMe ? me.bio : f.bio}</p>}
+        {(isMe || ties === 'friends') && <Link href={`/feed/u/${encodeURIComponent(f.username)}`} className="pf-tovibe">{isMe ? 'You' : first} on Vibe</Link>}
       </section>
 
       {blocked && !isMe ? (
@@ -217,9 +215,7 @@ export default function FriendView({ username }: { username: string }) {
             <div className="pf-slots">{pets.map(pet => <span key={pet.id} className="pf-slot is-pet is-filled" aria-label={petName(pet)}><img src={petArt(pet.kind)} alt="" /></span>)}</div>
           </section>
         )}
-      </>) : tab === 'posts' ? (
-        <PostWall handle={f.username} name={first} isMe={isMe} closed={!f.visible && ties !== 'friends'} />
-      ) : (
+      </>) : (
         <ProofWall userId={f.id} name={first} isMe={isMe} />
       )}
       </div>

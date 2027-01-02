@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/ui/Icon';
 import Bubble, { type Player } from './Bubble';
+import QuickReplies from './QuickReplies';
 import Composer from './Composer';
 import PickGameSheet from '@/components/games/PickGameSheet';
 import { NET_GAMES, gameHref, isNetGame, start as startGame } from '@/lib/games/net';
@@ -499,6 +500,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
           </button>
         </div>
       </div>
+      <QuickReplies room={room} last={messages[messages.length - 1]} onSend={text => sendWithReply({ kind: 'text', text })} onSay={say} />
       <Composer room={room} desk={desk} reply={replying} editing={editMsg}
                 onCancel={() => { setReply(null); setEditing(null); }}
                 onSend={text => sendWithReply({ kind: 'text', text })}

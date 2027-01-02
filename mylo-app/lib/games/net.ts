@@ -43,7 +43,7 @@ export function seatOf(g: GamePlay): 'host' | 'guest' | 'open' | null {
 /* A table seen from one seat ('you' and 'mylo' in the game screens) turned
    into seats h and g for the wire, and back. */
 type Local = Record<string, unknown>;
-const SEATED = ['racks', 'scores', 'hands', 'wins'];
+const SEATED = ['racks', 'scores', 'hands', 'wins', 'best'];
 export function toSeats(s: Local, me: 'h' | 'g'): Record<string, unknown> {
   const them = me === 'h' ? 'g' : 'h';
   const flip = (w: unknown) => (w === 'you' ? me : w === 'mylo' ? them : w);

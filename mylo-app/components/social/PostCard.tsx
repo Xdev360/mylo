@@ -145,6 +145,7 @@ export default function PostCard({ post, detail = false, onReactions, onShare, o
           {post.kind === 'photo' && <>
             <Photos post={post} />
             {post.text && <p className="t-body sx-caption">{post.text}</p>}
+            {post.play && <Link href={`/play?game=${post.play}`} className="sx-playme" onClick={e => e.stopPropagation()}>Play this game</Link>}
           </>}
         </div>
 

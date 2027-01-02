@@ -10,6 +10,7 @@ import { ScrabblePlay, type Save as ScrabbleSave } from './ScrabbleGame';
 import { RushPlay, type Save as RushSave } from './RushGame';
 import { ME, errText, gameTitle, useRoom, type ChancePick, type GamePlay, type Room } from '@/lib/rooms';
 import * as C from '@/lib/games/chess';
+import ShowOff from './ShowOff';
 import ChessBoard from './ChessBoard';
 import { replay, type Line } from './ChessGame';
 import { Head, useToast, BackLink } from '@/components/apps/ui';
@@ -171,6 +172,7 @@ function ChessNet({ g, room, roomId, pending, back }: P) {
         <BackLink href={back} className="ax-action"><Icon name="apps/i-chat" size={24} />Chat</BackLink>
         {!g.over && mine && seat !== 'open' && <button type="button" className="ax-action" onClick={resign}><Icon name="apps/i-flag" size={24} />{g.guestId ? 'Resign' : 'Call off'}</button>}
       </div>
+      {g.over && mine && <div className="ax-net-show"><ShowOff pic={{ game: 'chess', board: pos.board, last: last ?? undefined, flip: mine === 'b', title: g.over.winner === ME ? g.over.how : g.over.winner === null ? 'Nobody blinked' : 'I want a rematch', line: g.over.winner === null ? `Me and ${top.n}, a draw` : g.over.winner === ME ? `I beat ${top.n}` : `${top.n} beat me` }} /></div>}
       {g.over && <div className="ax-net-over"><Rematch g={g} roomId={roomId} /><ReplayLink g={g} roomId={roomId} /></div>}
       {toast}
     </main>

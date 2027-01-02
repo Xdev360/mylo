@@ -566,3 +566,5 @@ a.pf-step:hover span:last-child, button.pf-step:hover span:last-child{ text-deco
 .pf-ask .face{ flex:none; }
 .pf-cover-mylo.is-edit{ top:30%; width:96px; margin-left:-48px; }
 /* Notifications · a chat with new messages: its picture, newest line, count. */
+
+.pf-tovibe{ display:inline-block; margin-top:6px; font-size:14px; font-weight:600; color:var(--text-2); text-decoration:underline; text-underline-offset:3px; }

@@ -35,7 +35,12 @@ export type Party = {
 
 export const partyOf = (g: GamePlay | undefined): Party | null =>
   g?.state && (g.state as Record<string, unknown>).party === true ? (g.state as unknown as Party) : null;
-export const me = () => myId() ?? '';
+/* A table opened by a link (components/games/LinkTable) is played by people who
+   may have no account, so it says who you are and where a move goes. */
+export type LinkSeat = { me: string; send: (s: Party, text: string, over?: GamePlay['over']) => Promise<unknown> };
+let linked: LinkSeat | null = null;
+export const atLink = (l: LinkSeat | null) => { linked = l; };
+export const me = () => linked?.me ?? myId() ?? '';
 
 const gid = () => `g${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
 
@@ -46,7 +51,8 @@ export async function startParty(roomId: string, game: PartyGame): Promise<GameP
   return play;
 }
 
-export function sendParty(roomId: string, g: GamePlay, s: Party, text: string, over?: GamePlay['over']) {
+export function sendParty(roomId: string, g: GamePlay, s: Party, text: string, over?: GamePlay['over']): Promise<unknown> {
+  if (linked) return linked.send(s, text, over);
   const play: GamePlay = { ...g, state: s as unknown as Record<string, unknown>, ...(over ? { over } : {}) };
   return msgs.send(roomId, { kind: 'game', game: play, text });
 }
@@ -151,6 +157,11 @@ export function rushTimeout(s: Party): Party | null {
   const t = s.drew ? s : drawFor(s, me(), 1);
   return { ...t, turn: nextSeat(t), drew: false, rushed: false };
 }
+
+/* Somebody has gone quiet at a link table: the host lets the turn pass them. */
+export const rushPass = (s: Party): Party => ({ ...s, turn: nextSeat(s), drew: false, rushed: false });
+/* Going on without people who did not come back for the next round. */
+export const rushWithout = (s: Party, gone: string[]): Party => ({ ...s, alive: stillIn(s).filter(id => !gone.includes(id)), outs: [...(s.outs ?? []), ...gone.filter(id => stillIn(s).includes(id))] });
 
 export function rushPlay(s: Party, card: Card, want?: Colour): { next: Party } | null {
   const who = me();

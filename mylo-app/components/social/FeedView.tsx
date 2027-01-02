@@ -7,9 +7,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PostCard from './PostCard';
 import { usePostSheets } from './PostSheets';
-import { SIcon, useToast } from './ui';
+import { Avatar, SIcon, useToast } from './ui';
 import {
-  K, refreshShared, ROOMS_KEY, toneOf, useBlocked, useFriends, useHidden, useMuted, usePosts, type Post
+  K, refreshShared, ROOMS_KEY, toneOf, useBlocked, useFriends, useHidden, useMe, useMuted, usePosts, type Post
 } from '@/lib/social';
 import { useHydrated } from '@/lib/core/local';
 
@@ -66,7 +66,7 @@ export default function FeedView() {
   const router = useRouter();
   const params = useSearchParams();
   const hydrated = useHydrated();
-  const [posts, setPosts] = usePosts();
+  const [posts, setPosts] = usePosts(), me = useMe();
   const [friends] = useFriends();
   const [hidden] = useHidden();
   const [muted] = useMuted();
@@ -129,6 +129,7 @@ export default function FeedView() {
         <button type="button" className="sx-round" aria-label="Search" aria-expanded={searching}
                 onClick={() => { setSearching(s => !s); if (searching) setQ(''); }}><SIcon name="search" /></button>
         <Link href="/friends" className="sx-round" aria-label="Friends and requests"><SIcon name="fr-user-plus" /></Link>
+        {me.handle !== 'you' && <Link href={`/feed/u/${encodeURIComponent(me.handle)}`} className="sx-me" aria-label="You on Vibe"><Avatar name={me.name} me size={40} /></Link>}
         <button type="button" className="sx-round is-dark" aria-label="New post" aria-haspopup="dialog" onClick={() => setChoosing(true)}><SIcon name="plus" /></button>
       </header>
 

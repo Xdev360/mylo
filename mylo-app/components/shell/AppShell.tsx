@@ -22,6 +22,7 @@ import SocialSync from '@/lib/social/sync';
 import { PushKeeper } from '@/lib/account/push';
 import UsernameGate from './UsernameGate';
 import CoverSync from './CoverSync';
+import Here from './Here';
 import Ambient from './Ambient';
 import { useStampedTheme } from '@/lib/mylo';
 import { TickProvider } from '@/components/goals/Tick';
@@ -77,6 +78,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <PushKeeper />
         <UsernameGate />
         <CoverSync />
+        <Here />
         <Ambient />
         <Suspense fallback={null}><Gates /></Suspense>
         <div className="app">
