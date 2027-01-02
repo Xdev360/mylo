@@ -175,6 +175,8 @@ export function faceOf(id: string): { photo: string | null; look: Record<string,
   const p = profiles.get(id === ME ? uid ?? '' : id);
   return { photo: p?.avatar_url ?? null, look: p?.look ?? null };
 }
+/* The Mylo of someone you share a chat with, by their username. */
+export const lookOfHandle = (handle: string) => { for (const p of profiles.values()) if (p.username === handle) return p.look ?? null; return null; };
 // A name you saved them as comes first (lib/account/nicknames).
 const nameOf = (id: string) => { const p = profiles.get(id); return nick(id) || p?.display_name || p?.username || 'Someone'; };
 const roleOf = (r: string | null | undefined): Role => (r === 'owner' || r === 'admin' ? r : 'member');

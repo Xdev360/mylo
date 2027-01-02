@@ -1,0 +1,14 @@
+import * as T from 'three';
+import type { Board } from '@/lib/games/chess';
+/* The real game, in small, on the kitchen table. White sits at +z. */
+const S = .098, std = (c: number, o: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: c, roughness: .35, ...o });
+const P: Record<string, [number, number][]> = { P: [[.03, 0], [.03, .01], [.016, .02], [.011, .045], [.018, .05], [0, .078]], R: [[.034, 0], [.034, .012], [.02, .024], [.018, .066], [.027, .072], [.027, .092], [0, .092]], N: [[.034, 0], [.034, .012], [.02, .024], [.016, .05], [.028, .07], [.02, .096], [0, .102]], B: [[.034, 0], [.034, .012], [.018, .024], [.012, .07], [.021, .08], [.01, .108], [0, .118]], Q: [[.036, 0], [.036, .012], [.02, .026], [.013, .088], [.027, .116], [.012, .12], [0, .132]], K: [[.036, 0], [.036, .012], [.021, .026], [.015, .1], [.026, .122], [.012, .132], [.004, .134], [.004, .156], [0, .156]] };
+const geo: Record<string, T.LatheGeometry> = {}; const lathe = (k: string) => geo[k] ??= new T.LatheGeometry(P[k].map(([x, y]) => new T.Vector2(x, y)), 20);
+export class Board3D {
+  g = new T.Group(); private at: (T.Mesh | null)[] = Array(64).fill(null); private w = std(0xf3ead8); private b = std(0x3a2a22); private go: { m: T.Mesh; a: T.Vector3; b: T.Vector3; t: number; kill?: T.Mesh | null }[] = [];
+  constructor() { const f = new T.Mesh(new T.BoxGeometry(S * 8.7, .024, S * 8.7), std(0x5a3a28, { roughness: .3 })); f.castShadow = f.receiveShadow = true; this.g.add(f); const q = new T.BoxGeometry(S, .006, S), L = std(0xf0e5d1, { roughness: .28 }), D = std(0xa18769, { roughness: .28 }); for (let i = 0; i < 64; i++) { const m = new T.Mesh(q, (i + (i >> 3)) % 2 ? D : L), p = this.pos(i); m.position.set(p.x, .014, p.z); m.receiveShadow = true; this.g.add(m); } }
+  private pos(i: number) { return new T.Vector3((i % 8 - 3.5) * S, .017, ((i >> 3) - 3.5) * S); }
+  set(board: Board) { this.go = []; this.at.forEach(m => m?.removeFromParent()); this.at = board.map((p, i) => { if (!p) return null; const m = new T.Mesh(lathe(p[1]), p[0] === 'w' ? this.w : this.b); m.castShadow = true; m.position.copy(this.pos(i)); m.userData.k = p; this.g.add(m); return m; }); }
+  move(board: Board, from: number, to: number) { const m = this.at[from]; if (!m) { this.set(board); return; } const kill = this.at[to]; this.at[to] = m; this.at[from] = null; this.go.push({ m, a: this.pos(from), b: this.pos(to), t: 0, kill }); setTimeout(() => { if (this.at.some((x, i) => (x?.userData.k ?? null) !== board[i])) this.set(board); }, 700); }
+  step(dt: number) { this.go = this.go.filter(k => { k.t = Math.min(1, k.t + dt / .5); const e = k.t * k.t * (3 - 2 * k.t); k.m.position.lerpVectors(k.a, k.b, e); k.m.position.y += Math.sin(k.t * Math.PI) * .09; if (k.t >= .8 && k.kill) { k.kill.removeFromParent(); k.kill = null; } return k.t < 1; }); }
+}

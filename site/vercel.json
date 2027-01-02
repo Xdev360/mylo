@@ -6,6 +6,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/play", "destination": "https://app.staymylo.com/play", "permanent": false },
     { "source": "/community", "destination": "/", "permanent": false },
     { "source": "/how-it-works", "destination": "/", "permanent": false },
     { "source": "/rewards", "destination": "/", "permanent": false },

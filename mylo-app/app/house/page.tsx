@@ -1,7 +1,5 @@
-import { HouseHome } from '@/components/world/House';
+import { Suspense } from 'react';
+import HomeHouse from '@/components/home3d/HomeHouse';
 
-export const metadata = { title: 'Home · Mylo' };
-
-export default function Page() {
-  return <HouseHome />;
-}
+export const metadata = { title: 'Your house · Mylo' };
+export default function Page() { return <Suspense><HomeHouse /></Suspense>; }

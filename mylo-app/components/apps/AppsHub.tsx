@@ -27,6 +27,8 @@ type App = { id: Glass; title: string; href: string; gate?: Feature };
 const PAGE_1: App[] = [
   { id: 'mylo', title: 'Mylo AI', href: '/ai' },
   { id: 'store', title: 'Store', href: '/store' },
+  { id: 'house', title: 'House', href: '/house' },
+  { id: 'reads', title: 'Reads', href: '/reads' },
   { id: 'breathe', title: 'Breathe', href: '/breathe' },
   { id: 'focus', title: 'Focus', href: '/focus' },
   { id: 'vibe', title: 'Vibe', href: '/feed' },
@@ -37,7 +39,6 @@ const PAGE_1: App[] = [
   { id: 'challenges', title: 'Challenges', href: '/challenges', gate: 'challenges' },
   { id: 'pets', title: 'Pets', href: '/pets', gate: 'pets' },
   { id: 'chest', title: 'Sunday chest', href: '/chest', gate: 'chest' },
-  { id: 'house', title: 'House', href: '/house' },
   { id: 'visits', title: 'Visits', href: '/visits' },
   { id: 'photo', title: 'Photo studio', href: '/photo' },
   { id: 'themes', title: 'Themes', href: '/themes' },

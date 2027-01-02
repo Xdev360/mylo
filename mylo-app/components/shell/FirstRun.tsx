@@ -14,7 +14,7 @@ import Tour from './Tour';
    then notifications if this phone was never asked, then the tips for the
    part you are in. */
 const CALM = /^\/(today|goals|calendar|chats|apps|store|feed|profile|notifications|rewards|leaderboard)$/;
-const OUT = /^\/(onboarding|signin|setup|welcome|reset|age|offline|admin|gift|letter|mail)/;
+const OUT = /^\/(onboarding|signin|setup|welcome|reset|age|offline|admin|gift|letter|mail|play)/;
 export default function FirstRun() {
   const path = usePathname(), { user } = useSession(), { profile } = useProfile(), uid = user?.id;
   const [gift, setGift] = useState<Letter | null>(null), [at, setAt] = useState<'wait' | 'gift' | 'mini' | 'ask' | 'tips'>('wait');
@@ -22,7 +22,7 @@ export default function FirstRun() {
   useEffect(() => {
     if (!uid || !inApp || at !== 'wait') return; let off = false, t: ReturnType<typeof setTimeout>;
     // The streak hello finishes first.
-    const go = (l: Letter | null) => { if (off) return; if (document.querySelector('.sh')) { t = setTimeout(() => go(l), 300); return; } if (l) { setGift(l); setAt('gift'); } else setAt(shouldAsk() ? 'ask' : 'tips'); };
+    const go = (l: Letter | null) => { if (off) return; if (document.querySelector('.mx.is-pop')) { t = setTimeout(() => go(l), 300); return; } if (l) { setGift(l); setAt('gift'); } else setAt(shouldAsk() ? 'ask' : 'tips'); };
     void myLetters().then(ls => go(ls.find(l => l.slug === GIFT && !l.opened_at) ?? null), () => go(null));
     return () => { off = true; clearTimeout(t); };
   }, [uid, inApp, at]);

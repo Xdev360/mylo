@@ -522,7 +522,7 @@ export default function Chat({ id, desk = false }: { id: string; desk?: boolean 
         { label: 'Poll', icon: 'icon-vote', onClick: () => setSheet('poll') },
         { label: 'Game', icon: 'gamepad', onClick: () => setSheet('game') },
         { label: 'Schedule', icon: 'poll-clock', onClick: () => setSheet('schedule') },
-        { label: 'Breathe together', icon: 'breathe', onClick: () => router.push(`/breathe?room=${encodeURIComponent(room.id)}`) },
+        { label: 'Your house', icon: 'house', onClick: () => router.push(`/house?room=${encodeURIComponent(room.id)}`) },
         ...(has('resub') ? [{ label: 'Share a sub', icon: 'plan-share' as const, onClick: () => router.push(`/apps/soon/resub${room.privateWith ? '' : `?room=${encodeURIComponent(room.id)}`}`) }] : []),
         { label: 'Apps', icon: 'grid', onClick: () => setSheet('apps') }
       ]} />}

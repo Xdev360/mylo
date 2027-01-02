@@ -76,6 +76,7 @@ export type Post = {
   text: string;
   saidBy?: string; tone?: QuoteTone; size?: QuoteSize;              // quotes
   photos?: string[]; filter?: PhotoFilter; crop?: Crop; sticker?: ReactionKey; // photos (and a thought's sticker)
+  book?: { id: string; say?: string };                               // a line kept in Reads
   pattern?: string;                                                  // a thought's patterned card (apps VIBE_STYLES)
   reactions: Record<string, ReactionKey>; comments: Comment[]; reposts: string[];
 };

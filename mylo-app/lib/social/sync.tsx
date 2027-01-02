@@ -43,6 +43,9 @@ async function saveLook(look: unknown) {
 }
 const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
+/* The book a line came from, if what was saved really looks like one. */
+const bookOf = (b: unknown): Post['book'] => { const v = b as { id?: unknown; say?: unknown } | null | undefined; return v && typeof v.id === 'string' ? { id: v.id.slice(0, 80), say: typeof v.say === 'string' ? v.say.slice(0, 160) : undefined } : undefined; };
+
 export default function SocialSync() {
   const { user, profile } = useSession();
   const uid = user?.id ?? null;
@@ -199,7 +202,7 @@ export default function SocialSync() {
         return {
           id: r.id, kind: r.kind, by: personOf(byId.get(r.author)), at: Date.parse(r.created_at), audience: 'Friends', text: r.text,
           saidBy: d.saidBy as string | undefined, tone: d.tone as Post['tone'], size: d.size as Post['size'],
-          photos: d.photos as string[] | undefined, filter: d.filter as Post['filter'], crop: d.crop as Post['crop'], sticker: d.sticker as Post['sticker'], pattern: d.pattern as string | undefined,
+          photos: d.photos as string[] | undefined, filter: d.filter as Post['filter'], crop: d.crop as Post['crop'], sticker: d.sticker as Post['sticker'], pattern: d.pattern as string | undefined, book: bookOf(d.book),
           reactions: rx, comments: cm, reposts: Array.isArray(d.reposts) ? d.reposts as string[] : []
         };
       });
@@ -244,7 +247,7 @@ export default function SocialSync() {
             pending.current.add(p.id);
             try {
               const photos = p.photos ? await Promise.all(p.photos.map((s, i) => uploadPhoto(s, i, id))) : undefined;
-              const data = { saidBy: p.saidBy, tone: p.tone, size: p.size, photos, filter: p.filter, crop: p.crop, sticker: p.sticker, pattern: p.pattern, reposts: [] };
+              const data = { saidBy: p.saidBy, tone: p.tone, size: p.size, photos, filter: p.filter, crop: p.crop, sticker: p.sticker, pattern: p.pattern, book: p.book, reposts: [] };
               const { error } = await sb.from('vibe_posts').insert({ id, kind: p.kind, text: p.text.slice(0, 500), data });
               if (error) throw error;
               await pull();

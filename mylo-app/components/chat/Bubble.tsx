@@ -1,7 +1,7 @@
 'use client';
 
 import { Seal, roleColour } from '@/components/profile/bits';
-import LinkCard, { hasMyloLink } from './LinkCard';
+import LinkCard, { hasMyloLink, withoutCardLink } from './LinkCard';
 import { Skinned } from './bubbles';
 import Link from 'next/link';
 import { memo, useRef, useState } from 'react';
@@ -140,7 +140,7 @@ function BubbleBody({ m, room, quoted, desk, still, flash, enter, seen, player, 
         {!mine && desk && !room.privateWith && who(<>{m.authorName}{seal}</>, 'r-name is-desk')}
         {quote}
         {linked && <LinkCard text={m.text} />}
-        <span className="r-text"><Rich text={m.text ?? ''} room={room} /></span>
+        <span className="r-text"><Rich text={withoutCardLink(m.text ?? '')} room={room} /></span>
         {meta}
       </div>
       </Skinned>

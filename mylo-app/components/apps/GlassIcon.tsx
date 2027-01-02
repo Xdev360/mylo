@@ -7,13 +7,13 @@
 import GlassMylo from './GlassMylo';
 
 export type Glass = 'mylo' | 'focus' | 'vibe' | 'journal' | 'milestones' | 'chest' | 'games' | 'challenges' | 'pets'
-  | 'house' | 'visits' | 'eggs' | 'photo' | 'customise' | 'themes' | 'widgets' | 'resub' | 'lift' | 'stride' | 'wake' | 'style' | 'receipts' | 'search' | 'store' | 'comics' | 'breathe';
+  | 'house' | 'visits' | 'eggs' | 'photo' | 'customise' | 'themes' | 'widgets' | 'resub' | 'lift' | 'stride' | 'wake' | 'style' | 'receipts' | 'search' | 'store' | 'comics' | 'breathe' | 'reads';
 
 export const TONE: Record<Glass, string> = {
   mylo: '#8B5CF6', focus: '#3E7BFA', vibe: '#F04848', journal: '#22A55B', milestones: '#F0710F', chest: '#F5B302',
   games: '#7C5CFF', challenges: '#EC4F86', pets: '#18B57A', house: '#8B5CF6', visits: '#2F8BF0', eggs: '#F2B705',
   photo: '#9A9AA5', customise: '#E14FB5', themes: '#35B6C9', widgets: '#B4B4BE', resub: '#7C5CFF', lift: '#F0710F',
-  stride: '#18A05E', wake: '#2F6BF0', style: '#E14FB5', receipts: '#18A05E', search: '#9A9AA5', store: '#2F8BF0', comics: '#E2362B', breathe: '#35B6C9'
+  stride: '#18A05E', wake: '#2F6BF0', style: '#E14FB5', receipts: '#18A05E', search: '#9A9AA5', store: '#2F8BF0', comics: '#E2362B', breathe: '#35B6C9', reads: '#2F6BF0'
 };
 const G = 'url(#gi-glass)';
 const S = 'var(--gi-edge)';
@@ -44,6 +44,7 @@ function Glyph({ id, tone }: { id: Glass; tone: string }) {
     case 'receipts': return <><path d="M5 3l2 1.500L9.300 3 12 4.500 14.700 3 17 4.500 19 3v18l-2-1.500-2.300 1.500-2.700-1.500L9.300 21 7 19.500 5 21z" {...p} /><path d="M8.500 9h7M8.500 12.500h7" stroke="var(--gi-line)" strokeWidth="1.6" strokeLinecap="round" /><path d="M8.500 16h3.500" stroke={tone} strokeWidth="2" strokeLinecap="round" /></>;
     case 'comics': return <><path d="M4 4.500h10.500a1.500 1.500 0 0 1 1.500 1.500v14H5.500A1.500 1.500 0 0 1 4 18.500z" {...p} /><path d="M4 11.500l12-2.500M10 10.300 8.800 20" {...p} fill="none" /><path d="M14.500 2.500h4a3 3 0 0 1 3 3v1.200a3 3 0 0 1-3 3h-.7L15.500 12V9.500a3 3 0 0 1-2-2.800V5.500a3 3 0 0 1 1-3z" fill={tone} /></>;
     case 'breathe': return <><circle cx="12" cy="12" r="9.500" {...p} opacity=".55" /><circle cx="12" cy="12" r="6.200" {...p} /><circle cx="12" cy="12" r="2.700" fill={tone} /></>;
+    case 'reads': return <><path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2z" {...p} /><path d="M10 3h5v18h-5z" {...p} /><path d="m15.500 5.500 3.600-.9 3.300 14.200-3.600.9z" {...p} /><path d="M10 7.500h5M10 16.500h5" stroke={tone} strokeWidth="2" /></>;
     case 'search': return <><circle cx="11" cy="11" r="7" {...p} /><path d="m20.5 20.5-4.5-4.5" {...p} fill="none" /></>;
     default: return null;
   }
